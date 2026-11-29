@@ -9,10 +9,11 @@ The agent workflow is in [`skills/pve/SKILL.md`](skills/pve/SKILL.md).
 | `breaked_neuro` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=breaked_neuro) | [**Watch in 4K**](https://www.youtube.com/watch?v=Tzy9nyStei8) |
 | `god_ish` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=god_ish) | [**Watch**](https://www.youtube.com/watch?v=J8DgUCVm_04) |
 | `sardine` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=sardine) | [**Watch**](https://www.youtube.com/watch?v=9vcmzFr_olU) |
+| `igaku` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=igaku) | [**Watch**](https://youtu.be/khbhXRDK9R4) |
 
 ## Projects
 
-This repository contains four code-rendered music videos:
+This repository contains five code-rendered music videos:
 
 ### 1. `breaked_neuro`
 - **Watch**: [**Play it in your browser**](https://fuoum.github.io/probable-video-editor/?project=breaked_neuro) or [watch it on YouTube in 4K](https://www.youtube.com/watch?v=Tzy9nyStei8). Your browser draws every frame live to the song, so it is not a video file. It needs WebGL2, and a desktop GPU is best. A resolution list (0.5x, 1x, 2x) and fullscreen are in the player.
@@ -35,7 +36,14 @@ This repository contains four code-rendered music videos:
 - **Architecture**: 11 clips on one shared game world. Lit low-poly 3D at 640x360 with a Bayer dither, a cursor that moves like a human hand, Rapier physics baked at init, MIDI-driven lights, a datamosh with camera-only motion vectors and a world that unloads in chunks.
 - **Making Of**: Read the post-mortem paper in [`docs/making_of/sardine.md`](docs/making_of/sardine.md).
 
-### 4. `pdoom_original` - mexicat
+### 4. `igaku`
+- **Watch**: [**Play it in your browser**](https://fuoum.github.io/probable-video-editor/?project=igaku) or [watch it on YouTube](https://youtu.be/khbhXRDK9R4).
+- **Track**: Haraguchi Sasuke feat. Kasane Teto, "イガク" (Igaku, "Medicine"). 170 BPM (120.353 s duration).
+- **Idea**: Dr. Kidori is an LLM that diagnoses outliers and prescribes regression to the mean. The patient is Kasane Teto, an outlier with crooked red twin drills. Every treatment makes her weirder, not more normal. In chorus 2 she wins a rigged fight against her own average copies, and the Black Box of Dr. Kidori blows up behind her. The treatment is in [`projects/igaku/video/treatment.md`](projects/igaku/video/treatment.md).
+- **Architecture**: 8 clips and 2 transitions on a 2D sheet in a grungy 3-ink print, with real 3D at the breaks. Teto is data for the engine figure system (`@pve/engine/figure`, the character in `packages/characters/`): drawn in Canvas2D or on the GPU, with XPBD cloth, springs, hands and lip-sync.
+- **Making Of**: Read the post-mortem paper in [`docs/making_of/igaku.md`](docs/making_of/igaku.md).
+
+### 5. `pdoom_original` - mexicat
 - **Track**: "I'm Upping My P(doom)" (156.650 s duration).
 - **Architecture**: 22 clips and 42 scene modules with word-synced karaoke typography, GPU line batches, raymarched rooms, and procedural Shoggoth iris shaders.
 - **Treatment**: The creative concept and plate-by-plate treatment are in [`docs/TREATMENT.md`](docs/TREATMENT.md).
@@ -43,8 +51,9 @@ This repository contains four code-rendered music videos:
 
 ## Repository Layout
 
-- `projects/<id>/` — Project workspaces (`breaked_neuro`, `god_ish`, `sardine`, `pdoom_original`). Each project holds timing files from Lyric-Sync, edit definitions in `video/video.json`, scene modules in `video/scenes/`, and assets in `video/assets/`.
-- `packages/engine/` — `@pve/engine`: Three.js renderer core, post-processing pipeline (bloom, halation, grain, blur), typography, GPU line batches, HUD, and benchmark harness.
+- `projects/<id>/` — Project workspaces (`breaked_neuro`, `god_ish`, `sardine`, `igaku`, `pdoom_original`). Each project holds timing files from Lyric-Sync, edit definitions in `video/video.json`, scene modules in `video/scenes/`, and assets in `video/assets/`.
+- `packages/engine/` — `@pve/engine`: Three.js renderer core, post-processing pipeline (bloom, halation, grain, blur), typography, GPU line batches, HUD, the figure system for characters, and benchmark harness.
+- `packages/characters/` — `@pve/characters`: characters for the figure system (Kasane Teto).
 - `packages/core/` — `@pve/core`: Schema validation for `video.json`, time expression resolver, lyric queries, and project loader.
 - `packages/cli/` — `@pve/cli`: Command-line tools for agents and human directors (`init`, `check`, `outline`, `find`, `at`, `scene new`, `still`, `look`, `board`, `probe`, `bench`, `perf`, `render`, `subs`, `notes`, `first-frame`, `gate`, `commit`, `doctor`).
 - `app/` — Web application: Bun and Vite NLE studio, program monitor, transport with audio metronome, canvas timeline, inspector, notes pins, and WebCodecs export.
@@ -72,6 +81,7 @@ Open the studio in your browser:
 - `pdoom_original`: http://localhost:5173/?project=pdoom_original
 - `god_ish`: http://localhost:5173/?project=god_ish
 - `sardine`: http://localhost:5173/?project=sardine
+- `igaku`: http://localhost:5173/?project=igaku
 
 Add `&t=40` to start at 40 seconds. Add `&scale=2` to preview at 4K resolution.
 
@@ -155,7 +165,8 @@ bun run determinism
 - **`pdoom_original`**: "I'm Upping My P(doom)". Lyrics by osmarks and MusicPerson. Sung version by deckard.
 - **`god_ish`**: "God-ish". Lyrics are in `projects/god_ish/user_input/` (`lyrics.map.json` holds the hand-written Japanese and English).
 - **`sardine`**: "イワシがつちからはえてくるんだ" by Koronba. Original MV by Koronba. Timing from the UTAU projects and a fan MIDI. English is a fan translation.
-- **Fonts**: Archivo, IBM Plex Mono, Cormorant Garamond, UnifrakturMaguntia, Pirata One, IM Fell English (SIL Open Font License). Single-stroke EMS and Hershey fonts (OFL and Public Domain).
+- **`igaku`**: "イガク" by Haraguchi Sasuke (原口沙輔), sung by Kasane Teto (重音テト). English translation by Incredibleflesh (`projects/igaku/user_input/lyrics.map.json`).
+- **Fonts**: Archivo, IBM Plex Mono, Cormorant Garamond, UnifrakturMaguntia, Pirata One, IM Fell English, Noto Sans, Noto Sans JP, Noto Serif JP, DotGothic16, Fusion Pixel (SIL Open Font License). Single-stroke EMS and Hershey fonts (OFL and Public Domain).
 
 ## License
 
