@@ -16,6 +16,32 @@ export interface Mark {
   y: number;
   w: number;
   h: number;
+  /** a 3D object (`markObject`): where it is in the world */
+  world?: MarkWorld;
+}
+
+/**
+ * The pose of a marked 3D object: its pivot (the origin of the object) in world metres, its turn in degrees (as a camera's:
+ * `yaw` and `pitch` of its -z axis, `roll` about it) and the distance from the camera to the pivot.
+ */
+export interface MarkWorld {
+  pos: [number, number, number];
+  yaw: number;
+  pitch: number;
+  roll: number;
+  dist: number;
+}
+
+/**
+ * The turn of a world matrix (column-major elements) in degrees: `yaw` 0 looks along -z and grows toward -x (to the left),
+ * `pitch` up is positive, `roll` clockwise is positive.
+ */
+export function turnOf(e: ArrayLike<number>): [yaw: number, pitch: number, roll: number] {
+  const rx = e[0]!, ry = e[1]!, rz = e[2]!, ux = e[4]!, uy = e[5]!, uz = e[6]!, bx = e[8]!, by = e[9]!, bz = e[10]!;
+  const rl = Math.hypot(rx, ry, rz), ul = Math.hypot(ux, uy, uz), bl = Math.hypot(bx, by, bz);
+  const fx = -bx / bl, fy = -by / bl, fz = -bz / bl;
+  const deg = 180 / Math.PI;
+  return [Math.atan2(-fx, -fz) * deg, Math.asin(Math.max(-1, Math.min(1, fy))) * deg, Math.atan2(-ry / rl, uy / ul) * deg];
 }
 
 let list: Mark[] = [];
@@ -40,6 +66,10 @@ export function markScope(id: string, record: boolean): [string, boolean] {
 export function marks(): readonly Mark[] {
   return list;
 }
+/** The entry now rendering, and whether it records (false while a stateful scene prerolls). */
+export function markClip(): { clip: string; on: boolean } {
+  return { clip, on };
+}
 
 /** Replay previously captured marks for a cached frame. */
 export function pushMarks(ms: readonly Mark[]) {
@@ -51,7 +81,7 @@ export function pushMarks(ms: readonly Mark[]) {
  * Name an object drawn this frame. With a 2D context the box is in its current coordinates and is mapped
  * through its transform (the bounding box of the four corners); without one it is in frame px.
  */
-export function mark(name: string, x: number, y: number, w: number, h: number, c?: CanvasRenderingContext2D) {
+export function mark(name: string, x: number, y: number, w: number, h: number, c?: CanvasRenderingContext2D | null, world?: MarkWorld) {
   if (!on) return;
   if (c) {
     const m = c.getTransform();
@@ -60,8 +90,8 @@ export function mark(name: string, x: number, y: number, w: number, h: number, c
       const sx = m.a * px + m.c * py + m.e, sy = m.b * px + m.d * py + m.f;
       x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
     }
-    list.push({ name, clip, x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
-  } else list.push({ name, clip, x, y, w, h });
+    list.push({ name, clip, x: x0, y: y0, w: x1 - x0, h: y1 - y0, ...(world ? { world } : {}) });
+  } else list.push({ name, clip, x, y, w, h, ...(world ? { world } : {}) });
 }
 
 /** A value that a scene computed for the last rendered frame: one number or a few (a vector). */
@@ -124,13 +154,7 @@ export function recordRender(cam: Camera, view: [number, number, number, number]
   if (id === undefined) camIds.set(cam, (id = nextCam++));
   // (the render has brought the camera's world matrix up to date)
   const e = cam.matrixWorld.elements;
-  // the axes of the camera in the world: right (x), up (y), back (z)
-  const rx = e[0]!, ry = e[1]!, rz = e[2]!, ux = e[4]!, uy = e[5]!, uz = e[6]!, bx = e[8]!, by = e[9]!, bz = e[10]!;
-  const rl = Math.hypot(rx, ry, rz), ul = Math.hypot(ux, uy, uz), bl = Math.hypot(bx, by, bz);
-  const fx = -bx / bl, fy = -by / bl, fz = -bz / bl;
-  const deg = 180 / Math.PI;
-  const yaw = Math.atan2(-fx, -fz) * deg, pitch = Math.asin(Math.max(-1, Math.min(1, fy))) * deg;
-  const roll = Math.atan2(-ry / rl, uy / ul) * deg;
+  const [yaw, pitch, roll] = turnOf(e);
   let kind: CamRecord['kind'] = 'other', lens = 0;
   if (cam instanceof PerspectiveCamera) {
     kind = 'persp';

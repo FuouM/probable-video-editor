@@ -129,7 +129,8 @@ export default class Parrot extends PageScene {
   }
 
   override async init() {
-    this.warm([PARROT]);
+    // the surface compiles (in parallel, off the main thread where it can) while the model is trained
+    const warmed = this.warm([PARROT]);
     const L = this.ctx.lyrics;
     this.copies = copyTimes(L);
     const model = new Bigram(L.lines.map((l) => {
@@ -208,6 +209,7 @@ export default class Parrot extends PageScene {
     }
     this.fixTimes = this.fixes.map((x) => x.at);
     this.cols = [...new Set(this.slots.map((s) => s.x))];
+    await warmed;
   }
 
   draw(c: CanvasRenderingContext2D, f: Frame): SurfaceOpts {

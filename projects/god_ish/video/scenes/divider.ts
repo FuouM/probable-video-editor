@@ -91,7 +91,7 @@ class Room extends PageScene {
   private hats: number[] = [];
   override async init() {
     await super.init();
-    this.warm([PARROT]);
+    await this.warm([PARROT]);
     const L = this.ctx.lyrics;
     this.copies = copyTimes(L);
     this.hats = this.ctx.audio.events('hat', this.t0 - 1, this.ctx.end + 1).map(([t]) => t);

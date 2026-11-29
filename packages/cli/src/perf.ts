@@ -17,6 +17,8 @@ export interface PerfOptions {
   step: number;
   /** Record a CPU profile of each clip's walk: the functions with the most self time. */
   profile: boolean;
+  /** With `profile`: the number of functions in each list (default: 15 by self time, 30 by total time). */
+  top?: number;
   /** The GPU 2D canvas instead of the software canvas (to compare). */
   gpuCanvas: boolean;
   /** Include frame-by-frame details in each row. */
@@ -59,13 +61,16 @@ export interface PerfRow {
   worst: [number, number, string?][];
   /** With `profile`: [function, file:line, self ms], most first. */
   hot?: [string, string, number][];
+  /** With `profile`: [function, file:line, total ms (self and callees)], most first. */
+  total?: [string, string, number][];
   /** Frame details when `frames` option is enabled. */
   detail?: PerfFrame[];
   /**
    * With `draws`: means per frame. `lookups`: [cause, count], most first. A cause that starts with `shadow` is in the shadow pass.
-   * `compiled`: the programs that three made during the walk (time, material, object): a frame of the clip paid for each compile.
+   * `compiled`: the programs that three made during the walk (time, material, object, and the source files of the call, innermost first): a frame of the clip paid for each compile.
+   * `linked`: the programs that a draw of the walk used for the first time (the same fields): the GPU links a program at its first draw, so that frame paid for the link, also when three made the program at load.
    */
-  counts?: { renders: number; draws: number; shadowDraws: number; lookups: [string, number][]; compiled: string[] };
+  counts?: { renders: number; draws: number; shadowDraws: number; lookups: [string, number][]; compiled: string[]; linked: string[] };
 }
 
 export interface PerfResult {
@@ -121,18 +126,42 @@ export async function runPerf(o: PerfOptions): Promise<PerfResult> {
         // three look the program up again (WebGLRenderer.setProgram)
         const r = (p.engine as unknown as { renderer: CountRenderer }).renderer;
         const FACTS = ['currentProgram', 'instancing', 'instancingColor', 'lightsStateVersion', 'fog', 'environment', 'toneMapping', 'outputColorSpace', '__version'] as const;
-        const counts = { renders: 0, draws: 0, shadowDraws: 0, lookups: {} as Record<string, number>, compiled: [] as string[] };
+        const counts = { renders: 0, draws: 0, shadowDraws: 0, lookups: {} as Record<string, number>, compiled: [] as string[], linked: [] as string[] };
         let tNow = n0 / fps;
         const baseDraw = r.renderBufferDirect, baseRender = r.render;
+        // the draw now, for the records: its time, material and object, and the files of the call stack outside three and Vite's
+        // dependency cache (they name the owner of a material without a name)
+        let now: { material: CountMaterial; object: CountObject; shadow: boolean } | null = null;
+        const who = () => {
+          if (!now) return `${tNow.toFixed(3)} outside a draw`;
+          const { material, object, shadow } = now, files: string[] = [];
+          // (the first frames of the stack are three's)
+          Error.stackTraceLimit = 60;
+          for (const m of (new Error().stack ?? '').matchAll(/\/([\w.@-]+\.ts)(?:\?[^:)\s]*)?:\d+/g)) {
+            if (!files.includes(m[1]!)) files.push(m[1]!);
+          }
+          const uniforms = Object.keys(material.uniforms ?? {}).slice(0, 6).join(',');
+          return `${tNow.toFixed(3)} ${material.type} "${material.name}" (side ${material.side}${uniforms ? `, uniforms ${uniforms}` : ''}) on ${object.type} "${object.name}"${shadow ? ', shadow pass' : ''}, from ${files.slice(0, 5).join(' < ') || '?'}`;
+        };
+        // three reads the log of a program once, at its first use
+        const gl = r.getContext(), baseLog = gl.getProgramInfoLog;
+        if (draws) {
+          gl.getProgramInfoLog = (program) => {
+            counts.linked.push(who());
+            return baseLog.call(gl, program);
+          };
+        }
         if (draws) {
           r.render = (scene, camera) => { counts.renders++; baseRender(scene, camera); };
           r.renderBufferDirect = (camera, scene, geometry, material, object, group) => {
             const props = r.properties.get(material);
             const before = FACTS.map((k) => props[k]);
             const programs = r.info.programs ? r.info.programs.length : 0;
+            now = { material, object, shadow: scene === null };
             baseDraw(camera, scene, geometry, material, object, group);
             // a program that three made in this draw: a frame of the clip paid for its compile
-            if (r.info.programs && r.info.programs.length > programs) counts.compiled.push(`${tNow.toFixed(3)} ${material.type} "${material.name}" (side ${material.side}) on ${object.type} "${object.name}"${scene === null ? ', shadow pass' : ''}`);
+            if (r.info.programs && r.info.programs.length > programs) counts.compiled.push(who());
+            now = null;
             counts.draws++;
             // (the shadow pass draws with no scene)
             if (scene === null) counts.shadowDraws++;
@@ -166,9 +195,11 @@ export async function runPerf(o: PerfOptions): Promise<PerfResult> {
         }
         r.renderBufferDirect = baseDraw;
         r.render = baseRender;
+        gl.getProgramInfoLog = baseLog;
         return { ms: out, counts };
       }, { start: c.start, end: c.end, fps: o.fps, step: o.step, draws: o.draws });
-      const hot = cdp ? selfTimes((await cdp.send('Profiler.stop')).profile) : undefined;
+      const prof = cdp ? (await cdp.send('Profiler.stop')).profile : undefined;
+      const hot = prof ? selfTimes(prof, o.top ?? 15) : undefined, total = prof ? totalTimes(prof, o.top ?? 30) : undefined;
       const sum = ms.reduce((a, m) => a + m.interval, 0);
       rows.push({
         clip: c.id,
@@ -183,11 +214,13 @@ export async function runPerf(o: PerfOptions): Promise<PerfResult> {
           return w;
         }),
         ...(hot ? { hot } : {}),
+        ...(total ? { total } : {}),
         ...(o.draws ? {
           counts: {
             renders: +(counts.renders / ms.length).toFixed(1), draws: +(counts.draws / ms.length).toFixed(1), shadowDraws: +(counts.shadowDraws / ms.length).toFixed(1),
             lookups: Object.entries(counts.lookups).map(([k, v]): [string, number] => [k, +(v / ms.length).toFixed(1)]).sort((a, b) => b[1] - a[1]),
             compiled: counts.compiled,
+            linked: counts.linked,
           },
         } : {}),
         ...(o.frames ? {
@@ -208,35 +241,63 @@ export async function runPerf(o: PerfOptions): Promise<PerfResult> {
 
 /** The parts of the page's renderer that the counters of `draws` use. */
 type CountProps = Record<string, unknown>;
-interface CountMaterial { type: string; name: string; side: number }
+interface CountMaterial { type: string; name: string; side: number; uniforms?: Record<string, unknown> }
 interface CountObject { type: string; name: string }
 interface CountRenderer {
   render(scene: unknown, camera: unknown): void;
   renderBufferDirect(camera: unknown, scene: unknown, geometry: unknown, material: CountMaterial, object: CountObject, group: unknown): void;
   properties: { get(material: CountMaterial): CountProps };
   info: { programs: unknown[] | null };
+  getContext(): { getProgramInfoLog(program: unknown): string | null };
 }
 
 interface CpuProfile {
-  nodes: { id: number; callFrame: { functionName: string; url: string; lineNumber: number } }[];
+  nodes: { id: number; callFrame: { functionName: string; url: string; lineNumber: number }; children?: number[] }[];
   samples?: number[];
   timeDeltas?: number[];
 }
 
-/** Self time per function (summed over its call sites), the 15 largest. Times in ms. */
-function selfTimes(p: CpuProfile): [string, string, number][] {
+type CallFrame = CpuProfile['nodes'][number]['callFrame'];
+const frameKey = (f: CallFrame) => `${f.functionName || '(anonymous)'}\t${f.url ? `${f.url.replace(/^.*\/(?=[^/]+$)/, '').replace(/\?.*$/, '')}:${f.lineNumber + 1}` : ''}`;
+
+/** The n largest of a time per function key, as [function, file:line, ms]. */
+function top(m: Map<string, number>, n = 15): [string, string, number][] {
+  return [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, ms]) => {
+    const [fn, file] = k.split('\t') as [string, string];
+    return [fn, file, +ms.toFixed(1)];
+  });
+}
+
+/** Self time per function (summed over its call sites), the n largest. Times in ms. */
+function selfTimes(p: CpuProfile, n: number): [string, string, number][] {
   const byNode = new Map(p.nodes.map((n) => [n.id, n.callFrame]));
   const self = new Map<string, number>();
   const samples = p.samples ?? [], deltas = p.timeDeltas ?? [];
   // a sample's time is the delta to the next sample
   for (let i = 0; i < samples.length; i++) {
-    const f = byNode.get(samples[i]!)!;
-    const file = f.url ? `${f.url.replace(/^.*\/(?=[^/]+$)/, '').replace(/\?.*$/, '')}:${f.lineNumber + 1}` : '';
-    const key = `${f.functionName || '(anonymous)'}\t${file}`;
+    const key = frameKey(byNode.get(samples[i]!)!);
     self.set(key, (self.get(key) ?? 0) + (deltas[i + 1] ?? 0) / 1000);
   }
-  return [...self].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, ms]) => {
-    const [fn, file] = k.split('\t') as [string, string];
-    return [fn, file, +ms.toFixed(1)];
-  });
+  return top(self, n);
+}
+
+/** Total time per function: each sample counts for every function on its stack once (a recursion counts once). The
+ *  n largest, without the page's own frames (program, idle, root). Times in ms. */
+function totalTimes(p: CpuProfile, n: number): [string, string, number][] {
+  const parent = new Map<number, number>(), byNode = new Map(p.nodes.map((n) => [n.id, n]));
+  for (const n of p.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+  const total = new Map<string, number>();
+  const samples = p.samples ?? [], deltas = p.timeDeltas ?? [];
+  for (let i = 0; i < samples.length; i++) {
+    const ms = (deltas[i + 1] ?? 0) / 1000, seen = new Set<string>();
+    for (let id: number | undefined = samples[i]; id !== undefined; id = parent.get(id)) {
+      const f = byNode.get(id)!.callFrame;
+      if (!f.url && /^\(/.test(f.functionName)) continue;
+      const key = frameKey(f);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      total.set(key, (total.get(key) ?? 0) + ms);
+    }
+  }
+  return top(total, n);
 }

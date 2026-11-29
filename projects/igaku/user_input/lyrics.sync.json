@@ -1,0 +1,1833 @@
+{
+  "language": "ja",
+  "lines": [
+    {
+      "section": "Verse 1",
+      "text": "dokutaa kidori desu",
+      "words": [
+        {
+          "w": "dokutaa",
+          "syllables": [
+            "do",
+            "ku",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "kidori",
+          "syllables": [
+            "ki",
+            "do",
+            "ri"
+          ]
+        },
+        {
+          "w": "desu",
+          "syllables": [
+            "de",
+            "su"
+          ],
+          "sylJoin": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "ai bakuha ttero",
+      "words": [
+        {
+          "w": "ai",
+          "syllables": [
+            "a",
+            "i"
+          ],
+          "sylJoin": [
+            true
+          ]
+        },
+        {
+          "w": "bakuha",
+          "syllables": [
+            "ba",
+            "ku",
+            "ha"
+          ]
+        },
+        {
+          "w": "ttero",
+          "syllables": [
+            "t",
+            "te",
+            "ro"
+          ],
+          "sylJoin": [
+            true,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "kantan ni nareba",
+      "words": [
+        {
+          "w": "kantan",
+          "syllables": [
+            "ka",
+            "n",
+            "ta",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "nareba",
+          "syllables": [
+            "na",
+            "re",
+            "ba"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "umatta",
+      "words": [
+        {
+          "w": "umatta",
+          "syllables": [
+            "u",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "mataa",
+      "words": [
+        {
+          "w": "mataa",
+          "syllables": [
+            "ma",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "mataa",
+      "words": [
+        {
+          "w": "mataa",
+          "syllables": [
+            "ma",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "dokutaa kidori desu",
+      "words": [
+        {
+          "w": "dokutaa",
+          "syllables": [
+            "do",
+            "ku",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "kidori",
+          "syllables": [
+            "ki",
+            "do",
+            "ri"
+          ]
+        },
+        {
+          "w": "desu",
+          "syllables": [
+            "de",
+            "su"
+          ],
+          "sylJoin": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "aiso ii kamo",
+      "words": [
+        {
+          "w": "aiso",
+          "syllables": [
+            "a",
+            "i",
+            "so"
+          ],
+          "sylJoin": [
+            true,
+            false
+          ]
+        },
+        {
+          "w": "ii",
+          "syllables": [
+            "i",
+            "i"
+          ],
+          "sylJoin": [
+            true
+          ]
+        },
+        {
+          "w": "kamo",
+          "syllables": [
+            "ka",
+            "mo"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "mourou ooto mo",
+      "words": [
+        {
+          "w": "mourou",
+          "syllables": [
+            "mo",
+            "u",
+            "ro",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ooto",
+          "syllables": [
+            "o",
+            "o",
+            "to"
+          ]
+        },
+        {
+          "w": "mo",
+          "syllables": [
+            "mo"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "umeta",
+      "words": [
+        {
+          "w": "umeta",
+          "syllables": [
+            "u",
+            "me",
+            "ta"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "meta",
+      "words": [
+        {
+          "w": "meta",
+          "syllables": [
+            "me",
+            "ta"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 1",
+      "text": "meta",
+      "words": [
+        {
+          "w": "meta",
+          "syllables": [
+            "me",
+            "ta"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Pre-Chorus",
+      "text": "doko ni mo nai kara nete itara",
+      "words": [
+        {
+          "w": "doko",
+          "syllables": [
+            "do",
+            "ko"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "mo",
+          "syllables": [
+            "mo"
+          ]
+        },
+        {
+          "w": "nai",
+          "syllables": [
+            "na",
+            "i"
+          ],
+          "sylJoin": [
+            true
+          ]
+        },
+        {
+          "w": "kara",
+          "syllables": [
+            "ka",
+            "ra"
+          ]
+        },
+        {
+          "w": "nete",
+          "syllables": [
+            "ne",
+            "te"
+          ]
+        },
+        {
+          "w": "itara",
+          "syllables": [
+            "i",
+            "ta",
+            "ra"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Pre-Chorus",
+      "text": "kowarete naiteru yume o mita nda yo",
+      "words": [
+        {
+          "w": "kowarete",
+          "syllables": [
+            "ko",
+            "wa",
+            "re",
+            "te"
+          ]
+        },
+        {
+          "w": "naiteru",
+          "syllables": [
+            "na",
+            "i",
+            "te",
+            "ru"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "yume",
+          "syllables": [
+            "yu",
+            "me"
+          ]
+        },
+        {
+          "w": "o",
+          "syllables": [
+            "o"
+          ]
+        },
+        {
+          "w": "mita",
+          "syllables": [
+            "mi",
+            "ta"
+          ]
+        },
+        {
+          "w": "nda",
+          "syllables": [
+            "n",
+            "da"
+          ]
+        },
+        {
+          "w": "yo",
+          "syllables": [
+            "yo"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Pre-Chorus",
+      "text": "jiki",
+      "words": [
+        {
+          "w": "jiki",
+          "syllables": [
+            "ji",
+            "ki"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Pre-Chorus",
+      "text": "ni wa",
+      "words": [
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "wa",
+          "syllables": [
+            "wa"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Pre-Chorus",
+      "text": "uso ni miete kuruu",
+      "words": [
+        {
+          "w": "uso",
+          "syllables": [
+            "u",
+            "so"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "miete",
+          "syllables": [
+            "mi",
+            "e",
+            "te"
+          ]
+        },
+        {
+          "w": "kuruu",
+          "syllables": [
+            "ku",
+            "ru",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "kao ga donki ni nacchau yo",
+      "words": [
+        {
+          "w": "kao",
+          "syllables": [
+            "ka",
+            "o"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        },
+        {
+          "w": "donki",
+          "syllables": [
+            "do",
+            "n",
+            "ki"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "nacchau",
+          "syllables": [
+            "na",
+            "c",
+            "cha",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "w": "yo",
+          "syllables": [
+            "yo"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "nise ga kenri o totta nda",
+      "words": [
+        {
+          "w": "nise",
+          "syllables": [
+            "ni",
+            "se"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        },
+        {
+          "w": "kenri",
+          "syllables": [
+            "ke",
+            "n",
+            "ri"
+          ]
+        },
+        {
+          "w": "o",
+          "syllables": [
+            "o"
+          ]
+        },
+        {
+          "w": "totta",
+          "syllables": [
+            "to",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda",
+          "syllables": [
+            "n",
+            "da"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "nakunatte hoshii bonnou ga",
+      "words": [
+        {
+          "w": "nakunatte",
+          "syllables": [
+            "na",
+            "ku",
+            "na",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "hoshii",
+          "syllables": [
+            "ho",
+            "shi",
+            "i"
+          ]
+        },
+        {
+          "w": "bonnou",
+          "syllables": [
+            "bo",
+            "n",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "douyara",
+      "words": [
+        {
+          "w": "douyara",
+          "syllables": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "ikinobite shimatta",
+      "words": [
+        {
+          "w": "ikinobite",
+          "syllables": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ]
+        },
+        {
+          "w": "shimatta",
+          "syllables": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "ikinobite shimatta nda!!",
+      "words": [
+        {
+          "w": "ikinobite",
+          "syllables": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ]
+        },
+        {
+          "w": "shimatta",
+          "syllables": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda!!",
+          "syllables": [
+            "n",
+            "da!!"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "ashi ga tagame ni nacchau yo",
+      "words": [
+        {
+          "w": "ashi",
+          "syllables": [
+            "a",
+            "shi"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        },
+        {
+          "w": "tagame",
+          "syllables": [
+            "ta",
+            "ga",
+            "me"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "nacchau",
+          "syllables": [
+            "na",
+            "c",
+            "cha",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "w": "yo",
+          "syllables": [
+            "yo"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "uso ga douki ni natta nda",
+      "words": [
+        {
+          "w": "uso",
+          "syllables": [
+            "u",
+            "so"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        },
+        {
+          "w": "douki",
+          "syllables": [
+            "do",
+            "u",
+            "ki"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "natta",
+          "syllables": [
+            "na",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda",
+          "syllables": [
+            "n",
+            "da"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "utagatte hoshii honnou o",
+      "words": [
+        {
+          "w": "utagatte",
+          "syllables": [
+            "u",
+            "ta",
+            "ga",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "hoshii",
+          "syllables": [
+            "ho",
+            "shi",
+            "i"
+          ]
+        },
+        {
+          "w": "honnou",
+          "syllables": [
+            "ho",
+            "n",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "o",
+          "syllables": [
+            "o"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "douyara",
+      "words": [
+        {
+          "w": "douyara",
+          "syllables": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "honshin da to omotta",
+      "words": [
+        {
+          "w": "honshin",
+          "syllables": [
+            "ho",
+            "n",
+            "shi",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "da",
+          "syllables": [
+            "da"
+          ]
+        },
+        {
+          "w": "to",
+          "syllables": [
+            "to"
+          ]
+        },
+        {
+          "w": "omotta",
+          "syllables": [
+            "o",
+            "mo",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "honshin da to omotta nda!!",
+      "words": [
+        {
+          "w": "honshin",
+          "syllables": [
+            "ho",
+            "n",
+            "shi",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "da",
+          "syllables": [
+            "da"
+          ]
+        },
+        {
+          "w": "to",
+          "syllables": [
+            "to"
+          ]
+        },
+        {
+          "w": "omotta",
+          "syllables": [
+            "o",
+            "mo",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda!!",
+          "syllables": [
+            "n",
+            "da!!"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 1",
+      "text": "kuchoo",
+      "words": [
+        {
+          "w": "kuchoo",
+          "syllables": [
+            "ku",
+            "cho",
+            "o"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "dokutaa kidori desu",
+      "words": [
+        {
+          "w": "dokutaa",
+          "syllables": [
+            "do",
+            "ku",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "kidori",
+          "syllables": [
+            "ki",
+            "do",
+            "ri"
+          ]
+        },
+        {
+          "w": "desu",
+          "syllables": [
+            "de",
+            "su"
+          ],
+          "sylJoin": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "zenbu yamero yo (o o oo o)",
+      "words": [
+        {
+          "w": "zenbu",
+          "syllables": [
+            "ze",
+            "n",
+            "bu"
+          ],
+          "sylJoin": [
+            true,
+            false
+          ]
+        },
+        {
+          "w": "yamero",
+          "syllables": [
+            "ya",
+            "me",
+            "ro"
+          ]
+        },
+        {
+          "w": "yo",
+          "syllables": [
+            "yo"
+          ]
+        },
+        {
+          "w": "(o",
+          "syllables": [
+            "(o"
+          ]
+        },
+        {
+          "w": "o",
+          "syllables": [
+            "o"
+          ]
+        },
+        {
+          "w": "oo",
+          "syllables": [
+            "o",
+            "o"
+          ]
+        },
+        {
+          "w": "o)",
+          "syllables": [
+            "o)"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "atichuudo ga",
+      "words": [
+        {
+          "w": "atichuudo",
+          "syllables": [
+            "a",
+            "ti",
+            "chu",
+            "u",
+            "do"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "kandoumon ni todoku moudoku",
+      "words": [
+        {
+          "w": "kandoumon",
+          "syllables": [
+            "ka",
+            "n",
+            "do",
+            "u",
+            "mo",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "todoku",
+          "syllables": [
+            "to",
+            "do",
+            "ku"
+          ]
+        },
+        {
+          "w": "moudoku",
+          "syllables": [
+            "mo",
+            "u",
+            "do",
+            "ku"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "sontoku no toku no hou dake",
+      "words": [
+        {
+          "w": "sontoku",
+          "syllables": [
+            "so",
+            "n",
+            "to",
+            "ku"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "no",
+          "syllables": [
+            "no"
+          ]
+        },
+        {
+          "w": "toku",
+          "syllables": [
+            "to",
+            "ku"
+          ]
+        },
+        {
+          "w": "no",
+          "syllables": [
+            "no"
+          ]
+        },
+        {
+          "w": "hou",
+          "syllables": [
+            "ho",
+            "u"
+          ],
+          "sylJoin": [
+            true
+          ]
+        },
+        {
+          "w": "dake",
+          "syllables": [
+            "da",
+            "ke"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "mawatta",
+      "words": [
+        {
+          "w": "mawatta",
+          "syllables": [
+            "ma",
+            "wa",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "watta",
+      "words": [
+        {
+          "w": "watta",
+          "syllables": [
+            "wa",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Verse 2",
+      "text": "watta",
+      "words": [
+        {
+          "w": "watta",
+          "syllables": [
+            "wa",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "kao ga",
+      "words": [
+        {
+          "w": "kao",
+          "syllables": [
+            "ka",
+            "o"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "donki ni nacchau yo",
+      "words": [
+        {
+          "w": "donki",
+          "syllables": [
+            "do",
+            "n",
+            "ki"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "nacchau",
+          "syllables": [
+            "na",
+            "c",
+            "cha",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "w": "yo",
+          "syllables": [
+            "yo"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "nise ga",
+      "words": [
+        {
+          "w": "nise",
+          "syllables": [
+            "ni",
+            "se"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "kenri o totta nda",
+      "words": [
+        {
+          "w": "kenri",
+          "syllables": [
+            "ke",
+            "n",
+            "ri"
+          ]
+        },
+        {
+          "w": "o",
+          "syllables": [
+            "o"
+          ]
+        },
+        {
+          "w": "totta",
+          "syllables": [
+            "to",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda",
+          "syllables": [
+            "n",
+            "da"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "nakunatte hoshii bonnou ga",
+      "words": [
+        {
+          "w": "nakunatte",
+          "syllables": [
+            "na",
+            "ku",
+            "na",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "hoshii",
+          "syllables": [
+            "ho",
+            "shi",
+            "i"
+          ]
+        },
+        {
+          "w": "bonnou",
+          "syllables": [
+            "bo",
+            "n",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "douyara",
+      "words": [
+        {
+          "w": "douyara",
+          "syllables": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "ikinobite shimatta",
+      "words": [
+        {
+          "w": "ikinobite",
+          "syllables": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ]
+        },
+        {
+          "w": "shimatta",
+          "syllables": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "ikinobite shimatta nda!!",
+      "words": [
+        {
+          "w": "ikinobite",
+          "syllables": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ]
+        },
+        {
+          "w": "shimatta",
+          "syllables": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda!!",
+          "syllables": [
+            "n",
+            "da!!"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "oto ga kinou ni natte shimau",
+      "words": [
+        {
+          "w": "oto",
+          "syllables": [
+            "o",
+            "to"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        },
+        {
+          "w": "kinou",
+          "syllables": [
+            "ki",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "natte",
+          "syllables": [
+            "na",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "shimau",
+          "syllables": [
+            "shi",
+            "ma",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "hito ga itsuwari ni atsumaru",
+      "words": [
+        {
+          "w": "hito",
+          "syllables": [
+            "hi",
+            "to"
+          ]
+        },
+        {
+          "w": "ga",
+          "syllables": [
+            "ga"
+          ]
+        },
+        {
+          "w": "itsuwari",
+          "syllables": [
+            "i",
+            "tsu",
+            "wa",
+            "ri"
+          ]
+        },
+        {
+          "w": "ni",
+          "syllables": [
+            "ni"
+          ]
+        },
+        {
+          "w": "atsumaru",
+          "syllables": [
+            "a",
+            "tsu",
+            "ma",
+            "ru"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "fusagatte shimae yo mimi",
+      "words": [
+        {
+          "w": "fusagatte",
+          "syllables": [
+            "fu",
+            "sa",
+            "ga",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "shimae",
+          "syllables": [
+            "shi",
+            "ma",
+            "e"
+          ]
+        },
+        {
+          "w": "yo",
+          "syllables": [
+            "yo"
+          ]
+        },
+        {
+          "w": "mimi",
+          "syllables": [
+            "mi",
+            "mi"
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "douyara",
+      "words": [
+        {
+          "w": "douyara",
+          "syllables": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "todoitenai mitai",
+      "words": [
+        {
+          "w": "todoitenai",
+          "syllables": [
+            "to",
+            "do",
+            "i",
+            "te",
+            "na",
+            "i"
+          ]
+        },
+        {
+          "w": "mitai",
+          "syllables": [
+            "mi",
+            "ta",
+            "i"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "todoitenai mitai nee",
+      "words": [
+        {
+          "w": "todoitenai",
+          "syllables": [
+            "to",
+            "do",
+            "i",
+            "te",
+            "na",
+            "i"
+          ]
+        },
+        {
+          "w": "mitai",
+          "syllables": [
+            "mi",
+            "ta",
+            "i"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nee",
+          "syllables": [
+            "ne",
+            "e"
+          ],
+          "sylJoin": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "section": "Chorus 2",
+      "text": "kuchoo",
+      "words": [
+        {
+          "w": "kuchoo",
+          "syllables": [
+            "ku",
+            "cho",
+            "o"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,7 @@
-// Transport bar of the studio: SoulWindow pro `.daw-transport` with a VFD readout (`seg7Html`).
-import { seg7Html } from 'soulwindow/runtime';
+// Transport bar of the studio: SoulWindow pro `.daw-transport` with a VFD readout (`seg7Html`, updated by `seg7Set`).
+import { seg7Html, seg7Set } from 'soulwindow/runtime';
+import { ICON } from './fs-controls';
+import type { Volume } from './volume';
 
 export interface TransportState {
   playing: boolean;
@@ -48,6 +50,7 @@ export class NleTransport {
   constructor(
     container: HTMLElement,
     private cb: TransportCallbacks,
+    private volume: Volume,
   ) {
     this.el = document.createElement('div');
     this.el.className = 'daw-transport';
@@ -108,6 +111,12 @@ export class NleTransport {
           <svg class="icon-fs-enter" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 0 1 0V2h3.5a.5.5 0 0 0 0-1h-4zm13 0h-4a.5.5 0 0 0 0 1H14v3.5a.5.5 0 0 0 1 0v-4a.5.5 0 0 0-.5-.5zm-13 14a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 0-1H2v-3.5a.5.5 0 0 0-1 0v4zm13.5 0v-4a.5.5 0 0 0-1 0V14h-3.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 .5-.5z"/></svg>
           <svg class="icon-fs-exit sw-hidden" width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5zM0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zm10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4z"/></svg>
         </button>
+      </div>
+
+      <!-- Output volume (kept in localStorage) -->
+      <div class="daw-transport-group">
+        <button class="daw-tbtn" id="btn-mute" title="Mute" aria-label="Mute"></button>
+        <input class="daw-range nle-vol" id="range-vol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume" title="Volume" />
       </div>
 
       <!-- Playback Speed (0.25x, 0.5x, 1x, 2x - varispeed, non-pitch-corrected) -->
@@ -183,6 +192,22 @@ export class NleTransport {
       this.cb.onToggleFullscreen?.();
     });
 
+    const btnMute = this.el.querySelector('#btn-mute') as HTMLButtonElement;
+    const vol = this.el.querySelector('#range-vol') as HTMLInputElement;
+    // a click or drag here must not keep the keyboard focus: Space and the arrows belong to the studio
+    btnMute.addEventListener('mousedown', (e) => e.preventDefault());
+    vol.addEventListener('change', () => vol.blur());
+    vol.addEventListener('input', () => this.volume.set(parseFloat(vol.value)));
+    btnMute.addEventListener('click', () => this.volume.toggleMute());
+    this.volume.subscribe(() => {
+      const off = this.volume.silent;
+      vol.value = String(this.volume.level);
+      btnMute.innerHTML = off ? ICON.mute : ICON.vol;
+      btnMute.classList.toggle('daw-on', off);
+      btnMute.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+      btnMute.title = `${off ? 'Unmute' : 'Mute'} · volume ${Math.round(this.volume.level * 100)}%`;
+    });
+
     const speeds = [
       { id: '#btn-speed-025', val: 0.25 },
       { id: '#btn-speed-05', val: 0.5 },
@@ -204,8 +229,9 @@ export class NleTransport {
     return true;
   }
 
+  /** The readouts change every frame while playing: seg7Set switches the lit segments in place (no new elements). */
   private setLcd(el: HTMLElement, text: string) {
-    if (this.changed(el, text)) el.innerHTML = seg7Html(text);
+    if (this.changed(el, text)) seg7Set(el, text);
   }
 
   update(s: Partial<TransportState>) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { NleFullscreenControls, fmtTime } from '../app/src/ui/fs-controls';
+import { Volume } from '../app/src/ui/volume';
 
 // Minimal mock DOM node for testing UI logic in headless node/bun environment
 class MockClassList {
@@ -176,11 +177,10 @@ describe('NleFullscreenControls', () => {
     let loopToggled = false;
     let fsToggled = false;
     let seekT: number | null = null;
-    let currentVol = 1;
-    let currentMuted = false;
     let currentSpeed = 1;
     let currentScale = 1;
 
+    const volume = new Volume();
     const fsControls = new NleFullscreenControls(container, {
       onTogglePlay: () => { played = !played; },
       onSeek: (t) => { seekT = t; },
@@ -188,11 +188,10 @@ describe('NleFullscreenControls', () => {
       onPrevSection: () => { prevCalled = true; },
       onNextSection: () => { nextCalled = true; },
       onToggleLoop: () => { loopToggled = true; },
-      onVolumeChange: (v, m) => { currentVol = v; currentMuted = m; },
       onSpeedChange: (s) => { currentSpeed = s; },
       onScaleChange: (sc) => { currentScale = sc; },
       onToggleFullscreen: () => { fsToggled = true; },
-    });
+    }, volume);
 
     expect(fsControls.el).toBeDefined();
     const rootEl = fsControls.el as unknown as MockElement;
@@ -267,13 +266,16 @@ describe('NleFullscreenControls', () => {
     expect(currentScale).toBe(0.5);
 
     // Verify volume and mute
-    fsControls.toggleMute();
-    expect(currentMuted).toBe(true);
-    fsControls.toggleMute();
-    expect(currentMuted).toBe(false);
+    rootEl.querySelector('#fs-btn-mute')!.click();
+    expect(volume.muted).toBe(true);
+    expect(volume.effective).toBe(0);
+    rootEl.querySelector('#fs-btn-mute')!.click();
+    expect(volume.muted).toBe(false);
 
-    fsControls.stepVolume(-0.2);
-    expect(currentVol).toBeCloseTo(0.8, 1);
+    const slider = rootEl.querySelector('#fs-vol')!;
+    slider.value = '0.8';
+    slider.dispatchEvent({ type: 'input' });
+    expect(volume.effective).toBeCloseTo(0.8, 5);
 
     // Verify fullscreen toggle icon
     fsControls.setFullscreen(true);
@@ -299,5 +301,27 @@ describe('NleFullscreenControls', () => {
     // keyboard path: End jumps to the last position
     seek.dispatchEvent({ type: 'keydown', key: 'End', preventDefault() {}, stopPropagation() {} });
     expect(seekT ?? 0).toBeCloseTo(60, 5);
+  });
+});
+
+describe('Volume', () => {
+  it('keeps level and mute across a reload, and a raise ends the mute', () => {
+    mockStorage.storage = {};
+    const v = new Volume();
+    expect(v.effective).toBe(1);
+    v.set(0.4);
+    v.toggleMute();
+    const reloaded = new Volume();
+    expect(reloaded.level).toBeCloseTo(0.4, 5);
+    expect(reloaded.muted).toBe(true);
+    expect(reloaded.effective).toBe(0);
+    reloaded.step(0.05);
+    expect(reloaded.muted).toBe(false);
+    expect(new Volume().level).toBeCloseTo(0.45, 5);
+  });
+
+  it('restores level 0 instead of resetting it to full', () => {
+    mockStorage.storage = { 'pve.player.vol': '0' };
+    expect(new Volume().level).toBe(0);
   });
 });

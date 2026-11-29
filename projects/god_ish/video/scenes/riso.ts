@@ -111,7 +111,7 @@ export default class Riso extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([RISO]);
+    await this.warm([RISO]);
     const L = this.ctx.lyrics;
     this.copies = copyTimes(L);
     this.gen0 = genAt(this.copies, L, units(lineNo(L, 29))[0]!.start) - 1;

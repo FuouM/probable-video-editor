@@ -79,7 +79,7 @@ export default class Original extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([SCRIPT, MANUSCRIPT]);
+    await this.warm([SCRIPT, MANUSCRIPT]);
     const L = this.ctx.lyrics;
     const { entries, page } = await manuscriptPage(L, this.ctx.params.look ?? 'illuminated', this.ctx.assets);
     this.look = page;

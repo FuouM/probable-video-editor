@@ -140,7 +140,7 @@ export default class Entries extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([MODERN]);
+    await this.warm([MODERN]);
     const L = this.ctx.lyrics;
     for (let i = 18; i <= 28; i++) {
       this.lines.set(i, lineNo(L, i));

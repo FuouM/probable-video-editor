@@ -4,6 +4,7 @@ import { Engine, type AdaptiveSampling, type InitProgress } from '@pve/engine/en
 import { PW, PH, SCALE } from '@pve/engine/gl';
 import { cameras, marks, metrics, recordRender } from '@pve/engine/marks';
 import { indexedDbMemo, setMemoStore } from '@pve/engine/memo';
+import { lastFigures, setFigureMode } from '@pve/engine/figure/show';
 import type { BenchOptions } from '@pve/engine/bench/types';
 import { inputs, loadProject, project } from './project';
 import { fetchInputs } from './inputs';
@@ -132,6 +133,8 @@ function sender(url: string, inflight: number): Promise<Sender> {
 
 function setupExport() {
   document.body.classList.add('export');
+  // `pve still --figures`: every frame shows the figures alone (@pve/engine/figure/show)
+  if (params.get('figures') === 'only') setFigureMode('only');
   // `pve probe --cams`: every render records its camera and viewport. Off unless a probe turns it on (it costs a little per render)
   let camsOn = false;
   const r = engine.renderer, render = r.render.bind(r), vp = new Vector4();
@@ -158,6 +161,8 @@ function setupExport() {
     /** The metrics (scenes call `metric`) and, when `recordCams(true)`, the cameras of the last rendered frame. */
     metrics() { return [...metrics()]; },
     cameras() { return [...cameras()]; },
+    /** The figures of the last frame in the figure pass (`?figures=only`): kind and place in frame px. */
+    figures() { return [...lastFigures()]; },
     recordCams(on: boolean) { camsOn = on; },
     /** The last rendered frame as a full-resolution (PW x PH) PNG, base64 (for stills at scale > 1). */
     async png() {

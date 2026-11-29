@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Page } from 'playwright-core';
 import type { AdaptiveSampling } from '@pve/engine/engine';
 import type { BenchRecord } from '@pve/engine/bench/types';
-import { chromeVersion, deadline, FRAME_MS, gpuInfo, withPages, type PveWindow, type StreamFrame } from './browser';
+import { chromeVersion, deadline, FRAME_MS, gpuInfo, withPages, type FigureCallInfo, type PveWindow, type StreamFrame } from './browser';
 import { segmentName } from '@pve/core';
 import { encodePngAsync } from './png';
 
@@ -32,7 +32,7 @@ export interface StillOptions {
  * The page posts the pixels of the frame (RGBA bytes, full size at each scale) to a local receiver, and the PNG is made here. A
  * screenshot of the page costs about 0.7 s for each still: the browser encodes the PNG and sends it as text.
  */
-export async function stills(page: Page, items: { t: number; file: string }[], o: StillOptions): Promise<number[]> {
+export async function stills(page: Page, items: { t: number; file: string }[], o: StillOptions, figs?: FigureCallInfo[][]): Promise<number[]> {
   let arrived = Promise.withResolvers<Uint8Array>();
   const sink = Bun.serve({
     hostname: '127.0.0.1',
@@ -56,9 +56,10 @@ export async function stills(page: Page, items: { t: number; file: string }[], o
         // (a Blob body: Chrome sends a typed array body about ten times slower)
         const sent = await fetch(url, { method: 'POST', body: new Blob([await p.engine.readPixelsAsync()]) });
         if (!sent.ok) throw new Error(`the pixels of the still were not taken (HTTP ${sent.status})`);
-        return { n, width: p.width, height: p.height };
+        return { n, width: p.width, height: p.height, figs: p.figures() };
       }, [t, o.samples, o.shutter, o.fps, `http://127.0.0.1:${sink.port}/`] as const), FRAME_MS, `the still at ${t} s`);
       counts.push(got.n);
+      figs?.push(got.figs);
       // the rows come bottom-up
       const px = await arrived.promise, row = got.width * 4;
       if (px.length !== row * got.height) throw new Error(`the still at ${t} s: ${px.length} bytes arrived, not ${got.width}x${got.height} RGBA`);
@@ -88,8 +89,10 @@ type SheetWindow = PveWindow & { __sheet?: HTMLCanvasElement };
 /**
  * A contact sheet: `cols` tiles of 480x270 a row, each with its label. Writes the PNG to `out`. With `crop` ([x, y, w, h] in 1920x1080 px)
  * each tile shows only that part of the frame, zoomed by the largest whole factor that keeps the tile at most 960 px wide, without smoothing.
+ * With `figures` (a page that shows the figures alone, `OpenOptions.figures`) each tile shows the frame's pixels with their alpha over a grey
+ * checker.
  */
-export async function sheet(page: Page, tiles: SheetTile[], cols: number, out: string, o: Omit<StillOptions, 'scale'>, crop?: [number, number, number, number]): Promise<void> {
+export async function sheet(page: Page, tiles: SheetTile[], cols: number, out: string, o: Omit<StillOptions, 'scale'>, crop?: [number, number, number, number], figures = false): Promise<void> {
   const zoom = crop ? Math.max(1, Math.floor(960 / crop[2])) : 1;
   const cw = crop ? crop[2] * zoom : 480, ch = crop ? crop[3] * zoom : 270, pad = 4, lab = 20;
   const rows = Math.ceil(tiles.length / cols);
@@ -102,18 +105,27 @@ export async function sheet(page: Page, tiles: SheetTile[], cols: number, out: s
   }, { w: cols * (cw + pad) + pad, h: rows * (ch + lab + pad) + pad });
   for (const [i, tile] of tiles.entries()) {
     const x = pad + (i % cols) * (cw + pad), y = pad + Math.floor(i / cols) * (ch + lab + pad);
-    await deadline(page.evaluate(({ tile, x, y, cw, ch, lab, samples, shutter, fps, crop }) => {
+    await deadline(page.evaluate(async ({ tile, x, y, cw, ch, lab, samples, shutter, fps, crop, figures }) => {
       const w = window as unknown as SheetWindow;
-      w.__pve!.still(tile.t, samples, shutter, fps);
+      const p = w.__pve!;
+      p.still(tile.t, samples, shutter, fps);
       const c = w.__sheet!.getContext('2d')!;
-      const frame = document.getElementById('c') as HTMLCanvasElement;
+      let frame: CanvasImageSource & { width: number } = document.getElementById('c') as HTMLCanvasElement;
+      if (figures) {
+        // the frame with its alpha (the page canvas has none) over a checker of 8 px cells
+        c.fillStyle = '#9a9a9a'; c.fillRect(x, y + lab, cw, ch);
+        c.fillStyle = '#bdbdbd';
+        for (let j = 0; j < ch; j += 8) for (let k = (j / 8) % 2 ? 8 : 0; k < cw; k += 16) c.fillRect(x + k, y + lab + j, Math.min(8, cw - k), Math.min(8, ch - j));
+        const px = await p.engine.readPixelsAsync();
+        frame = await createImageBitmap(new ImageData(new Uint8ClampedArray(px.buffer), p.width, p.height), { imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+      }
       if (crop) {
         const k = frame.width / 1920;
         c.imageSmoothingEnabled = false;
         c.drawImage(frame, crop[0] * k, crop[1] * k, crop[2] * k, crop[3] * k, x, y + lab, cw, ch);
       } else c.drawImage(frame, x, y + lab, cw, ch);
       c.fillStyle = tile.head ? '#ffb347' : '#ddd'; c.font = '13px monospace'; c.fillText(tile.label, x + 2, y + 14);
-    }, { tile, x, y, cw, ch, lab, samples: o.samples, shutter: o.shutter, fps: o.fps, crop }), FRAME_MS, `the sheet tile at ${tile.t} s`);
+    }, { tile, x, y, cw, ch, lab, samples: o.samples, shutter: o.shutter, fps: o.fps, crop, figures }), FRAME_MS, `the sheet tile at ${tile.t} s`);
   }
   const dataUrl: string = await page.evaluate(() => { const w = window as unknown as SheetWindow; const u = w.__sheet!.toDataURL('image/png'); delete w.__sheet; return u; });
   mkdirSync(path.dirname(out), { recursive: true });

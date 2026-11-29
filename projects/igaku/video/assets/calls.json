@@ -1,0 +1,11 @@
+{
+  "note": "Onsets of the voc stem (user_input/stems/*_voc.wav, RMS in 10 ms windows, read by the agent). go = the 'Go!' shout (the lyric sheet writes the first ゴッ♭ and the others ユ！): [start, end]. sfx = sound effects of the same stem, not voice. The first go is quiet and pitched down.",
+  "go": [[0.35, 1.35], [12.64, 12.86], [35.23, 35.45], [46.52, 46.74], [52.17, 52.39], [63.46, 63.68], [80.40, 80.62], [98.76, 98.97], [110.05, 110.27], [113.13, 113.28]],
+  "sfx": [
+    [41.29, 41.43], [41.47, 41.61], [41.64, 41.79], [41.82, 41.96], [42.00, 42.36],
+    [42.70, 42.85], [42.88, 43.02], [43.06, 43.20], [43.23, 43.38], [43.41, 43.77],
+    [93.53, 93.67], [93.70, 93.85], [93.88, 94.02], [94.05, 94.24],
+    [95.92, 96.35],
+    [116.39, 118.81]
+  ]
+}

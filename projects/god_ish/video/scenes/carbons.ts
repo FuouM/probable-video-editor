@@ -68,7 +68,7 @@ export default class Carbons extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([TYPEWRITER]);
+    await this.warm([TYPEWRITER]);
     const L = this.ctx.lyrics;
     this.copies = copyTimes(L);
     this.esc = ESCALATE.map((i) => lineNo(L, i).start);

@@ -9,7 +9,7 @@
 // - Material: MeshLambertMaterial with flat shading. Its map lookup reads the atlas cell with texelFetch.
 import * as THREE from 'three';
 import { W, H } from './gl';
-import { mark } from './marks';
+import { mark, turnOf } from './marks';
 import { hashSin } from './util';
 import type { Pixels } from './type';
 
@@ -24,8 +24,10 @@ const markP = new THREE.Vector3();
 /**
  * Records the screen box of a 3D object as the mark `name`, for `pve probe` (`--target name` tracks it in a zoomed crop strip). The box is the world
  * bounding box of `obj` through `cam`, in frame px (1920x1080). `rect`: where the view lies on the 640x360 frame (the picture of a window), default the
- * whole frame. Nothing is recorded when the object or a parent is hidden, or when the box lies wholly outside the camera's depth range. A mark does not
- * know about occlusion: an object that a nearer one hides still has its box.
+ * whole frame. The mark also carries the pose of the object in the world (`Mark.world`: pivot, turn, distance from the camera), so `pve motion` can
+ * graph how it moves in 3D. Nothing is recorded when the object or a parent is hidden, or when the box lies wholly outside the camera's depth range.
+ * A box corner just in front of the camera projects far out: the box is bounded to one frame beyond each edge of `rect`. A mark does not know about
+ * occlusion: an object that a nearer one hides still has its box.
  */
 export function markObject(name: string, obj: THREE.Object3D, cam: THREE.Camera, rect: readonly [number, number, number, number] = [0, 0, LW, LH]) {
   for (let o: THREE.Object3D | null = obj; o; o = o.parent) if (!o.visible) return;
@@ -41,8 +43,14 @@ export function markObject(name: string, obj: THREE.Object3D, cam: THREE.Camera,
     x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
   }
   if (x1 < x0) return;
+  const bx = (v: number) => Math.min(rect[0] + 2 * rect[2], Math.max(rect[0] - rect[2], v));
+  const by = (v: number) => Math.min(rect[1] + 2 * rect[3], Math.max(rect[1] - rect[3], v));
+  x0 = bx(x0); x1 = bx(x1); y0 = by(y0); y1 = by(y1);
+  const e = obj.matrixWorld.elements, c = cam.matrixWorld.elements;
+  const [yaw, pitch, roll] = turnOf(e);
+  const dist = Math.hypot(e[12]! - c[12]!, e[13]! - c[13]!, e[14]! - c[14]!);
   const k = W / LW;
-  mark(name, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k);
+  mark(name, x0 * k, y0 * k, (x1 - x0) * k, (y1 - y0) * k, null, { pos: [e[12]!, e[13]!, e[14]!], yaw, pitch, roll, dist });
 }
 /** The emissive strength of atlas alpha 127. */
 const EMIT_MAX = 8;

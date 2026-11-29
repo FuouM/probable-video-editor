@@ -304,6 +304,8 @@ export default class Forme extends Scene {
     this.holeMesh.count = 1;
     this.sortMesh.count = 1;
     this.shadowMesh.count = 1;
+    // the programs compile in parallel and off the main thread where the browser can; the render then links and uploads
+    await this.ctx.renderer.compileAsync(this.scene, this.cam);
     this.ctx.renderer.render(this.scene, this.cam);
     this.holeMesh.count = 0;
     this.sortMesh.count = 0;

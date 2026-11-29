@@ -18,7 +18,7 @@
 // the next: every position is a function of the step.
 import * as THREE from 'three';
 import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeRT, W } from '@pve/engine/gl';
+import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
 import { lineNo } from '@pve/engine/lyrics';
 import { clamp, hash, stepN } from '@pve/engine/util';
 import { INK, POST } from './_page';
@@ -169,7 +169,7 @@ export default class Peel extends Scene {
     uN: { value: 0 },
   };
   /** The chimeras, drawn over everything. */
-  private ov = new Layer2D();
+  private ov = new Layer2D(W, H, SCALE, { gpu: true });
   private over!: FSPass;
   private mask!: THREE.DataTexture;
   private scene = new THREE.Scene();
@@ -277,7 +277,10 @@ export default class Peel extends Scene {
     this.ctx.renderClip('epigone', this.cut - 1 / 60, this.shot);
     this.frozen = this.chimeras(this.cut - 1 / 60, this.ctx.audio.sample(this.cut - 1 / 60).bass ?? 0).flatMap((c) => c.boxes);
     this.ctx.renderClip('last', this.cut, this.next);
-    // compile the passes now: on the first frame of the transition they would stall it
+    // compile the passes now: on the first frame of the transition they would stall it (in parallel and off the main
+    // thread where the browser can, then a render links them)
+    const r = this.ctx.renderer;
+    await Promise.all([this.pass, this.keep, this.over].map((p) => r.compileAsync(p.scene, p.cam)).concat(r.compileAsync(this.scene, this.cam)));
     const tiny = new THREE.WebGLRenderTarget(1, 1);
     this.pass.render(this.ctx.renderer, tiny);
     this.keep.render(this.ctx.renderer, tiny);

@@ -643,15 +643,31 @@ export class NleTimeline {
     c.moveTo(0, midY); c.lineTo(w, midY);
     c.stroke();
 
-    // Peak waveform
+    // Peak waveform: one closed path, the top edge left to right and the bottom edge back, one step per pixel
+    // column. One fill instead of a fillRect per column: Chrome replays every Canvas2D call in its GPU process,
+    // and ~1700 calls a frame there slowed the whole studio.
+    const px0 = Math.max(0, Math.ceil(-t0 / dt)), px1 = Math.min(w, Math.ceil((rms.length / 100 - t0) / dt));
+    if (px1 <= px0) return;
+    const amp = (px: number) => {
+      const a = rms[Math.min(rms.length - 1, Math.floor((t0 + px * dt) * 100))]! * maxAmp;
+      return a >= 0.5 ? a : 0;
+    };
     c.fillStyle = C.waveMix;
-    for (let px = 0; px < w; px++) {
-      const t = t0 + px * dt;
-      const idx = Math.floor(t * 100);
-      if (idx < 0 || idx >= rms.length) continue;
-      const amp = rms[idx]! * maxAmp;
-      if (amp >= 0.5) c.fillRect(px, midY - amp, 1, amp * 2);
+    c.beginPath();
+    c.moveTo(px0, midY);
+    for (let px = px0; px < px1; px++) {
+      const a = amp(px);
+      c.lineTo(px, midY - a);
+      c.lineTo(px + 1, midY - a);
     }
+    c.lineTo(px1, midY);
+    for (let px = px1 - 1; px >= px0; px--) {
+      const a = amp(px);
+      c.lineTo(px + 1, midY + a);
+      c.lineTo(px, midY + a);
+    }
+    c.closePath();
+    c.fill();
   }
 
   private drawOverview(c: CanvasRenderingContext2D, w: number) {

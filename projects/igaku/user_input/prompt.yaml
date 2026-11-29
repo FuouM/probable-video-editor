@@ -1,0 +1,15 @@
+project_code: igaku
+song_name: "igaku"
+timing_mode: ai
+nearest_bpm: 170
+grid: fixed
+first_downbeat_s: 1.759
+beat_pins:
+  - beat: 5
+    at: 1.751
+files:
+  song: "(original mix)イガク - 重音テト.wav"
+  lyrics: lyrics.txt
+  stems:
+    folder: stems
+    vocal: "(acappella)イガク - 重音テト.wav"

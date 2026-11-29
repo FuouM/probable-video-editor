@@ -106,15 +106,20 @@ export function decodePng(file: Uint8Array): Image {
   return { width, height, data };
 }
 
-/** Max absolute channel difference, pixel count, mean absolute RGB channel difference, and the box `[x0, y0, x1, y1]` (inclusive) of the pixels that differ. */
-export function diffImages(a: Image, b: Image): { maxDiff: number; pixels: number; meanDiff: number; box: [number, number, number, number] | null } {
+/**
+ * Max absolute channel difference, pixel count, mean absolute RGB channel difference, and the box `[x0, y0, x1, y1]` (inclusive) of the pixels that differ.
+ * `figures`: the pictures are figure stills (`pve still --figures`, alpha 0 off the figures): the mean is over the pixels inside either figure
+ * (alpha > 0 in either picture), and `mask` counts them. Pixels outside both are 0 in every channel and never differ.
+ */
+export function diffImages(a: Image, b: Image, figures = false): { maxDiff: number; pixels: number; meanDiff: number; box: [number, number, number, number] | null; mask: number } {
   if (a.width !== b.width || a.height !== b.height) throw new Error(`size ${a.width}x${a.height} != ${b.width}x${b.height}`);
   const d1 = a.data, d2 = b.data;
   const n = d1.length;
   const u1 = new Uint32Array(d1.buffer, d1.byteOffset, n >> 2);
   const u2 = new Uint32Array(d2.buffer, d2.byteOffset, n >> 2);
   const len = u1.length;
-  let maxDiff = 0, pixels = 0, totalDiff = 0;
+  let maxDiff = 0, pixels = 0, totalDiff = 0, mask = 0;
+  if (figures) for (let i = 0; i < len; i++) if ((u1[i]! | u2[i]!) >>> 24) mask++;
   let x0 = a.width, y0 = a.height, x1 = -1, y1 = -1;
   for (let i = 0; i < len; i++) {
     if (u1[i] !== u2[i]) {
@@ -134,6 +139,6 @@ export function diffImages(a: Image, b: Image): { maxDiff: number; pixels: numbe
       if (m > maxDiff) maxDiff = m;
     }
   }
-  const meanDiff = totalDiff / (len * 3);
-  return { maxDiff, pixels, meanDiff, box: pixels ? [x0, y0, x1, y1] : null };
+  const meanDiff = figures ? (mask ? totalDiff / (mask * 3) : 0) : totalDiff / (len * 3);
+  return { maxDiff, pixels, meanDiff, box: pixels ? [x0, y0, x1, y1] : null, mask };
 }

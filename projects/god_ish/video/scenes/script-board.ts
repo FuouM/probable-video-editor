@@ -12,7 +12,7 @@ const CELL = 214;
 export default class ScriptBoard extends PageScene {
   override async init() {
     await super.init();
-    this.warm([SCRIPT]);
+    await this.warm([SCRIPT]);
     await loadScript(this.ctx.assets, SET.join(''));
   }
 

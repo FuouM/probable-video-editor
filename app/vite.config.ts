@@ -5,6 +5,8 @@ import path from 'node:path';
 import { PROJECTS, REPO, projectDir } from '@pve/core/projects';
 import { json, routeProject } from './scripts/api';
 import { notesApi } from './scripts/api-notes';
+import { perfApi } from './scripts/api-perf';
+import { chatApi } from './scripts/api-chat';
 import { renderApi } from './scripts/api-render';
 import { projectInputs } from './scripts/inputs';
 import { inputsHash, sceneVersions } from './scripts/versions';
@@ -53,8 +55,8 @@ function scenesImporting(mods: ModuleNode[], sceneDir: string): string[] {
  * the Lyric-Sync song-folder reader (it needs the Bun runtime: run Vite with `bunx --bun vite`):
  * video/video.json, the song timing, the features, the lyric lines and the URL of the mix.
  * `/projects/<id>/...` serves the files of a project folder. A change to a project's JSON or YAML reloads the page.
- * `/api/project/<id>/status` answers the git state of the scenes. scripts/api-notes.ts and scripts/api-render.ts
- * answer the notes and render routes.
+ * `/api/project/<id>/status` answers the git state of the scenes. scripts/api-notes.ts, scripts/api-chat.ts and
+ * scripts/api-render.ts answer the notes, chat and render routes.
  */
 function projects(): Plugin {
   /** Project id -> hash of the inputs the page read last (the base of the scene versions, see scripts/versions.ts). */
@@ -86,6 +88,8 @@ function projects(): Plugin {
         } else {
           res.setHeader('cache-control', 'no-cache, no-store, must-revalidate');
         }
+        // the JS Self-Profiling API of the performance pane (Profile button) exists only in a page served with this
+        res.setHeader('document-policy', 'js-profiling');
         if (url.startsWith('/node_modules/.vite/deps/')) {
           req.url = url.replace(/([?&])v=[^&]+(&|$)/, '$1').replace(/[?&]$/, '');
           url = req.url;
@@ -100,6 +104,8 @@ function projects(): Plugin {
           return;
         }
         if (await notesApi(req, res, url)) return;
+        if (await chatApi(req, res, url)) return;
+        if (await perfApi(req, res, url)) return;
         if (await renderRoute(req, res, url)) return;
         const m = /^\/api\/project(?:\/([^/?#]*))?(?:[?#].*)?$/.exec(url);
         if (!m) return next();

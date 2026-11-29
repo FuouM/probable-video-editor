@@ -10,6 +10,7 @@ on:
     paths:
       - app/**
       - packages/engine/**
+      - packages/characters/**
       - packages/core/**
       - projects/*/video/**
       - projects/*/site/**

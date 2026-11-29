@@ -68,6 +68,12 @@ function fullscreenGeometry() {
   return fsGeom;
 }
 
+let warmRT: THREE.WebGLRenderTarget | null = null;
+/** A target of 1 px for a draw that only makes programs ready at load (`FSPass.warm`). */
+export function warmTarget(): THREE.WebGLRenderTarget {
+  return (warmRT ??= new THREE.WebGLRenderTarget(1, 1));
+}
+
 /**
  * A fullscreen fragment-shader pass. Write `frag` as the body of a GLSL ES 3.0 shader that
  * declares its own uniforms and `void main()` writing `fragColor`. `vUv` (0..1) is provided,
@@ -94,6 +100,13 @@ export class FSPass {
     this.scene.add(this.mesh);
   }
   get u() { return this.mat.uniforms; }
+  /** Draw the pass once into 1 px now (at load): its program is then ready, and its first render in playback does
+   *  not stall on the compile and the link. The render target stays as it was. */
+  warm(renderer: THREE.WebGLRenderer) {
+    const keep = renderer.getRenderTarget();
+    this.render(renderer, warmTarget());
+    renderer.setRenderTarget(keep);
+  }
   render(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, clear = false, scissor?: { x: number; y: number; w: number; h: number }) {
     renderer.setRenderTarget(target);
     if (scissor) {
@@ -260,27 +273,77 @@ export function scaleContext2D(c: CanvasRenderingContext2D, s: number) {
   return c;
 }
 
+let layerRenderer: THREE.WebGLRenderer | null = null;
+/** Engine: the renderer that `Layer2D` layers with `gpu: true` decode on. */
+export function setLayerRenderer(r: THREE.WebGLRenderer) {
+  layerRenderer = r;
+}
+
+/**
+ * The decode of a `gpu` layer: canvas bytes (premultiplied, top row first, sRGB) to straight linear colour, or with
+ * PREMUL to what an SRGB8_ALPHA8 texture of the premultiplied bytes gives (each byte decoded, alpha not divided).
+ */
+const LAYER_DECODE = /* glsl */ `
+uniform sampler2D raw;
+void main() {
+  vec4 v = texture(raw, vec2(vUv.x, 1.0 - vUv.y));
+#ifdef PREMUL
+  vec3 c = v.rgb;
+#else
+  vec3 c = v.a > 0.0 ? clamp(v.rgb / v.a, 0.0, 1.0) : vec3(0.0);
+#endif
+  c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+  fragColor = vec4(c, v.a);
+}`;
+
 /**
  * A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
  * Draw in CSS pixels with origin top-left. Call `upload()` after drawing each frame.
  * The backing canvas is SCALE times larger (`canvas.width` = w*SCALE); the context is pre-scaled
  * (see scaleContext2D), so drawing code works in logical px at every output scale.
+ *
+ * Options (off by default):
+ * - `gpu: true` (opt in): in a live browser (studio, web player) the canvas may raster on the GPU. It has no
+ *   `willReadFrequently`, uploads as RGBA8 (premultiplied, top row first: the fast path) and `upload()` decodes it
+ *   in a pass into a half-float target; `texture` is that target's texture: linear, straight alpha, the same
+ *   orientation as before. Exports keep the software canvas (a Chrome flag). Do not read the canvas back
+ *   (`getImageData`, or `drawImage` of it into a CPU canvas): on the GPU that stalls. Costs one 16 MB target.
+ * - `premultiplied: true` (with `gpu`): the texture keeps the canvas's premultiplied colour, each sRGB byte decoded
+ *   and alpha not divided, as an sRGB texture with `premultiplyAlpha` gives. Filtering then does not bleed the
+ *   colour of transparent texels into edges; the shader divides by alpha itself.
+ * - `readback: false`: only drops `willReadFrequently`, for a caller that uploads the canvas itself as RGBA8 (igaku's
+ *   print sheet). Never sample `texture` of such a layer: a GPU canvas uploaded into SRGB8_ALPHA8 stalls the GPU.
  */
 export class Layer2D {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
-  texture: THREE.CanvasTexture;
+  texture: THREE.Texture;
+  private gpu: { raw: THREE.CanvasTexture; rt: THREE.WebGLRenderTarget; pass: FSPass } | null = null;
   /** `scale`: backing px per drawing px (default SCALE; pass 1 for a deliberately low-res layer, e.g. a soft glow). */
-  constructor(public w = W, public h = H, scale = SCALE) {
+  constructor(public w = W, public h = H, scale = SCALE, o: { gpu?: boolean; premultiplied?: boolean; readback?: boolean } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = Math.round(w * scale);
     this.canvas.height = Math.round(h * scale);
-    this.ctx = scaleContext2D(this.canvas.getContext('2d', { willReadFrequently: true })!, scale);
-    this.texture = new THREE.CanvasTexture(this.canvas);
-    this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.minFilter = THREE.LinearFilter;
-    this.texture.generateMipmaps = false;
-    this.texture.flipY = true;
+    this.ctx = scaleContext2D(this.canvas.getContext('2d', { willReadFrequently: !o.gpu && (o.readback ?? true) })!, scale);
+    if (o.premultiplied && !o.gpu) throw new Error('Layer2D: premultiplied is an option of a gpu layer');
+    if (o.gpu) {
+      const raw = new THREE.CanvasTexture(this.canvas);
+      raw.premultiplyAlpha = true;
+      raw.flipY = false;
+      raw.minFilter = THREE.NearestFilter;
+      raw.magFilter = THREE.NearestFilter;
+      raw.generateMipmaps = false;
+      const rt = new THREE.WebGLRenderTarget(this.canvas.width, this.canvas.height, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this.gpu = { raw, rt, pass: new FSPass((o.premultiplied ? '#define PREMUL\n' : '') + LAYER_DECODE, { raw: { value: raw } }) };
+      this.texture = rt.texture;
+      return;
+    }
+    const tex = new THREE.CanvasTexture(this.canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.flipY = true;
+    this.texture = tex;
   }
   clear(color?: string) {
     const c = this.ctx;
@@ -292,22 +355,60 @@ export class Layer2D {
     if (color) { c.fillStyle = color; c.fillRect(0, 0, this.w, this.h); }
     else c.clearRect(0, 0, this.w, this.h);
   }
-  upload() { this.texture.needsUpdate = true; return this.texture; }
+  upload() {
+    const g = this.gpu;
+    if (!g) {
+      this.texture.needsUpdate = true;
+      return this.texture;
+    }
+    if (!layerRenderer) throw new Error('Layer2D: a gpu layer needs the engine renderer (setLayerRenderer)');
+    g.raw.needsUpdate = true;
+    const prev = layerRenderer.getRenderTarget();
+    g.pass.render(layerRenderer, g.rt);
+    layerRenderer.setRenderTarget(prev);
+    return this.texture;
+  }
   dispose() {
     this.texture.dispose();
+    if (this.gpu) {
+      this.gpu.raw.dispose();
+      this.gpu.rt.dispose();
+      this.gpu.pass.dispose();
+    }
   }
 }
 
 /**
  * A scaled Canvas2D and context for CPU-side rasterization. Backing size is `w * scale` x `h * scale`,
- * with context pre-scaled by `scale` and `{ willReadFrequently: true }` enabled.
+ * with context pre-scaled by `scale` and `{ willReadFrequently: true }` enabled. `readback: false` drops it: for a
+ * helper canvas that only draws into a `gpu` Layer2D (a GPU canvas into a GPU canvas, no readback).
  */
-export function makeCanvas(w = W, h = H, scale = SCALE): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D } {
+export function makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D } {
   const cv = document.createElement('canvas');
   cv.width = Math.round(w * scale);
   cv.height = Math.round(h * scale);
-  const c = scaleContext2D(cv.getContext('2d', { willReadFrequently: true })!, scale);
+  const c = scaleContext2D(cv.getContext('2d', { willReadFrequently: o.readback ?? true })!, scale);
   return { cv, c };
+}
+
+/**
+ * A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours. `o`
+ * sets the anisotropy, the horizontal wrap, the repeat and the offset; three.js defaults stay for the rest.
+ */
+export function canvasTexture(
+  w: number, h: number, draw: (c: CanvasRenderingContext2D) => void,
+  o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, number]; offset?: [number, number] } = {},
+): THREE.CanvasTexture {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  draw(cv.getContext('2d')!);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  if (o.anisotropy !== undefined) tex.anisotropy = o.anisotropy;
+  if (o.wrapS !== undefined) tex.wrapS = o.wrapS;
+  if (o.repeat) tex.repeat.set(o.repeat[0], o.repeat[1]);
+  if (o.offset) tex.offset.set(o.offset[0], o.offset[1]);
+  return tex;
 }
 
 /** Clear a render target to a linear colour. */

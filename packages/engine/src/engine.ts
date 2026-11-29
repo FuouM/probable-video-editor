@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { AudioData } from './audio';
 import { Lyrics } from './lyrics';
-import { Compositor, FSPass, W, H, PW, PH, SS_TAP, FRAME_SKEW, COPY_FRAG, makeRT, clearRT } from './gl';
+import { Compositor, FSPass, W, H, PW, PH, SS_TAP, FRAME_SKEW, COPY_FRAG, makeRT, clearRT, setLayerRenderer } from './gl';
 import { DEFAULT_POST, Post, type PostParams } from './post';
 import { Hud } from './hud';
 import type { Frame, Overlay, OverlayClass, Scene, SceneClass, SceneCtx, PostOverrides } from './scene';
@@ -14,6 +14,7 @@ import { cutSpan } from './util';
 import { memo } from './memo';
 import { TileRefiner } from './tiles';
 import { PackedReadback } from './readback';
+import { beginFigures, figureMode, renderFigures } from './figure/show';
 
 export interface TimelineEntry {
   id: string;
@@ -138,6 +139,7 @@ export class Engine {
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(PW, PH, false);
     this.renderer.autoClear = false;
+    setLayerRenderer(this.renderer);
     this.blit = new FSPass(COPY_FRAG, { src: { value: null } });
     this.xfade = new FSPass(`uniform sampler2D a; uniform sampler2D b; uniform float k;
       void main(){ fragColor = mix(texture(a, vUv), texture(b, vUv), k); }`, { a: { value: null }, b: { value: null }, k: { value: 0 } });
@@ -393,6 +395,21 @@ export class Engine {
     const seeked = this.lastT < 0 || t < this.lastT - 1e-6 || t - this.lastT > Math.max(0.25, dt * 4);
     this.lastT = t;
     this.generation++;
+    if (figureMode() === 'only') {
+      // the figures alone (figure/show.ts): the scenes run once at t and their picture is not used, then the figures
+      // they drew are drawn again, clean, on a transparent ground (one sample, no post, no HUD)
+      SS_TAP.value = -1;
+      FRAME_SKEW.value = 0;
+      beginFigures();
+      this.composite(t, dt, seeked);
+      renderFigures(r, t, this.finalRT);
+      this.lastSamples = 1;
+      if (toScreen) {
+        this.blit.u.src!.value = this.finalRT.texture;
+        this.blit.render(r, null);
+      }
+      return 1;
+    }
     let outTex: THREE.Texture;
     let post: PostParams = { ...DEFAULT_POST };
     let n = 1;

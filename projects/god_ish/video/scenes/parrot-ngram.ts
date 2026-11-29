@@ -14,6 +14,9 @@ export class Bigram {
   private uni = new Map<string, number>();
   private bi = new Map<string, Map<string, number>>();
   private n = 0;
+  /** The distributions asked for so far, by context: the plate asks for the same contexts again and again. */
+  private dist = new Map<string, Cand[]>();
+  private pOf = new Map<string, Map<string, number>>();
 
   constructor(lines: string[]) {
     for (const l of lines) {
@@ -29,26 +32,36 @@ export class Bigram {
     }
   }
 
-  /** The distribution of the glyph after `prev` over the whole vocabulary, most probable first (sums to 1). */
-  next(prev: string): Cand[] {
+  /** The distribution of the glyph after `prev` over the whole vocabulary, most probable first (sums to 1). The
+   *  array is shared between callers: read it, do not change it. */
+  next(prev: string): readonly Cand[] {
+    const hit = this.dist.get(prev);
+    if (hit) return hit;
     const m = this.bi.get(prev);
     let tot = 0;
     if (m) for (const v of m.values()) tot += v;
     const lam = m ? tot / (tot + m.size) : 0;
     const out: Cand[] = [];
+    const ps = new Map<string, number>();
     for (const [ch, u] of this.uni) {
       const pu = u / this.n;
       const pb = m ? (m.get(ch) ?? 0) / tot : 0;
-      out.push({ ch, p: lam * pb + (1 - lam) * pu });
+      const p = lam * pb + (1 - lam) * pu;
+      out.push({ ch, p });
+      ps.set(ch, p);
     }
-    return out.sort((a, b) => b.p - a.p || (a.ch < b.ch ? -1 : 1));
+    out.sort((a, b) => b.p - a.p || (a.ch < b.ch ? -1 : 1));
+    this.dist.set(prev, out);
+    this.pOf.set(prev, ps);
+    return out;
   }
 
   /** p of the glyph string `s` after `prev`: the chain of its glyphs (0 when a glyph is unseen). */
   seq(prev: string, s: string): number {
     let p = 1;
     for (const ch of clean(s)) {
-      p *= this.next(prev).find((c) => c.ch === ch)?.p ?? 0;
+      if (!this.pOf.has(prev)) this.next(prev);
+      p *= this.pOf.get(prev)!.get(ch) ?? 0;
       prev = ch;
     }
     return p;

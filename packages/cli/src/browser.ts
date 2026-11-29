@@ -28,6 +28,10 @@ export interface StreamFrame {
   wallMs: number;
 }
 
+/** A figure drawn in the figure pass (`@pve/engine/figure/show` `FigureCall`): its kind and where it stands in frame
+ *  px (null when its kind does not say). */
+export interface FigureCallInfo { kind: string; at: [number, number] | null }
+
 /** The page's export API (app/src/main.ts setupExport), as far as the commands use it. */
 export interface PveExport {
   ready?: boolean;
@@ -46,6 +50,8 @@ export interface PveExport {
   metrics(): Metric[];
   /** The cameras of the last rendered frame; recorded only after `recordCams(true)`. */
   cameras(): CamRecord[];
+  /** The figures of the last frame in the figure pass (`?figures=only`), in draw order. */
+  figures(): FigureCallInfo[];
   recordCams(on: boolean): void;
   stream(o: { from: number; to: number; fps: number; ws: string; samples?: number | AdaptiveSampling; shutter?: number; inflight?: number; webcodecs?: boolean }): Promise<StreamFrame[]>;
   engine: {
@@ -183,6 +189,8 @@ export interface OpenOptions {
   gpuCanvas?: boolean;
   /** The precision of the lit HDR targets: `half` (16-bit float, the default) or `float` (32-bit: free of the GPU's 16-bit blend rounding, for the checks). */
   hdr?: 'half' | 'float';
+  /** Every frame shows the figures alone, clean, on a transparent ground (`@pve/engine/figure/show`). */
+  figures?: boolean;
   /**
    * Reuse a warm page of the render server (`pve serve`) with the same URL and the current sources, and keep it warm
    * after. Only for commands that render frames and leave no state (a frame is a pure function of its time).
@@ -205,6 +213,8 @@ export const CHROME_ARGS = [
   // after a lost WebGL context (a GPU reset: a shader too slow for the driver's watchdog), Chrome blocks WebGL for the
   // site, and the next page of that profile cannot open a context ("Web page caused context loss and was blocked")
   '--disable-domain-blocking-for-3d-apis',
+  // a headed run (perf, live) plays the song: keep it silent. The page still decodes and plays the audio
+  '--mute-audio',
 ];
 
 /** An open export page. `release` ends its use: it closes the Chrome of the command, or the page of the render server, or hands a warm page back. */
@@ -382,7 +392,7 @@ function sourceStamp(project: string): number {
 /** The URL of the export page of `project` with these options. */
 function pageUrl(url: string, project: string, o: OpenOptions): string {
   const scale = o.scale ?? 1;
-  return `${url}/?export=1&project=${encodeURIComponent(project)}${o.only ? `&only=${o.only}` : ''}${scale !== 1 ? `&scale=${scale}` : ''}${o.hdr === 'float' ? '&hdr=float' : ''}`;
+  return `${url}/?export=1&project=${encodeURIComponent(project)}${o.only ? `&only=${o.only}` : ''}${scale !== 1 ? `&scale=${scale}` : ''}${o.hdr === 'float' ? '&hdr=float' : ''}${o.figures ? '&figures=only' : ''}`;
 }
 
 /** What a page of the server holds: its lease (the pid of the command that uses it), the source stamp it loaded, its last use. */
