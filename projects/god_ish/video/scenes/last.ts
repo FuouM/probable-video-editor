@@ -98,7 +98,7 @@ export default class Last extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([TEXTISH], true);
+    await this.warm([TEXTISH], true);
     const lyr = this.ctx.lyrics;
     this.copies = copyTimes(lyr);
     this.ish = atlas(ATLAS_SEED, ATLAS_N, ATLAS_CELL, ATLAS_COLS);

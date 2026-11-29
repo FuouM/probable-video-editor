@@ -47,6 +47,22 @@ export interface SceneCtx {
   memo<T>(name: string, compute: () => T | Promise<T>): Promise<T>;
 }
 
+/**
+ * A page singleton: the returned getter makes its value once per renderer with `make` and gives every clip of the
+ * page the same promise. A new renderer (a new page engine) makes it again.
+ */
+export function perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: SceneCtx) => Promise<T> {
+  let shared: Promise<T> | null = null;
+  let owner: THREE.WebGLRenderer | null = null;
+  return (ctx) => {
+    if (!shared || owner !== ctx.renderer) {
+      owner = ctx.renderer;
+      shared = make(ctx);
+    }
+    return shared;
+  };
+}
+
 export interface Frame {
   /** Song time (s). In sub-frame rendering (motion blur), this is the sub-frame's time. */
   t: number;

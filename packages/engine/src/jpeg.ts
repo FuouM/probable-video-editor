@@ -5,6 +5,7 @@
 // After ../video-refs/rtjpeg (MIT), which does the same in one WebGPU compute pass.
 import * as THREE from 'three';
 import { FSPass, H, makeRT, W } from './gl';
+import { lerp } from './util';
 
 const QL = [16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56, 14, 17, 22, 29, 51, 87, 80, 62, 18, 22, 37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92, 49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99];
 const QC = [17, 18, 24, 47, 99, 99, 99, 99, 18, 21, 26, 66, 99, 99, 99, 99, 24, 26, 56, 99, 99, 99, 99, 99, 47, 66, 99, 99, 99, 99, 99, 99, ...Array<number>(32).fill(99)];
@@ -121,6 +122,27 @@ export interface JpegOpts {
   shift?: [number, number];
 }
 
+/**
+ * A dial-up schedule: the frame comes in as a JPEG on a slow line, on notes of a song in 4/4 (`beat` s a beat).
+ * `notes` are the starts of bars with two dial-up notes on beat 4 (the beat and its off-beat): each note drops the
+ * quality (to 2, then 4) and it climbs back to 40 in four steps over the note. `hold` is the start of a bar whose
+ * beat 3 holds at the worst quality (it flickers between 2 and 4 on each sixteenth) and whose beat 4 lets it climb
+ * to 60 in four steps. Undefined at any other t: the frame shows clean.
+ */
+export function dialUp(t: number, beat: number, notes: readonly number[], hold?: number): JpegOpts | undefined {
+  let jpeg: JpegOpts | undefined;
+  for (const bar of notes) for (const [n0, q0] of [[bar + 3 * beat, 2], [bar + 3.5 * beat, 4]] as const) {
+    const u = (t - n0) / (0.5 * beat - 0.01);
+    if (u >= 0 && u < 1) jpeg = { quality: Math.round(lerp(q0, 40, Math.floor(u * 4) / 4)), passes: u < 0.5 ? 3 : 2, shift: [3, 5] };
+  }
+  if (hold !== undefined) {
+    const u = (t - hold - 2 * beat) / beat;
+    if (u >= 0 && u < 1) jpeg = { quality: Math.floor(u * 4) % 2 ? 4 : 2, passes: 3, shift: [3, 5] };
+    else if (u >= 1 && u < 2 - 0.03 / beat) jpeg = { quality: Math.round(lerp(6, 60, Math.floor((u - 1) * 4) / 4)), passes: u < 1.5 ? 2 : 1, shift: [3, 5] };
+  }
+  return jpeg;
+}
+
 const uniforms = () => ({
   tex: { value: null }, uOff: { value: new THREE.Vector2() }, uQ: { value: 1 }, uInFrame: { value: 0 }, uOutFrame: { value: 0 },
 });
@@ -158,6 +180,11 @@ export class Jpeg {
       step(this.ir, this.a.texture, last ? out : this.r, false, last);
       input = this.r.texture;
     }
+  }
+
+  /** Make the programs of the four passes ready now (`FSPass.warm`). */
+  warm(renderer: THREE.WebGLRenderer) {
+    for (const p of [this.fr, this.fc, this.ic, this.ir]) p.warm(renderer);
   }
 
   dispose() {

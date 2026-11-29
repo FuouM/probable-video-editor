@@ -1,0 +1,32 @@
+{
+  "v": 2,
+  "title": "イガク",
+  "fps": 30,
+  "size": [1920, 1080],
+  "markers": {
+    "go0": { "at": 0.35 },
+    "go1": { "at": 12.64 },
+    "go2": { "at": 35.23 },
+    "go3": { "at": 46.52 },
+    "go4": { "at": 52.17 },
+    "go5": { "at": 63.46 },
+    "go6": { "at": 80.40 },
+    "go7": { "at": 98.76 },
+    "go8": { "at": 110.05 },
+    "go9": { "at": 113.13 }
+  },
+  "clips": [
+    { "id": "intro", "at": 0, "scene": "intro", "brief": "LLM diagnostic engine sorts voice models along a bell curve. Normal voices flatten cleanly; Teto's 2008-UTAU irregular red twin drills spike out in the outlier tail and trigger ANOMALY on ユ！." },
+    { "id": "verse_1", "at": "section:Verse 1", "scene": "verse1", "brief": "Regression to the Mean: LLM diagnosis slop clamps Teto's irregular drills toward the bell curve (springing back on kicks), prunes 愛, buries outliers under slop, and dives inside the spiral drill core on 朦朧/メタ." },
+    { "id": "pre_chorus", "at": "section:Pre-Chorus", "scene": "pre", "brief": "The Unspooled Red World: inside the drill, her spirals unspool into a vast crimson world (Nhelv scale contrast + sketchy ink). LLM Classifier invades and overrides 見 -> 診 (ERROR 99.8%)." },
+    { "id": "chorus_1", "at": "section:Chorus 1", "scene": "chorus", "brief": "Evolutionary Genetics: smoothing medicine misfolds Teto's drills into mutant variants (カオ→鈍器, 偽→権利, 足→タガメ, 嘘→動機), the 煩悩 cladogram on pitch ink struck out on the kicks + 3D Break #1 (the two surviving 煩悩 nodes burst into 3D helices)." },
+    { "id": "interlude", "at": "section:Interlude", "scene": "interlude", "brief": "Twitch Plays Dr. Kidori: live NicoNico danmaku floods the middle layer while an in-world ticker-tape chute feeds chat tokens into the Black Box -> deadpan LLM ｱﾘｶﾞﾄｳ." },
+    { "id": "verse_2", "at": "section:Verse 2", "scene": "verse2", "brief": "KIDORI NEWS: live field report from the bell-curve hills; 全部辞めろよ makes the broadcast quit, satellite-delay echoes, attitude-front weather map, 猛毒 L-frame, 損得 market board cut along μ; 3D Break #2: the 得 half sweeps a solid bell that spins and splits on 回った 割った 割った; しばらくお待ちください card." },
+    { "id": "chorus_2", "at": "section:Chorus 2", "scene": "chorus", "params": { "set": 2 }, "brief": "Teto Wins + Mutant Chain Reaction: smooth average clones (人が偽りに集まる), 音が機能に, ears plugged -> a surviving mutant Teto knocks over a lever, triggering a chain reaction that dumps Dr. Kidori into its own Black Box on クチョォ." },
+    { "id": "outro", "at": "section:Outro", "scene": "outro", "brief": "The Halting Problem: Black Box runs DIAGNOSE(DR_KIDORI) -> recursive contradiction -> collapses into a stark black-hole singularity swallowing the LLM UI cleanly to Frame 0." }
+  ],
+  "transitions": [
+    { "id": "drills_interlude", "scene": "over_drills", "at": "clip:interlude.start", "pre": 0.36, "post": 0.56 },
+    { "id": "kucho_outro", "scene": "over_outro", "at": "clip:outro.start", "pre": 0.353, "post": 0.36 }
+  ]
+}

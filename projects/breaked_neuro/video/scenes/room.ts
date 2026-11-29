@@ -84,7 +84,8 @@ export default class Room extends PrintScene {
     this.tIts = neverWord.start;
     this.tVer = neverWord.syl?.[1]?.[0] ?? (neverWord.start + neverWord.end) / 2;
     this.tGone = goneWord.start;
-    const { cv: face, c: fc } = makeCanvas(FINAL[0] * SLOT_W, FINAL[1] * SLOT_H);
+    // drawn into the page layer only, which is a gpu layer: no readback, so it may raster on the GPU too
+    const { cv: face, c: fc } = makeCanvas(FINAL[0] * SLOT_W, FINAL[1] * SLOT_H, SCALE, { readback: false });
     this.face = face;
     this.fc = fc;
     this.plane = {};

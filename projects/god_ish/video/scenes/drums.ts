@@ -33,7 +33,7 @@ class Bands extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([RISO]);
+    await this.warm([RISO]);
     this.copies = copyTimes(this.ctx.lyrics);
   }
 

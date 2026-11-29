@@ -8,7 +8,9 @@ import { NleTimeline } from './timeline';
 import { NleTransport } from './transport';
 import { AgentChangeDetector } from './badges';
 import { StudioAudioEngine } from './audio';
+import { Volume } from './volume';
 import { NotesEditor } from './notes';
+import { ChatPanel } from './chat';
 import { updateSceneTimestamp } from '../project';
 import { RenderDialog } from './render-dialog';
 import { Metronome } from './metronome';
@@ -17,10 +19,12 @@ import { NleFullscreenControls } from './fs-controls';
 export class NleStudio {
   private audio: StudioAudioEngine;
   private transport: NleTransport;
+  private volume = new Volume();
   private fsControls: NleFullscreenControls;
   private timeline: NleTimeline;
   private badges: AgentChangeDetector;
   private notesEditor: NotesEditor;
+  private chat: ChatPanel;
   private t = 0;
   private renderDialog: RenderDialog;
   private metronome: Metronome;
@@ -62,6 +66,7 @@ export class NleStudio {
 
     // (main.ts starts the mix download before the scenes load)
     this.audio = audio;
+    this.volume.subscribe(() => audio.setVolume(this.volume.effective));
     audio.onTimeUpdate = (t) => { this.t = t; };
     audio.onEndedCb = () => {
       this.playing = false;
@@ -89,7 +94,7 @@ export class NleStudio {
       onSpeedChange: (speed) => this.setSpeed(speed),
       onRender: () => this.renderDialog.open(),
       onToggleFullscreen: () => this.toggleFullscreen(),
-    });
+    }, this.volume);
 
     // Mount Fullscreen Bottom Hover Player Controls
     const canvasFrame = document.getElementById('canvas-frame')!;
@@ -100,13 +105,10 @@ export class NleStudio {
       onPrevSection: () => this.prevSection(),
       onNextSection: () => this.nextSection(),
       onToggleLoop: () => this.toggleLoop(),
-      onVolumeChange: (vol, muted) => {
-        this.audio.setVolume(muted ? 0 : vol);
-      },
       onSpeedChange: (speed) => this.setSpeed(speed),
       onScaleChange: (scale) => this.setScale(scale),
       onToggleFullscreen: () => this.toggleFullscreen(),
-    });
+    }, this.volume);
     this.fsControls.setSections(this.getSections(), engine.duration);
     this.fsControls.setSpeed(this.speed);
 
@@ -172,6 +174,7 @@ export class NleStudio {
         if (this.playing) this.toggle();
       },
     });
+    this.chat = new ChatPanel(project.id);
     this.renderDialog = new RenderDialog({
       projectId: project.id,
       getLoopRange: () => this.loop,
@@ -189,7 +192,7 @@ export class NleStudio {
       timelineEntries: this.timelineEntries,
     });
     this.metronome = new Metronome();
-    this.perfGraph = new PerfGraph();
+    this.perfGraph = new PerfGraph(project.id, engine.renderer.getContext() as WebGL2RenderingContext);
     const tlTitle = document.getElementById('tl-title-info');
     if (tlTitle) {
       const fps = this.videoFps;
@@ -343,15 +346,15 @@ export class NleStudio {
           return;
         } else if (ev.key === 'ArrowUp') {
           ev.preventDefault();
-          this.fsControls.stepVolume(0.05);
+          this.volume.step(0.05);
           return;
         } else if (ev.key === 'ArrowDown') {
           ev.preventDefault();
-          this.fsControls.stepVolume(-0.05);
+          this.volume.step(-0.05);
           return;
         } else if (ev.key === 'm' || ev.key === 'M') {
           ev.preventDefault();
-          this.fsControls.toggleMute();
+          this.volume.toggleMute();
           return;
         } else if (ev.key === 'f' || ev.key === 'F') {
           ev.preventDefault();
@@ -425,6 +428,9 @@ export class NleStudio {
       } else if (ev.key === 'g' || ev.key === 'G') {
         ev.preventDefault();
         this.perfGraph.toggle();
+      } else if ((ev.key === 'c' || ev.key === 'C') && !ev.ctrlKey && !ev.metaKey) {
+        ev.preventDefault();
+        this.chat.toggle();
       }
     });
 
@@ -436,6 +442,7 @@ export class NleStudio {
     document.getElementById('menu-follow')?.addEventListener('click', () => this.toggleFollow());
     document.getElementById('menu-notes')?.addEventListener('click', () => this.notesEditor.toggle());
     document.getElementById('menu-graph')?.addEventListener('click', () => this.perfGraph.toggle());
+    document.getElementById('menu-chat')?.addEventListener('click', () => this.chat.toggle());
     document.getElementById('menu-fullscreen')?.addEventListener('click', () => {
       this.toggleFullscreen();
     });
@@ -503,10 +510,13 @@ export class NleStudio {
       // it was drawn (no reload, no other render) stays on the canvas, and the GPU rests. A WebCodecs export owns the
       // engine and the canvas: a preview render between its frames would seek the scenes to the playhead and back.
       let renderMs = 0;
+      let rendered = false;
       if (!this.renderDialog.isWebCodecsRendering() && (this.playing || this.t !== this.drawnT || this.engine.generation !== this.drawnGen)) {
+        this.perfGraph.beginFrame();
         const t0 = performance.now();
         this.engine.render(this.t, 1 / 60);
         renderMs = performance.now() - t0;
+        rendered = true;
         this.renderMsAvg = this.renderMsAvg * 0.85 + renderMs * 0.15;
         this.drawnT = this.t;
         this.drawnGen = this.engine.generation;
@@ -533,7 +543,7 @@ export class NleStudio {
         this.fpsT = now;
         this.updateMonitorFps();
       }
-      this.perfGraph.record(renderMs, intervalMs, this.fps);
+      this.perfGraph.record(renderMs, intervalMs, this.fps, rendered, this.t);
       this.updateTransportStatus();
       requestAnimationFrame(tick);
     };

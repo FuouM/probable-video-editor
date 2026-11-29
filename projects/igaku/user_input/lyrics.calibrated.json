@@ -1,0 +1,5172 @@
+{
+  "format": "words",
+  "fps": 60,
+  "method": "lyricsync",
+  "sections": [
+    {
+      "id": "verse_1_0",
+      "name": "Intro",
+      "start": 0,
+      "end": 13.049
+    },
+    {
+      "id": "sec_mwnol14k",
+      "name": "Verse 1",
+      "start": 13.049,
+      "end": 35.637
+    },
+    {
+      "id": "pre_chorus_1",
+      "name": "Pre-Chorus",
+      "start": 35.637,
+      "end": 46.931
+    },
+    {
+      "id": "chorus_1_2",
+      "name": "Chorus 1",
+      "start": 46.931,
+      "end": 69.526
+    },
+    {
+      "id": "sec_mwnolhmh",
+      "name": "Interlude",
+      "start": 69.526,
+      "end": 80.814
+    },
+    {
+      "id": "verse_2_3",
+      "name": "Verse 2",
+      "start": 80.814,
+      "end": 93.52
+    },
+    {
+      "id": "chorus_2_4",
+      "name": "Chorus 2",
+      "start": 93.52,
+      "end": 116.112
+    },
+    {
+      "id": "sec_mwnouqox",
+      "name": "Outro",
+      "start": 116.112,
+      "end": 120.353
+    }
+  ],
+  "lines": [
+    {
+      "i": 0,
+      "text": "dokutaa kidori desu",
+      "start": 13.05,
+      "end": 14.63,
+      "words": [
+        {
+          "w": "dokutaa",
+          "start": 13.05,
+          "end": 13.755,
+          "syl": [
+            [
+              13.05,
+              13.2
+            ],
+            [
+              13.2,
+              13.295
+            ],
+            [
+              13.295,
+              13.402
+            ],
+            [
+              13.402,
+              13.755
+            ]
+          ],
+          "sylText": [
+            "do",
+            "ku",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "kidori",
+          "start": 13.755,
+          "end": 14.286,
+          "syl": [
+            [
+              13.755,
+              13.95
+            ],
+            [
+              13.95,
+              14.11
+            ],
+            [
+              14.11,
+              14.286
+            ]
+          ],
+          "sylText": [
+            "ki",
+            "do",
+            "ri"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "desu",
+          "start": 14.286,
+          "end": 14.63,
+          "syl": [
+            [
+              14.286,
+              14.373
+            ],
+            [
+              14.373,
+              14.63
+            ]
+          ],
+          "sylText": [
+            "de",
+            "su"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "i": 1,
+      "text": "ai bakuha ttero",
+      "start": 15.873,
+      "end": 17.645999999999997,
+      "words": [
+        {
+          "w": "ai",
+          "start": 15.873,
+          "end": 16.226,
+          "syl": [
+            [
+              15.873,
+              16.069
+            ],
+            [
+              16.069,
+              16.226
+            ]
+          ],
+          "sylText": [
+            "a",
+            "i"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "bakuha",
+          "start": 16.226,
+          "end": 16.931,
+          "syl": [
+            [
+              16.226,
+              16.376
+            ],
+            [
+              16.376,
+              16.58
+            ],
+            [
+              16.58,
+              16.931
+            ]
+          ],
+          "sylText": [
+            "ba",
+            "ku",
+            "ha"
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "ttero",
+          "start": 16.931,
+          "end": 17.645999999999997,
+          "syl": [
+            [
+              16.931,
+              17.044
+            ],
+            [
+              17.044,
+              17.136
+            ],
+            [
+              17.136,
+              17.645999999999997
+            ]
+          ],
+          "sylText": [
+            "t",
+            "te",
+            "ro"
+          ],
+          "sylJoin": [
+            true,
+            false
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "i": 2,
+      "text": "kantan ni nareba",
+      "start": 18.696,
+      "end": 20.325999999999997,
+      "words": [
+        {
+          "w": "kantan",
+          "start": 18.696,
+          "end": 19.4,
+          "syl": [
+            [
+              18.696,
+              18.906
+            ],
+            [
+              18.906,
+              19.049
+            ],
+            [
+              19.049,
+              19.26
+            ],
+            [
+              19.26,
+              19.4
+            ]
+          ],
+          "sylText": [
+            "ka",
+            "n",
+            "ta",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ni",
+          "start": 19.4,
+          "end": 19.59,
+          "syl": [
+            [
+              19.4,
+              19.59
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ]
+        },
+        {
+          "w": "nareba",
+          "start": 19.59,
+          "end": 20.325999999999997,
+          "syl": [
+            [
+              19.59,
+              19.755
+            ],
+            [
+              19.755,
+              19.95
+            ],
+            [
+              19.95,
+              20.325999999999997
+            ]
+          ],
+          "sylText": [
+            "na",
+            "re",
+            "ba"
+          ]
+        }
+      ]
+    },
+    {
+      "i": 3,
+      "text": "umatta",
+      "start": 21.36,
+      "end": 22.41,
+      "words": [
+        {
+          "w": "umatta",
+          "start": 21.36,
+          "end": 22.41,
+          "syl": [
+            [
+              21.36,
+              21.52
+            ],
+            [
+              21.52,
+              21.873
+            ],
+            [
+              21.873,
+              21.97
+            ],
+            [
+              21.97,
+              22.41
+            ]
+          ],
+          "sylText": [
+            "u",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "i": 4,
+      "text": "mataa",
+      "start": 22.41,
+      "end": 23.11,
+      "words": [
+        {
+          "w": "mataa",
+          "start": 22.41,
+          "end": 23.11,
+          "syl": [
+            [
+              22.41,
+              22.75
+            ],
+            [
+              22.75,
+              22.84
+            ],
+            [
+              22.84,
+              23.11
+            ]
+          ],
+          "sylText": [
+            "ma",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 5,
+      "text": "mataa",
+      "start": 23.11,
+      "end": 23.99,
+      "words": [
+        {
+          "w": "mataa",
+          "start": 23.11,
+          "end": 23.99,
+          "syl": [
+            [
+              23.11,
+              23.451
+            ],
+            [
+              23.451,
+              23.566
+            ],
+            [
+              23.566,
+              23.99
+            ]
+          ],
+          "sylText": [
+            "ma",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 6,
+      "text": "dokutaa kidori desu",
+      "start": 24.343,
+      "end": 25.927,
+      "words": [
+        {
+          "w": "dokutaa",
+          "start": 24.343,
+          "end": 25.049,
+          "syl": [
+            [
+              24.343,
+              24.52
+            ],
+            [
+              24.52,
+              24.587
+            ],
+            [
+              24.587,
+              24.696
+            ],
+            [
+              24.696,
+              25.049
+            ]
+          ],
+          "sylText": [
+            "do",
+            "ku",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "kidori",
+          "start": 25.049,
+          "end": 25.579,
+          "syl": [
+            [
+              25.049,
+              25.236
+            ],
+            [
+              25.236,
+              25.4
+            ],
+            [
+              25.4,
+              25.579
+            ]
+          ],
+          "sylText": [
+            "ki",
+            "do",
+            "ri"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "desu",
+          "start": 25.579,
+          "end": 25.927,
+          "syl": [
+            [
+              25.579,
+              25.755
+            ],
+            [
+              25.755,
+              25.927
+            ]
+          ],
+          "sylText": [
+            "de",
+            "su"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "i": 7,
+      "text": "aiso ii kamo",
+      "start": 27.167,
+      "end": 28.926,
+      "words": [
+        {
+          "w": "aiso",
+          "start": 27.167,
+          "end": 27.873,
+          "syl": [
+            [
+              27.167,
+              27.38
+            ],
+            [
+              27.38,
+              27.52
+            ],
+            [
+              27.52,
+              27.873
+            ]
+          ],
+          "sylText": [
+            "a",
+            "i",
+            "so"
+          ],
+          "sylJoin": [
+            true,
+            false
+          ]
+        },
+        {
+          "w": "ii",
+          "start": 27.873,
+          "end": 28.226,
+          "syl": [
+            [
+              27.873,
+              28.06
+            ],
+            [
+              28.06,
+              28.226
+            ]
+          ],
+          "sylText": [
+            "i",
+            "i"
+          ],
+          "sylJoin": [
+            true
+          ]
+        },
+        {
+          "w": "kamo",
+          "start": 28.226,
+          "end": 28.926,
+          "syl": [
+            [
+              28.226,
+              28.46
+            ],
+            [
+              28.46,
+              28.926
+            ]
+          ],
+          "sylText": [
+            "ka",
+            "mo"
+          ]
+        }
+      ]
+    },
+    {
+      "i": 8,
+      "text": "mourou ooto mo",
+      "start": 29.99,
+      "end": 31.625999999999998,
+      "words": [
+        {
+          "w": "mourou",
+          "start": 29.99,
+          "end": 30.696,
+          "syl": [
+            [
+              29.99,
+              30.31
+            ],
+            [
+              30.31,
+              30.406
+            ],
+            [
+              30.406,
+              30.586
+            ],
+            [
+              30.586,
+              30.696
+            ]
+          ],
+          "sylText": [
+            "mo",
+            "u",
+            "ro",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "w": "ooto",
+          "start": 30.696,
+          "end": 31.26,
+          "syl": [
+            [
+              30.696,
+              30.912
+            ],
+            [
+              30.912,
+              31.05
+            ],
+            [
+              31.05,
+              31.26
+            ]
+          ],
+          "sylText": [
+            "o",
+            "o",
+            "to"
+          ]
+        },
+        {
+          "w": "mo",
+          "start": 31.26,
+          "end": 31.625999999999998,
+          "syl": [
+            [
+              31.26,
+              31.625999999999998
+            ]
+          ],
+          "sylText": [
+            "mo"
+          ]
+        }
+      ]
+    },
+    {
+      "i": 9,
+      "text": "umeta",
+      "start": 32.65,
+      "end": 33.551,
+      "words": [
+        {
+          "w": "umeta",
+          "start": 32.65,
+          "end": 33.551,
+          "syl": [
+            [
+              32.65,
+              32.813
+            ],
+            [
+              32.813,
+              33.005
+            ],
+            [
+              33.167,
+              33.551
+            ]
+          ],
+          "sylText": [
+            "u",
+            "me",
+            "ta"
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 10,
+      "text": "meta",
+      "start": 33.696,
+      "end": 34.416,
+      "words": [
+        {
+          "w": "meta",
+          "start": 33.696,
+          "end": 34.416,
+          "syl": [
+            [
+              33.696,
+              33.904
+            ],
+            [
+              34.041,
+              34.416
+            ]
+          ],
+          "sylText": [
+            "me",
+            "ta"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 11,
+      "text": "meta",
+      "start": 34.416,
+      "end": 35.284,
+      "words": [
+        {
+          "w": "meta",
+          "start": 34.416,
+          "end": 35.284,
+          "syl": [
+            [
+              34.416,
+              34.568
+            ],
+            [
+              34.77,
+              35.284
+            ]
+          ],
+          "sylText": [
+            "me",
+            "ta"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 12,
+      "text": "doko ni mo nai kara nete itara",
+      "start": 35.637,
+      "end": 38.162,
+      "words": [
+        {
+          "w": "doko",
+          "start": 35.637,
+          "end": 35.99,
+          "syl": [
+            [
+              35.637,
+              35.84
+            ],
+            [
+              35.84,
+              35.99
+            ]
+          ],
+          "sylText": [
+            "do",
+            "ko"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ]
+        },
+        {
+          "w": "ni",
+          "start": 35.99,
+          "end": 36.167,
+          "syl": [
+            [
+              35.99,
+              36.167
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ]
+        },
+        {
+          "w": "mo",
+          "start": 36.167,
+          "end": 36.343,
+          "syl": [
+            [
+              36.167,
+              36.343
+            ]
+          ],
+          "sylText": [
+            "mo"
+          ],
+          "sylCalibrated": [
+            false
+          ]
+        },
+        {
+          "w": "nai",
+          "start": 36.343,
+          "end": 36.696,
+          "syl": [
+            [
+              36.343,
+              36.437
+            ],
+            [
+              36.437,
+              36.696
+            ]
+          ],
+          "sylText": [
+            "na",
+            "i"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "kara",
+          "start": 36.696,
+          "end": 37.049,
+          "syl": [
+            [
+              36.696,
+              36.883
+            ],
+            [
+              36.883,
+              37.049
+            ]
+          ],
+          "sylText": [
+            "ka",
+            "ra"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "nete",
+          "start": 37.049,
+          "end": 37.402,
+          "syl": [
+            [
+              37.049,
+              37.24
+            ],
+            [
+              37.24,
+              37.402
+            ]
+          ],
+          "sylText": [
+            "ne",
+            "te"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ]
+        },
+        {
+          "w": "itara",
+          "start": 37.402,
+          "end": 38.162,
+          "syl": [
+            [
+              37.402,
+              37.58
+            ],
+            [
+              37.58,
+              37.755
+            ],
+            [
+              37.755,
+              38.162
+            ]
+          ],
+          "sylText": [
+            "i",
+            "ta",
+            "ra"
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "i": 13,
+      "text": "kowarete naiteru yume o mita nda yo",
+      "start": 38.461,
+      "end": 41.284,
+      "words": [
+        {
+          "w": "kowarete",
+          "start": 38.461,
+          "end": 39.168,
+          "syl": [
+            [
+              38.461,
+              38.656
+            ],
+            [
+              38.656,
+              38.814
+            ],
+            [
+              38.814,
+              39
+            ],
+            [
+              39,
+              39.168
+            ]
+          ],
+          "sylText": [
+            "ko",
+            "wa",
+            "re",
+            "te"
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "naiteru",
+          "start": 39.168,
+          "end": 39.873,
+          "syl": [
+            [
+              39.168,
+              39.31
+            ],
+            [
+              39.31,
+              39.52
+            ],
+            [
+              39.52,
+              39.71
+            ],
+            [
+              39.71,
+              39.873
+            ]
+          ],
+          "sylText": [
+            "na",
+            "i",
+            "te",
+            "ru"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "w": "yume",
+          "start": 39.873,
+          "end": 40.226,
+          "syl": [
+            [
+              39.873,
+              40.06
+            ],
+            [
+              40.06,
+              40.226
+            ]
+          ],
+          "sylText": [
+            "yu",
+            "me"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ]
+        },
+        {
+          "w": "o",
+          "start": 40.226,
+          "end": 40.41,
+          "syl": [
+            [
+              40.226,
+              40.41
+            ]
+          ],
+          "sylText": [
+            "o"
+          ],
+          "sylCalibrated": [
+            false
+          ]
+        },
+        {
+          "w": "mita",
+          "start": 40.41,
+          "end": 40.77,
+          "syl": [
+            [
+              40.41,
+              40.58
+            ],
+            [
+              40.58,
+              40.77
+            ]
+          ],
+          "sylText": [
+            "mi",
+            "ta"
+          ],
+          "sylCalibrated": [
+            false,
+            true
+          ]
+        },
+        {
+          "w": "nda",
+          "start": 40.77,
+          "end": 41.14,
+          "syl": [
+            [
+              40.77,
+              40.931
+            ],
+            [
+              40.931,
+              41.14
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da"
+          ],
+          "sylCalibrated": [
+            true,
+            false
+          ]
+        },
+        {
+          "w": "yo",
+          "start": 41.14,
+          "end": 41.284,
+          "syl": [
+            [
+              41.14,
+              41.284
+            ]
+          ],
+          "sylText": [
+            "yo"
+          ],
+          "sylCalibrated": [
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "i": 14,
+      "text": "jiki",
+      "start": 42.343,
+      "end": 42.83,
+      "words": [
+        {
+          "w": "jiki",
+          "start": 42.343,
+          "end": 42.83,
+          "syl": [
+            [
+              42.343,
+              42.545
+            ],
+            [
+              42.545,
+              42.83
+            ]
+          ],
+          "sylText": [
+            "ji",
+            "ki"
+          ]
+        }
+      ]
+    },
+    {
+      "i": 15,
+      "text": "ni wa",
+      "start": 43.755,
+      "end": 44.208,
+      "words": [
+        {
+          "w": "ni",
+          "start": 43.755,
+          "end": 43.96,
+          "syl": [
+            [
+              43.755,
+              43.96
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "wa",
+          "start": 43.96,
+          "end": 44.208,
+          "syl": [
+            [
+              43.96,
+              44.208
+            ]
+          ],
+          "sylText": [
+            "wa"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 16,
+      "text": "uso ni miete kuruu",
+      "start": 44.461,
+      "end": 46.579,
+      "words": [
+        {
+          "w": "uso",
+          "start": 44.461,
+          "end": 45.167,
+          "syl": [
+            [
+              44.461,
+              44.672
+            ],
+            [
+              44.672,
+              45.167
+            ]
+          ],
+          "sylText": [
+            "u",
+            "so"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 45.167,
+          "end": 45.36,
+          "syl": [
+            [
+              45.167,
+              45.36
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "miete",
+          "start": 45.36,
+          "end": 46.07,
+          "syl": [
+            [
+              45.36,
+              45.52
+            ],
+            [
+              45.72,
+              45.873
+            ],
+            [
+              45.873,
+              46.07
+            ]
+          ],
+          "sylText": [
+            "mi",
+            "e",
+            "te"
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "kuruu",
+          "start": 46.07,
+          "end": 46.579,
+          "syl": [
+            [
+              46.07,
+              46.226
+            ],
+            [
+              46.226,
+              46.41
+            ],
+            [
+              46.41,
+              46.579
+            ]
+          ],
+          "sylText": [
+            "ku",
+            "ru",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 17,
+      "text": "kao ga donki ni nacchau yo",
+      "start": 46.931,
+      "end": 49.402,
+      "words": [
+        {
+          "w": "kao",
+          "start": 46.931,
+          "end": 47.284,
+          "syl": [
+            [
+              46.931,
+              47.16
+            ],
+            [
+              47.16,
+              47.284
+            ]
+          ],
+          "sylText": [
+            "ka",
+            "o"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 47.284,
+          "end": 47.637,
+          "syl": [
+            [
+              47.284,
+              47.637
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "donki",
+          "start": 47.637,
+          "end": 48.19,
+          "syl": [
+            [
+              47.637,
+              47.85
+            ],
+            [
+              47.85,
+              47.99
+            ],
+            [
+              47.99,
+              48.19
+            ]
+          ],
+          "sylText": [
+            "do",
+            "n",
+            "ki"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 48.19,
+          "end": 48.343,
+          "syl": [
+            [
+              48.19,
+              48.343
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nacchau",
+          "start": 48.343,
+          "end": 48.959,
+          "syl": [
+            [
+              48.343,
+              48.544
+            ],
+            [
+              48.664,
+              48.738
+            ],
+            [
+              48.738,
+              48.909
+            ],
+            [
+              48.909,
+              48.959
+            ]
+          ],
+          "sylText": [
+            "na",
+            "c",
+            "cha",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "yo",
+          "start": 49.049,
+          "end": 49.402,
+          "syl": [
+            [
+              49.049,
+              49.402
+            ]
+          ],
+          "sylText": [
+            "yo"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 18,
+      "text": "nise ga kenri o totta nda",
+      "start": 49.755,
+      "end": 52.328,
+      "words": [
+        {
+          "w": "nise",
+          "start": 49.755,
+          "end": 50.11,
+          "syl": [
+            [
+              49.755,
+              49.95
+            ],
+            [
+              49.95,
+              50.11
+            ]
+          ],
+          "sylText": [
+            "ni",
+            "se"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 50.11,
+          "end": 50.335,
+          "syl": [
+            [
+              50.11,
+              50.335
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "kenri",
+          "start": 50.461,
+          "end": 51.02,
+          "syl": [
+            [
+              50.461,
+              50.67
+            ],
+            [
+              50.67,
+              50.814
+            ],
+            [
+              50.814,
+              51.02
+            ]
+          ],
+          "sylText": [
+            "ke",
+            "n",
+            "ri"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "o",
+          "start": 51.02,
+          "end": 51.167,
+          "syl": [
+            [
+              51.02,
+              51.167
+            ]
+          ],
+          "sylText": [
+            "o"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "totta",
+          "start": 51.167,
+          "end": 51.74,
+          "syl": [
+            [
+              51.167,
+              51.38
+            ],
+            [
+              51.52,
+              51.574
+            ],
+            [
+              51.574,
+              51.74
+            ]
+          ],
+          "sylText": [
+            "to",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nda",
+          "start": 51.74,
+          "end": 52.328,
+          "syl": [
+            [
+              51.74,
+              51.873
+            ],
+            [
+              51.873,
+              52.328
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da"
+          ],
+          "sylCalibrated": [
+            false,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 19,
+      "text": "nakunatte hoshii bonnou ga",
+      "start": 52.579,
+      "end": 55.049,
+      "words": [
+        {
+          "w": "nakunatte",
+          "start": 52.579,
+          "end": 53.47,
+          "syl": [
+            [
+              52.579,
+              52.77
+            ],
+            [
+              52.77,
+              52.931
+            ],
+            [
+              52.931,
+              53.13
+            ],
+            [
+              53.284,
+              53.353
+            ],
+            [
+              53.353,
+              53.47
+            ]
+          ],
+          "sylText": [
+            "na",
+            "ku",
+            "na",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "hoshii",
+          "start": 53.47,
+          "end": 53.99,
+          "syl": [
+            [
+              53.47,
+              53.637
+            ],
+            [
+              53.637,
+              53.83
+            ],
+            [
+              53.83,
+              53.99
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "shi",
+            "i"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "bonnou",
+          "start": 53.99,
+          "end": 54.696,
+          "syl": [
+            [
+              53.99,
+              54.206
+            ],
+            [
+              54.206,
+              54.343
+            ],
+            [
+              54.343,
+              54.53
+            ],
+            [
+              54.53,
+              54.696
+            ]
+          ],
+          "sylText": [
+            "bo",
+            "n",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 54.696,
+          "end": 55.049,
+          "syl": [
+            [
+              54.696,
+              55.049
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 20,
+      "text": "douyara",
+      "start": 55.049,
+      "end": 55.44,
+      "words": [
+        {
+          "w": "douyara",
+          "start": 55.049,
+          "end": 55.44,
+          "syl": [
+            [
+              55.049,
+              55.15
+            ],
+            [
+              55.15,
+              55.26
+            ],
+            [
+              55.26,
+              55.336
+            ],
+            [
+              55.336,
+              55.44
+            ]
+          ],
+          "sylText": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 21,
+      "text": "ikinobite shimatta",
+      "start": 55.44,
+      "end": 56.55,
+      "words": [
+        {
+          "w": "ikinobite",
+          "start": 55.44,
+          "end": 55.931,
+          "syl": [
+            [
+              55.44,
+              55.513
+            ],
+            [
+              55.513,
+              55.588
+            ],
+            [
+              55.588,
+              55.696
+            ],
+            [
+              55.696,
+              55.767
+            ],
+            [
+              55.767,
+              55.931
+            ]
+          ],
+          "sylText": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "shimatta",
+          "start": 55.931,
+          "end": 56.55,
+          "syl": [
+            [
+              55.931,
+              56.11
+            ],
+            [
+              56.11,
+              56.32
+            ],
+            [
+              56.48,
+              56.509
+            ],
+            [
+              56.509,
+              56.55
+            ]
+          ],
+          "sylText": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 22,
+      "text": "ikinobite shimatta nda!!",
+      "start": 56.55,
+      "end": 57.873,
+      "words": [
+        {
+          "w": "ikinobite",
+          "start": 56.55,
+          "end": 56.894,
+          "syl": [
+            [
+              56.55,
+              56.618
+            ],
+            [
+              56.618,
+              56.696
+            ],
+            [
+              56.696,
+              56.754
+            ],
+            [
+              56.754,
+              56.825
+            ],
+            [
+              56.825,
+              56.894
+            ]
+          ],
+          "sylText": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "shimatta",
+          "start": 56.894,
+          "end": 57.446,
+          "syl": [
+            [
+              56.894,
+              56.989
+            ],
+            [
+              56.989,
+              57.093
+            ],
+            [
+              57.168,
+              57.276
+            ],
+            [
+              57.276,
+              57.446
+            ]
+          ],
+          "sylText": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nda!!",
+          "start": 57.446,
+          "end": 57.873,
+          "syl": [
+            [
+              57.446,
+              57.55
+            ],
+            [
+              57.55,
+              57.873
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da!!"
+          ],
+          "sylCalibrated": [
+            false,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 23,
+      "text": "ashi ga tagame ni nacchau yo",
+      "start": 58.226,
+      "end": 60.731,
+      "words": [
+        {
+          "w": "ashi",
+          "start": 58.226,
+          "end": 58.579,
+          "syl": [
+            [
+              58.226,
+              58.43
+            ],
+            [
+              58.43,
+              58.579
+            ]
+          ],
+          "sylText": [
+            "a",
+            "shi"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 58.579,
+          "end": 58.809,
+          "syl": [
+            [
+              58.579,
+              58.809
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "tagame",
+          "start": 58.931,
+          "end": 59.49,
+          "syl": [
+            [
+              58.931,
+              59.126
+            ],
+            [
+              59.126,
+              59.284
+            ],
+            [
+              59.284,
+              59.49
+            ]
+          ],
+          "sylText": [
+            "ta",
+            "ga",
+            "me"
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 59.49,
+          "end": 59.637,
+          "syl": [
+            [
+              59.49,
+              59.637
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nacchau",
+          "start": 59.637,
+          "end": 60.256,
+          "syl": [
+            [
+              59.637,
+              59.85
+            ],
+            [
+              59.961,
+              60.01
+            ],
+            [
+              60.01,
+              60.21
+            ],
+            [
+              60.21,
+              60.256
+            ]
+          ],
+          "sylText": [
+            "na",
+            "c",
+            "cha",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "yo",
+          "start": 60.343,
+          "end": 60.731,
+          "syl": [
+            [
+              60.343,
+              60.731
+            ]
+          ],
+          "sylText": [
+            "yo"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 24,
+      "text": "uso ga douki ni natta nda",
+      "start": 61.049,
+      "end": 63.621,
+      "words": [
+        {
+          "w": "uso",
+          "start": 61.049,
+          "end": 61.402,
+          "syl": [
+            [
+              61.049,
+              61.24
+            ],
+            [
+              61.24,
+              61.402
+            ]
+          ],
+          "sylText": [
+            "u",
+            "so"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 61.402,
+          "end": 61.638,
+          "syl": [
+            [
+              61.402,
+              61.638
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "douki",
+          "start": 61.755,
+          "end": 62.32,
+          "syl": [
+            [
+              61.755,
+              61.95
+            ],
+            [
+              61.95,
+              62.108
+            ],
+            [
+              62.108,
+              62.32
+            ]
+          ],
+          "sylText": [
+            "do",
+            "u",
+            "ki"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 62.32,
+          "end": 62.461,
+          "syl": [
+            [
+              62.32,
+              62.461
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "natta",
+          "start": 62.461,
+          "end": 63.03,
+          "syl": [
+            [
+              62.461,
+              62.68
+            ],
+            [
+              62.814,
+              62.882
+            ],
+            [
+              62.882,
+              63.03
+            ]
+          ],
+          "sylText": [
+            "na",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nda",
+          "start": 63.03,
+          "end": 63.621,
+          "syl": [
+            [
+              63.03,
+              63.167
+            ],
+            [
+              63.167,
+              63.621
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da"
+          ],
+          "sylCalibrated": [
+            false,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 25,
+      "text": "utagatte hoshii honnou o",
+      "start": 63.873,
+      "end": 66.343,
+      "words": [
+        {
+          "w": "utagatte",
+          "start": 63.873,
+          "end": 64.78,
+          "syl": [
+            [
+              63.873,
+              64.046
+            ],
+            [
+              64.046,
+              64.226
+            ],
+            [
+              64.226,
+              64.42
+            ],
+            [
+              64.579,
+              64.614
+            ],
+            [
+              64.614,
+              64.78
+            ]
+          ],
+          "sylText": [
+            "u",
+            "ta",
+            "ga",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "hoshii",
+          "start": 64.78,
+          "end": 65.284,
+          "syl": [
+            [
+              64.78,
+              64.929
+            ],
+            [
+              64.929,
+              65.14
+            ],
+            [
+              65.14,
+              65.284
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "shi",
+            "i"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "honnou",
+          "start": 65.284,
+          "end": 65.99,
+          "syl": [
+            [
+              65.284,
+              65.51
+            ],
+            [
+              65.51,
+              65.637
+            ],
+            [
+              65.637,
+              65.89
+            ],
+            [
+              65.89,
+              65.99
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "n",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "o",
+          "start": 65.99,
+          "end": 66.343,
+          "syl": [
+            [
+              65.99,
+              66.343
+            ]
+          ],
+          "sylText": [
+            "o"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 26,
+      "text": "douyara",
+      "start": 66.343,
+      "end": 66.743,
+      "words": [
+        {
+          "w": "douyara",
+          "start": 66.343,
+          "end": 66.743,
+          "syl": [
+            [
+              66.343,
+              66.424
+            ],
+            [
+              66.424,
+              66.529
+            ],
+            [
+              66.529,
+              66.621
+            ],
+            [
+              66.621,
+              66.743
+            ]
+          ],
+          "sylText": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 27,
+      "text": "honshin da to omotta",
+      "start": 66.743,
+      "end": 67.617,
+      "words": [
+        {
+          "w": "honshin",
+          "start": 66.743,
+          "end": 67.082,
+          "syl": [
+            [
+              66.743,
+              66.869
+            ],
+            [
+              66.869,
+              66.961
+            ],
+            [
+              66.961,
+              67.008
+            ],
+            [
+              67.008,
+              67.082
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "n",
+            "shi",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "da",
+          "start": 67.082,
+          "end": 67.175,
+          "syl": [
+            [
+              67.082,
+              67.175
+            ]
+          ],
+          "sylText": [
+            "da"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "to",
+          "start": 67.175,
+          "end": 67.248,
+          "syl": [
+            [
+              67.175,
+              67.248
+            ]
+          ],
+          "sylText": [
+            "to"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "omotta",
+          "start": 67.248,
+          "end": 67.617,
+          "syl": [
+            [
+              67.248,
+              67.3
+            ],
+            [
+              67.3,
+              67.422
+            ],
+            [
+              67.422,
+              67.468
+            ],
+            [
+              67.468,
+              67.617
+            ]
+          ],
+          "sylText": [
+            "o",
+            "mo",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 28,
+      "text": "honshin da to omotta nda!!",
+      "start": 67.81,
+      "end": 69.167,
+      "words": [
+        {
+          "w": "honshin",
+          "start": 67.81,
+          "end": 68.132,
+          "syl": [
+            [
+              67.81,
+              67.901
+            ],
+            [
+              67.901,
+              67.991
+            ],
+            [
+              67.991,
+              68.077
+            ],
+            [
+              68.077,
+              68.132
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "n",
+            "shi",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "da",
+          "start": 68.132,
+          "end": 68.22,
+          "syl": [
+            [
+              68.132,
+              68.22
+            ]
+          ],
+          "sylText": [
+            "da"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "to",
+          "start": 68.22,
+          "end": 68.291,
+          "syl": [
+            [
+              68.22,
+              68.291
+            ]
+          ],
+          "sylText": [
+            "to"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "omotta",
+          "start": 68.291,
+          "end": 68.683,
+          "syl": [
+            [
+              68.291,
+              68.35
+            ],
+            [
+              68.35,
+              68.401
+            ],
+            [
+              68.477,
+              68.528
+            ],
+            [
+              68.528,
+              68.683
+            ]
+          ],
+          "sylText": [
+            "o",
+            "mo",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "nda!!",
+          "start": 68.683,
+          "end": 69.167,
+          "syl": [
+            [
+              68.683,
+              68.838
+            ],
+            [
+              68.838,
+              69.167
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da!!"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 29,
+      "text": "kuchoo",
+      "start": 69.167,
+      "end": 69.52600000000001,
+      "words": [
+        {
+          "w": "kuchoo",
+          "start": 69.167,
+          "end": 69.52600000000001,
+          "syl": [
+            [
+              69.167,
+              69.32
+            ],
+            [
+              69.32,
+              69.42
+            ],
+            [
+              69.42,
+              69.52600000000001
+            ]
+          ],
+          "sylText": [
+            "ku",
+            "cho",
+            "o"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "i": 30,
+      "text": "dokutaa kidori desu",
+      "start": 80.814,
+      "end": 82.396,
+      "words": [
+        {
+          "w": "dokutaa",
+          "start": 80.814,
+          "end": 81.52,
+          "syl": [
+            [
+              80.814,
+              80.96
+            ],
+            [
+              80.96,
+              81.065
+            ],
+            [
+              81.167,
+              81.26
+            ],
+            [
+              81.26,
+              81.52
+            ]
+          ],
+          "sylText": [
+            "do",
+            "ku",
+            "ta",
+            "a"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "kidori",
+          "start": 81.52,
+          "end": 82.06,
+          "syl": [
+            [
+              81.52,
+              81.716
+            ],
+            [
+              81.716,
+              81.873
+            ],
+            [
+              81.873,
+              82.06
+            ]
+          ],
+          "sylText": [
+            "ki",
+            "do",
+            "ri"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "desu",
+          "start": 82.06,
+          "end": 82.396,
+          "syl": [
+            [
+              82.06,
+              82.226
+            ],
+            [
+              82.226,
+              82.396
+            ]
+          ],
+          "sylText": [
+            "de",
+            "su"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 31,
+      "text": "zenbu yamero yo (o o oo o)",
+      "start": 83.623,
+      "end": 85.952,
+      "words": [
+        {
+          "w": "zenbu",
+          "start": 83.623,
+          "end": 84.343,
+          "syl": [
+            [
+              83.623,
+              83.84
+            ],
+            [
+              83.84,
+              83.99
+            ],
+            [
+              83.99,
+              84.343
+            ]
+          ],
+          "sylText": [
+            "ze",
+            "n",
+            "bu"
+          ],
+          "sylJoin": [
+            true,
+            false
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "yamero",
+          "start": 84.343,
+          "end": 84.936,
+          "syl": [
+            [
+              84.343,
+              84.55
+            ],
+            [
+              84.55,
+              84.696
+            ],
+            [
+              84.696,
+              84.936
+            ]
+          ],
+          "sylText": [
+            "ya",
+            "me",
+            "ro"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "yo",
+          "start": 84.936,
+          "end": 85.238,
+          "syl": [
+            [
+              84.936,
+              85.238
+            ]
+          ],
+          "sylText": [
+            "yo"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "(o",
+          "start": 85.238,
+          "end": 85.402,
+          "syl": [
+            [
+              85.238,
+              85.402
+            ]
+          ],
+          "sylText": [
+            "(o"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "o",
+          "start": 85.402,
+          "end": 85.579,
+          "syl": [
+            [
+              85.402,
+              85.579
+            ]
+          ],
+          "sylText": [
+            "o"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "oo",
+          "start": 85.579,
+          "end": 85.755,
+          "syl": [
+            [
+              85.579,
+              85.66
+            ],
+            [
+              85.66,
+              85.755
+            ]
+          ],
+          "sylText": [
+            "o",
+            "o"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "o)",
+          "start": 85.755,
+          "end": 85.952,
+          "syl": [
+            [
+              85.755,
+              85.952
+            ]
+          ],
+          "sylText": [
+            "o)"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 32,
+      "text": "atichuudo ga",
+      "start": 85.952,
+      "end": 86.461,
+      "words": [
+        {
+          "w": "atichuudo",
+          "start": 85.952,
+          "end": 86.38,
+          "syl": [
+            [
+              85.952,
+              86.034
+            ],
+            [
+              86.034,
+              86.12
+            ],
+            [
+              86.12,
+              86.208
+            ],
+            [
+              86.208,
+              86.292
+            ],
+            [
+              86.292,
+              86.38
+            ]
+          ],
+          "sylText": [
+            "a",
+            "ti",
+            "chu",
+            "u",
+            "do"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        {
+          "w": "ga",
+          "start": 86.38,
+          "end": 86.461,
+          "syl": [
+            [
+              86.38,
+              86.461
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "i": 33,
+      "text": "kandoumon ni todoku moudoku",
+      "start": 86.461,
+      "end": 87.71,
+      "words": [
+        {
+          "w": "kandoumon",
+          "start": 86.461,
+          "end": 86.999,
+          "syl": [
+            [
+              86.461,
+              86.543
+            ],
+            [
+              86.543,
+              86.637
+            ],
+            [
+              86.637,
+              86.729
+            ],
+            [
+              86.729,
+              86.814
+            ],
+            [
+              86.814,
+              86.909
+            ],
+            [
+              86.909,
+              86.999
+            ]
+          ],
+          "sylText": [
+            "ka",
+            "n",
+            "do",
+            "u",
+            "mo",
+            "n"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 86.999,
+          "end": 87.09,
+          "syl": [
+            [
+              86.999,
+              87.09
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "todoku",
+          "start": 87.09,
+          "end": 87.341,
+          "syl": [
+            [
+              87.09,
+              87.18
+            ],
+            [
+              87.18,
+              87.251
+            ],
+            [
+              87.251,
+              87.341
+            ]
+          ],
+          "sylText": [
+            "to",
+            "do",
+            "ku"
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "moudoku",
+          "start": 87.341,
+          "end": 87.71,
+          "syl": [
+            [
+              87.341,
+              87.435
+            ],
+            [
+              87.435,
+              87.534
+            ],
+            [
+              87.534,
+              87.605
+            ],
+            [
+              87.605,
+              87.71
+            ]
+          ],
+          "sylText": [
+            "mo",
+            "u",
+            "do",
+            "ku"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 34,
+      "text": "sontoku no toku no hou dake",
+      "start": 87.71,
+      "end": 89.14,
+      "words": [
+        {
+          "w": "sontoku",
+          "start": 87.71,
+          "end": 88.055,
+          "syl": [
+            [
+              87.71,
+              87.786
+            ],
+            [
+              87.786,
+              87.873
+            ],
+            [
+              87.873,
+              87.936
+            ],
+            [
+              87.936,
+              88.055
+            ]
+          ],
+          "sylText": [
+            "so",
+            "n",
+            "to",
+            "ku"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "no",
+          "start": 88.055,
+          "end": 88.226,
+          "syl": [
+            [
+              88.055,
+              88.226
+            ]
+          ],
+          "sylText": [
+            "no"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "toku",
+          "start": 88.226,
+          "end": 88.39,
+          "syl": [
+            [
+              88.226,
+              88.286
+            ],
+            [
+              88.286,
+              88.39
+            ]
+          ],
+          "sylText": [
+            "to",
+            "ku"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "no",
+          "start": 88.39,
+          "end": 88.579,
+          "syl": [
+            [
+              88.39,
+              88.579
+            ]
+          ],
+          "sylText": [
+            "no"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "hou",
+          "start": 88.579,
+          "end": 88.77,
+          "syl": [
+            [
+              88.579,
+              88.667
+            ],
+            [
+              88.667,
+              88.77
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "u"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "dake",
+          "start": 88.77,
+          "end": 89.14,
+          "syl": [
+            [
+              88.77,
+              88.931
+            ],
+            [
+              88.931,
+              89.14
+            ]
+          ],
+          "sylText": [
+            "da",
+            "ke"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 35,
+      "text": "mawatta",
+      "start": 89.14,
+      "end": 89.917,
+      "words": [
+        {
+          "w": "mawatta",
+          "start": 89.14,
+          "end": 89.917,
+          "syl": [
+            [
+              89.14,
+              89.284
+            ],
+            [
+              89.284,
+              89.439
+            ],
+            [
+              89.637,
+              89.703
+            ],
+            [
+              89.703,
+              89.917
+            ]
+          ],
+          "sylText": [
+            "ma",
+            "wa",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 36,
+      "text": "watta",
+      "start": 90.16,
+      "end": 90.798,
+      "words": [
+        {
+          "w": "watta",
+          "start": 90.16,
+          "end": 90.798,
+          "syl": [
+            [
+              90.16,
+              90.343
+            ],
+            [
+              90.508,
+              90.566
+            ],
+            [
+              90.566,
+              90.798
+            ]
+          ],
+          "sylText": [
+            "wa",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 37,
+      "text": "watta",
+      "start": 90.862,
+      "end": 91.755,
+      "words": [
+        {
+          "w": "watta",
+          "start": 90.862,
+          "end": 91.755,
+          "syl": [
+            [
+              90.862,
+              91.049
+            ],
+            [
+              91.211,
+              91.277
+            ],
+            [
+              91.277,
+              91.755
+            ]
+          ],
+          "sylText": [
+            "wa",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": true
+    },
+    {
+      "i": 38,
+      "text": "kao ga",
+      "start": 93.52,
+      "end": 94.104,
+      "words": [
+        {
+          "w": "kao",
+          "start": 93.52,
+          "end": 93.873,
+          "syl": [
+            [
+              93.52,
+              93.74
+            ],
+            [
+              93.74,
+              93.873
+            ]
+          ],
+          "sylText": [
+            "ka",
+            "o"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 93.873,
+          "end": 94.104,
+          "syl": [
+            [
+              93.873,
+              94.104
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 39,
+      "text": "donki ni nacchau yo",
+      "start": 94.226,
+      "end": 95.99,
+      "words": [
+        {
+          "w": "donki",
+          "start": 94.226,
+          "end": 94.79,
+          "syl": [
+            [
+              94.226,
+              94.43
+            ],
+            [
+              94.43,
+              94.579
+            ],
+            [
+              94.579,
+              94.79
+            ]
+          ],
+          "sylText": [
+            "do",
+            "n",
+            "ki"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 94.79,
+          "end": 94.931,
+          "syl": [
+            [
+              94.79,
+              94.931
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nacchau",
+          "start": 94.931,
+          "end": 95.637,
+          "syl": [
+            [
+              94.931,
+              95.14
+            ],
+            [
+              95.25,
+              95.355
+            ],
+            [
+              95.355,
+              95.51
+            ],
+            [
+              95.51,
+              95.637
+            ]
+          ],
+          "sylText": [
+            "na",
+            "c",
+            "cha",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "yo",
+          "start": 95.637,
+          "end": 95.99,
+          "syl": [
+            [
+              95.637,
+              95.99
+            ]
+          ],
+          "sylText": [
+            "yo"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 40,
+      "text": "nise ga",
+      "start": 96.343,
+      "end": 96.896,
+      "words": [
+        {
+          "w": "nise",
+          "start": 96.343,
+          "end": 96.696,
+          "syl": [
+            [
+              96.343,
+              96.54
+            ],
+            [
+              96.54,
+              96.696
+            ]
+          ],
+          "sylText": [
+            "ni",
+            "se"
+          ]
+        },
+        {
+          "w": "ga",
+          "start": 96.696,
+          "end": 96.896,
+          "syl": [
+            [
+              96.696,
+              96.896
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ]
+        }
+      ]
+    },
+    {
+      "i": 41,
+      "text": "kenri o totta nda",
+      "start": 97.049,
+      "end": 98.92,
+      "words": [
+        {
+          "w": "kenri",
+          "start": 97.049,
+          "end": 97.61,
+          "syl": [
+            [
+              97.049,
+              97.26
+            ],
+            [
+              97.26,
+              97.402
+            ],
+            [
+              97.402,
+              97.61
+            ]
+          ],
+          "sylText": [
+            "ke",
+            "n",
+            "ri"
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "o",
+          "start": 97.61,
+          "end": 97.755,
+          "syl": [
+            [
+              97.61,
+              97.755
+            ]
+          ],
+          "sylText": [
+            "o"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "totta",
+          "start": 97.755,
+          "end": 98.306,
+          "syl": [
+            [
+              97.755,
+              97.956
+            ],
+            [
+              98.108,
+              98.182
+            ],
+            [
+              98.182,
+              98.306
+            ]
+          ],
+          "sylText": [
+            "to",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nda",
+          "start": 98.306,
+          "end": 98.92,
+          "syl": [
+            [
+              98.306,
+              98.461
+            ],
+            [
+              98.461,
+              98.92
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 42,
+      "text": "nakunatte hoshii bonnou ga",
+      "start": 99.167,
+      "end": 101.637,
+      "words": [
+        {
+          "w": "nakunatte",
+          "start": 99.167,
+          "end": 100.07,
+          "syl": [
+            [
+              99.167,
+              99.338
+            ],
+            [
+              99.338,
+              99.52
+            ],
+            [
+              99.52,
+              99.72
+            ],
+            [
+              99.873,
+              99.949
+            ],
+            [
+              99.949,
+              100.07
+            ]
+          ],
+          "sylText": [
+            "na",
+            "ku",
+            "na",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "hoshii",
+          "start": 100.07,
+          "end": 100.579,
+          "syl": [
+            [
+              100.07,
+              100.224
+            ],
+            [
+              100.224,
+              100.42
+            ],
+            [
+              100.42,
+              100.579
+            ]
+          ],
+          "sylText": [
+            "ho",
+            "shi",
+            "i"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "bonnou",
+          "start": 100.579,
+          "end": 101.166,
+          "syl": [
+            [
+              100.579,
+              100.8
+            ],
+            [
+              100.8,
+              100.93
+            ],
+            [
+              100.93,
+              101.02
+            ],
+            [
+              101.02,
+              101.166
+            ]
+          ],
+          "sylText": [
+            "bo",
+            "n",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 101.284,
+          "end": 101.637,
+          "syl": [
+            [
+              101.284,
+              101.637
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 43,
+      "text": "douyara",
+      "start": 101.637,
+      "end": 101.99,
+      "words": [
+        {
+          "w": "douyara",
+          "start": 101.637,
+          "end": 101.99,
+          "syl": [
+            [
+              101.637,
+              101.726
+            ],
+            [
+              101.726,
+              101.826
+            ],
+            [
+              101.826,
+              101.91
+            ],
+            [
+              101.91,
+              101.99
+            ]
+          ],
+          "sylText": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ]
+        }
+      ]
+    },
+    {
+      "i": 44,
+      "text": "ikinobite shimatta",
+      "start": 101.99,
+      "end": 102.923,
+      "words": [
+        {
+          "w": "ikinobite",
+          "start": 101.99,
+          "end": 102.47,
+          "syl": [
+            [
+              101.99,
+              102.107
+            ],
+            [
+              102.107,
+              102.19
+            ],
+            [
+              102.19,
+              102.276
+            ],
+            [
+              102.276,
+              102.366
+            ],
+            [
+              102.366,
+              102.47
+            ]
+          ],
+          "sylText": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "shimatta",
+          "start": 102.47,
+          "end": 102.923,
+          "syl": [
+            [
+              102.47,
+              102.57
+            ],
+            [
+              102.57,
+              102.696
+            ],
+            [
+              102.696,
+              102.755
+            ],
+            [
+              102.755,
+              102.923
+            ]
+          ],
+          "sylText": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 45,
+      "text": "ikinobite shimatta nda!!",
+      "start": 103.049,
+      "end": 104.46,
+      "words": [
+        {
+          "w": "ikinobite",
+          "start": 103.049,
+          "end": 103.536,
+          "syl": [
+            [
+              103.049,
+              103.15
+            ],
+            [
+              103.15,
+              103.252
+            ],
+            [
+              103.252,
+              103.35
+            ],
+            [
+              103.35,
+              103.43
+            ],
+            [
+              103.43,
+              103.536
+            ]
+          ],
+          "sylText": [
+            "i",
+            "ki",
+            "no",
+            "bi",
+            "te"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "shimatta",
+          "start": 103.536,
+          "end": 104.019,
+          "syl": [
+            [
+              103.536,
+              103.63
+            ],
+            [
+              103.63,
+              103.755
+            ],
+            [
+              103.755,
+              103.86
+            ],
+            [
+              103.86,
+              104.019
+            ]
+          ],
+          "sylText": [
+            "shi",
+            "ma",
+            "t",
+            "ta"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nda!!",
+          "start": 104.019,
+          "end": 104.46,
+          "syl": [
+            [
+              104.019,
+              104.143
+            ],
+            [
+              104.143,
+              104.46
+            ]
+          ],
+          "sylText": [
+            "n",
+            "da!!"
+          ],
+          "sylCalibrated": [
+            true,
+            true
+          ],
+          "calibrated": true
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 46,
+      "text": "oto ga kinou ni natte shimau",
+      "start": 105,
+      "end": 107.377,
+      "words": [
+        {
+          "w": "oto",
+          "start": 105,
+          "end": 105.36,
+          "syl": [
+            [
+              105,
+              105.167
+            ],
+            [
+              105.167,
+              105.36
+            ]
+          ],
+          "sylText": [
+            "o",
+            "to"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 105.36,
+          "end": 105.52,
+          "syl": [
+            [
+              105.36,
+              105.52
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "kinou",
+          "start": 105.52,
+          "end": 106.08,
+          "syl": [
+            [
+              105.52,
+              105.72
+            ],
+            [
+              105.72,
+              105.961
+            ],
+            [
+              105.961,
+              106.08
+            ]
+          ],
+          "sylText": [
+            "ki",
+            "no",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 106.08,
+          "end": 106.224,
+          "syl": [
+            [
+              106.08,
+              106.224
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "natte",
+          "start": 106.224,
+          "end": 106.79,
+          "syl": [
+            [
+              106.224,
+              106.41
+            ],
+            [
+              106.579,
+              106.642
+            ],
+            [
+              106.642,
+              106.79
+            ]
+          ],
+          "sylText": [
+            "na",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "shimau",
+          "start": 106.79,
+          "end": 107.377,
+          "syl": [
+            [
+              106.79,
+              106.931
+            ],
+            [
+              106.931,
+              107.173
+            ],
+            [
+              107.173,
+              107.377
+            ]
+          ],
+          "sylText": [
+            "shi",
+            "ma",
+            "u"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 47,
+      "text": "hito ga itsuwari ni atsumaru",
+      "start": 107.84,
+      "end": 110.245,
+      "words": [
+        {
+          "w": "hito",
+          "start": 107.84,
+          "end": 108.18,
+          "syl": [
+            [
+              107.84,
+              107.99
+            ],
+            [
+              107.99,
+              108.18
+            ]
+          ],
+          "sylText": [
+            "hi",
+            "to"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ga",
+          "start": 108.18,
+          "end": 108.343,
+          "syl": [
+            [
+              108.18,
+              108.343
+            ]
+          ],
+          "sylText": [
+            "ga"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "itsuwari",
+          "start": 108.343,
+          "end": 109.049,
+          "syl": [
+            [
+              108.343,
+              108.54
+            ],
+            [
+              108.54,
+              108.696
+            ],
+            [
+              108.696,
+              108.89
+            ],
+            [
+              108.89,
+              109.049
+            ]
+          ],
+          "sylText": [
+            "i",
+            "tsu",
+            "wa",
+            "ri"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "ni",
+          "start": 109.049,
+          "end": 109.402,
+          "syl": [
+            [
+              109.049,
+              109.402
+            ]
+          ],
+          "sylText": [
+            "ni"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "atsumaru",
+          "start": 109.402,
+          "end": 110.245,
+          "syl": [
+            [
+              109.402,
+              109.59
+            ],
+            [
+              109.59,
+              109.756
+            ],
+            [
+              109.756,
+              110.129
+            ],
+            [
+              110.129,
+              110.245
+            ]
+          ],
+          "sylText": [
+            "a",
+            "tsu",
+            "ma",
+            "ru"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 48,
+      "text": "fusagatte shimae yo mimi",
+      "start": 110.461,
+      "end": 112.931,
+      "words": [
+        {
+          "w": "fusagatte",
+          "start": 110.461,
+          "end": 111.37,
+          "syl": [
+            [
+              110.461,
+              110.64
+            ],
+            [
+              110.64,
+              110.816
+            ],
+            [
+              110.816,
+              111.014
+            ],
+            [
+              111.167,
+              111.238
+            ],
+            [
+              111.238,
+              111.37
+            ]
+          ],
+          "sylText": [
+            "fu",
+            "sa",
+            "ga",
+            "t",
+            "te"
+          ],
+          "sylJoin": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "shimae",
+          "start": 111.37,
+          "end": 111.873,
+          "syl": [
+            [
+              111.37,
+              111.52
+            ],
+            [
+              111.52,
+              111.71
+            ],
+            [
+              111.71,
+              111.873
+            ]
+          ],
+          "sylText": [
+            "shi",
+            "ma",
+            "e"
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "yo",
+          "start": 111.873,
+          "end": 112.159,
+          "syl": [
+            [
+              111.873,
+              112.159
+            ]
+          ],
+          "sylText": [
+            "yo"
+          ],
+          "sylCalibrated": [
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "mimi",
+          "start": 112.159,
+          "end": 112.931,
+          "syl": [
+            [
+              112.159,
+              112.58
+            ],
+            [
+              112.58,
+              112.931
+            ]
+          ],
+          "sylText": [
+            "mi",
+            "mi"
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 49,
+      "text": "douyara",
+      "start": 112.931,
+      "end": 113.309,
+      "words": [
+        {
+          "w": "douyara",
+          "start": 112.931,
+          "end": 113.309,
+          "syl": [
+            [
+              112.931,
+              113.02
+            ],
+            [
+              113.02,
+              113.116
+            ],
+            [
+              113.116,
+              113.206
+            ],
+            [
+              113.206,
+              113.309
+            ]
+          ],
+          "sylText": [
+            "do",
+            "u",
+            "ya",
+            "ra"
+          ],
+          "sylJoin": [
+            true,
+            false,
+            false
+          ],
+          "sylCalibrated": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 50,
+      "text": "todoitenai mitai",
+      "start": 113.309,
+      "end": 114.196,
+      "words": [
+        {
+          "w": "todoitenai",
+          "start": 113.309,
+          "end": 113.832,
+          "syl": [
+            [
+              113.309,
+              113.409
+            ],
+            [
+              113.409,
+              113.501
+            ],
+            [
+              113.501,
+              113.566
+            ],
+            [
+              113.566,
+              113.637
+            ],
+            [
+              113.637,
+              113.737
+            ],
+            [
+              113.737,
+              113.832
+            ]
+          ],
+          "sylText": [
+            "to",
+            "do",
+            "i",
+            "te",
+            "na",
+            "i"
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "mitai",
+          "start": 113.832,
+          "end": 114.196,
+          "syl": [
+            [
+              113.832,
+              113.925
+            ],
+            [
+              113.99,
+              114.09
+            ],
+            [
+              114.09,
+              114.196
+            ]
+          ],
+          "sylText": [
+            "mi",
+            "ta",
+            "i"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            false,
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 51,
+      "text": "todoitenai mitai nee",
+      "start": 114.368,
+      "end": 115.755,
+      "words": [
+        {
+          "w": "todoitenai",
+          "start": 114.368,
+          "end": 114.877,
+          "syl": [
+            [
+              114.368,
+              114.467
+            ],
+            [
+              114.467,
+              114.561
+            ],
+            [
+              114.561,
+              114.636
+            ],
+            [
+              114.636,
+              114.696
+            ],
+            [
+              114.696,
+              114.781
+            ],
+            [
+              114.781,
+              114.877
+            ]
+          ],
+          "sylText": [
+            "to",
+            "do",
+            "i",
+            "te",
+            "na",
+            "i"
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "calibrated": true
+        },
+        {
+          "w": "mitai",
+          "start": 114.877,
+          "end": 115.46,
+          "syl": [
+            [
+              114.877,
+              114.975
+            ],
+            [
+              115.069,
+              115.379
+            ],
+            [
+              115.379,
+              115.46
+            ]
+          ],
+          "sylText": [
+            "mi",
+            "ta",
+            "i"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            true,
+            true,
+            false
+          ],
+          "calibrated": false
+        },
+        {
+          "w": "nee",
+          "start": 115.46,
+          "end": 115.755,
+          "syl": [
+            [
+              115.46,
+              115.57
+            ],
+            [
+              115.57,
+              115.755
+            ]
+          ],
+          "sylText": [
+            "ne",
+            "e"
+          ],
+          "sylJoin": [
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    },
+    {
+      "i": 52,
+      "text": "kuchoo",
+      "start": 115.755,
+      "end": 116.108,
+      "words": [
+        {
+          "w": "kuchoo",
+          "start": 115.755,
+          "end": 116.108,
+          "syl": [
+            [
+              115.755,
+              115.92
+            ],
+            [
+              115.92,
+              116.01
+            ],
+            [
+              116.01,
+              116.108
+            ]
+          ],
+          "sylText": [
+            "ku",
+            "cho",
+            "o"
+          ],
+          "sylJoin": [
+            false,
+            true
+          ],
+          "sylCalibrated": [
+            false,
+            false,
+            true
+          ],
+          "calibrated": false
+        }
+      ],
+      "calibrated": false
+    }
+  ]
+}

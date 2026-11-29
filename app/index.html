@@ -16,6 +16,7 @@
     <div class="daw-menubar-right" id="menu-right">
       <button class="daw-menu-btn" id="menu-graph" title="Toggle Frametime / FPS Graph (G)" aria-pressed="false">Graph (G)</button>
       <button class="daw-menu-btn" id="menu-fullscreen" title="Toggle Fullscreen Preview (F11)" aria-pressed="false">Fullscreen (F11)</button>
+      <button class="daw-menu-btn" id="menu-chat" title="Toggle Agent Chat Rooms (C)" aria-pressed="false">Chat (C)</button>
       <button class="daw-menu-btn" id="menu-notes" aria-pressed="true">Notes (N)</button>
     </div>
   </header>
@@ -69,6 +70,14 @@
             <span class="nle-perf-stat-label">Peak Max</span>
             <span class="nle-perf-stat-val" id="perf-val-peak">16.6 ms</span>
           </div>
+          <div class="nle-perf-stat-row" title="GPU time of the WebGL work of a frame (median of 60 frames). Canvas2D raster in the GPU process is not in it.">
+            <span class="nle-perf-stat-label">WebGL GPU</span>
+            <span class="nle-perf-stat-val" id="perf-val-gpu">n/a</span>
+          </div>
+          <div class="nle-perf-stat-row" title="Frame interval minus the JS render (medians of 60 frames): time the page waits for the GPU process, the compositor, layout, UI and GC.">
+            <span class="nle-perf-stat-label">Outside JS</span>
+            <span class="nle-perf-stat-val" id="perf-val-wait">0.0 ms</span>
+          </div>
           <div class="nle-perf-stat-row">
             <span class="nle-perf-stat-label">Target Budget</span>
             <span class="nle-perf-stat-val">33.3 ms (30fps)</span>
@@ -77,7 +86,9 @@
             <span class="nle-perf-stat-label">Slow (>33ms)</span>
             <span class="nle-perf-stat-val" id="perf-val-slow">0</span>
           </div>
+          <button class="win-button ds-btn-xs" id="perf-profile-btn" title="Sample the page's JS for 5 s while it plays, show the costs and save the report to projects/&lt;id&gt;/out/perf/">Profile 5 s</button>
         </div>
+        <div class="nle-perf-profile" id="perf-profile"></div>
         <div class="nle-pane-footer" id="perf-graph-footer">
           <span>180 frames · ~3.0s window</span>
           <span class="nle-perf-status" id="perf-status-tag" data-tone="ok">● REAL-TIME</span>
@@ -107,6 +118,21 @@
         <div class="nle-pane-footer">
           <span class="nle-notes-path" id="notes-file-path">projects/.../video/notes/</span>
           <span id="notes-stats">0L · 0W · 0C</span>
+        </div>
+      </aside>
+      <aside class="nle-side-pane nle-chat-pane sw-hidden" id="chat-pane">
+        <div class="nle-pane-header">
+          <div class="nle-pane-title">
+            <span>CHAT</span>
+            <select class="input-field ds-select nle-chat-room" id="chat-room" title="Room"></select>
+            <span class="daw-chip" id="chat-count">0 msg</span>
+          </div>
+          <button class="win-button ds-btn-icon-sm" id="chat-close" title="Close Chat (C)" aria-label="Close">✕</button>
+        </div>
+        <div class="nle-chat-list" id="chat-list"></div>
+        <div class="nle-pane-footer">
+          <span class="nle-notes-path" id="chat-path">projects/.../out/chat/</span>
+          <span>read-only</span>
         </div>
       </aside>
     </div>

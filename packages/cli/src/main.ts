@@ -2,11 +2,11 @@
 // pve: the command line of the editor (DESIGN 8.2). Exit 0 = success, 1 = error, 2 = usage error.
 // Every command except init works on one project: --project <id|path>, else PVE_PROJECT, else the folder
 // (or the nearest folder above it) that has video/video.json.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, unlinkSync, watch, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, unlinkSync, watch, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 import { runBench } from './bench';
-import { readServe, ROOT, withPage } from './browser';
+import { readServe, ROOT, withPage, type FigureCallInfo } from './browser';
 import { addBoard, BOARD_T0, renderBoard } from './board';
 import { checkProject } from './check';
 import { importAup } from './aup';
@@ -20,8 +20,10 @@ import { clipAt, expandTimes, findProject, openProject, openView, servedId, SONG
 import { PROJECTS } from '@pve/core/projects';
 import { renderName } from '@pve/core';
 import { runPerf } from './perf';
+import { formatLive, liveAngle, runLive } from './live';
 import { encodeVideo, parseSamples, renderFrames, renderRecord, sheet, stills, type SegmentCodec, type SheetTile } from './render';
 import { camStep, cropStrip, frameState, framesAt, judgeSyllable, jumps, JUMP_FLOOR, mainCamera, marksAt, nameMatcher, sungSyllables, union, type LyricCheck, type Rect } from './probe';
+import { audioLanes, audioSummary, candidates, drawGraph, selectTracks, summarize, type FeatureData, type Track } from './motion';
 import type { CamRecord } from '@pve/engine/marks';
 import { newScene } from './scene';
 import { doctor } from './doctor';
@@ -32,9 +34,12 @@ import { cues, languages, render, type Format } from './subs';
 import { SUB_FORMATS } from 'lyricsync/formats';
 import { replaceFirstFrame } from './first-frame';
 import { KIT_FILE, kitIndex } from './kit';
+import { engineIndex, INDEX_FILE, readIndex, REPO } from './engine-index';
+import { findDupes, formatDupe, IGNORE_FILE, IGNORE_MARK, MIN_SCORE } from './dupes';
 import { findJob, logPath, MAX_WAIT_S, startJob, waitJob, type WaitResult } from './jobs';
 import { CHAT_DIR, clearRoom, formatMessage, openRoom, readMessages, roomStatus, sendMessage, takeUnread, waitUnread, type ChatMsg } from './chat';
 import { decodePng, diffImages, type Image } from './png';
+import { figureChanges, figureLine, figurePx, figureTag, readRecord, recordFile, type FigureRecord } from './figures';
 import { findCulprit, runOrder } from './order';
 import { runNan } from './nan';
 import { runServe, servePages, startServe, stopServe } from './serve';
@@ -42,6 +47,9 @@ import { runDeterminism, seededTimes } from './determinism';
 import { GOLDEN_PROJECT, runGolden } from './golden';
 import { verifyExport } from './verify-export';
 import type { Subtitles } from '../../../app/src/subtitles';
+import { formatDiff, formatIssues, parseSet, parseSpec, parseSweep, rigCaptured, rigCheck, rigCost, rigFilm, rigList, rigMatrix, rigNumbers, rigRegress, rigTiles, specLabel } from './rig';
+import type { RigApi, RigDebug, RigSpec, RigTile, RigValue } from '@pve/engine/rig';
+import type { Page } from 'playwright-core';
 
 interface Args {
   positionals: string[];
@@ -174,10 +182,11 @@ function reportJob(r: WaitResult, tail: number): number {
 }
 
 /** Compares two pictures for `diff` and `seam`: ok when the mean channel diff is at most `tol`, and the line that says so. */
-function diffLine(a: Image, b: Image, tol: number): { ok: boolean; line: string } {
-  const d = diffImages(a, b);
+function diffLine(a: Image, b: Image, tol: number, figures = false): { ok: boolean; line: string } {
+  const d = diffImages(a, b, figures);
   const ok = d.meanDiff <= tol;
-  return { ok, line: `mean ${d.meanDiff.toFixed(4)} (tol ${tol})  max ${d.maxDiff}  differing ${d.pixels} px${d.box ? `  box ${d.box[0]},${d.box[1]}-${d.box[2]},${d.box[3]}` : ''}${ok ? '  ok' : '  FAIL'}` };
+  const of = figures ? (d.mask ? `, over the ${d.mask} px of the figures` : ', no figure in either picture') : '';
+  return { ok, line: `mean ${d.meanDiff.toFixed(4)} (tol ${tol}${of})  max ${d.maxDiff}  differing ${d.pixels} px${d.box ? `  box ${d.box[0]},${d.box[1]}-${d.box[2]},${d.box[3]}` : ''}${ok ? '  ok' : '  FAIL'}` };
 }
 
 /** One `pve check` run: prints the report and returns the number of errors. `compact`: one JSON line. */
@@ -362,6 +371,44 @@ const COMMANDS: Record<string, Command> = {
       return EXIT.ok;
     },
   },
+  index: {
+    args: '',
+    summary: `write ${INDEX_FILE}: an index of the public API of the engine (module, kind, signature, file:line and doc of each export). Agents read it before they write a helper in a scene`,
+    options: { check: bOpt(`exit 1 when ${INDEX_FILE} is out of date; write nothing`) },
+    async run(a) {
+      const file = path.join(REPO, INDEX_FILE);
+      const text = engineIndex();
+      const old = readIndex();
+      if (a.values.check) {
+        console.log(old === text ? `ok  ${INDEX_FILE} is up to date` : `stale  ${INDEX_FILE}: run pve index`);
+        return old === text ? EXIT.ok : EXIT.error;
+      }
+      writeFileSync(file, text);
+      console.log(`${old === text ? 'unchanged' : 'wrote'}  ${INDEX_FILE} (${text.split('\n').length} lines)`);
+      return EXIT.ok;
+    },
+  },
+  dupes: {
+    args: '',
+    summary: `project code that probably repeats an engine export: top-level functions, classes, values and GLSL functions of video/**/*.ts with the same or a close body or name as an export. One line per finding: project file:line, symbol, engine module, export and file:line, score, reason. Best score first. A "${IGNORE_MARK}" comment on the line of the symbol or on the line before, or an entry in ${IGNORE_FILE} (symbol, file.ts or file.ts:symbol, relative to video/), leaves a symbol out. Exit 0 also with findings`,
+    options: {
+      ...PROJECT_OPT, ...JSON_OPT,
+      min: sOpt(`lowest score 0..1 (default ${MIN_SCORE})`),
+      top: sOpt('print at most this many findings (default: all)'),
+      all: bOpt(`also show the symbols that a "${IGNORE_MARK}" mark or ${IGNORE_FILE} leaves out`),
+    },
+    async run(a) {
+      const ref = findProject(projectOf(a));
+      const found = findDupes(ref, { min: num(a, 'min', MIN_SCORE), all: a.values.all === true });
+      const shown = found.slice(0, num(a, 'top', found.length));
+      if (a.values.json) print(shown);
+      else {
+        for (const f of shown) console.log(formatDupe(f));
+        console.log(`${found.length} finding${found.length === 1 ? '' : 's'} in ${ref.id}${shown.length < found.length ? ` (${shown.length} shown)` : ''}. Import the engine export, or mark the symbol // ${IGNORE_MARK} <reason>. The engine API: ${INDEX_FILE}`);
+      }
+      return EXIT.ok;
+    },
+  },
   at: {
     args: '<where> [; <where>...]',
     summary: 'locate anything, one JSON object per line: bar 111, bar 111.3, beat 250, f5665, 1:34.4, line 38, syl 38.5, @marker, any time expression, a range a..b, or lyric text in romaji, Japanese or English. Gives time, frame, bar.beat, beat offset, section, clip, line and syllable with its glyph and phrase. Works on a song folder without video.json',
@@ -414,6 +461,7 @@ const COMMANDS: Record<string, Command> = {
       sheet: sOpt('also stitch the stills into a labeled contact sheet grid, this PNG file'),
       cols: sOpt('columns of the sheet (default: the number of stills up to 4, else 2)'),
       crop: sOpt('x,y,w,h in 1920x1080 px: each sheet tile shows that part of the frame, zoomed in whole pixels (makes a sheet, default <out>/sheet.png)'),
+      figures: bOpt('the figures alone (the scene runs, its picture is not used; the figures it drew are drawn again clean: no post, no grain, one sample) on a transparent ground: still_<time>.figures.png; sheet tiles over a grey checker. docs/ENGINE.md "The figure pass"'),
     },
     async run(a) {
       const tr = typeof a.values.transition === 'string' ? a.values.transition : undefined;
@@ -424,33 +472,46 @@ const COMMANDS: Record<string, Command> = {
       if (!(step > 0)) throw new UsageError('--step takes a positive number of seconds');
       const dir = path.resolve(str(a, 'out', path.join(p.dir, 'out/stills')));
       const times = [...expandTimes(p, a.positionals, step, 240), ...(tr ? transitionTimes(p, tr, num(a, 'count', 6)) : [])];
-      const items = times.map((t) => ({ t, file: stillFile(dir, t) }));
+      const figures = a.values.figures === true;
+      const items = times.map((t) => ({ t, file: figures ? stillFile(dir, t).replace(/\.png$/, '.figures.png') : stillFile(dir, t) }));
       const crop = typeof a.values.crop === 'string' ? cropRect(a.values.crop) : undefined;
       const sheetFile = typeof a.values.sheet === 'string' ? path.resolve(a.values.sheet) : crop ? path.join(dir, 'sheet.png') : undefined;
       const cols = num(a, 'cols', times.length <= 4 ? times.length : 2);
       const precision = hdrOf(a);
-      const counts = await withPage(servedId(p), { scale: o.scale, only: onlyOf(p, times), hdr: precision, warm: true }, async (page) => {
-        const c = await stills(page, items, o);
+      // a figure still also gets its record (the figures drawn, the pixels shown), so an empty still says why
+      const figs: FigureCallInfo[][] = [];
+      let recs: FigureRecord[] = [];
+      const counts = await withPage(servedId(p), { scale: o.scale, only: onlyOf(p, times), hdr: precision, figures, warm: true }, async (page) => {
+        const c = await stills(page, items, o, figs);
+        if (figures) {
+          recs = items.map((it, i) => ({ t: it.t, figures: figs[i]!, px: figurePx(it.file) }));
+          recs.forEach((r, i) => writeFileSync(recordFile(items[i]!.file), JSON.stringify(r) + '\n'));
+        }
         if (sheetFile) {
-          const tiles: SheetTile[] = times.map((t) => ({ t, label: frameLabel(p, t) }));
-          await sheet(page, tiles, cols, sheetFile, o, crop);
+          const tiles: SheetTile[] = times.map((t, i) => {
+            const tag = figures ? figureTag(recs[i]!) : '';
+            return { t, label: frameLabel(p, t) + (tag ? `  ${tag}` : '') };
+          });
+          await sheet(page, tiles, cols, sheetFile, o, crop, figures);
         }
         return c;
       });
-      items.forEach((it, i) => console.log(`${path.relative(process.cwd(), it.file)}  ${frameLabel(p, it.t)}  ${counts[i]} sub-frame${counts[i] === 1 ? '' : 's'}`));
+      items.forEach((it, i) => console.log(`${path.relative(process.cwd(), it.file)}  ${frameLabel(p, it.t)}  ${counts[i]} sub-frame${counts[i] === 1 ? '' : 's'}${figures ? `  ${figureLine(recs[i]!)}` : ''}`));
       if (sheetFile) console.log(`${path.relative(process.cwd(), sheetFile)}  (${times.length} tiles)`);
       return EXIT.ok;
     },
   },
   board: {
     args: '<scene-file>',
-    summary: 'one PNG of a scene file under the project folder that video.json does not name (e.g. video/scenes/script-board.ts), an exploratory board: type specimen, layout sketch, contact board of candidates. The scene is added to the page as a one-second clip long after the song',
+    summary: 'one PNG of a scene file under the project folder that video.json does not name (e.g. video/scenes/script-board.ts), an exploratory board: type specimen, layout sketch, contact board of candidates. The scene is added to the page as a one-second clip long after the song. --video makes an MP4 of a board that moves (a lab that compares settings in motion)',
     options: {
       ...PROJECT_OPT, ...SAMPLE_OPT,
       out: sOpt('PNG file (default <project>/out/boards/<file>.png)'),
       at: sOpt('seconds into the scene, from 0 to under 1 (default 0.5); with --sheet: a,b,c, one tile each'),
       sheet: sOpt('one labeled contact sheet PNG with a tile for each --at time (a scene that shows another candidate at each time)'),
       cols: sOpt('columns of the sheet (default: the tiles up to 3)'),
+      video: sOpt('an MP4 file of the scene from 0 s to --seconds, without sound, at the frame rate of the project (the frames are PNG stills in <file>.frames while it renders)'),
+      seconds: sOpt('with --video: the length of the scene and of the file (default 4)'),
     },
     async run(a) {
       const file = a.positionals[0];
@@ -459,6 +520,27 @@ const COMMANDS: Record<string, Command> = {
       const { abs, rel } = resolveBoardFile(p, file);
       const o = { ...sampling(a, '1'), fps: p.resolved.fps };
       const id = slug(path.basename(abs, path.extname(abs)));
+      if (typeof a.values.video === 'string') {
+        const seconds = num(a, 'seconds', 4), fps = o.fps, n = Math.round(seconds * fps);
+        if (!(n >= 1)) throw new UsageError('--seconds takes a length over 0');
+        const video = path.resolve(a.values.video), dir = `${video}.frames`;
+        const items = Array.from({ length: n }, (_, i) => ({ t: BOARD_T0 + i / fps, file: path.join(dir, `f${String(i).padStart(5, '0')}.png`) }));
+        await withPage(servedId(p), { scale: o.scale, only: 'none' }, async (page) => {
+          await addBoard(page, `/${rel}`, id, BOARD_T0, seconds);
+          await stills(page, items, o);
+        });
+        // sRGB frames: convert with the BT.709 matrix and tag the stream, as the export does
+        const ff = Bun.spawnSync([
+          'ffmpeg', '-y', '-hide_banner', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, 'f%05d.png'),
+          '-vf', 'scale=out_color_matrix=bt709,setparams=color_primaries=bt709:color_trc=bt709', '-pix_fmt', 'yuv420p',
+          '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
+          '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-movflags', '+faststart', video,
+        ], { stdout: 'ignore', stderr: 'pipe' });
+        if (ff.exitCode !== 0) throw new CliError({ rule: 'board', message: `ffmpeg failed (exit ${ff.exitCode}): ${ff.stderr.toString().trim()}. The frames are in ${path.relative(process.cwd(), dir)}` });
+        rmSync(dir, { recursive: true });
+        console.log(`${path.relative(process.cwd(), video)}  ${n} frames, ${seconds} s at ${fps} fps`);
+        return EXIT.ok;
+      }
       if (typeof a.values.sheet === 'string') {
         const ats = str(a, 'at', '0.5').split(',').map(Number);
         if (ats.some((v) => !(v >= 0 && v < 1))) throw new UsageError('--at takes times from 0 to under 1 (the board is a one-second clip), separated by commas');
@@ -514,6 +596,165 @@ const COMMANDS: Record<string, Command> = {
         for (const m of info.models) console.log(`${m.name.padEnd(16)} ${m.size.map((s) => s.toFixed(3)).join(' x ')} m  ${Math.round(m.tris)} tris`);
       });
       console.log(path.relative(process.cwd(), sheetFile));
+      return EXIT.ok;
+    },
+  },
+  rig: {
+    args: '<list|show|sweep|matrix|film|check|cost|diff|regress> [pose[@t]...]',
+    summary: 'the rig of a 2D figure, through its board (a project module whose default export is rigBoard() of @pve/engine/rig; default video/scenes/rig.ts). list: poses, settings, renderers and regression frames. show <pose[@t]...>: one tile each, bones, joints, body volumes, cloth grids (cloth that cuts a body as red dots) and layers drawn over the figure. sweep <pose[@t]> <key=a..b[:n] | key=a|b|c>: one tile per value. matrix <pose[@t]...> [--turns n] [--renderers a,b]: one sheet of poses x renderers (rows) x turns (columns: yaw 0, 4/n, ... wrapped to -2..2), the faults of each cell at its time ringed and counted. show, sweep and matrix work on the figure alone, outside the video: --set changes any setting (numbers or named choices such as eyes=wide), --focus <joints> zooms each tile on a part (a face, the hands), --renderer picks a renderer of the figure, --debug side|layer|part tints each draw piece by its tag. film --range a..b: the figure as the scenes of the video draw it, one tile per frame, at its place and size on the picture, the frames before it as bones (--onion n) and its faults ringed. check <pose[@t]> [--to t] or check --range a..b: the faults (over-stretched limb, bone length, hand in the body, sole under the ground, joint jump, planted sole that slides, layer flicker, cloth that cuts into a limb) of a pose over time, or of every figure the scenes of the video draw (rigCapture). A step where the whole figure switches (a cut of the shot, or a pose switch where a third of the joints or more jump in two limbs or more) gives no jump and no slide: the check counts these steps on a summary line (--json: switches). cost <pose[@t]>: ms of the draw, JS and raster, and of the parts in rigPart. diff <a> <b>: how far each joint moved. regress [--approve]: render the regression frames that the figure declares (RigFigure.regress) and compare each with <project>/video/rig/approved/<board>/<name>.png (max diff 0; exit 1 on a failure), or write them (--approve). Approve and compare on the same GPU backend (run regress without PVE_ANGLE, as pve golden)',
+    options: {
+      ...PROJECT_OPT, ...JSON_OPT,
+      rig: sOpt('the board module (default video/scenes/rig.ts)'),
+      set: sOpt('settings for every pose: key=v,key=v (numbers or named choices; pve rig list names them)'),
+      clean: bOpt('show/sweep/film: the figure alone, without the bones and joints (film: default; matrix: always)'),
+      bones: bOpt('film: draw the bones, joints and body volumes over the figure'),
+      focus: sOpt('show/sweep: joints to zoom on, such as head or wristR,wristL (pve rig show <pose> names the joints)'),
+      pad: sOpt('show/sweep with --focus: units around the joints (default 120)'),
+      sheet: sOpt('show/sweep/matrix/film: PNG file (default <project>/out/rig/<sub>.png)'),
+      cols: sOpt('show/sweep/film: columns of the sheet (default: the tiles up to 6)'),
+      renderer: sOpt('show/sweep: the renderer of the figure (pve rig list names them; default the first)'),
+      renderers: sOpt('matrix: renderers, a row each per pose: such as 2d,gpu (default the first)'),
+      turns: sOpt('matrix: turns in a row (default 1: the pose\'s own yaw; 8: yaw 0, 0.5, ... 2, -1.5, ... -0.5)'),
+      debug: sOpt('show/sweep/matrix: tint each draw piece by its side, its draw layer or its part (side|layer|part)'),
+      approve: bOpt('regress: write the approved PNGs instead of comparing'),
+      to: sOpt('check: sample the pose from its @t to this time (default @t + 2)'),
+      step: sOpt('check/film: seconds between samples (default 1/24 for a pose; with --range one frame)'),
+      range: sOpt('check/film: from..to of the video: the figures the scenes draw (default step: one frame)'),
+      figure: sOpt('film: the figure to follow, clip#n (default: the one in most frames; the output lists them)'),
+      onion: sOpt('film: frames before each tile drawn as bones (default 2)'),
+      scale: sOpt('cost: px per unit of the figure (default 0.8)'),
+      n: sOpt('cost: draws to average (default 10)'),
+    },
+    async run(a) {
+      const [sub, ...rest] = a.positionals;
+      const subs = ['list', 'show', 'sweep', 'matrix', 'film', 'check', 'cost', 'diff', 'regress'];
+      if (!sub || !subs.includes(sub)) throw new UsageError(`rig takes a subcommand: ${subs.join(', ')}`);
+      const p = await openProject(projectOf(a));
+      const { abs, rel } = resolveBoardFile(p, str(a, 'rig', 'video/scenes/rig.ts'));
+      const src = `/${rel}`, id = `rig-${slug(path.basename(abs, path.extname(abs)))}`;
+      const set = parseSet(typeof a.values.set === 'string' ? a.values.set : undefined);
+      const o = { samples: 1, shutter: 0.5, scale: 1, fps: p.resolved.fps };
+      const json = a.values.json === true;
+      const outFile = (name: string) => path.resolve(str(a, 'sheet', path.join(p.dir, 'out/rig', `${slug(name)}.png`)));
+      const page = <T>(fn: (pg: Page) => Promise<T>, only = 'none') => withPage(servedId(p), { scale: 1, only }, fn);
+      if (sub === 'list') {
+        const info = await page((pg) => rigList(pg, src, id));
+        if (json) print(info);
+        else {
+          console.log(`height ${info.height} units\nposes: ${info.poses.join(', ')}\nrenderers: ${info.renderers.join(', ') || '(one)'}\nregression frames: ${info.regress.map((r) => r.name).join(', ') || 'none'}`);
+          console.log(table(Object.entries(info.params).map(([k, v]) => [k, 'choices' in v ? v.choices.join(' | ') : `${v.min}..${v.max}`, v.doc]), ['setting', 'values', 'what']));
+        }
+        return EXIT.ok;
+      }
+      const debug = typeof a.values.debug === 'string' ? a.values.debug : undefined;
+      if (debug !== undefined && debug !== 'side' && debug !== 'layer' && debug !== 'part') throw new UsageError('--debug takes side, layer or part');
+      const look = { ...(debug ? { debug: debug as RigDebug } : {}), ...(typeof a.values.renderer === 'string' ? { renderer: a.values.renderer } : {}) };
+      if (sub === 'matrix') {
+        if (!rest.length) throw new UsageError('rig matrix takes poses: name or name@seconds');
+        const turns = num(a, 'turns', 1), rs = typeof a.values.renderers === 'string' ? a.values.renderers.split(',').map((s) => s.trim()).filter(Boolean) : [undefined];
+        if (!Number.isInteger(turns) || turns < 1) throw new UsageError('--turns takes a whole number of 1 or more');
+        // yaw k * 4 / n, wrapped to -2..2: 0 front, 1 side, 2 back, -1 the other side
+        const yaws = turns === 1 ? [undefined] : Array.from({ length: turns }, (_, k) => { const y = (k * 4) / turns; return +(y > 2 ? y - 4 : y).toFixed(4); });
+        const tiles: RigTile[] = rest.flatMap((s) => rs.flatMap((r) => yaws.map((yaw): RigTile => {
+          const spec = parseSpec(s, set);
+          return { ...spec, set: [...set, ...(yaw === undefined ? [] : [['yaw', yaw] as [string, RigValue]])], faults: true, ...(r ? { renderer: r } : {}), ...(debug ? { debug: debug as RigDebug } : {}) };
+        })));
+        const out = outFile(`matrix_${rest.join('_')}${set.length ? `_${set.map(([k, v]) => `${k}=${v}`).join('_')}` : ''}`);
+        mkdirSync(path.dirname(out), { recursive: true });
+        const faults = await page((pg) => rigMatrix(pg, src, id, tiles, yaws.length, out, o));
+        if (json) print(tiles.map((tl, i) => ({ tile: tl, faults: faults[i] })));
+        else console.log(`${tiles.length} cells, ${faults.filter((f) => f.length).length} with faults (${faults.reduce((k, f) => k + f.length, 0)} faults)\n${path.relative(process.cwd(), out)}`);
+        return EXIT.ok;
+      }
+      if (sub === 'regress') {
+        const info = await page((pg) => rigList(pg, src, id));
+        if (!info.regress.length) throw new UsageError(`${rel}: the figure declares no regression frames (RigFigure.regress)`);
+        const dir = path.join(p.dir, 'video/rig/approved', path.basename(abs, path.extname(abs)));
+        const approve = a.values.approve === true;
+        const rows = await page((pg) => rigRegress(pg, src, id, info.regress, dir, approve));
+        if (json) print(rows);
+        else {
+          console.log(table(rows.map((r) => [r.name, r.status, r.maxDiff < 0 ? '-' : String(r.maxDiff), r.pixels < 0 ? '-' : String(r.pixels)]), ['frame', 'status', 'max diff', 'px']));
+          console.log(`${path.relative(process.cwd(), dir)}: ${approve ? `${rows.length} approved` : rows.every((r) => r.status === 'ok') ? 'regress: pass' : 'regress: FAIL'}`);
+        }
+        return approve || rows.every((r) => r.status === 'ok') ? EXIT.ok : EXIT.error;
+      }
+      if (sub === 'show' || sub === 'sweep') {
+        let specs: RigSpec[];
+        if (sub === 'show') {
+          if (!rest.length) throw new UsageError('rig show takes poses: name or name@seconds');
+          specs = rest.map((s) => parseSpec(s, set));
+        } else {
+          if (rest.length !== 2) throw new UsageError('rig sweep takes a pose and a sweep: idle@0 armR=0..2:6 or idle eyes=open|wide');
+          const base = parseSpec(rest[0]!, set), sw = parseSweep(rest[1]!);
+          specs = sw.values.map((v) => ({ ...base, set: [...set, [sw.key, v] as [string, RigValue]] }));
+        }
+        const focus = typeof a.values.focus === 'string' ? a.values.focus.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
+        const tiles: RigTile[] = specs.map((s) => ({ ...s, ...look, overlay: a.values.clean !== true, ...(focus ? { focus, pad: num(a, 'pad', 120) } : {}) }));
+        const out = outFile(sub === 'show' ? `show_${rest.join('_')}` : `sweep_${rest.join('_')}`);
+        mkdirSync(path.dirname(out), { recursive: true });
+        const nums = await page(async (pg) => {
+          await rigTiles(pg, src, id, tiles, specs.map(specLabel), num(a, 'cols', Math.min(6, tiles.length)), out, o);
+          return json ? pg.evaluate((ss) => ss.map((s) => (window as unknown as { __pveRig: RigApi }).__pveRig.numbers(s)), specs) : null;
+        });
+        if (nums) print(specs.map((s, i) => ({ spec: s, probe: nums[i] })));
+        console.log(path.relative(process.cwd(), out));
+        return EXIT.ok;
+      }
+      if (sub === 'film') {
+        if (typeof a.values.range !== 'string') throw new UsageError('rig film takes --range from..to');
+        const times = expandTimes(p, [a.values.range], num(a, 'step', 1 / p.resolved.fps));
+        const out = outFile(`film_${a.values.range}`);
+        mkdirSync(path.dirname(out), { recursive: true });
+        const f = {
+          ...(typeof a.values.figure === 'string' ? { figure: a.values.figure } : {}),
+          onion: num(a, 'onion', 2), bones: a.values.bones === true, cols: num(a, 'cols', Math.min(6, times.length)), out,
+        };
+        const r = await page((pg) => rigFilm(pg, src, id, times, o, f), onlyOf(p, times) ?? '');
+        if (json) print(r);
+        else {
+          console.log(`${r.track}: ${times.length} frames, ${r.faults} fault(s)${r.tracks.length > 1 ? `  (figures: ${r.tracks.map((x) => `${x.name} ${x.frames}`).join(', ')})` : ''}`);
+          console.log(path.relative(process.cwd(), out));
+        }
+        return EXIT.ok;
+      }
+      if (sub === 'check') {
+        if (typeof a.values.range === 'string') {
+          const step = num(a, 'step', 1 / p.resolved.fps);
+          const times = expandTimes(p, [a.values.range], step);
+          const r = await page((pg) => rigCaptured(pg, src, id, times, o), onlyOf(p, times) ?? '');
+          if (json) print(r);
+          else {
+            const by = (w: string) => r.switches.filter((s) => s.why === w).length;
+            console.log(`${r.figures} figure track(s) on ${r.frames} frames\n${formatIssues(r.issues)}`);
+            console.log(`${r.switches.length} whole-figure switch step(s) skipped for jump and slide (cut ${by('cut')}, pose ${by('pose')})`);
+          }
+          return r.issues.length ? EXIT.error : EXIT.ok;
+        }
+        if (rest.length !== 1) throw new UsageError('rig check takes one pose (name@t), or --range from..to');
+        const spec = parseSpec(rest[0]!, set);
+        const issues = await page((pg) => rigCheck(pg, src, id, spec, num(a, 'to', spec.t + 2), num(a, 'step', 1 / 24)));
+        if (json) print(issues);
+        else console.log(`${specLabel(spec)} .. ${num(a, 'to', spec.t + 2)}\n${formatIssues(issues)}`);
+        return issues.length ? EXIT.error : EXIT.ok;
+      }
+      if (sub === 'cost') {
+        if (rest.length !== 1) throw new UsageError('rig cost takes one pose (name@t)');
+        const spec = parseSpec(rest[0]!, set), scale = num(a, 'scale', 0.8);
+        const r = await page((pg) => rigCost(pg, src, id, spec, scale, num(a, 'n', 10), typeof a.values.renderer === 'string' ? a.values.renderer : undefined));
+        if (json) print(r);
+        else {
+          console.log(`${specLabel(spec)} at ${scale} px/unit: ${r.total.toFixed(2)} ms (draw call ${r.js.toFixed(2)}, raster and GPU ${r.raster.toFixed(2)})`);
+          const parts = Object.entries(r.parts).sort((x, y) => y[1] - x[1]);
+          if (parts.length) console.log(table(parts.map(([k, v]) => [k, v.toFixed(2)]), ['part', 'ms']));
+        }
+        return EXIT.ok;
+      }
+      if (rest.length !== 2) throw new UsageError('rig diff takes two poses (name@t)');
+      const [sa, sb] = [parseSpec(rest[0]!, set), parseSpec(rest[1]!, set)];
+      const [pa, pb] = await page((pg) => rigNumbers(pg, src, id, [sa, sb]));
+      if (json) print({ a: pa, b: pb });
+      else console.log(formatDiff(sa, sb, pa!, pb!));
       return EXIT.ok;
     },
   },
@@ -760,6 +1001,101 @@ const COMMANDS: Record<string, Command> = {
       return EXIT.ok;
     },
   },
+  motion: {
+    args: '<from..to...>',
+    summary: 'motion graphs: render each frame of a range and draw how one thing moves, under the music. Without --of: list the things that move in the range (the camera of the picture, each camera, each marked object, each metric) and what each stem of the song does there. With --of: one PNG with a panel per channel: the value (left axis), its rate of change per second (right axis), the clips, the bars, camera switches and jumps (a step that stands out of its neighbours); audio lanes (env:, onset:, stems) on the same time axis. Read the PNG to judge easing, overshoot, stops and pops, and whether the picture moves with the music',
+    options: {
+      ...PROJECT_OPT, ...SAMPLE_OPT, ...JSON_OPT,
+      of: sOpt('the things to graph, comma-separated: cam (the camera of the picture), cam:<id>, mark:<name|glob>, metric:<name|glob>, a bare name or glob (marks, else metrics); and the song (generated/features.json): env:<name|glob> (an envelope), onset:<name|glob> (an onset list), stems (every onset list and stem envelope). Audio alone renders no frames. Without --of: list the things that move'),
+      channels: sOpt('only these channels, comma-separated (cam: x,y,z,yaw,pitch,roll,fx,fy,fz,lens,speed,turn; mark: cx,cy,w,h, and for a 3D object (markObject) wx,wy,wz,yaw,pitch,roll,dist; metric: value or x,y,z,w)'),
+      step: sOpt('seconds between the times (default one frame; at most 600 times)'),
+      all: bOpt('the list also shows the things that do not move'),
+      out: sOpt('PNG of the graph (default <project>/out/motion/<of>_<time>.png)'),
+    },
+    async run(a) {
+      const p = await openProject(projectOf(a));
+      const o = { ...sampling(a, '1'), fps: p.resolved.fps };
+      if (!a.positionals.some((x) => x.includes('..'))) throw new UsageError('motion needs a range: from..to (both ends can be expressions)');
+      const step = num(a, 'step', 1 / p.resolved.fps);
+      if (!(step > 0)) throw new UsageError('--step takes a positive number of seconds');
+      const times = expandTimes(p, a.positionals, step, 600);
+      const sels = str(a, 'of', '').split(',').map((s) => s.trim()).filter(Boolean);
+      const t0 = times[0]!, t1 = times[times.length - 1]!;
+      // audio selectors read generated/features.json (no frames needed); the others read the rendered frames
+      const feats = p.song.features as unknown as FeatureData;
+      const lanesOf = (sel: string) => audioLanes(feats, sel, t0, t1);
+      const audioSels = sels.filter((s) => lanesOf(s) !== null), frameSels = sels.filter((s) => lanesOf(s) === null);
+      const lanes = audioSels.flatMap((sel) => {
+        const found = lanesOf(sel)!;
+        if (!found.length) throw new CliError({ rule: 'motion', message: `'${sel}' names no envelope or onset list of this song`, fix: `envelopes: ${Object.keys(feats.envelopes).join(', ')}; onsets: ${Object.keys(feats.onsets).join(', ')}` });
+        return found;
+      });
+      const wantCams = !sels.length || frameSels.some((s) => s === 'cam' || s.startsWith('cam:'));
+      const range = `${fmtTime(t0)}..${fmtTime(t1)}`;
+      const unitOf = (u: string) => (u ? ` ${u}` : '');
+      const pick = str(a, 'channels', '').split(',').map((s) => s.trim()).filter(Boolean);
+      const out = path.resolve(str(a, 'out', path.join(p.dir, `out/motion/${slug(sels.join('+'))}_${fileTime(t0)}.png`)));
+      // one page renders the frames and then draws the graph
+      const { frames, tracks } = await withPage(servedId(p), { scale: o.scale, only: onlyOf(p, times), warm: true }, async (page) => {
+        const frames = sels.length && !frameSels.length ? [] : await framesAt(page, times, o, wantCams);
+        if (!sels.length) return { frames, tracks: [] as Track[] };
+        const tracks: Track[] = frameSels.flatMap((sel) => {
+          const found = selectTracks(frames, sel);
+          if (!found.length) {
+            const known = candidates(frames).map((c) => c.of);
+            throw new CliError({ rule: 'motion', message: `'${sel}' is not in ${range}`, fix: known.length ? `use one of: ${known.slice(0, 20).join(', ')}${known.length > 20 ? ', …' : ''} (pve motion <range> lists them; env:<name>, onset:<name> and stems graph the song's audio)` : 'no camera, mark or metric in these frames' });
+          }
+          return found;
+        });
+        const panels = tracks.flatMap((tr) => tr.channels.filter((c) => !pick.length || pick.includes(c.name)).map((c) => ({ tr, c })));
+        if (!panels.length && !lanes.length) throw new UsageError(`--channels: none of ${pick.join(', ')} in ${tracks.map((tr) => `${tr.of} (${tr.channels.map((c) => c.name).join(',')})`).join('; ')}`);
+        const { downbeats, beats } = p.timing;
+        await drawGraph(page, {
+          title: `${p.id}  ${sels.join(', ')}  ${range}  (${times.length} frames, step ${+step.toFixed(4)} s)`,
+          t: times,
+          panels: [
+            ...lanes.map((l) => ({ label: l.label, unit: l.kind === 'onset' ? 'onsets' : l.kind === 'pitch' ? 'pitch 0..1 (0 = no note)' : 'envelope 0..1', v: [], vel: [], jump: [], brk: [], audio: { kind: l.kind, pts: l.pts } })),
+            ...panels.map(({ tr, c }) => ({ label: tracks.length > 1 || lanes.length ? `${tr.of} ${c.name}` : c.name, unit: c.unit, v: c.v, vel: c.vel, jump: c.jump, brk: c.brk })),
+          ],
+          events: tracks.flatMap((tr) => tr.events),
+          clips: p.resolved.clips.filter((c) => c.end > t0 && c.start < t1).map((c) => ({ id: c.id, start: c.start, end: c.end })),
+          bars: downbeats.flatMap((t, i) => (t >= t0 && t <= t1 ? [{ t, n: i + 1 }] : [])),
+          beats: beats.filter((t) => t >= t0 && t <= t1),
+        }, out);
+        return { frames, tracks };
+      });
+
+      if (!sels.length) {
+        const list = candidates(frames);
+        const shown = a.values.all ? list : list.filter((c) => c.moves.length);
+        const audio = lanesOf('stems')!;
+        if (a.values.json) { print({ times: times.length, step, things: shown, audio: audio.map((l) => ({ of: l.label, summary: audioSummary(l) })) }); return EXIT.ok; }
+        console.log(`${range}: ${times.length} frames, step ${+step.toFixed(4)} s`);
+        if (shown.length) console.log(table(shown.map((c) => [c.of, `${c.frames}/${times.length}`, c.switches ? String(c.switches) : '', c.moves.length ? c.moves.map((m) => `${m.channel} ${+m.range.toPrecision(3)}${unitOf(m.unit)}`).join(', ') : 'still']), ['--of', 'frames', 'switches', 'travel (max - min, across switches)']));
+        const still = list.length - list.filter((c) => c.moves.length).length;
+        if (!list.length) console.log('nothing to graph: no camera rendered, and no scene called mark() or metric() in these frames');
+        else if (still && !a.values.all) console.log(`${still} things do not move (--all lists them)`);
+        if (audio.length) console.log(`the song in this range (generated/features.json):\n${table(audio.map((l) => [l.label, audioSummary(l)]), ['--of', 'activity'])}`);
+        return EXIT.ok;
+      }
+      if (a.values.json) {
+        print({ out, t: times, audio: lanes.map((l) => ({ of: l.label, kind: l.kind, summary: audioSummary(l), pts: l.pts })), tracks: tracks.map((tr) => ({ of: tr.of, events: tr.events, channels: tr.channels.filter((c) => !pick.length || pick.includes(c.name)).map((c) => ({ ...c, summary: summarize(times, c) })) })) });
+        return EXIT.ok;
+      }
+      for (const l of lanes) console.log(`${l.label}  ${audioSummary(l)}`);
+      for (const tr of tracks) {
+        console.log(`${tr.of}${tr.events.length ? `  (${tr.events.length} camera switches: ${tr.events.map((e) => `${fmtTime(e.t)} ${e.label}`).join(', ')})` : ''}`);
+        console.log(table(tr.channels.filter((c) => !pick.length || pick.includes(c.name)).map((c) => {
+          const s = summarize(times, c);
+          if (!s) return [c.name, c.unit, 'not present', '', '', ''];
+          const f = (v: number) => String(+v.toPrecision(4));
+          return [c.name, c.unit, `${f(s.min)} .. ${f(s.max)}`, `${f(s.peak)}${unitOf(c.unit)}/s`, fmtTime(s.peakAt), s.jumps.length ? `${s.jumps.length}: ${s.jumps.slice(0, 4).map(fmtTime).join(' ')}${s.jumps.length > 4 ? ' …' : ''}` : ''];
+        }), ['channel', 'unit', 'min .. max', 'peak d/dt', 'at', 'jumps']));
+      }
+      console.log(path.relative(process.cwd(), out));
+      return EXIT.ok;
+    },
+  },
   bench: {
     args: '[clip...|effect...]',
     summary: `GPU benchmarks: every effect and clip, or the named clips and effects; prints scene cost against the ${(1000 / 60).toFixed(1)} ms preview budget; appends to bench/results.jsonl`,
@@ -813,9 +1149,10 @@ const COMMANDS: Record<string, Command> = {
       from: sOpt('start: seconds or a time expression (bar:12)'),
       to: sOpt('end: seconds or a time expression'),
       step: sOpt('play every n-th frame (default 1)'),
-      profile: bOpt('add the functions with the most CPU self time per clip'),
+      profile: bOpt('add the functions with the most CPU self time per clip, and with the most total time (with their callees)'),
+      top: sOpt('with --profile: the number of functions in each list (default 15 self, 30 total)'),
       'gpu-canvas': bOpt('the GPU 2D canvas of the live preview instead of the software canvas, to compare'),
-      draws: bOpt('add, per frame, the render calls, the draw calls (and those into shadow maps) and the program lookups of three by cause (lightsStateVersion: the set of lights changed between two renders; instancing: one material drew a mesh and an instanced mesh in turn). The counters cost time: do not read times from such a run'),
+      draws: bOpt('add, per frame, the render calls, the draw calls (and those into shadow maps) and the program lookups of three by cause (lightsStateVersion: the set of lights changed between two renders; instancing: one material drew a mesh and an instanced mesh in turn). Also lists the programs that a frame of the walk compiled or used for the first time (the GPU links a program at its first draw), each with its material and the source files of the call: warm these at load. The counters cost time: do not read times from such a run'),
       frames: bOpt('list every frame'),
       slow: sOpt('list only the frames whose CPU time or interval is at least this many ms'),
     },
@@ -837,7 +1174,7 @@ const COMMANDS: Record<string, Command> = {
       const res = await runPerf({
         project: servedId(p), clips, fps: p.resolved.fps, step: num(a, 'step', 1),
         profile: a.values.profile === true, gpuCanvas: a.values['gpu-canvas'] === true, draws: a.values.draws === true,
-        frames: showFrames,
+        frames: showFrames, ...(a.values.top !== undefined ? { top: num(a, 'top', 15) } : {}),
       });
       if (a.values.json) print(res);
       else {
@@ -862,9 +1199,38 @@ const COMMANDS: Record<string, Command> = {
             }
           }
         }
-        for (const r of res.rows) if (r.counts) console.log(`\n${r.clip}: per frame ${r.counts.renders} renders, ${r.counts.draws} draws (${r.counts.shadowDraws} into shadow maps); program lookups: ${r.counts.lookups.map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}${r.counts.compiled.map((c) => `\n  compiled in the walk at ${c}`).join('')}`);
+        for (const r of res.rows) if (r.counts) console.log(`\n${r.clip}: per frame ${r.counts.renders} renders, ${r.counts.draws} draws (${r.counts.shadowDraws} into shadow maps); program lookups: ${r.counts.lookups.map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}${r.counts.compiled.map((c) => `\n  compiled in the walk at ${c}`).join('')}${r.counts.linked.map((c) => `\n  first used in the walk at ${c}`).join('')}`);
         for (const r of res.rows) if (r.hot) console.log(`\n${r.clip}: CPU self time (ms, whole walk)\n${table(r.hot.map(([fn, file, ms]) => [ms.toFixed(1), fn, file]), ['ms', 'function', 'where'])}`);
+        for (const r of res.rows) if (r.total) console.log(`\n${r.clip}: CPU total time, with callees (ms, whole walk)\n${table(r.total.map(([fn, file, ms]) => [ms.toFixed(1), fn, file]), ['ms', 'function', 'where'])}`);
       }
+      return EXIT.ok;
+    },
+  },
+  live: {
+    args: '[time...]',
+    summary: 'the cost of the studio as a person sees it: loads the studio page (every clip, timeline, transport, panes) in a headed Chrome with the GPU 2D canvas, plays from each time (default: the start of each clip) and prints the profile of its performance pane (fps, frame time, JS of the render, WebGL GPU time, JS self and total time; saved to <project>/out/perf/). Use it when the studio plays slower than pve perf says',
+    options: {
+      ...PROJECT_OPT, ...JSON_OPT,
+      seconds: sOpt('seconds of playback per pass (default 5)'),
+      angle: sOpt('ANGLE backend of the Chrome (default: PVE_ANGLE, else the platform default; the studio of most users: d3d11, or gl)'),
+      headless: bOpt('no window: headless Chrome paces and composites frames differently from a window, so use it only to compare'),
+      url: sOpt('a running dev server (such as http://localhost:5173); default: a private one'),
+      trace: bOpt('add a pass with a Chrome trace: busy time of the Chrome threads and the top events of the GPU process (Canvas2D and DOM raster, WebGL) and of the renderer main thread'),
+      paint: bOpt('add a pass with invalidation tracking: layouts and paints per frame and the page elements that invalidate them (a readout or a pane that changes the DOM every frame)'),
+      ops: bOpt('add a pass that counts the Canvas2D calls per frame on the engine canvases, by method and by calling source line'),
+    },
+    async run(a) {
+      const p = await openProject(projectOf(a));
+      const times = a.positionals.length ? a.positionals.map((s) => timeOf(p, s)) : p.resolved.clips.map((c) => c.start + 0.5);
+      const seconds = num(a, 'seconds', 5);
+      if (!(seconds > 0)) throw new UsageError('--seconds takes a number over 0');
+      const runs = await runLive({
+        project: servedId(p), times, seconds, angle: liveAngle(typeof a.values.angle === 'string' ? a.values.angle : undefined),
+        headless: a.values.headless === true, url: typeof a.values.url === 'string' ? a.values.url : undefined,
+        trace: a.values.trace === true, paint: a.values.paint === true, ops: a.values.ops === true,
+      });
+      if (a.values.json) print(runs);
+      else console.log(formatLive(runs));
       return EXIT.ok;
     },
   },
@@ -1105,7 +1471,10 @@ const COMMANDS: Record<string, Command> = {
   diff: {
     args: '<imageA.png> <imageB.png>',
     summary: 'compare two PNG files: prints mean channel diff, max diff, differing pixels and their box (x0,y0-x1,y1). Exit 0 when the mean diff is at most --tol, else exit 1',
-    options: { tol: sOpt('largest mean channel diff that passes (default 0)') },
+    options: {
+      tol: sOpt('largest mean channel diff that passes (default 0)'),
+      figures: bOpt('figure stills (pve still --figures): the mean is over the pixels inside either figure (alpha > 0 in either file), not over the whole frame. The count, max and box always cover only differing pixels, and the transparent ground is 0 in every channel'),
+    },
     async run(a) {
       if (a.positionals.length !== 2) throw new UsageError('diff takes <imageA.png> <imageB.png>');
       const [pA, pB] = a.positionals as [string, string];
@@ -1113,9 +1482,15 @@ const COMMANDS: Record<string, Command> = {
       if (!existsSync(pB)) throw new UsageError(`file not found: ${pB}`);
       const imA = decodePng(readFileSync(pA));
       const imB = decodePng(readFileSync(pB));
-      const { ok, line } = diffLine(imA, imB, num(a, 'tol', 0));
+      const figures = a.values.figures === true;
+      const { ok, line } = diffLine(imA, imB, num(a, 'tol', 0), figures);
       console.log(`diff: ${line}`);
-      return ok ? EXIT.ok : EXIT.error;
+      // the records of two figure stills: what each holds, and a figure kind that one has more often than the other
+      if (!figures) return ok ? EXIT.ok : EXIT.error;
+      const rA = readRecord(pA), rB = readRecord(pB);
+      const changed = figureChanges(rA, rB);
+      console.log(`figures: a ${figureLine(rA)}  |  b ${figureLine(rB)}${changed.length ? `  CHANGED ${changed.join(', ')}` : ''}`);
+      return ok && !changed.length ? EXIT.ok : EXIT.error;
     },
   },
   seam: {

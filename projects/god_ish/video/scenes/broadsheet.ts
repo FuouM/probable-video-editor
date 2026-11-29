@@ -93,7 +93,7 @@ export default class Broadsheet extends PageScene {
   override async init() {
     this.continuousLive = true;
     await super.init();
-    this.warm([PRESS]);
+    await this.warm([PRESS]);
     const lyr = this.ctx.lyrics;
     this.copies = copyTimes(lyr);
     for (let i = 12; i <= 17; i++) {

@@ -85,7 +85,7 @@ export default class New extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([SCRIPT]);
+    await this.warm([SCRIPT]);
     const L = this.ctx.lyrics;
     const look = this.ctx.params.look ?? 'assembly';
     if (look !== 'palimpsest' && look !== 'assembly') throw new Error(`new: look must be palimpsest|assembly, got ${String(look)}`);

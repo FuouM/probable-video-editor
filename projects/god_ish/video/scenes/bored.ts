@@ -133,7 +133,7 @@ export default class Bored extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([SCREEN], true);
+    await this.warm([SCREEN], true);
     const L = this.ctx.lyrics;
     // the history: the sermon, grouped under the seal
     for (let i = 37; i <= 40; i++) {

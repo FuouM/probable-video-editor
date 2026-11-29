@@ -1,0 +1,29 @@
+{
+  "project": "igaku",
+  "sources": {
+    "generated/features.json": "19649f43adc5d6d9fd867f85397d407ba7843fb53f9c8acfffb083e384713d92",
+    "generated/timing.ai.json": "74b12a6e4d5bb9a0d8035a982c1afc798579c357840fe7c5c2dd178b19a6c133",
+    "user_input/lyrics.calibrated.json": "5fdfd6fbd78185f6b6c676d67cf47dc34e984f37884e0374bda45411c344f1cd",
+    "user_input/lyrics.map.json": "c33f0d3a6e476c30b1ae858aa23efb7a1c9cc14b61ee40993149c62b08229282",
+    "video/assets/calls.json": "4e9a98584342225da0273ad0a16370f71ac494be6cab7fcee29395976037fc37",
+    "video/assets/hb/igaku-hb.wasm": "bce8e95725b53624c2f1901014d5e9b2ace9cff967926acba6ef57f55f2c27ee",
+    "video/assets/palette.json": "88d65054ee809f9415b7599ad074ed2022e1013ae42a93a09e27789c6a5fb3bc",
+    "video/assets/type/DotGothic16-Regular.ttf": "ed022f3a445260a3fb2ce930a1490cbbaabcdf84afdbba52691fbc995067525f",
+    "video/assets/type/FusionPixel12-ja.ttf": "53f5a592901f645e73ee75e3041ec90b4061c77299622a7845cc35c8fafb8fd7",
+    "video/assets/type/NotoSans-wght.ttf": "5bdd6643651a67ad77b2c3f2d2f35bb80cf71e0f75799bb4e33d969f8e74c0d0",
+    "video/assets/type/NotoSansJP-wght.ttf": "614421c4e74050190c28bac3285e28709cf903c4b97603692d800c5e682dfce7",
+    "video/assets/type/NotoSerifJP-wght.ttf": "7e6f33630378401edf4818675f17d3c73b890569080df3a0a86dca24acb78c5e",
+    "video/assets/type/OFL-DotGothic16.txt": "c34527e3b645ce065a5f62d7b18c8cf91144352f6444d3ea776183a58da71ca2",
+    "video/assets/type/OFL-FusionPixel.txt": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
+    "video/assets/type/OFL-NotoSans.txt": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+    "video/assets/type/OFL-NotoSansJP.txt": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+    "video/assets/type/OFL-NotoSerifJP.txt": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+    "video/video.json": "03eb015a6514dd9a4a38c71ea88256a2df3d4cf6772317167c2570b0567e6369"
+  },
+  "audio": {
+    "file": "igaku.mp3",
+    "duration": 120.353,
+    "sha256": "00c7dedc3c3775d82cd1fc1aee1658fb2f4936c5991f288974e7fc8bb75be0e0",
+    "release": "site-audio"
+  }
+}

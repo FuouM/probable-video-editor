@@ -48,7 +48,7 @@ vec4 sampleDebris(vec2 uv) {
 void main() {
   vec2 uvFlip = vec2(vUv.x, 1.0 - vUv.y);
   float inCallOrClose = texture(uMask, uvFlip).a;
-  float hasSort = texture(uSortMask, uvFlip).a;
+  float hasSort = texture(uSortMask, vUv).a; // the page layer: a gpu layer, the right way up
   float showNext = inCallOrClose * (1.0 - hasSort);
   vec3 base = mix(texture(uVoice, vUv).rgb, texture(uNext, vUv).rgb, showNext);
   vec4 d = sampleDebris(uvFlip);
@@ -80,7 +80,7 @@ export default class Voice extends PageScene {
     this.text = String(p.call ?? this.text);
     this.nextId = String(p.next ?? 'entries');
     this.era = this.nextId === 'epigone' ? TEXTISH : MODERN;
-    this.warm([this.era], this.era === TEXTISH);
+    await this.warm([this.era], this.era === TEXTISH);
     await this.ctx.ensureClip(this.nextId);
 
     this.maskLayer.texture.flipY = false;

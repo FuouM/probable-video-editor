@@ -11,6 +11,7 @@ import { CliError, fmtBarBeat, fmtTime, type Problem } from './out';
 import { readNotes } from './notes';
 import { loadProject, SCENES_DIR, type Project, type ProjectRef } from './project';
 import { KIT_FILE, kitStale } from './kit';
+import { findDupes, IGNORE_MARK } from './dupes';
 
 export interface CheckReport {
   problems: Problem[];
@@ -193,6 +194,15 @@ export async function checkProject(ref: ProjectRef): Promise<CheckReport> {
   }
   if (kitStale(ref)) {
     problems.push({ severity: 'warning', rule: 'kit-stale', file: KIT_FILE, message: 'the kit index does not match the scene modules', fix: `pve kit -p ${ref.id}` });
+  }
+  const dupes = findDupes(ref);
+  if (dupes.length) {
+    const top = dupes[0]!;
+    problems.push({
+      severity: 'warning', rule: 'engine-dupe', file: top.file, at: `line ${top.line}`,
+      message: `${dupes.length} project symbol${dupes.length === 1 ? '' : 's'} probably repeat${dupes.length === 1 ? 's' : ''} an engine export (best: ${top.symbol} = ${top.engine.module} ${top.engine.export}, ${top.reason})`,
+      fix: `pve dupes -p ${ref.id}, then import the engine export or mark the symbol // ${IGNORE_MARK} <reason>`,
+    });
   }
 
   if (!project) return { problems, sceneFiles: sceneFiles.length };

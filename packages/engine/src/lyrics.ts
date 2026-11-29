@@ -231,6 +231,14 @@ export function unitAt(us: WrittenUnit[], t: number): number {
   return k;
 }
 
+/** The start of the nth unit of a line that holds `glyph` (s). Throws when the line has no such unit. */
+export function glyphStart(line: Line, glyph: string, nth = 0): number {
+  const us = (line.written?.units ?? []).filter((u) => u.glyph.includes(glyph));
+  const u = us[nth];
+  if (!u) throw new Error(`line ${line.i} has no glyph ${glyph} (#${nth})`);
+  return u.start;
+}
+
 /** The line by index in the calibrated lyrics. */
 export function lineNo(lyrics: Lyrics, i: number): Line {
   const l = lyrics.lines[i];

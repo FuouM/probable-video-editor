@@ -124,7 +124,7 @@ export default class Epigone extends PageScene {
   private stampSprites = new Map<number, { cv: HTMLCanvasElement; w: number; h: number }>();
   override async init() {
     await super.init();
-    this.warm([TEXTISH], true);
+    await this.warm([TEXTISH], true);
     const lyr = this.ctx.lyrics;
     for (let i = 51; i <= 61; i++) {
       this.L[i] = lineNo(lyr, i);

@@ -24,8 +24,9 @@
     "@pve/core": "workspace:*",
     "@pve/engine": "workspace:*",
     "codemirror": "^6.0.2",
+    "marked": "^18.2.1",
     "opentype.js": "^2.0.0",
-    "soulwindow": "github:FuouM/soulwindow#v0.5.1",
+    "soulwindow": "github:FuouM/soulwindow#v0.5.2",
     "three": "^0.186.0"
   }
 }

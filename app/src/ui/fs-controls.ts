@@ -5,6 +5,7 @@
 //
 // In fullscreen the controls float at the foot of the screen, hidden until hovered.
 import { seekBar } from 'soulwindow/vanilla';
+import type { Volume } from './volume';
 
 const svg = (path: string, size = 12, extra = '') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="currentColor" ${extra}>${path}</svg>`;
@@ -22,7 +23,6 @@ export const ICON = {
   fsOff: svg('<path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5zM0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zm10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4z"/>'),
 };
 
-const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 export const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** Seek bar positions per second: the bar works on integer positions, a tenth of a second is fine enough for a song. */
@@ -100,7 +100,6 @@ export interface FsControlsCallbacks {
   onPrevSection: () => void;
   onNextSection: () => void;
   onToggleLoop: () => void;
-  onVolumeChange: (volume: number, muted: boolean) => void;
   onSpeedChange: (speed: number) => void;
   onScaleChange: (scale: number) => void;
   onToggleFullscreen: () => void;
@@ -140,12 +139,11 @@ export class NleFullscreenControls {
   private duration = 0;
   private isPlaying = false;
   private shownPlaying: boolean | null = null;
-  private volume = 1;
-  private muted = false;
 
   constructor(
     parent: HTMLElement,
     private cb: FsControlsCallbacks,
+    private volume: Volume,
   ) {
     this.el = document.createElement('div');
     this.el.className = 'pl-controls';
@@ -249,54 +247,16 @@ export class NleFullscreenControls {
   }
 
   private initVolume() {
-    try {
-      const savedVol = localStorage.getItem('pve.player.vol');
-      if (savedVol !== null) this.volume = clamp(parseFloat(savedVol) || 1, 0, 1);
-      this.muted = localStorage.getItem('pve.player.mute') === 'true';
-    } catch {}
-
-    this.applyVol();
-
-    this.vol.addEventListener('input', () => {
-      this.volume = parseFloat(this.vol.value);
-      if (this.muted && this.volume > 0) this.muted = false;
-      this.saveVolume();
-      this.applyVol();
+    this.vol.addEventListener('input', () => this.volume.set(parseFloat(this.vol.value)));
+    this.btnMute.addEventListener('click', () => this.volume.toggleMute());
+    this.volume.subscribe(() => {
+      const off = this.volume.silent;
+      this.vol.value = String(this.volume.level);
+      this.btnMute.innerHTML = off ? ICON.mute : ICON.vol;
+      this.btnMute.classList.toggle('daw-on', off);
+      this.btnMute.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+      this.btnMute.title = off ? 'Unmute (M)' : 'Mute (M)';
     });
-
-    this.btnMute.addEventListener('click', () => {
-      this.toggleMute();
-    });
-  }
-
-  private saveVolume() {
-    try {
-      localStorage.setItem('pve.player.vol', String(this.volume));
-      localStorage.setItem('pve.player.mute', String(this.muted));
-    } catch {}
-  }
-
-  private applyVol() {
-    const off = this.muted || this.volume === 0;
-    this.cb.onVolumeChange(this.volume, this.muted);
-    this.vol.value = String(this.volume);
-    this.btnMute.innerHTML = off ? ICON.mute : ICON.vol;
-    this.btnMute.classList.toggle('daw-on', off);
-    this.btnMute.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
-    this.btnMute.title = off ? 'Unmute (M)' : 'Mute (M)';
-  }
-
-  toggleMute() {
-    this.muted = !this.muted;
-    this.saveVolume();
-    this.applyVol();
-  }
-
-  stepVolume(delta: number) {
-    this.volume = clamp(parseFloat((this.volume + delta).toFixed(2)), 0, 1);
-    if (this.muted && delta > 0) this.muted = false;
-    this.saveVolume();
-    this.applyVol();
   }
 
   private initSelectors() {

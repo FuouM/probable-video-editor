@@ -19,6 +19,12 @@ export const smoothstep = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+/** Smootherstep of x clamped to 0..1 (Perlin's quintic): an ease in and out with no speed and no acceleration at
+ *  either end. */
+export const smoother = (x: number) => {
+  const t = clamp01(x);
+  return t * t * t * (t * (6 * t - 15) + 10);
+};
 export const fract = (x: number) => x - Math.floor(x);
 export const mod = (x: number, m: number) => ((x % m) + m) % m;
 export const TAU = Math.PI * 2;
@@ -66,8 +72,22 @@ export const springStep = (t: number, freq = 4, damping = 0.35) => {
   return 1 - Math.exp(-damping * w * t) * Math.cos(w * Math.sqrt(1 - damping * damping) * t);
 };
 
+/**
+ * Damped spring response to a knock at time 0: 0 before it, then a swing that starts at 0, peaks at about 1 and dies
+ * out (`freq` swings a second, `damping` 0..1). A physical reaction to a staged event (a hit, a jolt).
+ */
+export const springImpulse = (t: number, freq = 4, damping = 0.35) => {
+  if (t <= 0) return 0;
+  const w = 2 * Math.PI * freq, wd = w * Math.sqrt(1 - damping * damping);
+  return Math.exp(-damping * w * t) * Math.sin(wd * t) * 1.6;
+};
+
 /** Exponential decay pulse after an event at time `t0` (1 at t0, fades with half-life `hl`). */
 export const pulse = (t: number, t0: number, hl = 0.12) => (t < t0 ? 0 : Math.pow(0.5, (t - t0) / hl));
+
+/** How far a thrown body has fallen `u` s after its start, down positive: 0.5 * g * u * u - v0 * u (`g` the
+ *  gravity, `v0` the speed up at the start). */
+export const freeFall = (u: number, g: number, v0 = 0) => 0.5 * g * u * u - v0 * u;
 
 // ---- deterministic randomness ----
 export function mulberry32(seed: number) {
@@ -80,6 +100,10 @@ export function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/** A deterministic random stream from a seed: mulberry32 of the seed scaled and scrambled, so near seeds (1, 2, or
+ *  1 and 1.5) give streams that differ from the first value. */
+export const rnd = (seed: number): (() => number) => mulberry32(Math.floor(seed * 9973) ^ 0x9e3779b9);
 
 /**
  * The span [lo, hi) around t where the set of timeline entries on screen does not change: the nearest entry
@@ -202,6 +226,25 @@ export function keys(t: number, ks: Key[]): number {
     }
   }
   return ks[ks.length - 1]![1];
+}
+
+/** A key of a 2D path: at `time` the path is at (x, y). */
+export type Key2 = [time: number, x: number, y: number];
+/**
+ * Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between two
+ * keys eased by `easeFn` (u clamped to 0..1). A key time starts the next segment. Two keys at one place make a rest.
+ */
+export function keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number] {
+  if (t <= ks[0]![0]) return [ks[0]![1], ks[0]![2]];
+  for (let i = 1; i < ks.length; i++) {
+    const [t1, x1, y1] = ks[i]!;
+    if (t < t1) {
+      const [t0, x0, y0] = ks[i - 1]!, e = easeFn(clamp01((t - t0) / (t1 - t0)));
+      return [lerp(x0, x1, e), lerp(y0, y1, e)];
+    }
+  }
+  const z = ks[ks.length - 1]!;
+  return [z[1], z[2]];
 }
 
 export type V2 = { x: number; y: number };
@@ -342,6 +385,12 @@ export function formatTime(s: number, precision: 0 | 1 | 2 = 1): string {
   }
   const frac = rem.toFixed(precision);
   return `${m}:${frac.padStart(3 + precision, '0')}`;
+}
+
+/** A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss). */
+export function formatClock(t: number): string {
+  const s = Math.floor(t);
+  return `${pad0(s / 60)}:${pad0(s % 60)}`;
 }
 
 /**

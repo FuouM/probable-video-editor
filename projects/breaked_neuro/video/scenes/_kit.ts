@@ -2,7 +2,7 @@
 // the letterbox walls and the syllable timeline. Every plate draws its layers with Canvas2D in
 // paper / ink / grays with alpha, then runs Print over them.
 import * as THREE from 'three';
-import { FSPass, H, Layer2D, makeCanvas, W } from '@pve/engine/gl';
+import { FSPass, H, Layer2D, makeCanvas, SCALE, W } from '@pve/engine/gl';
 import { stepN, stepT } from '@pve/engine/util';
 import { syllables, type Line, type Lyrics, type Syl } from '@pve/engine/lyrics';
 import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
@@ -333,7 +333,8 @@ export function idSeed(id: string) {
  * board (`plane`, stepped at a constant rate from the plate's first frame, never reset inside it).
  */
 export abstract class PrintScene extends Scene {
-  protected layer = new Layer2D();
+  // gpu: in live playback the page rasters on the GPU (nothing reads it back; exports stay on the CPU)
+  protected layer = new Layer2D(W, H, SCALE, { gpu: true });
   protected print = new Print();
   protected plane: PlaneDef = {};
   private planeBoard: GPULife | null = null;
@@ -372,7 +373,7 @@ export abstract class PrintScene extends Scene {
     this.print.render(r, src, out, f.t, o, { life });
   }
   override dispose() {
-    this.layer.texture.dispose();
+    this.layer.dispose();
     this.planeBoard?.dispose();
   }
 }
@@ -647,7 +648,7 @@ export class Print {
  */
 export abstract class OverScene extends Scene {
   override handlesTransition = true;
-  protected layer = new Layer2D();
+  protected layer = new Layer2D(W, H, SCALE, { gpu: true });
   protected print = new Print();
   protected plane: PlaneDef = {};
   private planeBoard: GPULife | null = null;
@@ -686,7 +687,7 @@ export abstract class OverScene extends Scene {
     this.print.render(r, src, out, f.t, o, { life, under: f.under! });
   }
   override dispose() {
-    this.layer.texture.dispose();
+    this.layer.dispose();
     this.planeBoard?.dispose();
   }
 }

@@ -42,6 +42,10 @@
     width: 80px;
     margin: 0 4px;
   }
+  .nle-vol {
+    width: 80px;
+    margin: 0 4px;
+  }
   .pl-stat {
     display: none;
     font: var(--font-sm) var(--sw-font-mono);

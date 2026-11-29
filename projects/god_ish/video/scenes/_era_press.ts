@@ -8,6 +8,7 @@ import type { EraDef } from './_page';
 
 export const PRESS: EraDef = {
   name: 'press',
+  imp: true,
   bleed: 0.5,
   glsl: /* glsl */ `
 vec3 surface(vec2 p, vec2 warp) {

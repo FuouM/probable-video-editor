@@ -1,0 +1,68 @@
+{
+  "posebridge": "map/1",
+  "name": "teto",
+  "units": "Teto figure space (_teto2d.ts): units, feet at y = 0, x = her left, y = down, z = her front",
+  "to_smplx": [[1, 0, 0], [0, -1, 0], [0, 0, 1]],
+  "scale": { "smplx": ["pelvis", "neck"], "rig": 270 },
+  "root": "pelvis",
+  "points": [
+    { "smplx": "neck", "parent": "spine1", "chain": "chest" },
+    { "smplx": "head", "parent": "neck", "chain": "neck" },
+    { "smplx": "jaw", "parent": "head", "chain": "head" },
+    { "smplx": "left_eye_smplhf", "parent": "head", "chain": "head" },
+    { "smplx": "right_eye_smplhf", "parent": "head", "chain": "head" },
+    { "smplx": "left_knee", "parent": "left_hip", "dir": ["hipL", "kneeL"] },
+    { "smplx": "left_ankle", "parent": "left_knee", "dir": ["kneeL", "ankleL"] },
+    { "smplx": "left_foot", "parent": "left_ankle", "chain": "footL" },
+    { "smplx": "left_heel", "parent": "left_ankle", "chain": "footL" },
+    { "smplx": "left_shoulder", "parent": "spine1", "chain": "chest", "shift": "shoulderL@chest" },
+    { "smplx": "left_elbow", "parent": "left_shoulder", "dir": ["shoulderL", "elbowL"] },
+    { "smplx": "left_wrist", "parent": "left_elbow", "dir": ["elbowL", "wristL"] },
+    { "smplx": "right_knee", "parent": "right_hip", "dir": ["hipR", "kneeR"] },
+    { "smplx": "right_ankle", "parent": "right_knee", "dir": ["kneeR", "ankleR"] },
+    { "smplx": "right_foot", "parent": "right_ankle", "chain": "footR" },
+    { "smplx": "right_heel", "parent": "right_ankle", "chain": "footR" },
+    { "smplx": "right_shoulder", "parent": "spine1", "chain": "chest", "shift": "shoulderR@chest" },
+    { "smplx": "right_elbow", "parent": "right_shoulder", "dir": ["shoulderR", "elbowR"] },
+    { "smplx": "right_wrist", "parent": "right_elbow", "dir": ["elbowR", "wristR"] }
+  ],
+  "axes": [
+    { "smplx": "left_hip", "rest": "left_knee", "axis": "kneeL", "normal_to": ["hipL", "kneeL"] },
+    { "smplx": "left_knee", "rest": "left_knee", "axis": "kneeL", "normal_to": ["hipL", "kneeL"] },
+    { "smplx": "right_hip", "rest": "right_knee", "axis": "kneeR", "normal_to": ["hipR", "kneeR"] },
+    { "smplx": "right_knee", "rest": "right_knee", "axis": "kneeR", "normal_to": ["hipR", "kneeR"] }
+  ],
+  "complete": ["left_foot", "right_foot", "left_wrist", "right_wrist"],
+  "free": ["spine1", "spine2", "spine3", "left_collar", "right_collar", "left_foot", "right_foot", "left_wrist", "right_wrist"],
+  "to_rig": {
+    "frames": {
+      "pelvis": { "joint": "pelvis" },
+      "chest": { "about": "spine1", "points": ["neck", "left_shoulder", "right_shoulder"] },
+      "head": { "about": "head", "points": ["jaw", "left_eye_smplhf", "right_eye_smplhf"] },
+      "footL": { "about": "left_ankle", "points": ["left_foot", "left_heel"] },
+      "footR": { "about": "right_ankle", "points": ["right_foot", "right_heel"] }
+    },
+    "dirs": {
+      "thighL": ["left_hip", "left_knee"], "shinL": ["left_knee", "left_ankle"],
+      "upperL": ["left_shoulder", "left_elbow"], "foreL": ["left_elbow", "left_wrist"],
+      "thighR": ["right_hip", "right_knee"], "shinR": ["right_knee", "right_ankle"],
+      "upperR": ["right_shoulder", "right_elbow"], "foreR": ["right_elbow", "right_wrist"]
+    },
+    "axes": {
+      "L": { "joint": "left_hip", "rest": "left_knee" },
+      "R": { "joint": "right_hip", "rest": "right_knee" }
+    }
+  },
+  "notes": {
+    "map": "Teto bends at one spine pivot (-606, near spine1): neck and shoulders hang on spine1 through the chest frame. The shrug moves the shoulder point in chest space (shift). Knee hinge = the ik2 hinge of legOf, made normal to the thigh. No elbow axes: Teto has no arm twist, and a pure-hinge elbow forced shoulder twists that the prior scored 4x worse in idle.",
+    "terms": {
+      "thigh": "stride/front (stance z), TH keys",
+      "knee": "kneeTD/kneeMid/kneeTO, KN keys",
+      "foot": "pitchTD/pitchTO, swing pitch spline, footFlex",
+      "arm": "arm (armFwd), armR/L",
+      "elbow": "flex",
+      "lean": "lean (0.7 whole body), pitch (0.3)",
+      "head": "headPitch"
+    }
+  }
+}

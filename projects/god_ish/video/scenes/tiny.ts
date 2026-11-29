@@ -74,7 +74,7 @@ export default class Tiny extends PageScene {
 
   override async init() {
     await super.init();
-    this.warm([SCREEN], true);
+    await this.warm([SCREEN], true);
     const L = this.ctx.lyrics;
     const list: Post[] = [];
     for (let i = FIRST; i <= LAST; i++) {

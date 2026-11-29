@@ -8,7 +8,7 @@
 // The surface pass never sees vector edges as such: the era decides how ink sits on its paper.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeCanvas, makeRT, W } from '@pve/engine/gl';
+import { FSPass, H, Layer2D, makeCanvas, makeRT, SCALE, W } from '@pve/engine/gl';
 import { marks, pushMarks, type Mark } from '@pve/engine/marks';
 import { F, font } from '@pve/engine/type';
 import { stepN } from '@pve/engine/util';
@@ -211,6 +211,12 @@ export interface EraDef {
   /** px of edge wander when the plate does not set it. */
   bleed: number;
   glsl: string;
+  /**
+   * The era prints second impressions (SurfaceOpts.imp). Only then is the impression code in its tapL: every tap
+   * of a surface inlines tapL, and with it a surface like riso's (about 130 taps) took 30 s to compile on Chrome's
+   * D3D11 backend with a cold shader cache.
+   */
+  imp?: boolean;
 }
 
 const SURFACE_HEAD = /* glsl */ `
@@ -222,21 +228,22 @@ uniform float uBleed;  // px of edge wander
 uniform float uReg;    // px of misregistration of the red plate
 uniform vec4 uP;       // free parameters of the era
 const vec2 RES = vec2(1920.0, 1080.0);
-// The page texture is uploaded as the canvas holds it (premultiplied, top row first: no flip and no alpha
-// division on the CPU, the cheap upload path). pageAt turns it back: flip y, divide alpha in sRGB.
+// The page texture (a gpu Layer2D, premultiplied) is the canvas colour as it holds it, premultiplied, each sRGB byte
+// decoded to linear, the right way up: logical px over RES is its uv. pageAt divides alpha in sRGB.
 vec4 pageAt(vec2 lp) {
-  vec4 c = texture(src, vec2(lp.x, RES.y - lp.y) / RES);
+  vec4 c = texture(src, lp / RES);
   if (c.a <= 0.0) return vec4(0.0);
   if (c.a >= 1.0) return c;
   return vec4(toLinear(toSRGB(c.rgb) / c.a), c.a);
 }
-// Second impressions (SurfaceOpts.imp): the sheet prints again over itself, off register by uImpN.xy, inside
-// uImpRect (logical px, origin bottom left), as canvas 'darken' does: a hole takes the copy, a hole in the copy
-// keeps the page, else the darker of the two. Cut codes on the canvas: pure blue is a hole cut after the first
-// impression, cyan a hole cut after the second (so the second impression closes the first cut a little).
+// Second impressions (SurfaceOpts.imp, eras with imp only: IMP): the sheet prints again over itself, off register
+// by uImpN.xy, inside uImpRect (logical px, origin bottom left), as canvas 'darken' does: a hole takes the copy, a
+// hole in the copy keeps the page, else the darker of the two. Cut codes on the canvas: pure blue is a hole cut after
+// the first impression, cyan a hole cut after the second (so the second impression closes the first cut a little).
 uniform vec3 uImp0;
 uniform vec3 uImp1;
 uniform vec4 uImpRect;
+#ifdef IMP
 float cutOf(vec4 c) { return c.a > 0.5 && c.r < 0.5 && c.b > 0.5 ? (c.g > 0.5 ? 2.0 : 1.0) : 0.0; }
 vec4 dk(vec4 a, vec4 b) {
   if (a.a < 0.5) return b;
@@ -259,6 +266,9 @@ vec4 tapL(vec2 lp) {
   }
   return c;
 }
+#else
+vec4 tapL(vec2 lp) { return pageAt(lp); }
+#endif
 float toneOf(vec4 c) { return c.a > 0.0 ? luma(toSRGB(c.rgb)) : 1.0; }
 float redOf(vec4 c) { return smoothstep(0.05, 0.55, c.r - max(c.g, c.b)) * clamp(c.a, 0.0, 1.0); }
 // colours are mixed in sRGB (as ink on paper looks), then turned linear once at the end
@@ -338,15 +348,9 @@ export const CUT2 = '#00ffff';
  * and only `live` draws, which saves the whole Canvas2D draw.
  */
 export abstract class PageScene extends Scene {
-  protected layer = PageScene.pageLayer();
-
-  /** The page canvas: uploaded premultiplied and unflipped (see tapL), which takes about half the CPU time. */
-  private static pageLayer(): Layer2D {
-    const l = new Layer2D();
-    l.texture.flipY = false;
-    l.texture.premultiplyAlpha = true;
-    return l;
-  }
+  /** The page canvas: a gpu layer (in live playback it rasters on the GPU; see Layer2D in the engine) that keeps the
+   *  canvas's premultiplied colour, the right way up (see pageAt). */
+  protected layer = new Layer2D(W, H, SCALE, { gpu: true, premultiplied: true });
   private surfaces = new Map<string, FSPass>();
   private jpeg: Jpeg | null = null;
   private mid: THREE.WebGLRenderTarget | null = null;
@@ -382,14 +386,16 @@ export abstract class PageScene extends Scene {
   /**
    * Compile the surface of each era this plate prints, and the JPEG passes (`jpeg`), at init: each program
    * compiles on its first draw, and a first draw during playback stalls the frame for a second or more. Call it
-   * at the end of `init`.
+   * (await it) at the end of `init`. The surfaces compile with `compileAsync`: in parallel and off the main thread
+   * where the browser can (KHR_parallel_shader_compile), so the other scenes load meanwhile.
    */
-  protected warm(eras: EraDef[], jpeg = false) {
+  protected async warm(eras: EraDef[], jpeg = false) {
     const r = this.ctx.renderer;
+    const passes = eras.map((e) => this.surfaceOf(e));
+    await Promise.all(passes.map((p) => r.compileAsync(p.scene, p.cam)));
     const tiny = new THREE.WebGLRenderTarget(1, 1);
     this.layer.upload();
-    for (const e of eras) {
-      const pass = this.surfaceOf(e);
+    for (const pass of passes) {
       pass.u.src!.value = this.layer.texture;
       pass.render(r, tiny);
     }
@@ -404,7 +410,7 @@ export abstract class PageScene extends Scene {
   private surfaceOf(era: EraDef): FSPass {
     let pass = this.surfaces.get(era.name);
     if (!pass) {
-      pass = new FSPass(SURFACE_HEAD + era.glsl + SURFACE_MAIN, {
+      pass = new FSPass((era.imp ? '#define IMP\n' : '') + SURFACE_HEAD + era.glsl + SURFACE_MAIN, {
         src: { value: null }, uGen: { value: 0 }, uSeed: { value: 0 }, uGrainF: { value: 0 },
         uBleed: { value: 1 }, uReg: { value: 0 }, uP: { value: new THREE.Vector4() },
         uImp0: { value: new THREE.Vector3() }, uImp1: { value: new THREE.Vector3() }, uImpRect: { value: new THREE.Vector4() },
@@ -440,7 +446,8 @@ export abstract class PageScene extends Scene {
           this.cachedMarks = marks().slice(m0);
           if (ch && this.hasLive) {
             if (!this.still) {
-              const { c } = makeCanvas(this.layer.w, this.layer.h);
+              // the copy of the page only goes back into the page (GPU to GPU in live playback: no readback)
+              const { c } = makeCanvas(this.layer.w, this.layer.h, SCALE, { readback: false });
               this.still = c;
               this.still.globalCompositeOperation = 'copy';
             }
@@ -471,6 +478,7 @@ export abstract class PageScene extends Scene {
     (u.uP!.value as THREE.Vector4).fromArray(this.react(f, o) ?? [0, 0, 0, 0]);
     // impressions: canvas px (y down) to the shader's logical px (y up)
     const [i0, i1] = o.imp ?? [];
+    if (i0 && !o.era.imp) throw new Error(`page: the ${o.era.name} era has no impressions (EraDef.imp)`);
     (u.uImp0!.value as THREE.Vector3).set(i0?.[0] ?? 0, -(i0?.[1] ?? 0), i0 ? 1 : 0);
     (u.uImp1!.value as THREE.Vector3).set(i1?.[0] ?? 0, -(i1?.[1] ?? 0), i1 ? 1 : 0);
     const ir = o.impRect ?? [0, 0, W, H];
@@ -486,7 +494,7 @@ export abstract class PageScene extends Scene {
   }
 
   override dispose() {
-    this.layer.texture.dispose();
+    this.layer.dispose();
     for (const p of this.surfaces.values()) p.dispose();
     this.jpeg?.dispose();
     this.mid?.dispose();

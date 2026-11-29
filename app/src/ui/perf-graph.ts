@@ -2,15 +2,19 @@
 // Real-time Frametime (ms) & FPS rolling graph docked side pane for pve Studio NLE.
 // Deterministic ring buffer, sub-millisecond precision, 16.7ms (60fps) and 33.3ms (30fps) budget thresholds.
 // Positioned outside preview as a dedicated dock pane, matching Notes pane lifecycle.
+// Per frame it keeps the JS time of the render, the GPU time of its WebGL work and the interval between frames.
+// The Profile button samples the page's JS for a few seconds while it plays, shows the costs in the pane and saves
+// the report to `projects/<id>/out/perf/` (dev server).
 
 import { readTokens } from 'soulwindow/runtime';
 import { onTheme } from './soulwindow';
+import { envOf, GpuTimer, profilerAvailable, reportText, startProfile, verdictOf, type FrameStats, type ProfileReport, type ProfileRow } from './perf-probe';
 
 export type PerfGraphMode = 'frametime' | 'fps';
 
 /** The `--perf-*` tokens the graph paints with (styles/tokens.css). */
 const PERF_KEYS = [
-  'bg', 'ok', 'warn', 'err', 'ref60', 'ref60Text', 'ref30', 'ref30Text', 'refOk', 'refOkText', 'scaleText', 'stalk',
+  'bg', 'ok', 'warn', 'err', 'ref60', 'ref60Text', 'ref30', 'ref30Text', 'refOk', 'refOkText', 'scaleText', 'stalk', 'gpu',
 ] as const;
 type PerfPalette = Record<(typeof PERF_KEYS)[number], string>;
 
@@ -30,6 +34,8 @@ export class PerfGraph {
   private static STORAGE_KEY = 'pve.studio.graph';
   private static STORAGE_MODE_KEY = 'pve.studio.graph.mode';
   private static BUFFER_SIZE = 180; // ~3 seconds at 60fps, ~6 seconds at 30fps
+  /** How long the Profile button samples (ms). */
+  private static PROFILE_MS = 5000;
 
   private enabled = false;
   private mode: PerfGraphMode = 'frametime';
@@ -37,9 +43,19 @@ export class PerfGraph {
   // Ring buffers
   private renderTimes = new Float32Array(PerfGraph.BUFFER_SIZE);
   private frameTimes = new Float32Array(PerfGraph.BUFFER_SIZE);
+  /** GPU ms of the WebGL work of each frame (NaN: not rendered, or no result yet). */
+  private gpuTimes = new Float32Array(PerfGraph.BUFFER_SIZE).fill(NaN);
+  /** 1 for a frame the engine rendered (0: paused and nothing changed). */
+  private rendered = new Uint8Array(PerfGraph.BUFFER_SIZE);
   private head = 0;
   private count = 0;
-
+  /** Frames recorded since start: the key of a GPU query, so a late result finds its slot. */
+  private seq = 0;
+  private gpu: GpuTimer;
+  /** The profile run in progress: its first frame and playhead, the function that ends it, and the measures of the
+   *  frames that showed a new time (JS ms, ms to the next such frame, GPU ms as the results come). */
+  private run: { seq0: number; t0: number; stop: ReturnType<typeof startProfile>['stop']; render: number[]; gaps: number[]; gpu: number[] } | null = null;
+  private t = 0;
   // DOM Elements
   private containerEl: HTMLElement | null = null;
   private canvasEl: HTMLCanvasElement | null = null;
@@ -48,6 +64,8 @@ export class PerfGraph {
   private chipFps: HTMLElement | null = null;
   private chipCpu: HTMLElement | null = null;
   private btnClose: HTMLButtonElement | null = null;
+  private btnProfile: HTMLButtonElement | null = null;
+  private profileEl: HTMLElement | null = null;
   private footerEl: HTMLElement | null = null;
   private menuBtn: HTMLElement | null = null;
   private monitorFpsEl: HTMLElement | null = null;
@@ -58,18 +76,23 @@ export class PerfGraph {
   private valAvg: HTMLElement | null = null;
   private valPeak: HTMLElement | null = null;
   private valSlow: HTMLElement | null = null;
+  private valGpu: HTMLElement | null = null;
+  private valWait: HTMLElement | null = null;
 
   // Throttled DOM stats update
   private lastDomUpdateT = 0;
   private C: PerfPalette = readPalette();
 
-  constructor() {
+  constructor(private projectId: string, private gl: WebGL2RenderingContext) {
+    this.gpu = new GpuTimer(gl);
     this.containerEl = document.getElementById('perf-pane');
     this.canvasEl = document.getElementById('perf-graph-canvas') as HTMLCanvasElement | null;
     this.modeBtn = document.getElementById('perf-graph-mode') as HTMLButtonElement | null;
     this.chipFps = document.getElementById('perf-graph-fps');
     this.chipCpu = document.getElementById('perf-graph-cpu');
     this.btnClose = document.getElementById('perf-graph-close') as HTMLButtonElement | null;
+    this.btnProfile = document.getElementById('perf-profile-btn') as HTMLButtonElement | null;
+    this.profileEl = document.getElementById('perf-profile');
     this.footerEl = document.getElementById('perf-graph-footer');
     this.menuBtn = document.getElementById('menu-graph');
     this.monitorFpsEl = document.getElementById('monitor-fps');
@@ -79,6 +102,8 @@ export class PerfGraph {
     this.valAvg = document.getElementById('perf-val-avg');
     this.valPeak = document.getElementById('perf-val-peak');
     this.valSlow = document.getElementById('perf-val-slow');
+    this.valGpu = document.getElementById('perf-val-gpu');
+    this.valWait = document.getElementById('perf-val-wait');
 
     if (this.canvasEl) {
       this.ctx = this.canvasEl.getContext('2d');
@@ -111,6 +136,8 @@ export class PerfGraph {
     });
 
     this.updateModeButton();
+    // `pve live` (packages/cli/src/live.ts) runs the same profile from the command line
+    (window as unknown as { __pvePerf?: { profile(ms: number): Promise<ProfileReport | null> } }).__pvePerf = { profile: (ms) => this.profile(ms) };
   }
 
   private bindEvents() {
@@ -129,6 +156,15 @@ export class PerfGraph {
       e.stopPropagation();
       this.toggleMode();
     });
+
+    this.btnProfile?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      void this.profile(PerfGraph.PROFILE_MS);
+    });
+    if (this.btnProfile && !profilerAvailable()) {
+      this.btnProfile.disabled = true;
+      this.btnProfile.title = 'No JS Self-Profiling API: open the studio from the dev server (it sends Document-Policy: js-profiling)';
+    }
   }
 
   toggle(): boolean {
@@ -176,19 +212,140 @@ export class PerfGraph {
     }
   }
 
+  /** Start the GPU query of a frame: call it right before the engine renders. */
+  beginFrame() {
+    this.gpu.begin();
+  }
+
   /**
-   * Record one frame metrics and redraw graph if visible.
+   * Record one frame metrics and redraw graph if visible. `rendered`: the engine rendered this frame (after
+   * `beginFrame`). `t`: the playhead (s).
    * Minimal overhead: typed array push is ~0.0005 ms.
    */
-  record(renderMs: number, intervalMs: number, currentFps?: number) {
+  record(renderMs: number, intervalMs: number, currentFps: number | undefined, rendered: boolean, t: number) {
+    const seq = this.seq++;
+    this.t = t;
+    if (rendered) this.gpu.end(seq);
     this.renderTimes[this.head] = renderMs;
     this.frameTimes[this.head] = intervalMs;
+    this.gpuTimes[this.head] = NaN;
+    this.rendered[this.head] = rendered ? 1 : 0;
+    if (this.run && rendered) {
+      this.run.render.push(renderMs);
+      this.run.gaps.push(intervalMs);
+    }
     this.head = (this.head + 1) % PerfGraph.BUFFER_SIZE;
     if (this.count < PerfGraph.BUFFER_SIZE) this.count++;
+    // a result belongs to the frame `seq - key` frames back, while that slot still holds it
+    this.gpu.poll((key, ms) => {
+      const back = this.seq - key;
+      if (back <= this.count) this.gpuTimes[(this.head - back + PerfGraph.BUFFER_SIZE) % PerfGraph.BUFFER_SIZE] = ms;
+      if (this.run && key >= this.run.seq0) this.run.gpu.push(ms);
+    });
 
     if (this.enabled) {
       this.draw(renderMs, intervalMs, currentFps);
     }
+  }
+
+  /** The stats of the rendered frames among the last `n` frames (at most the buffer). */
+  private stats(n: number): FrameStats {
+    n = Math.min(n, this.count);
+    const r: number[] = [], g: number[] = [], iv: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const idx = (this.head - 1 - i + PerfGraph.BUFFER_SIZE) % PerfGraph.BUFFER_SIZE;
+      if (!this.rendered[idx]) continue;
+      r.push(this.renderTimes[idx]!);
+      iv.push(this.frameTimes[idx]!);
+      if (!Number.isNaN(this.gpuTimes[idx]!)) g.push(this.gpuTimes[idx]!);
+    }
+    return frameStats(r, iv, g);
+  }
+
+  /** Sample the page's JS for `ms` while it plays, then show the report, save it and return it (null: a run is busy
+   *  or the profiler is missing). */
+  async profile(ms: number): Promise<ProfileReport | null> {
+    if (this.run) return null;
+    try {
+      this.run = { seq0: this.seq, t0: this.t, stop: startProfile().stop, render: [], gaps: [], gpu: [] };
+    } catch (e) {
+      this.showProfileError(String((e as Error).message ?? e));
+      return null;
+    }
+    const label = this.btnProfile?.textContent ?? '';
+    if (this.btnProfile) {
+      this.btnProfile.textContent = '● REC';
+      this.btnProfile.disabled = true;
+    }
+    const { promise, resolve } = Promise.withResolvers<void>();
+    setTimeout(resolve, ms);
+    await promise;
+    const run = this.run!;
+    this.run = null;
+    if (this.btnProfile) {
+      this.btnProfile.textContent = label;
+      this.btnProfile.disabled = false;
+    }
+    const p = await run.stop();
+    const frames = frameStats(run.render, run.gaps, run.gpu);
+    const busyPct = (100 * p.busyMs) / p.runMs;
+    const report: ProfileReport = {
+      at: new Date().toISOString(), project: this.projectId, from: +run.t0.toFixed(2), to: +this.t.toFixed(2),
+      runMs: Math.round(p.runMs), busyPct: +busyPct.toFixed(1), frames, files: p.files, functions: p.functions, totals: p.totals,
+      verdict: verdictOf(frames, busyPct), env: envOf(this.gl),
+    };
+    this.showProfile(report);
+    try {
+      const res = await fetch(`/api/project/${encodeURIComponent(this.projectId)}/perf`, { method: 'POST', body: JSON.stringify(report) });
+      const saved = (await res.json()) as { file?: string; error?: string };
+      this.setProfileNote(saved.file ? `saved ${saved.file}` : `not saved: ${saved.error ?? res.status}`);
+    } catch (e) {
+      this.setProfileNote(`not saved: ${String((e as Error).message ?? e)}`);
+    }
+    return report;
+  }
+
+  private showProfileError(text: string) {
+    if (!this.profileEl) return;
+    this.profileEl.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
+  }
+
+  private setProfileNote(text: string) {
+    const el = this.profileEl?.querySelector('.nle-perf-profile-note');
+    if (el) el.textContent = text;
+  }
+
+  private showProfile(r: ProfileReport) {
+    const el = this.profileEl;
+    if (!el) return;
+    const f = r.frames;
+    const head = document.createElement('p');
+    head.textContent = `${r.from.toFixed(1)}–${r.to.toFixed(1)} s · ${f.fps.toFixed(1)} fps · frame ${f.intervalMs.toFixed(1)} ms (p90 ${f.intervalP90.toFixed(1)}) · `
+      + `JS ${f.renderMs.toFixed(1)} ms (p90 ${f.renderP90.toFixed(1)}) · WebGL GPU ${f.gpuMs === null ? 'n/a' : `${f.gpuMs.toFixed(1)} ms`} · JS ran ${r.busyPct.toFixed(0)}% of the run`;
+    const verdict = Object.assign(document.createElement('p'), { className: 'nle-perf-profile-verdict', textContent: r.verdict });
+    const table = (title: string, rows: ProfileRow[], n: number) => {
+      const t = document.createElement('table');
+      t.className = 'nle-perf-profile-table';
+      const cap = t.createCaption();
+      cap.textContent = title;
+      for (const [name, ms, pct] of rows.slice(0, n)) {
+        const tr = t.insertRow();
+        tr.insertCell().textContent = `${pct.toFixed(1)}%`;
+        tr.insertCell().textContent = name;
+        tr.title = `${ms.toFixed(0)} ms over the run`;
+      }
+      return t;
+    };
+    const note = Object.assign(document.createElement('p'), { className: 'nle-perf-profile-note', textContent: 'saving…' });
+    const copy = Object.assign(document.createElement('button'), { className: 'win-button ds-btn-xs', textContent: 'Copy', title: 'Copy the report as text' });
+    copy.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(reportText(r)).then(
+        () => { copy.textContent = 'Copied'; },
+        (err: unknown) => { copy.textContent = `Copy failed: ${String((err as Error).message ?? err)}`; },
+      );
+    });
+    el.replaceChildren(copy, head, verdict, table('Self time by file', r.files, 8), table('Self time', r.functions, 12), table('Total time', r.totals, 12), note);
   }
 
   private draw(renderMs: number, intervalMs: number, currentFps?: number) {
@@ -278,6 +435,13 @@ export class PerfGraph {
 
         ctx.fillRect(x, y, Math.max(1, Math.ceil(barW)), barH);
 
+        // GPU time of the frame's WebGL work: a tick at its height
+        const gMs = this.gpuTimes[idx]!;
+        if (!Number.isNaN(gMs)) {
+          ctx.fillStyle = C.gpu;
+          ctx.fillRect(x, h - Math.min(h, (gMs / maxScale) * h) - dpr, Math.max(1, Math.ceil(barW)), 2 * dpr);
+        }
+
         // Frame interval stalk if significantly delayed
         if (iMs > rMs + 4) {
           const iH = Math.min(h, (iMs / maxScale) * h);
@@ -314,6 +478,13 @@ export class PerfGraph {
         if (this.valSlow) {
           this.valSlow.textContent = String(missed33);
           this.valSlow.style.color = missed33 > 0 ? TEXT.err : TEXT.plain;
+        }
+        const st = this.stats(60);
+        if (this.valGpu) this.valGpu.textContent = st.gpuMs === null ? 'n/a' : `${st.gpuMs.toFixed(1)} ms`;
+        if (this.valWait) {
+          const wait = Math.max(0, st.intervalMs - st.renderMs);
+          this.valWait.textContent = `${wait.toFixed(1)} ms`;
+          this.valWait.style.color = wait > 16.67 ? TEXT.err : TEXT.plain;
         }
 
         if (this.footerEl) {
@@ -404,4 +575,15 @@ export class PerfGraph {
       }
     }
   }
+}
+
+/** Means and p90 of the JS ms and the frame intervals, the mean GPU ms (none: null). */
+function frameStats(render: number[], gaps: number[], gpu: number[]): FrameStats {
+  const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  const p90 = (xs: number[]) => (xs.length ? [...xs].sort((a, b) => a - b)[Math.floor(0.9 * (xs.length - 1))]! : 0);
+  const intervalMs = mean(gaps);
+  return {
+    frames: gaps.length, renderMs: mean(render), renderP90: p90(render), gpuMs: gpu.length ? mean(gpu) : null,
+    intervalMs, intervalP90: p90(gaps), fps: intervalMs > 0 ? 1000 / intervalMs : 0,
+  };
 }

@@ -107,8 +107,8 @@ export default class Feed extends Scene {
    * The slugs' layers. Before the cut they fly over the whole frame: a layer at 0.6 of the output px (a full one
    * and its upload miss the 33 ms budget). From the cut they are all over the tray: a strip at full px.
    */
-  private layer = new Layer2D(W, H, SCALE * 0.6);
-  private strip = new Layer2D(TW, H);
+  private layer = new Layer2D(W, H, SCALE * 0.6, { gpu: true });
+  private strip = new Layer2D(TW, H, SCALE, { gpu: true });
   /** The typewriter page of plate 1 as it shows on the cut: it lies under the manuscript. */
   private below = makeRT();
   /** The strip holds the empty slots of the time before the cut (none has landed then): drawn once. */

@@ -1,6 +1,6 @@
 # The web player (GitHub Pages)
 
-The site plays the videos of this repository in real time: `breaked_neuro`, `god_ish` and `sardine`. The visitor's browser runs the engine and draws every frame to the song. The site holds no video file. The page looks like the studio: both use the SoulWindow design system (see "Look" below). The page has no timeline or editor.
+The site plays the videos of this repository in real time: `breaked_neuro`, `god_ish`, `sardine` and `igaku`. The visitor's browser runs the engine and draws every frame to the song. The site holds no video file. The page looks like the studio: both use the SoulWindow design system (see "Look" below). The page has no timeline or editor.
 
 ## Look
 
@@ -145,6 +145,6 @@ The build needs the local MP3 from `site:data` of each video. Set `PVE_SITE_AUDI
 
 ## The rebuild rule
 
-Nothing renders in the CI. A build is one `vite build`, a few seconds. The workflow runs on a push to `main` only when a file the page is made of changes: `app/`, `packages/engine/`, `packages/core/`, `projects/*/video/`, `projects/*/site/`, `package.json`, `bun.lock` or the workflow. Docs, benchmarks and golden stills do not start it. A newer run replaces a deploy that is still running. The "Run workflow" button starts it by hand.
+Nothing renders in the CI. A build is one `vite build`, a few seconds. The workflow runs on a push to `main` only when a file the page is made of changes: `app/`, `packages/engine/`, `packages/characters/`, `packages/core/`, `projects/*/video/`, `projects/*/site/`, `package.json`, `bun.lock` or the workflow. Docs, benchmarks and golden stills do not start it. A newer run replaces a deploy that is still running. The "Run workflow" button starts it by hand.
 
 Set the Pages source to "GitHub Actions" once (Settings, Pages).
