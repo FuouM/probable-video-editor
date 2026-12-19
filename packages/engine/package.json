@@ -8,6 +8,7 @@
   "dependencies": {
     "@dimforge/rapier3d-deterministic-compat": "0.21",
     "opentype.js": "^2.0.0",
+    "swfkit": "github:FuouM/swfkit#ea1e2cbd3c9f859aff7ec76d1dd308e51c38722a",
     "three": "^0.186.0"
   },
   "devDependencies": {
