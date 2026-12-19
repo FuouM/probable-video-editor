@@ -6,6 +6,14 @@ Use: before you write a helper in a scene (easing, a spring, seeded random, a re
 
 Kinds: `fn` function, `class` class with its public members, `const` value (a shader text lists its GLSL functions), `re-export` a name from another module. Types are listed by name.
 
+## @pve/engine/assets
+
+The assets of a project as a scene asks for them. The project lists its files in video/library.json (`pve assets`), each with a stable id. A scene asks for the URL of an id (`ctx.asset('teto-dance')`), never for a path, so a moved or renam…
+
+- class `class Assets` assets.ts:54 — The assets of the open project: the URL of its video/assets/ folder and its library.
+  - info(), url()
+- types: `AssetKind` :7, `MediaInfo` :10, `AssetIntra` :24, `AssetInfo` :32, `AssetMap` :46, `AssetUrl` :49
+
 ## @pve/engine/audio
 
 Music analysis of the song (beats from generated/timing.ai.json, envelopes and onsets from generated/features.json, sections from user_input/lyrics.calibrated.json) sampled at arbitrary song time.
@@ -20,16 +28,16 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 - fn `defineBench<S>(b: EffectBench<S>): EffectBench` bench/kit.ts:8 — Typed bench entry: infers the state type from `setup` and checks `run`/`dispose` against it.
 - fn `benchFrames(engine: Engine): Promise<BenchFrames>` bench/kit.ts:26 — Render the representative frame: a full frame at `t` (so finalRT, the HUD layer and lastPost hold a real fram…
-- fn `disposeFrames(f: BenchFrames)` bench/kit.ts:39
-- fn `longestLine(engine: Engine)` bench/kit.ts:45 — The longest lyric line of the song: a real, lyric-length string for the text benchmarks.
+- fn `disposeFrames(f: BenchFrames)` bench/kit.ts:41
+- fn `longestLine(engine: Engine)` bench/kit.ts:47 — The longest lyric line of the song: a real, lyric-length string for the text benchmarks.
 - types: `BenchFrames` :13
 
 ## @pve/engine/bench/registry
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:63
-- const `NON_EFFECT_MODULES = ['audio', 'domcss', 'domread', 'figure/ink', 'figure/part', 'figure/…` bench/registry.ts:69 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:65
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'domcss', 'domread', 'figure/ink', 'figure/part'…` bench/registry.ts:71 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -202,9 +210,9 @@ Canvas2D drawing helpers with no story content: paths, edged boxes, a graph grid
 
 The engine: owns the renderer, loads scenes for the timeline, renders any song time deterministically (with preroll for stateful scenes), composites transitions, HUD, post.
 
-- class `class Engine` engine.ts:84
-  - renderer, ctx, audio, lyrics, hud, post, comp, loaded, mixRT, sumRT, newRT, avgRT, tiles, lastSamples, lastErrors, lastShaded, finalRT, readback, blit, xfade, accum, generation, lastPost, errors, hudOff, overlayLoader, overlayScene, timeline, init(), paceLoads(), ensureClip(), renderClip(), reload(), reloadOverlay(), duration, frameFor(), render(), composite(), readPixels(), readPixelsAsync(), RGB_BYTES, readStart(), readFinish(), dispose()
-- types: `TimelineEntry` :19, `EngineProject` :43, `InitProgress` :60, `AdaptiveSampling` :68
+- class `class Engine` engine.ts:88
+  - renderer, ctx, assets, audio, lyrics, hud, post, comp, loaded, mixRT, sumRT, newRT, avgRT, tiles, lastSamples, lastErrors, lastShaded, finalRT, readback, blit, xfade, accum, generation, lastPost, errors, hudOff, overlayLoader, overlayScene, timeline, init(), paceLoads(), ensureClip(), renderClip(), reload(), reloadOverlay(), duration, prepare(), liveReady(), frameFor(), render(), composite(), readPixels(), readPixelsAsync(), RGB_BYTES, readStart(), readFinish(), dispose()
+- types: `TimelineEntry` :20, `EngineProject` :46, `InitProgress` :64, `AdaptiveSampling` :72
 
 ## @pve/engine/figure/bake
 
@@ -406,24 +414,24 @@ The hand of a figure: one skeleton, a solve on the body, a Canvas2D painter, a G
 
 - fn `sampleFingerChain(pts: readonly [V3, V3, V3, V3], r: readonly [number, number, number, number], t: number): { p: V3; rad: number }` figure/hand.ts:95 — A point of a smooth C1 rounded spline through the 4 finger joints `[p0, p1, p2, p3]` at t (0..1), and its rad…
 - fn `fingerJoints(def: HandDef, i: number, pose: HandPose, curlIn?: number): [V3, V3, V3, V3]` figure/hand.ts:121 — The 4 joints `[base, PIP, DIP, tip]` of finger `i` of `def` with curl `curl` (default: the pose's own) and it…
-- fn `ballCount(def: HandDef)` figure/hand.ts:177 — The spheres of a hand of `def`: the palm, then each finger (thumb first).
-- fn `handBalls(def: HandDef, pose: HandPose, s: -1 | 1, out: Float64Array = new Float64Array(ballCount(def) * 4)): Float64Array` figure/hand.ts:199 — The spheres that fill a hand of `pose` on side `s` (hand space; x, y, z, r each, `ballCount` of them).
-- fn `placeBalls(F: Xf, k: number, loc: Float64Array, out: Float64Array, from = 0, to = loc.length / 4)` figure/hand.ts:208 — Spheres `from..to` of `loc` (hand space) through frame F at scale k into `out` (figure space).
-- fn `wristTurn(pose: HandPose, side: number): number[]` figure/hand.ts:223 — The wrist turn of a pose as a matrix (row-major): the turn `poseHand` gives the hand's wrist group (three.js …
-- fn `bendAxis(S: V3, E: V3, W: V3): V3` figure/hand.ts:254 — The bend axis of an arm S-E-W (`ArmIn.bend`): the normal of its plane, (W - S) × (E - S).
-- fn `solveHandRig(def: HandDef, a: ArmIn, vols: readonly Vol[]): HandOut` figure/hand.ts:323 — Put a hand of `def` on the body or keep it off.
-- fn `handArm(s: -1 | 1, p: HandParams): HandArm` figure/hand.ts:474 — The `arm` hook of `figure/body`: the hand fields of a pose for side s.
-- fn `handContact(b: Bones, p: FigurePose, l: Limb, s: -1 | 1, inward: V3, vols: readonly Vol[], C: HandContacts): { touch?: HandTouch }` figure/hand.ts:505 — The contact of an arm (`solveHandRig`): a hand held to the head (`handsTo`) lies on its contact (`ears`, `fac…
-- fn `settleHands<P extends FigurePose & HandParams>(h: HandsSpec<P>)` figure/hand.ts:546 — The `hands` hook of `figure/body`: each hand on the body (`solveHandRig`, `handContact`).
-- fn `paintHand2d(c: CanvasRenderingContext2D, k: Ink, def: HandDef, s: -1 | 1, E: V3, W: V3, frontHint: V3, kind: HandShape, wrist = 0)` figure/hand.ts:578 — The flat hand of `def` at wrist `W` (forearm `E -> W`), side `s`, shape `kind`, wrist flex `wrist`: one outli…
-- fn `makeHand(def: HandDef, side: -1 | 1, poseIn: HandPreset | HandPose = 'open', scale = def.scale, frame?: Xf, flipCull = false): THREE.Group` figure/hand.ts:876 — One hand of `def` (`side` -1 the model's right, +1 its left) as cel-shaded meshes with an ink hull, in wrist …
-- fn `poseHand(root: THREE.Group, side: -1 | 1, pose: HandPose, scale: number, frame: Xf, ink?: number)` figure/hand.ts:920 — Place a hand of `makeHand` again without a new build: its wrist turn (`pose.pitch`, `roll`, `yaw`), its scale…
-- fn `handKey(s: number, h: HandPose)` figure/hand.ts:937 — A hand's shape on side s, rounded to steps of 0.05 (a blend of shapes takes few builds): the key of its build.
-- class `class HandMeshes` figure/hand.ts:945 — The GPU hands of one figure instance on the figure layer: each shape (`handKey`) built once (`makeHand`, its …
+- fn `ballCount(def: HandDef)` figure/hand.ts:179 — The spheres of a hand of `def`: the palm, then each finger (thumb first).
+- fn `handBalls(def: HandDef, pose: HandPose, s: -1 | 1, out: Float64Array = new Float64Array(ballCount(def) * 4)): Float64Array` figure/hand.ts:201 — The spheres that fill a hand of `pose` on side `s` (hand space; x, y, z, r each, `ballCount` of them).
+- fn `placeBalls(F: Xf, k: number, loc: Float64Array, out: Float64Array, from = 0, to = loc.length / 4)` figure/hand.ts:210 — Spheres `from..to` of `loc` (hand space) through frame F at scale k into `out` (figure space).
+- fn `wristTurn(pose: HandPose, side: number): number[]` figure/hand.ts:225 — The wrist turn of a pose as a matrix (row-major): the turn `poseHand` gives the hand's wrist group (three.js …
+- fn `bendAxis(S: V3, E: V3, W: V3): V3` figure/hand.ts:256 — The bend axis of an arm S-E-W (`ArmIn.bend`): the normal of its plane, (W - S) × (E - S).
+- fn `solveHandRig(def: HandDef, a: ArmIn, vols: readonly Vol[]): HandOut` figure/hand.ts:325 — Put a hand of `def` on the body or keep it off.
+- fn `handArm(s: -1 | 1, p: HandParams): HandArm` figure/hand.ts:476 — The `arm` hook of `figure/body`: the hand fields of a pose for side s.
+- fn `handContact(b: Bones, p: FigurePose, l: Limb, s: -1 | 1, inward: V3, vols: readonly Vol[], C: HandContacts): { touch?: HandTouch }` figure/hand.ts:507 — The contact of an arm (`solveHandRig`): a hand held to the head (`handsTo`) lies on its contact (`ears`, `fac…
+- fn `settleHands<P extends FigurePose & HandParams>(h: HandsSpec<P>)` figure/hand.ts:548 — The `hands` hook of `figure/body`: each hand on the body (`solveHandRig`, `handContact`).
+- fn `paintHand2d(c: CanvasRenderingContext2D, k: Ink, def: HandDef, s: -1 | 1, E: V3, W: V3, frontHint: V3, kind: HandShape, wrist = 0)` figure/hand.ts:580 — The flat hand of `def` at wrist `W` (forearm `E -> W`), side `s`, shape `kind`, wrist flex `wrist`: one outli…
+- fn `makeHand(def: HandDef, side: -1 | 1, poseIn: HandPreset | HandPose = 'open', scale = def.scale, frame?: Xf, flipCull = false): THREE.Group` figure/hand.ts:917 — One hand of `def` (`side` -1 the model's right, +1 its left) as cel-shaded meshes with an ink hull, in wrist …
+- fn `poseHand(root: THREE.Group, side: -1 | 1, pose: HandPose, scale: number, frame: Xf, ink?: number)` figure/hand.ts:961 — Place a hand of `makeHand` again without a new build: its wrist turn (`pose.pitch`, `roll`, `yaw`), its scale…
+- fn `handKey(s: number, h: HandPose)` figure/hand.ts:978 — A hand's shape on side s, rounded to steps of 0.05 (a blend of shapes takes few builds): the key of its build.
+- class `class HandMeshes` figure/hand.ts:986 — The GPU hands of one figure instance on the figure layer: each shape (`handKey`) built once (`makeHand`, its …
   - hide(), place()
-- fn `handPart<P extends FigurePose & HandParams>(def: HandDef, o: HandPartOpts<P> = {}): Part<P, HandState[]>` figure/hand.ts:1010 — The hands of `def` as a part (`figure/part`), on the arms of the rig.
-- fn `plainHand(scale: number, look: HandLook, fore: readonly (readonly [number, number])[], line = 1.55): HandDef` figure/hand.ts:1066 — The mannequin's hand (and any figure's that has none of its own): the engine's palm with five plain fingers, …
-- types: `FingerDef` :48, `HandLook` :60, `HandDef` :70, `HandTouch` :240, `ArmIn` :247, `HandOut` :261, `HandShape` :456, `HandParams` :459, `HandArm` :471, `HandContact` :481, `HipContact` :490, `HandContacts` :497, `HandsSpec` :524, `HandState` :986, `HandPartOpts` :997
+- fn `handPart<P extends FigurePose & HandParams>(def: HandDef, o: HandPartOpts<P> = {}): Part<P, HandState[]>` figure/hand.ts:1051 — The hands of `def` as a part (`figure/part`), on the arms of the rig.
+- fn `plainHand(scale: number, look: HandLook, fore: readonly (readonly [number, number])[], line = 1.55): HandDef` figure/hand.ts:1107 — The mannequin's hand (and any figure's that has none of its own): the engine's palm with five plain fingers, …
+- types: `FingerDef` :48, `HandLook` :60, `HandDef` :70, `HandTouch` :242, `ArmIn` :249, `HandOut` :263, `HandShape` :458, `HandParams` :461, `HandArm` :473, `HandContact` :483, `HipContact` :492, `HandContacts` :499, `HandsSpec` :526, `HandState` :1027, `HandPartOpts` :1038
 
 ## @pve/engine/figure/head
 
@@ -494,22 +502,46 @@ What a figure wears on its legs: stockings, socks, bands and the bare skin, as d
 
 The mannequin: a plain figure of the engine, built from the parts of `figure/part` on the body of `figure/body`. It shows that a body is code plus numbers: a build (`MannequinBuild`: the height, the head, the neck, the shoulders, the hips,…
 
-- const `NEUTRAL_BUILD: MannequinBuild` figure/mannequin.ts:68 — A plain adult body about 7.7 heads tall.
-- const `TALL_BUILD: MannequinBuild` figure/mannequin.ts:70 — A tall adult: long legs, broad shoulders, a smaller head for its height.
-- const `CHIBI_BUILD: MannequinBuild` figure/mannequin.ts:72 — A chibi: a big head (2.6 heads tall), a short neck, short thick limbs.
-- const `MANNEQUIN_BUILDS = { neutral, tall, chibi }` figure/mannequin.ts:74
-- fn `mannequinProportions(b: MannequinBuild): Proportions` figure/mannequin.ts:85 — The proportions (`figure/proportions`) of a build.
-- const `MANNEQUIN_PROPORTIONS: Proportions` figure/mannequin.ts:116 — The proportions of the neutral build.
-- const `MANNEQUIN_STYLE = new FigureStyle({ ink: '#16181c', paper: '#f4f1ea', accent: '#d8343c', …` figure/mannequin.ts:119 — The style of the mannequin: a dark ink, a warm paper, a red accent, plain greys.
-- const `MANNEQUIN_ACTS: readonly MannequinAct[]` figure/mannequin.ts:145
-- fn `mannequinAct(b: MannequinBuild, name: MannequinAct, t: number): FigurePose` figure/mannequin.ts:180 — The body fields of an act at time t for a body of build b.
-- fn `mannequinOf(b: MannequinBuild, style: FigureStyle = MANNEQUIN_STYLE, hairdo: MannequinHairdo = 'none'): Character<MannequinPose>` figure/mannequin.ts:696 — The mannequin character of a build, with its hair (`hairdo`; the hair's springs and head cards only with hair…
-- fn `mannequinPose(p: MannequinPose): MannequinPose` figure/mannequin.ts:723 — A pose with its act resolved for its build: the act's fields, then the pose's own over them.
-- fn `solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<MannequinPose>): { ch: Character<MannequinPose>; S: CharacterSolve<MannequinPose, objec…` figure/mannequin.ts:730 — The solve of a mannequin pose (`Character.solve`), its act resolved.
-- fn `drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: Man…` figure/mannequin.ts:756 — Draw the mannequin with its feet at (x, y), `scale` px per unit.
-- fn `mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose>` figure/mannequin.ts:831 — The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in…
-- const `mannequinBoard = rigBoard(mannequinRig)` figure/mannequin.ts:862 — The board of the mannequin for `pve rig` (a project module default-exports it: `pve rig --rig <file>`).
-- types: `MannequinBuild` :50, `MannequinBuildName` :75, `MannequinAct` :144, `MannequinPose` :153, `MannequinHairdo` :168, `MannequinRenderer` :736
+- const `NEUTRAL_BUILD: MannequinBuild` figure/mannequin.ts:69 — A plain adult body about 7.7 heads tall.
+- const `TALL_BUILD: MannequinBuild` figure/mannequin.ts:71 — A tall adult: long legs, broad shoulders, a smaller head for its height.
+- const `CHIBI_BUILD: MannequinBuild` figure/mannequin.ts:73 — A chibi: a big head (2.6 heads tall), a short neck, short thick limbs.
+- const `MANNEQUIN_BUILDS = { neutral, tall, chibi }` figure/mannequin.ts:75
+- fn `mannequinProportions(b: MannequinBuild): Proportions` figure/mannequin.ts:86 — The proportions (`figure/proportions`) of a build.
+- const `MANNEQUIN_PROPORTIONS: Proportions` figure/mannequin.ts:117 — The proportions of the neutral build.
+- const `MANNEQUIN_STYLE = new FigureStyle({ ink: '#16181c', paper: '#f4f1ea', accent: '#d8343c', …` figure/mannequin.ts:120 — The style of the mannequin: a dark ink, a warm paper, a red accent, plain greys.
+- const `MANNEQUIN_ACTS: readonly MannequinAct[]` figure/mannequin.ts:146
+- fn `mannequinAct(b: MannequinBuild, name: MannequinAct, t: number): FigurePose` figure/mannequin.ts:181 — The body fields of an act at time t for a body of build b.
+- fn `mannequinOf(b: MannequinBuild, style: FigureStyle = MANNEQUIN_STYLE, hairdo: MannequinHairdo = 'none'): Character<MannequinPose>` figure/mannequin.ts:697 — The mannequin character of a build, with its hair (`hairdo`; the hair's springs and head cards only with hair…
+- fn `mannequinPose(p: MannequinPose): MannequinPose` figure/mannequin.ts:724 — A pose with its act resolved for its build: the act's fields, then the pose's own over them.
+- fn `solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<MannequinPose>): { ch: Character<MannequinPose>; S: CharacterSolve<MannequinPose, objec…` figure/mannequin.ts:731 — The solve of a mannequin pose (`Character.solve`), its act resolved.
+- fn `drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: Man…` figure/mannequin.ts:757 — Draw the mannequin with its feet at (x, y), `scale` px per unit.
+- fn `mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose>` figure/mannequin.ts:832 — The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in…
+- const `mannequinBoard = rigBoard(mannequinRig)` figure/mannequin.ts:863 — The board of the mannequin for `pve rig` (a project module default-exports it: `pve rig --rig <file>`).
+- const `MANNEQUIN_MOCAP: MocapRig<MannequinPose>` figure/mannequin.ts:869 — The neutral mannequin as a target of `pve track` (`figure/mocap`): the retarget on its proportions, with the …
+- types: `MannequinBuild` :51, `MannequinBuildName` :76, `MannequinAct` :145, `MannequinPose` :154, `MannequinHairdo` :169, `MannequinRenderer` :737
+
+## @pve/engine/figure/mocap
+
+Motion capture tracks (`pve track`): a scene plays a baked track of a performer's motion on a figure. The bake reads footage, finds the 2D whole-body points of one person and retargets them to each rig. A scene only reads the baked numbers…
+
+- const `TRACK_KIND = 'pve-track'` figure/mocap.ts:20
+- const `MOCAP_FACE = ['eyeOpenL', 'eyeOpenR', 'browLift', 'browTilt', 'open', 'wide', 'round', 's…` figure/mocap.ts:24 — The face fields of the `face` channel, in its order.
+- fn `validateTrack(doc: unknown): { header?: TrackHeader; problems: string[] }` figure/mocap.ts:72 — Checks the shape of a parsed track header.
+- fn `encodePose(p: unknown, fields: readonly MocapField[]): number[]` figure/mocap.ts:176 — The row of a pose: one number per field (a choice as the index of its name).
+- fn `unwrapRows(rows: number[][], fields: readonly MocapField[]): number[][]` figure/mocap.ts:185 — Rows of poses with the angle fields unwrapped over time (`MocapField.wrap`).
+- const `GAP_FADE: GapFade` figure/mocap.ts:199
+- fn `fadeGaps(rows: number[][], fields: readonly MocapField[], base: readonly number[], time: ArrayLike<number>, lost: ArrayLike<number>, o: GapFade = GAP…` figure/mocap.ts:207 — Rows of poses (after `unwrapRows`) with the frames where the person is lost (`lost[i]` 1) faded toward the ro…
+- class `class Mocap` figure/mocap.ts:255 — A baked track: samples of its channels at song time.
+  - n, footageTime(), frameAt(), span(), pose(), root(), face(), contact(), points()
+- fn `loadMocap(ctx: Pick<SceneCtx, 'asset' | 'assetInfo' | 'memo'>, id: string, rigs: readonly string[]): Promise<Mocap>` figure/mocap.ts:351 — Loads the track whose header is asset `id` (write the id as a string literal in the scene), with the poses of…
+- fn `blendMouth(lip: MouthShape, face: MocapFace, w: number): MouthShape` figure/mocap.ts:389 — The mouth of a frame: the lip-sync mouth `lip` (from `lipSync`: the syllables of the lyrics) mixed with the t…
+- fn `retarget2d<P extends FigurePose>(body: Body<P>, rec: MocapRecord, height: number): FigurePose` figure/mocap.ts:467 — The body fields of a pose from a record, for a figure `body` that stands `height` units tall: the turn, the b…
+- const `PLANT: PlantOptions` figure/mocap.ts:538
+- fn `plantTrack<P extends FigurePose>(body: Body<P>, poses: P[], c: TrackContacts, height: number, o: PlantOptions = PLANT): P[]` figure/mocap.ts:551 — The poses of a clip with each planted foot held on one place of the floor (`Body.plant`), as a foot on the gr…
+- const `MOCAP_BODY_FIELDS: readonly MocapField[]` figure/mocap.ts:650 — The angle fields of `retarget2d` with their wrap, and its other fields: the body part of a rig's field list.
+- const `MOCAP_PART_FIELDS: readonly MocapField[]` figure/mocap.ts:665 — The face and hand fields of `mocapParts`, for a figure with the face of `figure/face` and the hands of `figur…
+- fn `mocapParts(rec: MocapRecord): { eyeOpenR: number; eyeOpenL: number; browLift: number; browTilt: number; mouthShape: MouthShape; handR: 'open' | 'fist…` figure/mocap.ts:680 — The face (`figure/face`: eyes, brows, a continuous mouth) and the hands (`figure/hand`: open or fist) of a re…
+- types: `MocapFaceField` :25, `MocapFace` :26, `TrackChannel` :29, `TrackHeader` :46, `MocapField` :144, `TrackContacts` :148, `MocapRig` :152, `GapFade` :198, `MocapData` :237, `MocapSample` :249, `FramePair` :252, `Bone2D` :400, `MocapBone` :403, `MocapRecord` :409, `PlantOptions` :537
 
 ## @pve/engine/figure/paint2d
 
@@ -581,11 +613,11 @@ The sleeves of a figure's top: a definition (`SleeveDef`: the sizes of the sleev
 - fn `sleeveFrag(d: SleeveShader): string` figure/sleeve.ts:387 — The sleeve's cel shader: both sides in one (`uRight` 1 the right side).
 - fn `sleeveMat(d: SleeveShader, s: -1 | 1): THREE.ShaderMaterial` figure/sleeve.ts:458 — The sleeve material of side s.
 - fn `buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, chestFwd: V3 = [0, 0, 1]): SleeveGeos` figure/sleeve.ts:525 — The geometry of a sleeve of side s (chest space): the tube welded to the armhole on the bodice (`outer`), the…
-- fn `makeSleeve(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, chestFwd: V3 = [0, 0, 1]): THREE.Group` figure/sleeve.ts:740 — One cel-shaded sleeve of side s (chest space): the tube, the inside of the cuff, the wrist.
-- fn `sleevePiece(def: SleeveDef, s: -1 | 1, style: FigureStyle, hull: readonly [THREE.ShaderMaterial, THREE.ShaderMaterial]): THREE.Group` figure/sleeve.ts:755 — A sleeve of `def` for a figure layer: `makeSleeve` at the definition's rest arm, each mesh in the sheet mater…
-- fn `sleeveGeos(def: SleeveDef, g: THREE.Group, s: -1 | 1, S: V3, E: V3, W: V3)` figure/sleeve.ts:771 — Put the sleeve of S, E, W (chest space) into the meshes of a `sleevePiece` (the grids keep their size, so onl…
-- fn `sleevePart<P extends FigurePose>(def: SleeveDef, top: TopDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]>` figure/sleeve.ts:808 — The sleeves of `def` as a part (`figure/part`) of a body with a trunk (`Proportions.trunk`), on the top `top`…
-- types: `SleeveInk` :35, `SleeveSide` :38, `SleeveFlat` :59, `SleeveShader` :104, `SleeveCrest` :123, `SleeveGpu` :129, `SleeveDef` :150, `SleeveGeos` :513, `SleeveState` :789, `SleevePartOpts` :795
+- fn `makeSleeve(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, chestFwd: V3 = [0, 0, 1]): THREE.Group` figure/sleeve.ts:752 — One cel-shaded sleeve of side s (chest space): the tube, the inside of the cuff, the wrist.
+- fn `sleevePiece(def: SleeveDef, s: -1 | 1, style: FigureStyle, hull: readonly [THREE.ShaderMaterial, THREE.ShaderMaterial]): THREE.Group` figure/sleeve.ts:767 — A sleeve of `def` for a figure layer: `makeSleeve` at the definition's rest arm, each mesh in the sheet mater…
+- fn `sleeveGeos(def: SleeveDef, g: THREE.Group, s: -1 | 1, S: V3, E: V3, W: V3)` figure/sleeve.ts:783 — Put the sleeve of S, E, W (chest space) into the meshes of a `sleevePiece` (the grids keep their size, so onl…
+- fn `sleevePart<P extends FigurePose>(def: SleeveDef, top: TopDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]>` figure/sleeve.ts:820 — The sleeves of `def` as a part (`figure/part`) of a body with a trunk (`Proportions.trunk`), on the top `top`…
+- types: `SleeveInk` :35, `SleeveSide` :38, `SleeveFlat` :59, `SleeveShader` :104, `SleeveCrest` :123, `SleeveGpu` :129, `SleeveDef` :150, `SleeveGeos` :513, `SleeveState` :801, `SleevePartOpts` :807
 
 ## @pve/engine/figure/stairs
 
@@ -647,6 +679,19 @@ The volumes of a figure body and its clothes (`Vol`): lathes in a bone frame (a 
 - class `class SkinnedLathe extends Lathe` figure/volumes.ts:245 — A lathe on two bones (linear blend skinning): rings above `y0` follow `upper`, rings below `y1` follow `lower…
   - place(), local(), facingMiddle(), facing(), frame()
 - types: `Vol` :15, `PolarHull` :29, `Hit` :65
+
+## @pve/engine/footage
+
+Footage in the picture, frame-exact by song time. `pve assets intra <id>` encodes a footage asset to an all-intra H.264 stream: every frame is a key frame with its own parameter sets, so one frame decodes from its own bytes alone. The inde…
+
+- fn `rangeSource(url: string): ByteSource` footage.ts:36 — A ByteSource over HTTP range requests (the dev server's asset cache route answers them).
+- class `class Footage` footage.ts:60 — The decoded frames of one intra stream: a small cache of 8-bit 4:2:0 planes (Y, then U, then V, without paddi…
+  - width, height, keep, count, frameAt(), has(), planes(), need(), close()
+- fn `openFootage(intra: AssetIntra, name: string): Promise<Footage>` footage.ts:196 — The footage of an intra pack, shared by every layer of the page that shows it.
+- class `class FootageLayer` footage.ts:262 — One footage asset on screen: the frame of a song time as a linear RGB texture of the footage's size.
+  - rt, offset, speed, ahead, width, height, frame(), prepare(), texture(), dispose()
+- fn `footageLayer(ctx: SceneCtx, id: string, o: FootageOptions = {}): Promise<FootageLayer>` footage.ts:344 — Footage asset `id` on screen in a clip.
+- types: `IntraIndex` :17, `ByteSource` :33, `FootageOptions` :214
 
 ## @pve/engine/frost
 
@@ -840,7 +885,7 @@ A datamosh: a broken video stream that has lost its key frames. A key frame (a 6
 
 A choice a project offers to the viewer of the web player, such as the face of its small English text. A project lists them as `options` in projects/<id>/video/player.ts. The player shows one list per option and calls `apply` on a change (…
 
-- types: `PlayerOption` :5, `SubtitleStyle` :19
+- types: `PlayerOption` :7, `SubtitleStyle` :21
 
 ## @pve/engine/palette
 
@@ -973,12 +1018,12 @@ Output resolution multiplier, read once from the page URL (`?scale=2` renders 38
 
 Scene API. A scene owns a time window of the song and renders HDR linear colour into the render target it is given. Everything must be a deterministic function of time (plus internal state advanced only through render() calls, see `statefu…
 
-- fn `perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: SceneCtx) => Promise<T>` scene.ts:54 — A page singleton: the returned getter makes its value once per renderer with `make` and gives every clip of t…
-- class `class Scene` scene.ts:103
+- fn `perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: SceneCtx) => Promise<T>` scene.ts:67 — A page singleton: the returned getter makes its value once per renderer with `make` and gives every clip of t…
+- class `class Scene` scene.ts:119
   - stateful, prerollMax, handlesTransition, tileMasked, init(), reset(), render(), dispose()
-- class `class Overlay` scene.ts:146 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
+- class `class Overlay` scene.ts:162 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
   - init(), draw()
-- types: `SceneCtx` :10, `Frame` :66, `PostOverrides` :101, `SceneClass` :133, `OverlayState` :135, `OverlayClass` :156
+- types: `SceneCtx` :11, `FrameHook` :80, `Frame` :82, `PostOverrides` :117, `SceneClass` :149, `OverlayState` :151, `OverlayClass` :172
 
 ## @pve/engine/skew
 
