@@ -8,6 +8,7 @@
     "@pve/core": "workspace:*",
     "@pve/engine": "workspace:*",
     "lyricsync": "link:lyricsync",
-    "playwright-core": "^1.63.0"
+    "playwright-core": "^1.63.0",
+    "swfkit": "github:FuouM/swfkit#ea1e2cbd3c9f859aff7ec76d1dd308e51c38722a"
   }
 }

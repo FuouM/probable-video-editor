@@ -27,6 +27,7 @@
     "marked": "^18.2.1",
     "opentype.js": "^2.0.0",
     "soulwindow": "github:FuouM/soulwindow#v0.5.2",
+    "swfkit": "github:FuouM/swfkit#ea1e2cbd3c9f859aff7ec76d1dd308e51c38722a",
     "three": "^0.186.0"
   }
 }
