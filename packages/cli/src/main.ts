@@ -34,6 +34,7 @@ import { clipAt, expandTimes, findProject, openProject, openView, servedId, SONG
 import { listProjects, PROJECTS } from '@pve/core/projects';
 import { renderName } from '@pve/core';
 import { runPerf } from './perf';
+import { FOOTAGE_MODES, formatFootage, runFootage } from './footagebench';
 import { formatLive, liveAngle, runLive } from './live';
 import { ENCODERS, encodeVideo, FORMAT_ENCODER, isEncoder, parseSamples, probeEncoder, readManifest as readRenderManifest, renderFrames, renderRecord, sheet, stills, type SegmentCodec, type SheetTile } from './render';
 import { jobSettings } from './renderjob';
@@ -1925,6 +1926,35 @@ const COMMANDS: Record<string, Command> = {
       return EXIT.ok;
     },
   },
+  footage: {
+    args: '',
+    summary: 'compares the ways to play video clips on this computer: plays test clips in real time in a visible Chrome, once with each decoder, and prints the frames that showed, the CPU use and the colour difference. Needs no project. gpu: the decoder of the graphics card (the live path of the studio and the player). direct: the software decoder, and the browser uploads its frames. exact: as an export does',
+    options: {
+      ...JSON_OPT,
+      clip: sOpt('play this video file (default: a test picture, 1080p at 30 fps)'),
+      seconds: sOpt('seconds of each run (default 5)'),
+      modes: sOpt(`the ways to compare, separated by commas (default ${FOOTAGE_MODES.join(',')})`),
+      angle: sOpt('the ANGLE backend (default: d3d11 on Windows, as in a normal Chrome)'),
+      headless: bOpt('no window (its frame times are not those of a screen)'),
+    },
+    async run(a) {
+      if (a.positionals.length) throw new UsageError('footage takes no arguments: name a video file with --clip');
+      const modes = str(a, 'modes', FOOTAGE_MODES.join(',')).split(',').map((m) => {
+        const mode = FOOTAGE_MODES.find((x) => x === m.trim());
+        if (!mode) throw new UsageError(`--modes takes ${FOOTAGE_MODES.join(', ')}`);
+        return mode;
+      });
+      const seconds = num(a, 'seconds', 5);
+      if (!(seconds >= 1)) throw new UsageError('--seconds takes a number from 1');
+      const res = await runFootage({
+        ...(typeof a.values.clip === 'string' ? { clip: path.resolve(a.values.clip) } : {}),
+        seconds, modes, angle: liveAngle(typeof a.values.angle === 'string' ? a.values.angle : undefined), headless: a.values.headless === true,
+      }, (l) => console.error(l));
+      if (a.values.json) print(res);
+      else console.log(formatFootage(res));
+      return EXIT.ok;
+    },
+  },
   perf: {
     args: '[clip...]',
     summary: 'real-time playback: plays the clips (all without names) one frame per animation frame, as the live preview does, with the software 2D canvas of every headless render; prints the CPU time of each render, the interval between frames, frames that missed a display refresh and the fps reached',
@@ -2196,6 +2226,7 @@ const COMMANDS: Record<string, Command> = {
       ...PROJECT_OPT, ...GATE_OPT,
       'no-data': bOpt('do not run the site data first'),
       'keep-audio': bOpt('the site data keeps the MP3 (site-data --keep-audio)'),
+      fit: bOpt('the web packs hold only the footage that the clips show, at the width that they show (site-data --fit)'),
       upload: bOpt('upload the MP3 to the release (gh release upload --clobber)'),
       push: bOpt('push the squash commit to --branch'),
       pr: bOpt('push, then open the pull request into --base (gh pr create)'),
@@ -2214,7 +2245,7 @@ const COMMANDS: Record<string, Command> = {
         if (!report.ok) return EXIT.error;
       }
       publish(ref, {
-        data: a.values['no-data'] !== true, keepAudio: a.values['keep-audio'] === true, upload: a.values.upload === true,
+        data: a.values['no-data'] !== true, keepAudio: a.values['keep-audio'] === true, fit: a.values.fit === true, upload: a.values.upload === true,
         push: a.values.push === true, pr: a.values.pr === true, base: str(a, 'base', 'main'), branch: str(a, 'branch', `release/${ref.id}`),
         force: a.values.force === true, title: str(a, 'title', `${ref.id}: publish`), log: (l) => console.log(l),
       });

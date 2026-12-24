@@ -2,6 +2,7 @@
 import { Vector4 } from 'three';
 import { Engine, type AdaptiveSampling, type InitProgress } from '@pve/engine/engine';
 import { PW, PH, SCALE } from '@pve/engine/gl';
+import { parseLiveDecode, setLiveDecode } from '@pve/engine/footagelive';
 import { cameras, marks, metrics, recordRender } from '@pve/engine/marks';
 import { indexedDbMemo, setMemoStore } from '@pve/engine/memo';
 import { lastFigures, setFigureMode } from '@pve/engine/figure/show';
@@ -17,6 +18,9 @@ const params = new URLSearchParams(location.search);
 const EXPORT = params.has('export');
 const ONLY = params.get('only'); // comma-separated scene ids to load (faster stills)
 const FROM = params.get('t') ? parseFloat(params.get('t')!) : null;
+
+// ?footage=exact: clips play as an export draws them, not on the GPU (to compare)
+setLiveDecode(parseLiveDecode(params.get('footage')));
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 // physical size: 1920x1080 times ?scale= (the page CSS keeps showing it at 1920x1080)
@@ -317,6 +321,8 @@ function setupExport() {
     },
     /** GPU benchmark of the engine (scripts/bench.ts). Loaded on demand: the normal page carries no bench code. */
     bench: (opts?: BenchOptions) => import('@pve/engine/bench/runner').then((m) => m.runBench(engine, opts)),
+    /** The frames and the width that the loaded clips need of their footage (site-data --fit). */
+    footageFit: () => import('@pve/engine/footagefit').then((m) => m.footageFit(engine)),
   };
   window.__pve = { ...api, ready: true };
 }

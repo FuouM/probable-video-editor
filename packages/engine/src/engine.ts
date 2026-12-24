@@ -451,8 +451,15 @@ export class Engine {
    */
   prepare(t: number, dt = 1 / 60, samples: number | AdaptiveSampling = 1, shutter = 0.5): Promise<void> | null {
     const waits: Promise<void>[] = [];
-    const steps = this.frameSteps(t, dt, samples, shutter);
+    const steps = this.frameSteps(t, dt, samples, shutter), scenes = this.prepareScenes(t, dt);
     if (steps) waits.push(steps);
+    if (scenes) waits.push(scenes);
+    return waits.length ? Promise.all(waits).then(() => {}) : null;
+  }
+
+  /** The part of `prepare` for Scene.prepare alone: a live loop calls it after `liveTime`, which runs the frame steps itself. */
+  prepareScenes(t: number, dt = 1 / 60): Promise<void> | null {
+    const waits: Promise<void>[] = [];
     for (const { entry: e, scene } of this.loaded.values()) {
       if (!scene?.prepare || t + dt < e.start || t - dt >= e.end) continue;
       waits.push(scene.prepare(Math.max(0, t - dt - e.start), Math.min(e.end - e.start, t + dt - e.start)));
@@ -465,12 +472,12 @@ export class Engine {
    * its scene fail in render. The span of the frame holds its sub-frames (half the shutter on each side of t when
    * `samples` is not 1).
    */
-  private frameSteps(t: number, dt: number, samples: number | AdaptiveSampling, shutter: number): Promise<void> | null {
+  private frameSteps(t: number, dt: number, samples: number | AdaptiveSampling, shutter: number, live = false): Promise<void> | null {
     const half = samples === 1 ? 0 : (dt * shutter) / 2;
     const from = Math.max(0, t - half), to = t + half;
     const waits: Promise<void>[] = [];
     const step = (h: FrameHook) => {
-      const w = h(from, to);
+      const w = h(from, to, live);
       if (w) waits.push(w);
     };
     this.overlayHooks.forEach(step);
@@ -480,6 +487,17 @@ export class Engine {
     }
     return waits.length ? Promise.all(waits).then(() => {}) : null;
   }
+
+  private live = false;
+  /**
+   * The song plays in a live loop: `liveTime` then lets the frame steps be fast in place of exact (footage on the GPU, see
+   * footagelive.ts). The loop sets it before each `liveTime`. When it ends, `generation` changes: draw the paused frame again, exact.
+   */
+  set playing(on: boolean) {
+    if (this.live && !on) this.generation++;
+    this.live = on;
+  }
+  get playing() { return this.live; }
 
   private liveWait: Promise<void> | null = null;
   private liveFailedT = NaN;
@@ -498,7 +516,7 @@ export class Engine {
     this.liveLateT = NaN;
     if (this.liveFailedT === t) return t;
     this.startEarly(t);
-    const ready = this.frameSteps(t, dt, samples, shutter);
+    const ready = this.frameSteps(t, dt, samples, shutter, this.live);
     if (!ready) return t;
     this.liveWait = ready
       .then(() => { this.liveFailedT = NaN; }, (err: unknown) => {
@@ -515,7 +533,7 @@ export class Engine {
     for (const rec of this.loaded.values()) {
       const { start } = rec.entry, soon = rec.scene !== null && start > t && start - t <= EARLY;
       // (a step that fails here fails again, with its error, at the cut)
-      if (soon && !rec.early) for (const h of rec.hooks) h(start, start)?.catch(() => {});
+      if (soon && !rec.early) for (const h of rec.hooks) h(start, start, this.live)?.catch(() => {});
       rec.early = soon;
     }
   }

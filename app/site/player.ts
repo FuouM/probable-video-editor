@@ -7,6 +7,7 @@
 // at the same song time. A video is a project: the palette is baked into the engine modules, so a change of video
 // loads the page again with ?project=.
 import { Assets, type AssetUrl } from '@pve/engine/assets';
+import { parseLiveDecode, setLiveDecode } from '@pve/engine/footagelive';
 import { Engine, type AdaptiveSampling } from '@pve/engine/engine';
 import type { PlayerOption, SubtitleStyle } from '@pve/engine/options';
 import { PW, PH, SCALE } from '@pve/engine/gl';
@@ -133,6 +134,8 @@ async function main() {
   // the song downloads while the scenes load
   const inputs = await fetchInputs();
   const startAt = Math.max(0, parseFloat(new URLSearchParams(location.search).get('t') ?? '') || 0);
+  // ?footage=exact: clips play as an export draws them, not on the GPU (to compare)
+  setLiveDecode(parseLiveDecode(new URLSearchParams(location.search).get('footage')));
   let engine: Engine;
   try {
     engine = new Engine(canvas, loadProject, { readable: false });
@@ -481,6 +484,9 @@ async function main() {
         dirty = true;
       }
     }
+    // (the paused frame draws again: footage plays on the GPU, and its paused frame is exact)
+    if (engine.playing && !audio.playing) dirty = true;
+    engine.playing = audio.playing;
     // (the frame to draw can be a little behind the song when the visitor's computer or network is slow)
     const at = !(audio.playing || dirty || t !== lastDrawn) ? null : blur ? engine.liveTime(t, frameDt, blur, 0.5) : engine.liveTime(t);
     if (at !== null) {

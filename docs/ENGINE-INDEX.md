@@ -10,9 +10,9 @@ Kinds: `fn` function, `class` class with its public members, `const` value (a sh
 
 The assets of a project as a scene asks for them. The project lists its files in video/library.json (`pve assets`), each with a stable id. A scene asks for the URL of an id (`ctx.asset('teto-dance')`), never for a path, so a moved or renam…
 
-- class `class Assets` assets.ts:56 — The assets of the open project: the URL of its video/assets/ folder and its library.
+- class `class Assets` assets.ts:58 — The assets of the open project: the URL of its video/assets/ folder and its library.
   - info(), url()
-- types: `AssetKind` :7, `MediaInfo` :10, `AssetIntra` :24, `AssetInfo` :34, `AssetMap` :48, `AssetUrl` :51
+- types: `AssetKind` :7, `MediaInfo` :10, `AssetIntra` :24, `AssetInfo` :36, `AssetMap` :50, `AssetUrl` :53
 
 ## @pve/engine/audio
 
@@ -36,8 +36,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:78
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'domcss', 'domread', 'figure/ink', 'figure/part'…` bench/registry.ts:87 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:79
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'domcss', 'domread', 'figure/ink', 'figure/part'…` bench/registry.ts:88 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -237,7 +237,7 @@ Canvas2D drawing helpers with no story content: paths, edged boxes, a graph grid
 The engine: owns the renderer, loads scenes for the timeline, renders any song time deterministically (with preroll for stateful scenes), composites transitions, HUD, post.
 
 - class `class Engine` engine.ts:97
-  - renderer, ctx, assets, audio, lyrics, hud, post, comp, loaded, mixRT, sumRT, newRT, avgRT, tiles, lastSamples, lastErrors, lastShaded, finalRT, readback, blit, xfade, accum, generation, lastPost, errors, hudOff, overlayLoader, overlayScene, timeline, init(), warmNext(), paceLoads(), ensureClip(), renderClip(), reload(), reloadOverlay(), duration, prepare(), liveTime(), frameFor(), render(), composite(), readPixels(), readPixelsAsync(), RGB_BYTES, readStart(), readFinish(), dispose()
+  - renderer, ctx, assets, audio, lyrics, hud, post, comp, loaded, mixRT, sumRT, newRT, avgRT, tiles, lastSamples, lastErrors, lastShaded, finalRT, readback, blit, xfade, accum, generation, lastPost, errors, hudOff, overlayLoader, overlayScene, timeline, init(), warmNext(), paceLoads(), ensureClip(), renderClip(), reload(), reloadOverlay(), duration, prepare(), prepareScenes(), playing, liveTime(), frameFor(), render(), composite(), readPixels(), readPixelsAsync(), RGB_BYTES, readStart(), readFinish(), dispose()
 - types: `TimelineEntry` :20, `EngineProject` :46, `InitProgress` :73, `AdaptiveSampling` :81
 
 ## @pve/engine/figure/bake
@@ -711,20 +711,46 @@ The volumes of a figure body and its clothes (`Vol`): lathes in a bone frame (a 
 
 Footage in the picture, frame-exact by song time. `pve assets intra <id>` encodes a footage asset to an H.264 stream with a key frame every `gop` frames and no B-frames, so any frame decodes from the key frame before it, and playback decod…
 
-- fn `rangeSource(url: string): ByteSource` footage.ts:40 — A ByteSource over HTTP range requests (the dev server's asset cache route answers them).
-- fn `webSource(url: string, size: number, get: typeof fetch = fetch): ByteSource` footage.ts:58 — A ByteSource for a file on the internet, where each request takes long: it reads blocks of 256 kB, keeps them…
-- fn `splitChroma(uv: Uint8Array, out: Uint8Array)` footage.ts:109 — The interleaved chroma of NV12 (a hardware decoder gives it) -> the U plane, then the V plane.
-- fn `decodePlan(list: readonly number[], at: number, gop: number): { feed: number[]; keep: number[] }` footage.ts:132 — What the decoder gets to show the frames of `list` (sorted) when the last frame it got is `at` (-1: none): th…
-- fn `nextBatch(missing: readonly (readonly [number, number])[], t: number, at: number, gop: number): number[]` footage.ts:155 — The frames to decode next in the background, from the `missing` frames in the order of their first use ([fram…
-- class `class Footage` footage.ts:166 — The decoded frames of one intra stream: a small cache of 8-bit 4:2:0 planes (Y, then U, then V, without paddi…
-  - width, height, alpha, codedHeight, keep, count, frameAt(), has(), planes(), need(), ahead(), release(), close()
-- fn `openFootage(intra: AssetIntra, name: string): Promise<Footage>` footage.ts:397 — The footage of an intra pack, shared by every layer of the page that shows it.
-- fn `repeatFrame(n: number, count: number, repeat: FootageRepeat): number` footage.ts:443 — Frame `n` counted from the first frame of a part of `count` frames -> the frame of the part to show (0 to cou…
-- fn `framesIn(frame: (t: number) => number, from: number, to: number): number[]` footage.ts:463 — Every frame that `frame` gives in song times [from, to]: the sub-frames of motion blur ask for any time of th…
-- class `class FootageLayer` footage.ts:543 — One footage asset on screen: the frame of a song time as a linear RGB texture of the footage's size.
-  - rt, offset, speed, ahead, first, count, repeat, width, height, alpha, frame(), prepare(), texture(), dispose()
-- fn `footageLayer(ctx: SceneCtx, id: string, o: FootageOptions = {}): Promise<FootageLayer>` footage.ts:685 — Footage asset `id` on screen in a clip.
-- types: `IntraIndex` :17, `ByteSource` :37, `FootageRepeat` :420, `FootageOptions` :423
+- fn `rangeSource(url: string): ByteSource` footage.ts:51 — A ByteSource over HTTP range requests (the dev server's asset cache route answers them).
+- fn `webSource(url: string, size: number, get: typeof fetch = fetch): ByteSource` footage.ts:69 — A ByteSource for a file on the internet, where each request takes long: it reads blocks of 256 kB, keeps them…
+- fn `splitChroma(uv: Uint8Array, out: Uint8Array)` footage.ts:120 — The interleaved chroma of NV12 (a hardware decoder gives it) -> the U plane, then the V plane.
+- fn `decodePlan(list: readonly number[], at: number, gop: number): { feed: number[]; keep: number[] }` footage.ts:143 — What the decoder gets to show the frames of `list` (sorted) when the last frame it got is `at` (-1: none): th…
+- fn `nextBatch(missing: readonly (readonly [number, number])[], t: number, at: number, gop: number): number[]` footage.ts:166 — The frames to decode next in the background, from the `missing` frames in the order of their first use ([fram…
+- class `class Footage` footage.ts:177 — The decoded frames of one intra stream: a small cache of 8-bit 4:2:0 planes (Y, then U, then V, without paddi…
+  - width, height, alpha, codedHeight, keep, count, packed(), frameAt(), has(), sibling(), planes(), decoded(), need(), ahead(), release(), close()
+- fn `footageUses(): FootageUse[]` footage.ts:460
+- fn `openFootage(pack: AssetIntra, name: string): Promise<Footage>` footage.ts:465 — The footage of an intra pack, shared by every layer of the page that shows it.
+- fn `repeatFrame(n: number, count: number, repeat: FootageRepeat): number` footage.ts:512 — Frame `n` counted from the first frame of a part of `count` frames -> the frame of the part to show (0 to cou…
+- fn `framesIn(frame: (t: number) => number, from: number, to: number): number[]` footage.ts:534 — Every frame that `frame` gives in song times [from, to]: the sub-frames of motion blur ask for any time of th…
+- class `class FootageLayer` footage.ts:614 — One footage asset on screen: the frame of a song time as a linear RGB texture of the footage's size.
+  - rt, offset, speed, ahead, first, count, repeat, width, height, alpha, probe, live, frame(), prepare(), texture(), dispose()
+- fn `footageLayer(ctx: SceneCtx, id: string, o: FootageOptions = {}): Promise<FootageLayer>` footage.ts:823 — Footage asset `id` on screen in a clip.
+- fn `planesToRgba(b: Uint8Array, w: number, h: number, alpha: boolean, px = new Uint8ClampedArray(w * h * 4)): Uint8ClampedArray<ArrayBuffer>` footage.ts:844 — The planes of a decoded frame (Footage.planes) `w` x `h` px -> sRGB pixels with straight alpha: the picture t…
+- fn `footageFrames(ctx: Pick<SceneCtx, 'asset' | 'assetInfo'>, id: string, o: { frames?: readonly number[] } = {}): Promise<FootageFrames>` footage.ts:886 — Loads single frames of footage asset `id` (`frames`: their numbers, default all) for a picture that a scene p…
+- types: `IntraIndex` :21, `ByteSource` :48, `FootageUse` :458, `FootageRepeat` :489, `FootageOptions` :492, `FootageFrames` :869
+
+## @pve/engine/footagefit
+
+What a video needs of its footage: the frames that its clips show, and the width at which they show them. The web packs then hold no more than that (app/scripts/site-data.ts --fit). It runs in the export page of a loaded project.
+
+- fn `runsOf(frames: Iterable<number>): [number, number][]` footagefit.ts:27 — Sorted runs of a set of frames.
+- fn `framesOver(frame: (t: number) => number, start: number, end: number): Set<number>` footagefit.ts:38 — Every frame that `frame` gives in song times [start, end].
+- fn `footageFit(engine: Engine, o: { width?: boolean } = {}): Promise<FootageFit[]>` footagefit.ts:119 — What the loaded clips need of each footage asset.
+- types: `FootageFit` :18
+
+## @pve/engine/footagelive
+
+The live path of footage: playback on the GPU. The exact path (footage.ts) decodes on the CPU, copies each frame to the memory of the page and uploads it again, so that stills and exports have the same pixels everywhere. Playback does not …
+
+- fn `liveDecode(): LiveDecode` footagelive.ts:19
+- fn `setLiveDecode(m: LiveDecode)` footagelive.ts:21 — Sets how playback decodes, for the frames from now on.
+- fn `parseLiveDecode(s: string | null | undefined): LiveDecode` footagelive.ts:24 — The value of a `?footage=` option.
+- class `class LiveStore` footagelive.ts:36 — The decoded frames of one file as textures.
+  - frames, take(), put(), dispose()
+- class `class LiveFootage` footagelive.ts:67 — The live path of one file, shared by its layers.
+  - open(), watch(), giveUp(), plays(), close()
+- fn `liveOf(footage: Footage, renderer: THREE.WebGLRenderer): LiveFootage | null` footagelive.ts:133 — The live path of `footage` in the current mode, or null in the mode `exact`.
+- types: `LiveDecode` :16
 
 ## @pve/engine/frost
 
@@ -1138,11 +1164,11 @@ Output resolution multiplier, read once from the page URL (`?scale=2` renders 38
 Scene API. A scene owns a time window of the song and renders HDR linear colour into the render target it is given. Everything must be a deterministic function of time (plus internal state advanced only through render() calls, see `statefu…
 
 - fn `perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: SceneCtx) => Promise<T>` scene.ts:71 — A page singleton: the returned getter makes its value once per renderer with `make` and gives every clip of t…
-- class `class Scene` scene.ts:123
+- class `class Scene` scene.ts:126
   - stateful, prerollMax, handlesTransition, tileMasked, init(), reset(), prepare(), render(), dispose()
-- class `class Overlay` scene.ts:173 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
+- class `class Overlay` scene.ts:176 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
   - init(), draw()
-- types: `SceneCtx` :11, `FrameHook` :84, `Frame` :86, `PostOverrides` :121, `SceneClass` :160, `OverlayState` :162, `OverlayClass` :183
+- types: `SceneCtx` :11, `FrameHook` :87, `Frame` :89, `PostOverrides` :124, `SceneClass` :163, `OverlayState` :165, `OverlayClass` :186
 
 ## @pve/engine/skew
 

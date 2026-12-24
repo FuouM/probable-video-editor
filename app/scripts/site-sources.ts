@@ -25,19 +25,38 @@ export interface SiteManifest {
 }
 
 /**
- * The web pack of a footage asset. The stream is not in git: it is a release asset, as the mix is. Its index
- * (engine IntraIndex) is `footage/<id>.json` beside the manifest, in git.
+ * A web pack of a footage asset: the large one, or the small one for the output scale 0.5x. The stream is not in git:
+ * it is a release asset, as the mix is. Its index (engine IntraIndex) is `footage/<packName>.json` beside the
+ * manifest, in git.
  */
 export interface SiteFootage {
   /** The asset id. */
   id: string;
+  size: 'large' | 'small';
   file: string;
   sha256: string;
   release: string;
-  /** SHA-256 of the footage file, and the version of the encode (SITE_PACK.recipe): the stream is made again when one changes. */
+  /** SHA-256 of the footage file, and the version of the encode (SITE_RECIPE): the stream is made again when one changes. */
   source: string;
   recipe: number;
+  /**
+   * Only with `site-data --fit`: the pack holds only what the video shows. `key`: a hash of the frames and the width. `code`: a
+   * hash of the scene code that they come from (`sceneCode`): other code can show other frames.
+   */
+  fit?: { key: string; code: string };
 }
+
+/** A hash of the code of project `dir` that decides which frames of its footage show: its scenes and other modules. */
+export function sceneCode(dir: string): string {
+  const files: string[] = [];
+  walk(dir, 'video', files);
+  const h = createHash('sha256');
+  for (const f of files.filter((x) => x.endsWith('.ts') || x.endsWith('.glsl') || x === 'video/video.json').sort()) h.update(`${f}\0${readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n')}\0`);
+  return h.digest('hex');
+}
+
+/** The name of the files of a web pack in the site, without the extension. (An asset id has no dot.) */
+export const packName = (f: Pick<SiteFootage, 'id' | 'size'>) => (f.size === 'small' ? `${f.id}.small` : f.id);
 
 /** The files of the release that the site of a project needs. */
 export const releaseFiles = (m: SiteManifest) => [m.audio, ...(m.footage ?? [])].map(({ file, sha256, release }) => ({ file, sha256, release }));

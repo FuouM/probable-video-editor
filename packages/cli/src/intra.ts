@@ -11,6 +11,7 @@ import type { Asset } from '@pve/core/library';
 import { assetPath } from '@pve/core/links';
 import { readLibrary } from '@pve/core/versions';
 import type { IntraIndex } from '@pve/engine/footage';
+import type { FootageFit } from '@pve/engine/footagefit';
 import { assetCacheDir, readRecipe, RECIPE_FILE } from './assetcache';
 import { assetUsage } from './library';
 import { CliError } from './out';
@@ -166,9 +167,19 @@ export function intraGraph(s: SourcePicture, fps: [number, number], width = MAX_
     : `scale=${size}${from}:out_color_matrix=bt709:out_range=tv,format=yuv420p`;
   const rate = `[0:v:0]fps=${fps[0]}/${fps[1]}`;
   if (!s.alpha) return `${rate},${colour}[v]`;
+  // a smaller picture takes the colour of each pixel by its alpha: the colour under the clear pixels (black in a keyed clip)
+  // would make a dark line around the cutout
+  const shrink = s.width > width ? `,scale=iw:ih${from},format=gbrap,premultiply=inplace=1,scale=${size},unpremultiply=inplace=1,format=gbrap` : '';
   // the alpha goes into the luma as it is (0 to 255, no range conversion), below the picture
   const label = 'setparams=range=tv:colorspace=bt709';
-  return `${rate},split[p][q];[p]${colour},${label}[c];[q]alphaextract,scale=${size}:in_range=full:out_range=full,format=yuv420p,${label}[a];[c][a]vstack[v]`;
+  return `${rate}${shrink},split[p][q];[p]${shrink ? colour.replace(from, '') : colour},${label}[c];[q]alphaextract,scale=${size}:in_range=full:out_range=full,format=yuv420p,${label}[a];[c][a]vstack[v]`;
+}
+
+/** The ffmpeg filter that keeps the frames of `parts` ([first, count]) and drops the others. */
+export function selectParts(parts: readonly [number, number][]): string {
+  // a tree of sums: ffmpeg limits how deep an expression goes, and a video can use hundreds of parts
+  const sum = (l: readonly [number, number][]): string => (l.length === 1 ? `between(n,${l[0]![0]},${l[0]![0] + l[0]![1] - 1})` : `(${sum(l.slice(0, l.length >> 1))}+${sum(l.slice(l.length >> 1))})`);
+  return `select='${sum(parts)}'`;
 }
 
 export interface IntraResult {
@@ -185,7 +196,10 @@ export interface IntraResult {
   alpha: boolean;
 }
 
-const failure = (a: Asset, message: string, fix?: string) => new CliError({ rule: 'intra', file: `video/assets/${a.file}`, message: `${a.id}: ${message}`, ...(fix ? { fix } : {}) });
+/** What an encode needs to know of its asset. */
+type PackSource = Pick<Asset, 'id' | 'file' | 'media'>;
+
+const failure = (a: PackSource, message: string, fix?: string) => new CliError({ rule: 'intra', file: `video/assets/${a.file}`, message: `${a.id}: ${message}`, ...(fix ? { fix } : {}) });
 
 /** The file of footage asset `a`. Throws when `a` cannot have a pack. */
 function sourceFile(ref: ProjectRef, a: Asset): string {
@@ -197,7 +211,7 @@ function sourceFile(ref: ProjectRef, a: Asset): string {
 }
 
 /** Encodes `src`, the file of `a`, to the stream `tmp` and gives its index. On an error it leaves no file. */
-function encodePack(a: Asset, src: string, tmp: string, o: { width: number; crf: number }): IntraIndex {
+function encodePack(a: PackSource, src: string, tmp: string, o: { width: number; crf: number; parts?: [number, number][] }): IntraIndex {
   const pic = sourcePicture(src);
   if (!pic) throw failure(a, 'ffprobe finds no picture in the file');
   if (pic.transfer && Object.hasOwn(HDR, pic.transfer) && !/ zscale /.test(Bun.spawnSync(['ffmpeg', '-hide_banner', '-filters']).stdout.toString())) {
@@ -207,8 +221,8 @@ function encodePack(a: Asset, src: string, tmp: string, o: { width: number; crf:
   // the VP8 and VP9 decoders of ffmpeg itself drop the alpha
   const decoder = pic.alpha && (pic.codec === 'vp8' || pic.codec === 'vp9') ? ['-c:v', pic.codec === 'vp8' ? 'libvpx' : 'libvpx-vp9'] : [];
   const ff = Bun.spawnSync([
-    'ffmpeg', '-v', 'error', '-nostdin', '-y', ...decoder, '-i', src, '-filter_complex', intraGraph(pic, fps, o.width), '-map', '[v]', '-an', '-sn', '-dn',
-    '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-profile:v', 'high',
+    'ffmpeg', '-v', 'error', '-nostdin', '-y', ...decoder, '-i', src, '-filter_complex', o.parts ? `${intraGraph(pic, fps, o.width).replace(/\[v\]$/, '')},${selectParts(o.parts)}[v]` : intraGraph(pic, fps, o.width), '-map', '[v]', '-an', '-sn', '-dn',
+    ...(o.parts ? ['-fps_mode', 'passthrough'] : []), '-c:v', 'libx264', '-preset', 'medium', '-crf', String(o.crf), '-profile:v', 'high',
     '-x264-params', `keyint=${GOP}:min-keyint=${GOP}:scenecut=0:bframes=0:aud=1:repeat-headers=1`,
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
     '-f', 'h264', tmp,
@@ -231,6 +245,11 @@ function encodePack(a: Asset, src: string, tmp: string, o: { width: number; crf:
   if (!st) throw failure(a, 'ffprobe finds no video stream in the intra stream');
   const [head] = fileChunks(tmp, 1 << 16);
   const usPerFrame = (1e6 * fps[1]) / fps[0];
+  const wanted = o.parts?.reduce((n, p) => n + p[1], 0);
+  if (wanted !== undefined && units.length !== wanted) {
+    rmSync(tmp, { force: true });
+    throw failure(a, `the clips show ${wanted} of its frames, and the encode gave ${units.length}`);
+  }
   return {
     v: 1,
     codec: avcCodec(head!),
@@ -241,17 +260,54 @@ function encodePack(a: Asset, src: string, tmp: string, o: { width: number; crf:
     gop: GOP,
     matrix: 'bt709',
     range: 'tv',
+    ...(o.parts ? { parts: o.parts } : {}),
     frames: units.map((u, i) => [u.offset, u.length, Math.round(i * usPerFrame)]),
   };
 }
 
-/** The pack of the web player (app/scripts/site-data.ts): smaller than the pack of the studio, because the visitor downloads it. */
-export const SITE_PACK = { recipe: 1, width: 1280, crf: 23 };
+/** Version of the web packs. A change to their encode makes a new version. */
+export const SITE_RECIPE = 2;
+/** The sizes of a web pack: `large` for the output scales from 1x, `small` for 0.5x (960x540). */
+export type SiteSize = 'large' | 'small';
+const SITE_WIDTH: Record<SiteSize, number> = { large: MAX_WIDTH, small: 960 };
+/** Footage up to this many seconds keeps the quality of the studio on the web: poses and short takes are a small download. */
+const SHORT = 10;
 
-/** Writes the web pack of footage asset `a` to the file `stream` and gives its index. */
-export function makeSitePack(ref: ProjectRef, a: Asset, stream: string): IntraIndex {
+/** What a web pack holds when it is fitted to the video (site-data --fit): the frames that show, and the width. */
+export interface SiteFit {
+  parts: [number, number][];
+  /** Frames of the whole file, at the rate of the pack. */
+  total: number;
+  width: number;
+}
+
+/** More width than the 1x output shows: the 2x output still gains from it, and a bilinear scale down loses a little. */
+const FIT_MARGIN = 1.5;
+
+/** The fit of a pack from what the page measured (engine footagefit.ts). `whole`: the pack of the studio. */
+export function siteFit(f: Pick<FootageFit, 'parts' | 'width'>, whole: { frames: number; width: number }): SiteFit {
+  return { parts: f.parts, total: whole.frames, width: Math.min(whole.width, f.width === null ? whole.width : 2 * Math.ceil((f.width * FIT_MARGIN) / 2)) };
+}
+
+/** The web packs that footage asset `a` gets: no small one when the footage is small itself, or when it `fit`s in one. */
+export const siteSizes = (a: Asset, fit?: SiteFit): SiteSize[] => (Math.min(a.media?.width ?? Infinity, fit?.width ?? Infinity) > SITE_WIDTH.small ? ['large', 'small'] : ['large']);
+
+/** Writes a web pack of footage asset `a` (app/scripts/site-data.ts) to the file `stream` and gives its index. */
+export function makeSitePack(ref: ProjectRef, a: Asset, stream: string, size: SiteSize, fit?: SiteFit): IntraIndex {
   const tmp = `${stream}.${process.pid}.part`;
-  const index = encodePack(a, sourceFile(ref, a), tmp, SITE_PACK);
+  const crf = size === 'small' ? 23 : (a.media?.duration ?? Infinity) <= SHORT ? 16 : 20;
+  const index = encodePack(a, sourceFile(ref, a), tmp, { width: Math.min(SITE_WIDTH[size], fit?.width ?? Infinity), crf, ...(fit ? { parts: fit.parts } : {}) });
+  if (fit) index.total = fit.total;
+  renameSync(tmp, stream);
+  return index;
+}
+
+/** The studio pack of the video file `src`, which is not an asset, as the file `stream` and an index (`pve footage`). */
+export function packFile(src: string, stream: string): IntraIndex {
+  const file = path.basename(src), fps = sourcePicture(src)?.base;
+  if (!fps) throw new CliError({ rule: 'intra', file: src, message: `${file}: ffprobe finds no video in the file` });
+  const tmp = `${stream}.${process.pid}.part`;
+  const index = encodePack({ id: file, file, media: { fps } }, src, tmp, { width: MAX_WIDTH, crf: 16 });
   renameSync(tmp, stream);
   return index;
 }

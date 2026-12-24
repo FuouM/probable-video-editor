@@ -88,8 +88,8 @@ describe('render server identity', () => {
 });
 
 describe('launch sites', () => {
-  test('browser, doctor, live and serve launch Chrome with chromeLaunch()', () => {
-    const files = ['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts'];
+  test('browser, doctor, live, serve and footagebench launch Chrome with chromeLaunch()', () => {
+    const files = ['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts', 'footagebench.ts'];
     for (const f of files) {
       const src = readFileSync(path.join(SRC, f), 'utf8');
       const launches = [...src.matchAll(/chromium\.launch(?:PersistentContext)?\(/g)];
@@ -105,7 +105,7 @@ describe('launch sites', () => {
     for (const f of readdirSync(SRC).filter((n) => n.endsWith('.ts'))) {
       const src = readFileSync(path.join(SRC, f), 'utf8');
       if (f !== 'chrome.ts') expect({ f, channel: /channel:\s*'chrome'/.test(src) }).toEqual({ f, channel: false });
-      if (!['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts'].includes(f)) expect({ f, launch: /chromium\.launch/.test(src) }).toEqual({ f, launch: false });
+      if (!['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts', 'footagebench.ts'].includes(f)) expect({ f, launch: /chromium\.launch/.test(src) }).toEqual({ f, launch: false });
     }
   });
 });
