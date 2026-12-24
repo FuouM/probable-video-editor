@@ -312,14 +312,14 @@ Imported by: verse2.
 - class `Roulette` (_roulette.ts:176)
   - panelH, coinMatrix(), place(o), onQuarter(q, x, y, z, out)
 
-### _splat.ts (239 lines)
+### _splat.ts (227 lines)
 
 Experiment: a clip as 2D Gaussian splats over time (fitted by video/splat-fit.ts, the picture model is described there), drawn on the GPU with a melt, a scatter and a way back. Each frame is a pure function of its uniforms.
 
 Imported by: splat-lab.
 
-- type `SplatState` (_splat.ts:125)
-- class `SplatClip` (_splat.ts:145) — A fitted clip on the GPU.
+- type `SplatState` (_splat.ts:123)
+- class `SplatClip` (_splat.ts:143) — A fitted clip on the GPU.
   - out, load(url), render(renderer, s), dispose()
 
 ### _stage.ts (124 lines)

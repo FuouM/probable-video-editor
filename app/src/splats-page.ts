@@ -4,11 +4,12 @@
 import * as THREE from 'three';
 import { FootageLayer, openFootage } from '@pve/engine/footage';
 import { setLiveDecode } from '@pve/engine/footagelive';
-import { FSPass, PH, PW } from '@pve/engine/gl';
+import { FSPass, PH, PW, SCALE } from '@pve/engine/gl';
 import { SplatClip } from '../../projects/igaku/video/scenes/_splat';
+import { SplatPaint, THREADS } from '../../projects/igaku/video/splat-cpu/paint';
 
-/** `splats`, or video: `gpu` as the studio and the player play it, `exact` as an export decodes it. */
-export type SplatsKind = 'splats' | 'gpu' | 'exact';
+/** `splats` on the GPU, `cpu`: splats drawn on the CPU, or video: `gpu` as the studio and the player play it, `exact` as an export decodes it. */
+export type SplatsKind = 'splats' | 'cpu' | 'gpu' | 'exact';
 export interface SplatsOpen { kind: SplatsKind; copies: number; splats: string; index: string; stream: string }
 export interface Spread { median: number; p95: number }
 export interface SplatsPlay { shown: number; expected: number; late: number; ticks: number; pageMs: Spread; live: number }
@@ -33,6 +34,9 @@ const gl = renderer.getContext() as WebGL2RenderingContext;
 const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
 const tile = new FSPass('uniform sampler2D src; void main() { vec4 c = texture(src, vUv); fragColor = vec4(toSRGB(c.rgb + C_BONE * (1.0 - c.a)), 1.0); }', { src: { value: null } });
 
+/** The CPU painter gives sRGB bytes with premultiplied alpha, row 0 on top. */
+const bytes = new FSPass('uniform sampler2D src; void main() { vec4 c = texture(src, vec2(vUv.x, 1.0 - vUv.y)); fragColor = vec4(c.rgb + toSRGB(C_BONE) * (1.0 - c.a), 1.0); }', { src: { value: null } });
+
 const raf = () => new Promise<number>((r) => requestAnimationFrame(r));
 const spread = (xs: number[]): Spread => {
   const s = [...xs].sort((a, b) => a - b), at = (q: number) => s[Math.min(s.length - 1, Math.floor(q * s.length))] ?? 0;
@@ -41,6 +45,7 @@ const spread = (xs: number[]): Spread => {
 /** Waits until the GPU has run all that it got: a 1 px read blocks. */
 const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
 
+let painted = false;
 let copies: Copy[] = [], length = 1, fps = 30;
 
 async function make(o: SplatsOpen, k: number): Promise<Copy> {
@@ -53,6 +58,13 @@ async function make(o: SplatsOpen, k: number): Promise<Copy> {
     // whole frames, so that both ways show the same pictures
     return { prepare: () => null, texture: (t) => c.render(renderer, { from: (frame(t) + 1e-4) / c.head.fps }), frame, ready: () => false, live: () => true };
   }
+  if (o.kind === 'cpu') {
+    const c = await SplatPaint.load(`${o.splats}?copy=${k}`, SCALE), n = c.head.frames;
+    length = n / c.head.fps;
+    fps = c.head.fps;
+    const frame = (t: number) => Math.floor((t + k * 0.37) * c.head.fps + 1e-6) % n;
+    return { prepare: (t, live) => c.prepare(frame(t), live ? (frame(t) + 1) % n : undefined), texture: (t) => c.texture(frame(t)), frame, ready: (t) => c.has(frame(t)), live: () => true };
+  }
   const f = await openFootage({ index: `${o.index}?copy=${k}`, stream: `${o.stream}?copy=${k}` }, `copy ${k + 1}`);
   const [num, den] = f.index.fps;
   length = (f.count * den) / num;
@@ -64,12 +76,13 @@ async function make(o: SplatsOpen, k: number): Promise<Copy> {
 /** Draws the copies as tiles. `again`: only the tiles, with the pictures of the last draw. */
 function draw(t: number, again = false) {
   const cols = Math.ceil(Math.sqrt(copies.length)), w = PW / cols, h = PH / cols;
+  const pass = painted ? bytes : tile;
   copies.forEach((c, k) => {
     if (!again) c.shown = c.texture(t);
-    tile.u.src!.value = c.shown!;
+    pass.u.src!.value = c.shown!;
     renderer.setRenderTarget(null);
     renderer.setViewport((k % cols) * w, PH - (Math.floor(k / cols) + 1) * h, w, h);
-    renderer.render(tile.scene, tile.cam);
+    renderer.render(pass.scene, pass.cam);
   });
 }
 
@@ -78,7 +91,8 @@ const prepare = async (t: number, live: boolean) => { await Promise.all(copies.m
 /** Loads the copies and draws the first picture. Gives the milliseconds, the shader compile of a new page included. */
 async function open(o: SplatsOpen): Promise<number> {
   now.textContent = `${o.kind}: ${o.copies} ${o.copies > 1 ? 'copies' : 'copy'}`;
-  if (o.kind !== 'splats') setLiveDecode(o.kind);
+  painted = o.kind === 'cpu';
+  if (o.kind === 'gpu' || o.kind === 'exact') setLiveDecode(o.kind);
   const t0 = performance.now();
   copies = await Promise.all(Array.from({ length: o.copies }, (_, k) => make(o, k)));
   await prepare(0, false);
@@ -123,8 +137,8 @@ async function play(seconds: number): Promise<SplatsPlay> {
 
 /**
  * A run through the clip as fast as it goes, one frame after the other: the mean milliseconds of a frame that go into the wait
- * for its decode, into its picture (video: the upload and the colours, splats: all of them), and into the copy to the screen,
- * which costs the same for both. It works without a timer of the GPU.
+ * for its decode, into its picture (video: the upload and the colours, splats: all of them), and into the copy to the screen.
+ * It works without a timer of the GPU.
  */
 async function steps(): Promise<{ wait: number; picture: number; screen: number }> {
   const n = Math.round(length * fps);
@@ -185,6 +199,6 @@ async function jumps(count: number): Promise<Spread> {
 }
 
 const info = gl.getExtension('WEBGL_debug_renderer_info');
-const api = { ready: true, gpu: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), open, play, steps, cost, jumps };
+const api = { ready: true, threads: THREADS, gpu: String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)), open, play, steps, cost, jumps };
 export type SplatsPage = typeof api;
 (window as unknown as { __splats: SplatsPage }).__splats = api;

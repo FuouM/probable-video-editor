@@ -1958,7 +1958,7 @@ const COMMANDS: Record<string, Command> = {
   },
   splats: {
     args: '',
-    summary: 'an experiment: plays the same two second clip (Teto of igaku) as Gaussian splats and as video in a visible Chrome, with 1, 4 and 8 copies on screen, and prints the load time, playback, the GPU time of a frame, the time of a jump and the memory. video gpu: as the studio and the player play it. video exact: as an export decodes it. Needs no project',
+    summary: 'an experiment: plays the same two second clip (Teto of igaku) as Gaussian splats (drawn by the GPU, and by the CPU) and as video in a visible Chrome, with 1, 4 and 8 copies on screen, and prints the load time, playback, the GPU time of a frame, the time of a jump and the memory. video gpu: as the studio and the player play it. video exact: as an export decodes it. Needs no project',
     options: {
       ...JSON_OPT,
       copies: sOpt('copies on screen, separated by commas (default 1,4,8)'),

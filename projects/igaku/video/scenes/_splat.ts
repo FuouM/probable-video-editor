@@ -6,10 +6,8 @@
 import * as THREE from 'three';
 import { FSPass, H, W, clearRT, makeRT } from '@pve/engine/gl';
 import { GLSL_COMMON } from '@pve/engine/glsl/common';
+import { place, span, unpackSplats, type SplatHead } from '../splat-cpu/unpack';
 
-interface SplatHead { n: number; frames: number; fps: number; w: number; h: number; ranges: { s: [number, number]; b: [number, number] } }
-
-const REC = 11;
 
 const VERT = /* glsl */ `
 in vec3 position;
@@ -156,28 +154,18 @@ export class SplatClip {
   }
 
   static async load(url: string): Promise<SplatClip> {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`splat clip ${url}: ${res.status}`);
-    const file = new Uint8Array(await res.arrayBuffer()), nl = file.indexOf(10);
-    const head = JSON.parse(new TextDecoder().decode(file.subarray(0, nl))) as SplatHead;
-    const stream = new Blob([file.subarray(nl + 1)]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const q = new Uint8Array(await new Response(stream).arrayBuffer());
-    const { n, frames, w, h, ranges } = head;
-    // by field, slot and frame, each byte as the change from the frame before
-    for (let o = 0; o < q.length; o += frames) for (let f = 1; f < frames; f++) q[o + f] = q[o + f]! + q[o + f - 1]!;
-    const field = (c: number, i: number, f: number) => q[(c * n + i) * frames + f]!;
+    const bytes = await unpackSplats(url), { head, field } = bytes, { n, frames, w, h, ranges } = head;
     // the large splats first, so that a part of them still covers the picture
     const area = new Float32Array(n);
     for (let i = 0; i < n; i++) for (let f = 0; f < frames; f++) area[i]! += field(4, i, f) + field(5, i, f) + 0.5 * field(7, i, f);
     const order = [...area.keys()].sort((a, b) => area[b]! - area[a]!);
     const shape = new Float32Array(n * frames * 4), paint = new Float32Array(n * frames * 4);
-    const span = (v: number, [a, b]: [number, number]) => a + (v / 255) * (b - a);
     for (let s = 0; s < n; s++) {
       const i = order[s]!;
       for (let f = 0; f < frames; f++) {
         const o = (f * n + s) * 4, b = field(7, i, f);
-        shape[o] = (((field(0, i, f) + 256 * field(1, i, f)) / 65535) * 2 - 0.5) * w;
-        shape[o + 1] = (((field(2, i, f) + 256 * field(3, i, f)) / 65535) * 2 - 0.5) * h;
+        shape[o] = place(bytes, 0, i, f, w);
+        shape[o + 1] = place(bytes, 2, i, f, h);
         shape[o + 2] = span(field(4, i, f), ranges.s);
         shape[o + 3] = span(field(5, i, f), ranges.s);
         paint[o] = (field(6, i, f) / 256) * Math.PI;

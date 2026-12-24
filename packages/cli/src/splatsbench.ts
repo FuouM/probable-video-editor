@@ -11,7 +11,9 @@ import { table } from './out';
 import { vram } from './serve';
 
 const ASSETS = path.join(ROOT, 'projects/igaku/video/assets');
-const KINDS: readonly SplatsKind[] = ['splats', 'gpu', 'exact'];
+const KINDS: readonly SplatsKind[] = ['splats', 'cpu', 'gpu', 'exact'];
+
+const WAY: Record<SplatsKind, string> = { splats: 'splats gpu', cpu: 'splats cpu', gpu: 'video gpu', exact: 'video exact' };
 
 export interface SplatsBenchOptions { copies: readonly number[]; seconds: number; angle: string; headless: boolean; half: boolean }
 
@@ -35,6 +37,8 @@ export interface SplatsBench {
   platform: string;
   gpu: string;
   size: string;
+  /** Threads of the splats on the CPU. */
+  threads: number;
   /** Bytes of the splats, of the WebM, and of the pack that the page decodes. */
   bytes: { splats: number; webm: number; pack: number };
   rows: SplatsBenchRow[];
@@ -87,10 +91,10 @@ export async function runSplats(o: SplatsBenchOptions, log: (l: string) => void)
   const server = await ensureServer().catch((e: unknown) => { void files.stop(true); throw e; });
   try {
     const rows: SplatsBenchRow[] = [];
-    let gpu = '', chrome = '';
+    let gpu = '', chrome = '', threads = 0;
     for (const copies of o.copies) {
       for (const kind of KINDS) {
-        log(`${copies} on screen: ${kind === 'splats' ? 'splats' : `video, ${kind}`}`);
+        log(`${copies} on screen: ${WAY[kind]}`);
         // a new browser for each row: memory and compiled shaders of the row before do not count
         const browser = await chromium.launch({
           ...launch,
@@ -107,6 +111,7 @@ export async function runSplats(o: SplatsBenchOptions, log: (l: string) => void)
           await page.waitForFunction(() => (window as unknown as { __splats?: SplatsPage }).__splats?.ready, null, { timeout: 60_000 })
             .catch((e: unknown) => { throw new Error(`the test page did not start: ${errors.join(' | ') || String(e)}`); });
           gpu = await page.evaluate(() => (window as unknown as { __splats: SplatsPage }).__splats.gpu);
+          threads = await page.evaluate(() => (window as unknown as { __splats: SplatsPage }).__splats.threads);
           await page.waitForTimeout(500);
           const memory = async () => ({ ram: ram([...(await cpuTimes(whole)).keys()]), vram: vram()?.used ?? null });
           const m0 = await memory();
@@ -129,7 +134,7 @@ export async function runSplats(o: SplatsBenchOptions, log: (l: string) => void)
         }
       }
     }
-    return { chrome, platform: process.platform, gpu, size: o.half ? '960x540' : '1920x1080', bytes: { splats: statSync(splats).size, webm: statSync(webm).size, pack: statSync(p.stream).size }, rows };
+    return { chrome, platform: process.platform, gpu, threads, size: o.half ? '960x540' : '1920x1080', bytes: { splats: statSync(splats).size, webm: statSync(webm).size, pack: statSync(p.stream).size }, rows };
   } finally {
     server.stop();
     void files.stop(true);
@@ -144,11 +149,11 @@ export function formatSplats(r: SplatsBench): string {
     `clip: Teto, ${r.size} with transparency, 60 frames at 30 fps. Splats ${mb(r.bytes.splats)}, WebM ${mb(r.bytes.webm)}, video pack ${mb(r.bytes.pack)}`,
     '',
     table(r.rows.map((x) => [
-      String(x.copies), x.kind === 'splats' ? 'splats' : `video ${x.kind}`, x.loadMs.toFixed(0), `${x.shown}/${x.expected}`, `${x.late}/${x.ticks}`, two(x.pageMs), `${x.stepMs.wait.toFixed(1)} + ${x.stepMs.picture.toFixed(1)}`, x.stepMs.screen.toFixed(1), two(x.gpuMs), two(x.jumpMs),
+      String(x.copies), WAY[x.kind], x.loadMs.toFixed(0), `${x.shown}/${x.expected}`, `${x.late}/${x.ticks}`, two(x.pageMs), `${x.stepMs.wait.toFixed(1)} + ${x.stepMs.picture.toFixed(1)}`, x.stepMs.screen.toFixed(1), two(x.gpuMs), two(x.jumpMs),
       x.cores.toFixed(2), whole(x.ramMb), whole(x.vramMb),
     ]), ['on screen', 'way', 'load ms', 'frames shown', 'late ticks', 'page ms', 'decode + picture ms', 'screen ms', 'GPU ms', 'jump ms', 'CPU cores', 'RAM MB', 'VRAM MB']),
     '',
-    'ms: median / 95th percentile, for all copies together. decode + picture: the mean of a run through the clip without pauses (screen: the copy to the screen, the same work for both). Memory: more than an empty page. VRAM needs an NVIDIA card.',
+    `ms: median / 95th percentile, for all copies together. decode + picture: the mean of a run through the clip without pauses (screen: the copy to the screen). splats cpu: drawn by ${r.threads} threads of the CPU, without the graphics card. Memory: more than an empty page. VRAM needs an NVIDIA card.`,
   ];
   if (r.rows.some((x) => x.kind === 'gpu' && x.live < 0.5)) lines.push('video gpu: most frames came from the exact path, so this Chrome gave no decoder of the graphics card (or it was too slow).');
   return lines.join('\n');
