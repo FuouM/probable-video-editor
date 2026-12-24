@@ -35,6 +35,7 @@ import { listProjects, PROJECTS } from '@pve/core/projects';
 import { renderName } from '@pve/core';
 import { runPerf } from './perf';
 import { FOOTAGE_MODES, formatFootage, runFootage } from './footagebench';
+import { formatSplats, runSplats } from './splatsbench';
 import { formatLive, liveAngle, runLive } from './live';
 import { ENCODERS, encodeVideo, FORMAT_ENCODER, isEncoder, parseSamples, probeEncoder, readManifest as readRenderManifest, renderFrames, renderRecord, sheet, stills, type SegmentCodec, type SheetTile } from './render';
 import { jobSettings } from './renderjob';
@@ -1952,6 +1953,28 @@ const COMMANDS: Record<string, Command> = {
       }, (l) => console.error(l));
       if (a.values.json) print(res);
       else console.log(formatFootage(res));
+      return EXIT.ok;
+    },
+  },
+  splats: {
+    args: '',
+    summary: 'an experiment: plays the same two second clip (Teto of igaku) as Gaussian splats and as video in a visible Chrome, with 1, 4 and 8 copies on screen, and prints the load time, playback, the GPU time of a frame, the time of a jump and the memory. video gpu: as the studio and the player play it. video exact: as an export decodes it. Needs no project',
+    options: {
+      ...JSON_OPT,
+      copies: sOpt('copies on screen, separated by commas (default 1,4,8)'),
+      seconds: sOpt('seconds of playback of each row (default 5)'),
+      half: bOpt('960x540 in place of 1920x1080'),
+      angle: sOpt('the ANGLE backend (default: d3d11 on Windows, as in a normal Chrome)'),
+      headless: bOpt('no window (its frame times are not those of a screen)'),
+    },
+    async run(a) {
+      if (a.positionals.length) throw new UsageError('splats takes no arguments');
+      const copies = str(a, 'copies', '1,4,8').split(',').map(Number), seconds = num(a, 'seconds', 5);
+      if (!copies.every((n) => Number.isInteger(n) && n >= 1 && n <= 16)) throw new UsageError('--copies takes whole numbers from 1 to 16');
+      if (!(seconds >= 1)) throw new UsageError('--seconds takes a number from 1');
+      const res = await runSplats({ copies, seconds, angle: liveAngle(typeof a.values.angle === 'string' ? a.values.angle : undefined), headless: a.values.headless === true, half: a.values.half === true }, (l) => console.error(l));
+      if (a.values.json) print(res);
+      else console.log(formatSplats(res));
       return EXIT.ok;
     },
   },

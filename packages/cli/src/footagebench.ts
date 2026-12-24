@@ -51,7 +51,7 @@ const TESTS: { name: string; clips: number; cuts: boolean }[] = [
 ];
 
 /** The pack of the clip, made once, in out/cache/footage-bench/. */
-function pack(clip: string | undefined, log: (l: string) => void): { name: string; index: string; stream: string } {
+export function pack(clip: string | undefined, log: (l: string) => void): { name: string; index: string; stream: string } {
   const dir = path.join(ROOT, 'out/cache/footage-bench');
   mkdirSync(dir, { recursive: true });
   const st = clip ? statSync(clip) : null;
@@ -75,7 +75,7 @@ function pack(clip: string | undefined, log: (l: string) => void): { name: strin
 }
 
 /** CPU seconds of all processes of the browser so far, by process id (a process can end between two calls). */
-async function cpuTimes(cdp: CDPSession): Promise<Map<number, number>> {
+export async function cpuTimes(cdp: CDPSession): Promise<Map<number, number>> {
   const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
   return new Map(processInfo.map((p) => [p.id, p.cpuTime]));
 }

@@ -1,4 +1,4 @@
-// The Chrome that the commands launch. Every launch site (browser.ts openPage, doctor, live, serve, footagebench) spreads
+// The Chrome that the commands launch. Every launch site (browser.ts openPage, doctor, live, serve, footagebench, splatsbench) spreads
 // chromeLaunch() into its Playwright launch options, so one setting selects the binary everywhere.
 //   PVE_CHROME unset or empty: Google Chrome where Playwright finds it (the `chrome` channel).
 //   PVE_CHROME set: the Chrome or Chromium executable at that path.
