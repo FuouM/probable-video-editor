@@ -321,6 +321,8 @@ function setupExport() {
     },
     /** GPU benchmark of the engine (scripts/bench.ts). Loaded on demand: the normal page carries no bench code. */
     bench: (opts?: BenchOptions) => import('@pve/engine/bench/runner').then((m) => m.runBench(engine, opts)),
+    /** The frames and the width that the loaded clips need of their footage (site-data --fit). */
+    footageFit: () => import('@pve/engine/footagefit').then((m) => m.footageFit(engine)),
   };
   window.__pve = { ...api, ready: true };
 }

@@ -18,7 +18,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { REPO, listProjects, projectDir } from '@pve/core/projects';
 import { publicAssetFiles } from '@pve/core/versions';
-import { packName, releaseFiles, siteDir, staleSources, type SiteManifest } from './scripts/site-sources';
+import { packName, releaseFiles, sceneCode, siteDir, staleSources, type SiteManifest } from './scripts/site-sources';
 import { PLAYER_OPTIONS } from './src/ui/soulwindow-options';
 
 const FIRST = 'breaked_neuro';
@@ -61,6 +61,7 @@ function siteData(ids: string[]): Plugin {
         if (stale.length) this.error(`projects/${id}/site/ is older than: ${stale.join(', ')}\nRun bun app/scripts/site-data.ts ${id} and commit projects/${id}/site/.`);
         for (const f of ['inputs.json', 'subtitles.json']) if (!existsSync(path.join(snap, f))) this.error(`projects/${id}/site/${f} is missing: run bun app/scripts/site-data.ts ${id}`);
 
+        if (manifest.footage?.some((f) => f.fit && f.fit.code !== sceneCode(dir))) this.error(`the scenes of ${id} changed after site-data --fit: they can show footage that the web packs do not hold.\nRun bun app/scripts/site-data.ts ${id} --fit and commit projects/${id}/site/.`);
         for (const f of manifest.footage ?? []) if (!existsSync(path.join(snap, 'footage', `${packName(f)}.json`))) this.error(`projects/${id}/site/footage/${packName(f)}.json is missing: run bun app/scripts/site-data.ts ${id}`);
         for (const f of releaseFiles(manifest)) {
           try {

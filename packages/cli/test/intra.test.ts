@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { IntraIndex } from '@pve/engine/footage';
 import { assetCacheDir } from '../src/assetcache';
-import { accessUnits, intraCurrent, makeIntra, makeSitePack, makeUsedIntra, packRate, siteSizes } from '../src/intra';
+import { accessUnits, intraCurrent, makeIntra, makeSitePack, makeUsedIntra, packRate, selectParts, siteFit, siteSizes } from '../src/intra';
 import { addAssets } from '../src/library';
 import { makeProject } from './fixture';
 
@@ -173,4 +173,23 @@ test('makeUsedIntra: makes the packs of the clips asked for, and no pack of unus
   expect(intraCurrent(ref.dir, a.sha256)).toBe(false);
   makeUsedIntra(ref, ['verse']);
   expect(intraCurrent(ref.dir, a.sha256)).toBe(true);
+});
+
+test('selectParts: a tree of ranges', () => {
+  expect(selectParts([[3, 2]])).toBe("select='between(n,3,4)'");
+  expect(selectParts([[0, 1], [5, 5], [20, 1]])).toBe("select='(between(n,0,0)+(between(n,5,9)+between(n,20,20)))'");
+});
+
+test('a fitted web pack holds only the frames of its parts, in the width of the fit', () => {
+  const { ref, a } = project('testsrc2=size=1920x1080:rate=30:duration=4', ['-pix_fmt', 'yuv420p']);
+  // many short parts: a scene that jumps on each beat
+  const parts = Array.from({ length: 50 }, (_, k): [number, number] => [k * 2, 1]);
+  const fit = siteFit({ parts, width: 640 }, { frames: 120, width: 1920 });
+  expect(fit.width).toBe(960);
+  const ix = makeSitePack(ref, a, path.join(ref.dir, 'fit.h264'), 'large', fit);
+  expect(ix).toMatchObject({ width: 960, total: 120, parts });
+  expect(ix.frames.length).toBe(50);
+  expect(siteSizes(a, fit)).toEqual(['large']);
+  // unknown width (footageFrames): as wide as the pack of the studio
+  expect(siteFit({ parts, width: null }, { frames: 120, width: 1280 }).width).toBe(1280);
 });

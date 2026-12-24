@@ -14,6 +14,7 @@ import type { CamRecord, Mark, Metric } from '@pve/engine/marks';
 import type { Lyrics } from '@pve/engine/lyrics';
 import { PROJECTS } from '@pve/core/projects';
 import { chromeId, chromeLaunch } from './chrome';
+import type { FootageFit } from '@pve/engine/footagefit';
 
 export const ROOT = path.resolve(import.meta.dir, '../../..');
 export const APP = path.join(ROOT, 'app');
@@ -64,6 +65,7 @@ export interface PveExport {
     lyrics?: Lyrics;
   };
   bench(opts?: BenchOptions): Promise<BenchPageResult>;
+  footageFit(): Promise<FootageFit[]>;
 }
 export type PveWindow = { __pve?: PveExport };
 

@@ -33,6 +33,13 @@ export interface IntraIndex {
   /** YCbCr matrix and range of the samples. */
   matrix: 'bt709';
   range: 'tv';
+  /**
+   * A web pack that holds only the frames that the video shows: runs of them, [first frame, number of frames], in order, by
+   * their numbers in the whole file. `frames` then lists the frames of the runs, one run after the other. Absent: all frames.
+   */
+  parts?: [number, number][];
+  /** With `parts`: the number of frames of the whole file. */
+  total?: number;
   /** Per frame: byte offset and byte length in the stream, and the presentation time in microseconds. */
   frames: [number, number, number][];
 }
@@ -209,7 +216,28 @@ export class Footage {
     index.frames.forEach((f, i) => this.byPts.set(f[2], i));
   }
 
-  get count() { return this.index.frames.length; }
+  /** The number of frames of the file. A pack with parts holds fewer. */
+  get count() { return this.index.total ?? this.index.frames.length; }
+
+  /**
+   * The place in the pack of frame `i` of the file. A pack with parts can miss it, when the scene changed after the pack was
+   * made: it then gives the nearest frame that it has, and says so once.
+   */
+  packed(i: number): number {
+    const parts = this.index.parts;
+    if (!parts) return i;
+    let at = 0, best = 0, off = Infinity;
+    for (const [first, n] of parts) {
+      const d = i < first ? first - i : Math.max(0, i - (first + n - 1));
+      if (d < off) { off = d; best = at + Math.min(n - 1, Math.max(0, i - first)); }
+      if (d === 0) return best;
+      at += n;
+    }
+    if (!this.told) console.error(`footage ${this.name}: the web pack has no frame ${i} (run bun run site:data again, with --fit)`);
+    this.told = true;
+    return best;
+  }
+  private told = false;
 
   /** The frame shown at footage time `s` (seconds from the first frame), clamped to the stream. */
   frameAt(s: number): number {
@@ -236,7 +264,7 @@ export class Footage {
     return b;
   }
 
-  /** Decodes the frames of `list` that are not decoded yet. Null when all are. `holder` keeps them until its next call. */
+  /** Decodes the frames of `list` that are not decoded yet (here and below, a frame is its place in the pack: `packed`). Null when all are. `holder` keeps them until its next call. */
   need(list: readonly number[], holder?: object): Promise<void> | null {
     if (holder) this.held.set(holder, list);
     const waits = new Set<Promise<void>>();
@@ -426,6 +454,11 @@ export class Footage {
   }
 }
 
+/** A use of a footage asset by a loaded scene: a layer and the song times of its clip, or single frames of the file. */
+export type FootageUse = { id: string; layer: FootageLayer; start: number; end: number } | { id: string; frames: readonly number[] };
+const uses = new Set<FootageUse>();
+export const footageUses = (): FootageUse[] => [...uses];
+
 const opened = new Map<string, Promise<Footage>>();
 
 /** The footage of an intra pack, shared by every layer of the page that shows it. At the output scale 0.5x, its small pack. */
@@ -486,6 +519,8 @@ export function repeatFrame(n: number, count: number, repeat: FootageRepeat): nu
 
 /** Milliseconds without a jump after which the next frames decode. */
 const REST = 150;
+/** Playback frames after which a live path that never has its frame in time ends. */
+const BEHIND = 180;
 /** Looks per second of song for the frames that show next. */
 const TICKS = 60;
 
@@ -596,6 +631,8 @@ export class FootageLayer {
   private shownFrom: Footage | null = null;
   /** The path that gives the frame to draw: `footage`, or its live path in playback. */
   private source: Footage;
+  /** Playback frames in a row for which the live path came too late. */
+  private behind = 0;
   /** The last `prepare` was for a playing live loop. */
   private playing = false;
   /** The end of the last prepared span. */
@@ -633,6 +670,9 @@ export class FootageLayer {
   /** True when the texture has transparency (premultiplied colour). */
   get alpha() { return this.footage.alpha; }
 
+  /** Shows in place of the footage (footagefit.ts measures with it how large the layer shows). */
+  probe: THREE.Texture | null = null;
+
   /** The frame to draw comes from the live path on the GPU (footagelive.ts). */
   get live() { return this.source !== this.footage; }
 
@@ -644,11 +684,14 @@ export class FootageLayer {
     return this.first + repeatFrame(Math.floor((s * num) / den + 1e-6), this.count, this.repeat);
   }
 
+  /** The place in the pack of the frame at song time `t`. */
+  private place(t: number): number { return this.footage.packed(this.frame(t)); }
+
   /** The frames that the layer shows after song time `t`, up to `ahead` seconds on: [song time, frame] at each change. */
   private next(t: number): [number, number][] {
     const out: [number, number][] = [];
-    for (let k = 1, last = this.frame(t); k <= this.ahead * TICKS && t + k / TICKS < this.end; k++) {
-      const i = this.frame(t + k / TICKS);
+    for (let k = 1, last = this.place(t); k <= this.ahead * TICKS && t + k / TICKS < this.end; k++) {
+      const i = this.place(t + k / TICKS);
       if (i !== last) out.push([t + k / TICKS, i]);
       last = i;
     }
@@ -661,12 +704,14 @@ export class FootageLayer {
    */
   prepare(from: number, to: number, live = false): Promise<void> | null {
     this.playing = live;
-    const list = framesIn((t) => this.frame(t), from, to);
+    const list = framesIn((t) => this.place(t), from, to);
     const path = live ? liveOf(this.footage, this.renderer) : null, fast = path?.open() ?? null;
     let wait: Promise<void> | null = null;
     if (path && fast && (this.source === fast || list.every((i) => fast.has(i)))) {
       if (this.source !== fast) this.leave(this.source);
       this.source = fast;
+      this.behind = 0;
+      path.plays();
       const w = fast.need(list, this);
       // (when the GPU fails, this same frame comes from the exact path)
       if (w) wait = path.watch(w).catch(() => {
@@ -678,7 +723,11 @@ export class FootageLayer {
       if (this.source !== this.footage) this.leave(this.source);
       this.source = this.footage;
       wait = this.footage.need(list, this);
-      // (until the GPU has the frame to show, both decode)
+      // (until the GPU has the frame to show, both decode. A GPU that never gets ahead only takes time from the exact path)
+      if (path && fast && to !== this.last && ++this.behind > BEHIND) {
+        this.behind = 0;
+        path.giveUp('it is slower than the exact path');
+      }
       this.schedule(to, fast ? [this.footage, fast] : [this.footage], list);
     }
     this.last = to;
@@ -707,7 +756,8 @@ export class FootageLayer {
 
   /** The frame at song time `t` as a linear RGB texture (footage size, upright, premultiplied when `alpha`). The frame must be prepared. */
   texture(t: number): THREE.Texture {
-    const i = this.frame(t);
+    if (this.probe) return this.probe;
+    const i = this.place(t);
     // a live loop can draw the late frame of the last call just after the layer changed its path: take it from where it is
     const from = this.source.has(i) || !this.playing ? this.source : [this.footage, this.shownFrom].find((f) => f?.has(i)) ?? null;
     if (!from && this.shown >= 0) return this.rt.texture;
@@ -749,6 +799,7 @@ export class FootageLayer {
   }
 
   dispose() {
+    for (const u of uses) if ('layer' in u && u.layer === this) uses.delete(u);
     this.rgb?.tex.dispose();
     this.rgb?.pass.dispose();
     clearTimeout(this.rest);
@@ -773,6 +824,7 @@ export async function footageLayer(ctx: SceneCtx, id: string, o: FootageOptions 
   const footage = await assetFootage(ctx, id);
   const layer = new FootageLayer(ctx.renderer, footage, { ...o, offset: o.offset ?? ctx.start, end: ctx.end });
   ctx.beforeFrame((from, to, live) => layer.prepare(from, to, live));
+  uses.add({ id, layer, start: ctx.start, end: ctx.end });
   return layer;
 }
 
@@ -838,16 +890,18 @@ export async function footageFrames(ctx: Pick<SceneCtx, 'asset' | 'assetInfo'>, 
   if (bad !== undefined) throw new Error(`footage '${id}': it has no frame ${bad} (0 to ${count - 1})`);
   const mb = Math.round((list.length * width * height * 4) / 2 ** 20);
   if (mb * 2 ** 20 > FRAMES_BYTES) throw new Error(`footage '${id}': ${list.length} frames of ${width}x${height} take ${mb} MB: name the ones you need (frames), cut the file, or use footageLayer`);
+  const use: FootageUse = { id, frames: list };
+  uses.add(use);
   const images = new Map<number, ImageBitmap>(), holder = {};
   try {
     for (let a = 0; a < list.length;) {
       // the frames of one group (from a key frame up to the next) in one decode
-      const group = Math.floor(list[a]! / footage.index.gop);
+      const group = Math.floor(footage.packed(list[a]!) / footage.index.gop);
       let b = a + 1;
-      while (b < list.length && Math.floor(list[b]! / footage.index.gop) === group) b++;
+      while (b < list.length && Math.floor(footage.packed(list[b]!) / footage.index.gop) === group) b++;
       const part = list.slice(a, b);
-      await footage.need(part, holder);
-      const made = await Promise.all(part.map((i) => createImageBitmap(picture(footage.planes(i), width, height, alpha))));
+      await footage.need(part.map((i) => footage.packed(i)), holder);
+      const made = await Promise.all(part.map((i) => createImageBitmap(picture(footage.planes(footage.packed(i)), width, height, alpha))));
       part.forEach((i, k) => images.set(i, made[k]!));
       a = b;
     }
@@ -862,6 +916,7 @@ export async function footageFrames(ctx: Pick<SceneCtx, 'asset' | 'assetInfo'>, 
       return b;
     },
     dispose() {
+      uses.delete(use);
       for (const b of images.values()) b.close();
       images.clear();
     },

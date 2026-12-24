@@ -98,14 +98,26 @@ export class LiveFootage {
       await Promise.race([wait, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('the decoder gives no frames')), STUCK); })]);
       this.failures = 0;
     } catch (e) {
-      this.failures++;
-      console.info(`footage ${this.exact.name}: live playback on the GPU failed, the exact path goes on`, e);
-      this.close();
+      this.giveUp(String((e as Error)?.message ?? e));
       throw e;
     } finally {
       clearTimeout(timer);
     }
   }
+
+  /** The exact path goes on. After some failures it does so for good. */
+  giveUp(why: string) {
+    this.failures++;
+    console.info(`footage ${this.exact.name}: no live path (${this.how}), playback is exact: ${why}`);
+    this.close();
+  }
+
+  /** A layer plays on the live path. Says so once: the picture does not show it. */
+  plays() {
+    if (!this.told) console.info(`footage ${this.exact.name}: plays on the live path (${this.how})`);
+    this.told = true;
+  }
+  private told = false;
 
   close() {
     clearTimeout(this.idle);

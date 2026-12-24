@@ -1,4 +1,4 @@
-// Snapshot of a project for the static site: `bun app/scripts/site-data.ts <project> [--keep-audio]`.
+// Snapshot of a project for the static site: `bun app/scripts/site-data.ts <project> [--keep-audio] [--fit]`.
 // Writes projects/<id>/site/: inputs.json (what /api/project answers), subtitles.json (scripts/subtitles.ts),
 // thumbnail.jpg (from out/thumbnail.png, when that exists), manifest.json (hashes of the sources, checked by
 // vite.site.config.ts) and <id>.mp3 (the mix; git ignores it). Needs Lyric-Sync and ffmpeg: run it when the
@@ -6,6 +6,7 @@
 // and upload the MP3 to the release `site-audio` (the CI downloads it): `gh release upload site-audio <file> --clobber`.
 // Footage that the clips use gets a web pack: footage/<asset>.json (the index, commit it) and <id>.<asset>.h264 (git ignores
 // it: upload it to the same release).
+// --fit packs only the frames that the clips show, at the width that they show (it opens the video in Chrome to measure that).
 // --keep-audio does not encode the mix again: it keeps the MP3 and the audio entry of the manifest (the file must
 // still be the one the manifest names), so the release asset stays valid.
 import { createHash } from 'node:crypto';
@@ -15,9 +16,10 @@ import { pathToFileURL } from 'node:url';
 import type { SubtitleStyle } from '@pve/engine/options';
 import { projectInputs } from './inputs';
 import { projectDir } from '@pve/core/projects';
-import { packName, siteDir, sourceHashes, type SiteFootage, type SiteManifest } from './site-sources';
+import { packName, sceneCode, siteDir, sourceHashes, type SiteFootage, type SiteManifest } from './site-sources';
 import { buildSubtitles } from './subtitles';
-import { makeSitePack, SITE_RECIPE, siteSizes } from '../../packages/cli/src/intra';
+import { makeIntra, makeSitePack, siteFit, SITE_RECIPE, siteSizes, type SiteFit } from '../../packages/cli/src/intra';
+import { withPage, type PveWindow } from '../../packages/cli/src/browser';
 import { assetUsage, loadLibrary } from '../../packages/cli/src/library';
 
 /** Tag of the release that holds the audio and the footage of the site. */
@@ -26,7 +28,7 @@ const AUDIO_RELEASE = 'site-audio';
 const id = process.argv[2];
 const keepAudio = process.argv.includes('--keep-audio');
 if (!id || id.startsWith('--')) {
-  console.error('usage: bun app/scripts/site-data.ts <project> [--keep-audio]');
+  console.error('usage: bun app/scripts/site-data.ts <project> [--keep-audio] [--fit]');
   process.exit(2);
 }
 const dir = projectDir(id);
@@ -61,14 +63,34 @@ const manifestFile = path.join(out, 'manifest.json');
 // the web packs: a pack stays when its footage and the encode are the same, so that its release asset stays valid
 const before = existsSync(manifestFile) ? ((JSON.parse(readFileSync(manifestFile, 'utf8')) as SiteManifest).footage ?? []) : [];
 const indexFile = (f: Pick<SiteFootage, 'id' | 'size'>) => path.join(out, 'footage', `${packName(f)}.json`);
-const packs: SiteFootage[] = footage.flatMap((a) => siteSizes(a).map((size) => {
+const fits = new Map<string, SiteFit>();
+if (process.argv.includes('--fit') && footage.length) {
+  const only = [...new Set(footage.flatMap((a) => usage.byId.get(a.id)!.clips))].join(',');
+  console.log(`--fit: looking at what clips ${only} show of their footage`);
+  const found = await withPage(id, { only }, async (page) => {
+    const errors = await page.evaluate(() => (window as unknown as PveWindow).__pve!.errors);
+    // (a clip that did not load shows no footage: its frames would be missing on the site)
+    if (errors.length) throw new Error(`--fit needs every clip that shows footage, and one failed:\n${errors.join('\n')}`);
+    return page.evaluate(() => (window as unknown as PveWindow).__pve!.footageFit());
+  });
+  for (const a of footage) {
+    const f = found.find((x) => x.id === a.id);
+    if (!f) { console.log(`--fit: no clip shows ${a.id} with footageLayer or footageFrames, so its web pack stays whole`); continue; }
+    const whole = makeIntra({ id, dir }, a), fit = siteFit(f, whole);
+    fits.set(a.id, fit);
+    console.log(`--fit: ${a.id}: ${fit.parts.reduce((n, p) => n + p[1], 0)} of ${whole.frames} frames in ${fit.parts.length} part(s), ${fit.width} px wide of ${whole.width}`);
+  }
+}
+const code = sceneCode(dir);
+const packs: SiteFootage[] = footage.flatMap((a) => siteSizes(a, fits.get(a.id)).map((size) => {
+  const fit = fits.get(a.id), key = fit && createHash('sha256').update(JSON.stringify(fit)).digest('hex').slice(0, 16);
   const pack = { id: a.id, size }, file = `${id}.${packName(pack)}.h264`, stream = path.join(out, file);
   const old = before.find((f) => f.id === a.id && f.size === size);
-  if (!old || old.source !== a.sha256 || old.recipe !== SITE_RECIPE || !existsSync(indexFile(pack)) || !existsSync(stream) || sha(stream) !== old.sha256) {
+  if (!old || old.source !== a.sha256 || old.recipe !== SITE_RECIPE || old.fit?.key !== key || !existsSync(indexFile(pack)) || !existsSync(stream) || sha(stream) !== old.sha256) {
     mkdirSync(path.dirname(indexFile(pack)), { recursive: true });
-    writeFileSync(indexFile(pack), JSON.stringify(makeSitePack({ id, dir }, a, stream, size)) + '\n');
+    writeFileSync(indexFile(pack), JSON.stringify(makeSitePack({ id, dir }, a, stream, size, fit)) + '\n');
   }
-  return { ...pack, file, sha256: sha(stream), release: AUDIO_RELEASE, source: a.sha256, recipe: SITE_RECIPE };
+  return { ...pack, file, sha256: sha(stream), release: AUDIO_RELEASE, source: a.sha256, recipe: SITE_RECIPE, ...(key ? { fit: { key, code } } : {}) };
 }));
 for (const f of before) if (!packs.some((p) => packName(p) === packName(f))) rmSync(indexFile(f), { force: true });
 const packUrls = (p: SiteFootage) => {

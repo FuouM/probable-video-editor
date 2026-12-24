@@ -22,6 +22,8 @@ export interface PublishOptions {
   /** Run app/scripts/site-data.ts first (with --keep-audio when `keepAudio`). */
   data: boolean;
   keepAudio: boolean;
+  /** The web packs hold only the footage that the clips show (site-data --fit). */
+  fit: boolean;
   /** Upload the MP3 to the release (gh release upload --clobber) before the check. */
   upload: boolean;
   /** Push the squash commit to `branch`, and open a pull request into `base`. */
@@ -51,8 +53,8 @@ function releaseFilesOf(ref: ProjectRef): ReleaseFile[] {
 /** Runs the steps. Returns the squash commit, and the URL of the pull request when one was opened. */
 export function publish(ref: ProjectRef, o: PublishOptions): { commit: string; pr?: string } {
   if (o.data) {
-    o.log(`site data: bun app/scripts/site-data.ts ${ref.id}${o.keepAudio ? ' --keep-audio' : ''}`);
-    run(['bun', 'app/scripts/site-data.ts', ref.id, ...(o.keepAudio ? ['--keep-audio'] : [])], 'site-data');
+    o.log(`site data: bun app/scripts/site-data.ts ${ref.id}${o.keepAudio ? ' --keep-audio' : ''}${o.fit ? ' --fit' : ''}`);
+    run(['bun', 'app/scripts/site-data.ts', ref.id, ...(o.keepAudio ? ['--keep-audio'] : []), ...(o.fit ? ['--fit'] : [])], 'site-data');
   }
   for (const f of releaseFilesOf(ref)) {
     if (!existsSync(f.file)) throw new CliError({ rule: 'publish', message: `no ${path.relative(ROOT, f.file)}`, fix: `run bun run site:data -- ${ref.id}` });

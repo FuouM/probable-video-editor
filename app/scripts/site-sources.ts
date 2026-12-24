@@ -39,6 +39,20 @@ export interface SiteFootage {
   /** SHA-256 of the footage file, and the version of the encode (SITE_RECIPE): the stream is made again when one changes. */
   source: string;
   recipe: number;
+  /**
+   * Only with `site-data --fit`: the pack holds only what the video shows. `key`: a hash of the frames and the width. `code`: a
+   * hash of the scene code that they come from (`sceneCode`): other code can show other frames.
+   */
+  fit?: { key: string; code: string };
+}
+
+/** A hash of the code of project `dir` that decides which frames of its footage show: its scenes and other modules. */
+export function sceneCode(dir: string): string {
+  const files: string[] = [];
+  walk(dir, 'video', files);
+  const h = createHash('sha256');
+  for (const f of files.filter((x) => x.endsWith('.ts') || x.endsWith('.glsl') || x === 'video/video.json').sort()) h.update(`${f}\0${readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n')}\0`);
+  return h.digest('hex');
 }
 
 /** The name of the files of a web pack in the site, without the extension. (An asset id has no dot.) */

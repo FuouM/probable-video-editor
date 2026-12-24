@@ -28,13 +28,15 @@ class Decoder {
 const renderer = { initTexture() {}, getRenderTarget: () => null, setRenderTarget() {}, render() {} } as unknown as THREE.WebGLRenderer;
 const index: IntraIndex = { v: 1, codec: 'avc1.640028', width: 2, height: 2, fps: [30, 1], gop: 15, matrix: 'bt709', range: 'tv', frames: Array.from({ length: 300 }, (_, i) => [i, 1, i * 1000]) };
 
+const info = console.info;
 beforeEach(() => {
+  console.info = () => {};
   card = 'works';
   open = 0;
   setLiveDecode('gpu');
   Object.assign(globalThis, { VideoDecoder: Decoder, EncodedVideoChunk: class { constructor(o: object) { Object.assign(this, o); } } });
 });
-afterEach(() => { Object.assign(globalThis, { VideoDecoder: real.d, EncodedVideoChunk: real.c }); });
+afterEach(() => { console.info = info; Object.assign(globalThis, { VideoDecoder: real.d, EncodedVideoChunk: real.c }); });
 
 /** Plays from `from` for `n` ticks of 60 a second and gives, for each tick, whether the frame came from the GPU. */
 async function play(layer: FootageLayer, from: number, n: number): Promise<boolean[]> {
@@ -80,14 +82,8 @@ test('a decoder that breaks during playback loses no frame', async () => {
   const layer = make();
   expect((await play(layer, 0, 40)).at(-1)).toBe(true);
   card = 'breaks';
-  const info = console.info;
-  console.info = () => {};
-  try {
-    const on = await play(layer, 40 / 60, 60);
-    expect(on.at(-1)).toBe(false);
-  } finally {
-    console.info = info;
-  }
+  const on = await play(layer, 40 / 60, 60);
+  expect(on.at(-1)).toBe(false);
   layer.dispose();
 });
 

@@ -2226,6 +2226,7 @@ const COMMANDS: Record<string, Command> = {
       ...PROJECT_OPT, ...GATE_OPT,
       'no-data': bOpt('do not run the site data first'),
       'keep-audio': bOpt('the site data keeps the MP3 (site-data --keep-audio)'),
+      fit: bOpt('the web packs hold only the footage that the clips show, at the width that they show (site-data --fit)'),
       upload: bOpt('upload the MP3 to the release (gh release upload --clobber)'),
       push: bOpt('push the squash commit to --branch'),
       pr: bOpt('push, then open the pull request into --base (gh pr create)'),
@@ -2244,7 +2245,7 @@ const COMMANDS: Record<string, Command> = {
         if (!report.ok) return EXIT.error;
       }
       publish(ref, {
-        data: a.values['no-data'] !== true, keepAudio: a.values['keep-audio'] === true, upload: a.values.upload === true,
+        data: a.values['no-data'] !== true, keepAudio: a.values['keep-audio'] === true, fit: a.values.fit === true, upload: a.values.upload === true,
         push: a.values.push === true, pr: a.values.pr === true, base: str(a, 'base', 'main'), branch: str(a, 'branch', `release/${ref.id}`),
         force: a.values.force === true, title: str(a, 'title', `${ref.id}: publish`), log: (l) => console.log(l),
       });

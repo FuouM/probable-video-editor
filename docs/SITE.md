@@ -180,7 +180,8 @@ Footage that is 960 px wide or less has no small pack. The page loads one of the
 gh release upload site-audio projects/<id>/site/<id>.*.h264 --clobber
 ```
 
-- The pack holds the whole file, also the parts that no clip shows, and the release and the site are public. Cut the file first when a part must not be public. `site:data` refuses footage that is marked private, and linked footage. The source file does not go to the site.
+- `bun run site:data -- <id> --fit` (or `pve publish --fit`) makes smaller packs. It opens the video in Chrome and measures what the clips need. The pack then holds only the frames that show, so the rest of the file does not become public. Its width is 1.5 times the width that the footage has on the screen at the output scale 1x, or the full width when a shader reads the full size. Footage of `footageFrames` keeps its width. After a change to a scene, run it again: the site build fails when the scene code is newer than the packs.
+- Without `--fit` the pack holds the whole file, also the parts that no clip shows, and the release and the site are public. Use `--fit`, or cut the file first, when a part must not be public. `site:data` refuses footage that is marked private, and linked footage. The source file does not go to the site.
 - The page downloads only the parts that it plays, in blocks of 256 kB (HTTP range requests, which GitHub Pages answers). A server without range requests sends the whole file.
 - On a slow computer or network the picture shows fewer frames and can be a little behind the sound. The sound does not stop.
 - The page needs WebCodecs in the browser. Without it, a scene with footage does not load, and the page says so. The page prefers the software decoder. A browser without one can use its hardware decoder, whose pixels can differ a little.
