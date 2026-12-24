@@ -14,6 +14,7 @@
     {"id":"ofl-fusion-pixel","kind":"text","file":"type/OFL-FusionPixel.txt","sha256":"bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63","size":4418,"added":"2026-12-18","original":"OFL-FusionPixel.txt"},
     {"id":"ofl-noto-sans","kind":"text","file":"type/OFL-NotoSans.txt","sha256":"cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a","size":4396,"added":"2026-12-18","original":"OFL-NotoSans.txt"},
     {"id":"ofl-noto-sans-jp","kind":"text","file":"type/OFL-NotoSansJP.txt","sha256":"1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9","size":4388,"added":"2026-12-18","original":"OFL-NotoSansJP.txt"},
-    {"id":"ofl-noto-serif-jp","kind":"text","file":"type/OFL-NotoSerifJP.txt","sha256":"5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6","size":4350,"added":"2026-12-18","original":"OFL-NotoSerifJP.txt"}
+    {"id":"ofl-noto-serif-jp","kind":"text","file":"type/OFL-NotoSerifJP.txt","sha256":"5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6","size":4350,"added":"2026-12-18","original":"OFL-NotoSerifJP.txt"},
+    {"id":"teto-splats","kind":"data","file":"teto-splats.bin","sha256":"1f42b29836315d25143a456bf06caa5d074edf90a94a41bfb4e1f9e77966501a","size":1947214,"added":"2026-12-24","original":"teto-splats.bin"}
   ]
 }

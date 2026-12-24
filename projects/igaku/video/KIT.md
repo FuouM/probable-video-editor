@@ -19,6 +19,7 @@ Use: find the module and the export here, then read only that range (`file:line`
 | `over_outro.ts` | 86 | _print2d, _kit, _time |
 | `pre.ts` | 978 | _print2d, _cast, _kit, _type2d, _time |
 | `radiance-lab.ts` | 148 | - |
+| `splat-lab.ts` | 101 | _splat |
 | `thumbnail.ts` | 327 | _print2d, _cast |
 | `verse1.ts` | 1409 | _print2d, _textmask, _cast, _kit, _type2d, _time, _bury, _papers |
 | `verse2.ts` | 1135 | _print2d, _rig3d, _kit, _type2d, _ranges, _cast, _time, _news, _roulette |
@@ -34,6 +35,7 @@ Use: find the module and the export here, then read only that range (`file:line`
 - `over_outro.ts`: Over transition chorus_2 -> outro: the blast of the Black Box starts on the last beat of chorus 2 (b82.4, クチョォ): a crimson feedback ring closes on the box over one beat and slams into the cut as a flash (`pre`), then shatters Chorus 2's Dr. Kidori chat cards outward from the overloaded Black Box (`post`) over Outro.
 - `pre.ts`: Plate 2 · Pre-Chorus (35.637 .. 46.931): the unspooled red world (subtle EoE mood). 35.64  何処にも無いから寝ていたら     wide crimson world: giant pale moon, her unspooled red hair strands billowing across the sky, tiny Teto asleep on the dark shoreline with widening tear rings & water sheen 38.46  壊れて泣いてるユメを診たんだよ  (b28) hard cut…
 - `radiance-lab.ts`: A lab board of the engine's 2D light (`Radiance`), no clip of the video. It shows the look, and it checks the light against a brute-force march of 512 rays for each cell. The time in the board picks the view: 0 to 0.2    lamps, walls and smoked glass 0.2 to 0.4  a line of type as the lamp, with bars in front of it 0.4…
+- `splat-lab.ts`: A lab board, no clip of the video: two seconds of Teto as 2D Gaussian splats over time (_splat.ts). She melts, a kick blows her apart, and she pulls herself together on the next kick. The kicks are those of chorus 1 of the song. in motion:  bun run pve board video/scenes/splat-lab.ts -p igaku --video out/boards/splat-…
 - `thumbnail.ts`: thumbnail: the upload's cover for igaku, not a clip of the video (video.json does not name it). Rendered with `bun run pve board video/scenes/thumbnail.ts -p igaku --out projects/igaku/out/thumbnail.png`.
 - `verse1.ts`: Plate 1 · Verse 1 (13.049 .. 35.637): checkpoint inspection, regression to the mean, then into the drill. 13.05  ドクター・キドリです / 愛・爆破ッテロ (b10 .. b13): Papers, Please checkpoint booth. Teto hands her clinic passport through the window. Dr. Kidori flags discrepancies (異常音声 / +3.8σ / 愛・爆破ッテロ), slides out the stamp rail, sla…
 - `verse2.ts`: Plate 5 · Verse 2 (80.814 .. 93.520): KIDORI NEWS, a live field report. One shot a line, each at its own size. 80.81  ドクター・キドリです   wide field report, waist up: the news is on from the cut (the mic popped into her waving hand at the end of the interlude). The sound runs backward from bar 58 to the end of bar 60: a ◀◀ R…
@@ -310,6 +312,16 @@ Imported by: verse2.
 - class `Roulette` (_roulette.ts:176)
   - panelH, coinMatrix(), place(o), onQuarter(q, x, y, z, out)
 
+### _splat.ts (239 lines)
+
+Experiment: a clip as 2D Gaussian splats over time (fitted by video/splat-fit.ts, the picture model is described there), drawn on the GPU with a melt, a scatter and a way back. Each frame is a pure function of its uniforms.
+
+Imported by: splat-lab.
+
+- type `SplatState` (_splat.ts:125)
+- class `SplatClip` (_splat.ts:145) — A fitted clip on the GPU.
+  - out, load(url), render(renderer, s), dispose()
+
 ### _stage.ts (124 lines)
 
 The one stage of the video: exam paper (or film), hairlines, and the glyphs, shared by every clip of the page. A clip builds nothing of its own: it asks for the stage and draws its plate on it, so a plate can draw the tail of the plate before it (continuity at a cut) with the same resources.
@@ -408,6 +420,18 @@ Imported by: chorus.
 ### rig.ts (195 lines)
 
 The rig of Teto for `pve rig -p igaku` (see `@pve/engine/rig`). Poses: idle, resist, coverEars, wave, sleep, victory   the named poses of `_kit.ts` at song time t (the drums move them) act:<name>                                      the acting loops of Teto (`act` of `@pve/characters/teto/acts`) at time t squat       …
+
+Imported by: **nothing**.
+
+### splat-parts.ts (3 lines)
+
+A still board of splat-lab.ts: the splats without an effect (all, a half, a fifth, a twentieth, an eye at 6 times the size, between two frames).
+
+Imported by: **nothing**.
+
+### splat-sheet.ts (3 lines)
+
+A still board of splat-lab.ts: its two seconds in one second of board time.
 
 Imported by: **nothing**.
 
