@@ -8,9 +8,12 @@
 // Decoding is asynchronous and Scene.render is not: the engine awaits Engine.prepare(t) before it renders the frame at t,
 // and each footage layer decodes the frames of that span there (SceneCtx.beforeFrame). In render, `layer.texture(t)`
 // only uploads a decoded frame.
+//
+// Playback in the studio and the player takes another path, on the GPU: see footagelive.ts.
 import * as THREE from 'three';
 import type { AssetIntra } from './assets';
 import { FSPass, makeRT } from './gl';
+import { liveOf, type LiveStore } from './footagelive';
 import { SCALE } from './scale';
 import type { SceneCtx } from './scene';
 
@@ -172,8 +175,8 @@ export class Footage {
   readonly codedHeight: number;
   /** Frames kept decoded (the farthest from the frames in use go first), and 4 more for each more layer. More than one `gop`, so a play backwards decodes a group of frames once or twice. */
   keep = 20;
-  /** Planes, or on the web player a picture when the browser only lets the page draw its frames. */
-  private readonly cache = new Map<number, Uint8Array | ImageBitmap>();
+  /** Planes, or on the web player a picture when the browser only lets the page draw its frames. With a `store`: textures. */
+  private readonly cache = new Map<number, Uint8Array | ImageBitmap | THREE.Texture>();
   private readonly byPts = new Map<number, number>();
   private decoder: VideoDecoder | null = null;
   /** The last frame that the decoder got: it can go on with the next one. -1: it needs a key frame. */
@@ -190,13 +193,15 @@ export class Footage {
   private fetching = false;
   /** Song time of the last call of `ahead`. */
   private now = 0;
-  /** Frames in a batch that has not finished: frame -> the batch. */
-  private readonly pending = new Map<number, Promise<void>>();
+  /** Frames of the batches that have not finished. Each one resolves when it is decoded, not at the end of its batch. */
+  private readonly pending = new Map<number, PromiseWithResolvers<void>>();
 
   /**
    * `web`: any decoder of the browser may decode (null: only the software decoder, which gives the same pixels everywhere).
+   * `store`: the frames go to the GPU (the live path, footagelive.ts).
    */
-  constructor(readonly index: IntraIndex, private readonly read: ByteSource, readonly name: string, private readonly web: HardwareAcceleration | null = null) {
+  constructor(readonly index: IntraIndex, private readonly read: ByteSource, readonly name: string, private readonly web: HardwareAcceleration | null = null, private readonly store: LiveStore | null = null) {
+    if (store) this.keep = store.frames;
     this.width = index.width;
     this.height = index.height;
     this.alpha = index.alpha === true;
@@ -214,8 +219,18 @@ export class Footage {
 
   has(i: number): boolean { return this.cache.has(i); }
 
+  /** The same stream with another decoder and a store of its own. */
+  sibling(web: HardwareAcceleration, store: LiveStore): Footage { return new Footage(this.index, this.read, this.name, web, store); }
+
   /** The planes of decoded frame `i` (with alpha, of the picture and the alpha below it). Throws when it is not decoded. */
   planes(i: number): Uint8Array | ImageBitmap {
+    const b = this.decoded(i);
+    if (b instanceof THREE.Texture) throw new Error(`footage ${this.name}: frame ${i} is on the GPU, it has no planes`);
+    return b;
+  }
+
+  /** Decoded frame `i` as the cache holds it. Throws when it is not decoded. */
+  decoded(i: number): Uint8Array | ImageBitmap | THREE.Texture {
     const b = this.cache.get(i);
     if (!b) throw new Error(`footage ${this.name}: frame ${i} is not decoded: await Engine.prepare(t) before Engine.render(t)`);
     return b;
@@ -229,16 +244,27 @@ export class Footage {
     for (const i of new Set(list)) {
       if (this.cache.has(i)) continue;
       const p = this.pending.get(i);
-      if (p) waits.add(p);
+      if (p) waits.add(p.promise);
       else missing.push(i);
     }
     if (missing.length) {
       missing.sort((a, b) => a - b);
       const batch = this.queue.then(() => this.decode(missing));
       this.queue = batch.catch(() => {});
-      for (const i of missing) this.pending.set(i, batch);
-      void batch.finally(() => { for (const i of missing) if (this.pending.get(i) === batch) this.pending.delete(i); }).catch(() => {});
-      waits.add(batch);
+      const mine = missing.map((i) => {
+        const p = Promise.withResolvers<void>();
+        p.promise.catch(() => {}); // (the batch can fail after every caller has its frames)
+        this.pending.set(i, p);
+        waits.add(p.promise);
+        return [i, p] as const;
+      });
+      const end = (done: (p: PromiseWithResolvers<void>) => void) => {
+        for (const [i, p] of mine) {
+          done(p);
+          if (this.pending.get(i) === p) this.pending.delete(i);
+        }
+      };
+      batch.then(() => end((p) => p.resolve()), (e: unknown) => end((p) => p.reject(e)));
     }
     if (!waits.size) return null;
     return Promise.all(waits).then(() => {
@@ -258,7 +284,7 @@ export class Footage {
 
   /** The frames that show next, by the time of their first use: at most as many as SOON_BYTES holds. */
   private wanted(): Map<number, number> {
-    const most = Math.max(20, Math.floor(SOON_BYTES / (this.width * this.codedHeight * 1.5))), out = new Map<number, number>();
+    const most = this.store?.frames ?? Math.max(20, Math.floor(SOON_BYTES / (this.width * this.codedHeight * 1.5))), out = new Map<number, number>();
     for (const [at, i] of [...this.soon.values()].flat().sort((a, b) => a[0] - b[0])) {
       // (a layer that does not show now keeps its last list)
       if (out.has(i) || at < this.now || at > this.now + 2) continue;
@@ -294,7 +320,7 @@ export class Footage {
         const i = this.byPts.get(frame.timestamp), w = i === undefined ? undefined : this.waiting.get(i);
         // (a frame on the way from the key frame to the one that is needed)
         if (!w) { frame.close(); return; }
-        this.take(frame).then(w.resolve, w.reject);
+        this.take(frame).then(() => { w.resolve(); this.pending.get(i!)?.resolve(); }, w.reject);
       },
       error: (e) => {
         const err = e instanceof Error ? e : new Error(String(e));
@@ -314,6 +340,11 @@ export class Footage {
       if (frame.format !== 'I420' && !this.web) throw new Error(`footage ${this.name}: the decoder gave ${frame.format} frames, not I420 (run pve assets intra again)`);
       const w = this.width, h = this.codedHeight, cw = w >> 1, ch = h >> 1;
       if (frame.visibleRect?.width !== w || frame.visibleRect?.height !== h) throw new Error(`footage ${this.name}: frame ${i} is ${frame.visibleRect?.width}x${frame.visibleRect?.height}, the index says ${w}x${h}${this.alpha ? ' (with alpha)' : ''}`);
+      if (this.store) {
+        this.drop(i);
+        this.cache.set(i, this.store.take(frame));
+        return;
+      }
       if (frame.format !== 'I420' && frame.format !== 'NV12') {
         this.cache.set(i, await createImageBitmap(frame));
         return;
@@ -334,7 +365,9 @@ export class Footage {
 
   private async decode(list: number[]): Promise<void> {
     const f = this.index.frames, d = this.openDecoder();
-    const { feed, keep } = decodePlan(list, this.at, this.index.gop);
+    const plan = decodePlan(list, this.at, this.index.gop), { feed } = plan;
+    // (a texture is large: the store keeps no frames that nobody asked for)
+    const keep = this.store ? list : plan.keep;
     const chunks: { i: number; data: Uint8Array }[] = [];
     // one read per run of frames that follow each other in the stream
     for (let a = 0; a < feed.length;) {
@@ -382,7 +415,8 @@ export class Footage {
 
   private drop(i: number) {
     const b = this.cache.get(i);
-    if (b && !(b instanceof Uint8Array)) b.close();
+    if (b instanceof THREE.Texture) this.store?.put(b);
+    else if (b && !(b instanceof Uint8Array)) b.close();
     this.cache.delete(i);
   }
 
@@ -559,6 +593,11 @@ export class FootageLayer {
   /** For pictures in RGB (made when the first one shows). */
   private rgb: { tex: THREE.Texture<ImageBitmap | null>; pass: FSPass } | null = null;
   private shown = -1;
+  private shownFrom: Footage | null = null;
+  /** The path that gives the frame to draw: `footage`, or its live path in playback. */
+  private source: Footage;
+  /** The last `prepare` was for a playing live loop. */
+  private playing = false;
   /** The end of the last prepared span. */
   private last = NaN;
   private rest: ReturnType<typeof setTimeout> | undefined;
@@ -566,6 +605,7 @@ export class FootageLayer {
   private readonly end: number;
 
   constructor(private readonly renderer: THREE.WebGLRenderer, readonly footage: Footage, o: FootageOptions & { offset: number; end?: number }) {
+    this.source = footage;
     this.offset = o.offset;
     this.end = o.end ?? Infinity;
     this.speed = o.speed ?? 1;
@@ -593,6 +633,9 @@ export class FootageLayer {
   /** True when the texture has transparency (premultiplied colour). */
   get alpha() { return this.footage.alpha; }
 
+  /** The frame to draw comes from the live path on the GPU (footagelive.ts). */
+  get live() { return this.source !== this.footage; }
+
   /** The footage frame at song time `t`. */
   frame(t: number): number {
     const [num, den] = this.footage.index.fps;
@@ -612,29 +655,64 @@ export class FootageLayer {
     return out;
   }
 
-  /** Decodes the frames of song times [from, to] (SceneCtx.beforeFrame). In playback it also starts the frames that show next. */
-  prepare(from: number, to: number): Promise<void> | null {
-    const wait = this.footage.need(framesIn((t) => this.frame(t), from, to), this);
-    if (to !== this.last) {
-      clearTimeout(this.rest);
-      const go = () => this.footage.ahead(this, to, this.next(to));
-      // Small steps forward are playback. After a jump or in a hand scrub the next frames wait until the playhead rests, so
-      // that they do not hold up the frame of the next jump.
-      if (to > this.last && to - this.last < 0.25) go();
-      else {
-        this.footage.ahead(this, to, []);
-        this.rest = setTimeout(go, REST);
-      }
+  /**
+   * Decodes the frames of song times [from, to] (SceneCtx.beforeFrame). In playback it also starts the frames that show next.
+   * `live`: a playing live loop asks, so the frames may come from the GPU (footagelive.ts).
+   */
+  prepare(from: number, to: number, live = false): Promise<void> | null {
+    this.playing = live;
+    const list = framesIn((t) => this.frame(t), from, to);
+    const path = live ? liveOf(this.footage, this.renderer) : null, fast = path?.open() ?? null;
+    let wait: Promise<void> | null = null;
+    if (path && fast && (this.source === fast || list.every((i) => fast.has(i)))) {
+      if (this.source !== fast) this.leave(this.source);
+      this.source = fast;
+      const w = fast.need(list, this);
+      // (when the GPU fails, this same frame comes from the exact path)
+      if (w) wait = path.watch(w).catch(() => {
+        this.source = this.footage;
+        return this.footage.need(list, this) ?? undefined;
+      });
+      this.schedule(to, [fast]);
+    } else {
+      if (this.source !== this.footage) this.leave(this.source);
+      this.source = this.footage;
+      wait = this.footage.need(list, this);
+      // (until the GPU has the frame to show, both decode)
+      this.schedule(to, fast ? [this.footage, fast] : [this.footage], list);
     }
     this.last = to;
     return wait;
   }
 
+  /** The layer shows no more frames of `f` for now. */
+  private leave(f: Footage) {
+    clearTimeout(this.rest);
+    f.release(this);
+  }
+
+  /** Starts the frames that show after song time `to` in `paths`, and the frames `now` that show at `to`. */
+  private schedule(to: number, paths: readonly Footage[], now: readonly number[] = []) {
+    if (to === this.last) return;
+    clearTimeout(this.rest);
+    const go = () => { const next = [...now.map((i): [number, number] => [to, i]), ...this.next(to)]; for (const f of paths) f.ahead(this, to, next); };
+    // Small steps forward are playback. After a jump or in a hand scrub the next frames wait until the playhead rests, so
+    // that they do not hold up the frame of the next jump.
+    if (to > this.last && to - this.last < 0.25) go();
+    else {
+      for (const f of paths) f.ahead(this, to, []);
+      this.rest = setTimeout(go, REST);
+    }
+  }
+
   /** The frame at song time `t` as a linear RGB texture (footage size, upright, premultiplied when `alpha`). The frame must be prepared. */
   texture(t: number): THREE.Texture {
     const i = this.frame(t);
-    if (i !== this.shown) {
-      const b = this.footage.planes(i), w = this.footage.width, h = this.footage.codedHeight, n = w * h, c = (w >> 1) * (h >> 1);
+    // a live loop can draw the late frame of the last call just after the layer changed its path: take it from where it is
+    const from = this.source.has(i) || !this.playing ? this.source : [this.footage, this.shownFrom].find((f) => f?.has(i)) ?? null;
+    if (!from && this.shown >= 0) return this.rt.texture;
+    if (i !== this.shown || from !== this.shownFrom) {
+      const b = (from ?? this.source).decoded(i), w = this.footage.width, h = this.footage.codedHeight, n = w * h, c = (w >> 1) * (h >> 1);
       let pass = this.pass;
       if (b instanceof Uint8Array) {
         this.y.image.data = b.subarray(0, n);
@@ -643,14 +721,20 @@ export class FootageLayer {
         this.y.needsUpdate = this.u.needsUpdate = this.v.needsUpdate = true;
       } else {
         this.rgb ??= this.rgbPass();
-        this.rgb.tex.image = b;
-        this.rgb.tex.needsUpdate = true;
+        let tex: THREE.Texture = this.rgb.tex;
+        if (b instanceof THREE.Texture) tex = b;
+        else {
+          this.rgb.tex.image = b;
+          this.rgb.tex.needsUpdate = true;
+        }
         pass = this.rgb.pass;
+        pass.u.tex!.value = tex;
       }
       const keep = this.renderer.getRenderTarget();
       pass.render(this.renderer, this.rt);
       this.renderer.setRenderTarget(keep);
       this.shown = i;
+      this.shownFrom = from ?? this.source;
     }
     return this.rt.texture;
   }
@@ -669,6 +753,7 @@ export class FootageLayer {
     this.rgb?.pass.dispose();
     clearTimeout(this.rest);
     this.footage.release(this);
+    if (this.source !== this.footage) this.source.release(this);
     this.rt.dispose();
     this.pass.dispose();
     this.y.dispose();
@@ -687,7 +772,7 @@ export class FootageLayer {
 export async function footageLayer(ctx: SceneCtx, id: string, o: FootageOptions = {}): Promise<FootageLayer> {
   const footage = await assetFootage(ctx, id);
   const layer = new FootageLayer(ctx.renderer, footage, { ...o, offset: o.offset ?? ctx.start, end: ctx.end });
-  ctx.beforeFrame((from, to) => layer.prepare(from, to));
+  ctx.beforeFrame((from, to, live) => layer.prepare(from, to, live));
   return layer;
 }
 

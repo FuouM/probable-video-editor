@@ -188,7 +188,10 @@ export interface IntraResult {
   alpha: boolean;
 }
 
-const failure = (a: Asset, message: string, fix?: string) => new CliError({ rule: 'intra', file: `video/assets/${a.file}`, message: `${a.id}: ${message}`, ...(fix ? { fix } : {}) });
+/** What an encode needs to know of its asset. */
+type PackSource = Pick<Asset, 'id' | 'file' | 'media'>;
+
+const failure = (a: PackSource, message: string, fix?: string) => new CliError({ rule: 'intra', file: `video/assets/${a.file}`, message: `${a.id}: ${message}`, ...(fix ? { fix } : {}) });
 
 /** The file of footage asset `a`. Throws when `a` cannot have a pack. */
 function sourceFile(ref: ProjectRef, a: Asset): string {
@@ -200,7 +203,7 @@ function sourceFile(ref: ProjectRef, a: Asset): string {
 }
 
 /** Encodes `src`, the file of `a`, to the stream `tmp` and gives its index. On an error it leaves no file. */
-function encodePack(a: Asset, src: string, tmp: string, o: { width: number; crf: number }): IntraIndex {
+function encodePack(a: PackSource, src: string, tmp: string, o: { width: number; crf: number }): IntraIndex {
   const pic = sourcePicture(src);
   if (!pic) throw failure(a, 'ffprobe finds no picture in the file');
   if (pic.transfer && Object.hasOwn(HDR, pic.transfer) && !/ zscale /.test(Bun.spawnSync(['ffmpeg', '-hide_banner', '-filters']).stdout.toString())) {
@@ -264,6 +267,16 @@ export function makeSitePack(ref: ProjectRef, a: Asset, stream: string, size: Si
   const tmp = `${stream}.${process.pid}.part`;
   const crf = size === 'small' ? 23 : (a.media?.duration ?? Infinity) <= SHORT ? 16 : 20;
   const index = encodePack(a, sourceFile(ref, a), tmp, { width: SITE_WIDTH[size], crf });
+  renameSync(tmp, stream);
+  return index;
+}
+
+/** The studio pack of the video file `src`, which is not an asset, as the file `stream` and an index (`pve footage`). */
+export function packFile(src: string, stream: string): IntraIndex {
+  const file = path.basename(src), fps = sourcePicture(src)?.base;
+  if (!fps) throw new CliError({ rule: 'intra', file: src, message: `${file}: ffprobe finds no video in the file` });
+  const tmp = `${stream}.${process.pid}.part`;
+  const index = encodePack({ id: file, file, media: { fps } }, src, tmp, { width: MAX_WIDTH, crf: 16 });
   renameSync(tmp, stream);
   return index;
 }

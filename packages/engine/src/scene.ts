@@ -80,8 +80,11 @@ export function perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: Scene
   };
 }
 
-/** A step before a frame (SceneCtx.beforeFrame): null when ready, else a promise that resolves when ready. */
-export type FrameHook = (from: number, to: number) => Promise<void> | null;
+/**
+ * A step before a frame (SceneCtx.beforeFrame): null when ready, else a promise that resolves when ready. `live`: the song
+ * plays in the studio or the player, so a fast result that is not exact to the pixel is fine.
+ */
+export type FrameHook = (from: number, to: number, live: boolean) => Promise<void> | null;
 
 export interface Frame {
   /** Song time (s). In sub-frame rendering (motion blur), this is the sub-frame's time. */

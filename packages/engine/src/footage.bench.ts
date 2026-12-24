@@ -12,6 +12,9 @@ import type { EffectBench } from './bench/types';
 
 const W = 1920, H = 1080, FRAMES = 15, FPS: [number, number] = [30, 1];
 
+/** Frames of the bench stream. */
+export const BENCH_FRAMES = FRAMES;
+
 interface FootageBenchState {
   footage: Footage;
   layer: FootageLayer;
@@ -19,7 +22,7 @@ interface FootageBenchState {
 }
 
 /** A stream of FRAMES moving frames in memory, the first one a key frame, and its index. With `alpha`, a moving disc below each picture. */
-async function intraStream(alpha: boolean): Promise<{ index: IntraIndex; bytes: Uint8Array }> {
+export async function benchStream(alpha: boolean): Promise<{ index: IntraIndex; bytes: Uint8Array }> {
   const canvas = new OffscreenCanvas(W, alpha ? 2 * H : H), c = canvas.getContext('2d')!;
   const chunks: Uint8Array[] = [];
   let failure: unknown = null;
@@ -72,7 +75,7 @@ async function intraStream(alpha: boolean): Promise<{ index: IntraIndex; bytes: 
 }
 
 async function setup(renderer: THREE.WebGLRenderer, keep: number, alpha = false): Promise<FootageBenchState> {
-  const [{ Footage, FootageLayer }, { index, bytes }] = await Promise.all([import('./footage'), intraStream(alpha)]);
+  const [{ Footage, FootageLayer }, { index, bytes }] = await Promise.all([import('./footage'), benchStream(alpha)]);
   const footage = new Footage(index, async (o, n) => bytes.slice(o, o + n), 'bench');
   footage.keep = keep;
   const layer = new FootageLayer(renderer, footage, { offset: 0, ahead: 0 });
@@ -80,7 +83,7 @@ async function setup(renderer: THREE.WebGLRenderer, keep: number, alpha = false)
 }
 
 /** The song time of frame `i` (offset 0, speed 1), in the middle of the frame. */
-const timeOf = (i: number) => ((i + 0.5) * FPS[1]) / FPS[0];
+export const benchTime = (i: number) => ((i + 0.5) * FPS[1]) / FPS[0];
 
 const decodeBench = (id: string, alpha: boolean) =>
   defineBench<FootageBenchState>({
@@ -89,7 +92,7 @@ const decodeBench = (id: string, alpha: boolean) =>
     // (keep 1: each run asks for the frame after the last, which is never decoded)
     setup: ({ renderer }) => setup(renderer, 1, alpha),
     async run(_, s) {
-      const t = timeOf(s.i++ % FRAMES);
+      const t = benchTime(s.i++ % FRAMES);
       await s.layer.prepare(t, t);
       s.layer.texture(t);
     },
@@ -123,7 +126,7 @@ export const bench: EffectBench[] = [
     setup: ({ renderer }) => setup(renderer, 1),
     async run(_, s) {
       s.footage.close();
-      const t = timeOf(FRAMES - 1);
+      const t = benchTime(FRAMES - 1);
       await s.layer.prepare(t, t);
       s.layer.texture(t);
     },
@@ -137,11 +140,11 @@ export const bench: EffectBench[] = [
     kind: 'helper',
     async setup({ renderer }) {
       const s = await setup(renderer, 2);
-      await s.layer.prepare(timeOf(0), timeOf(1));
+      await s.layer.prepare(benchTime(0), benchTime(1));
       return s;
     },
     run(_, s) {
-      s.layer.texture(timeOf(s.i++ % 2));
+      s.layer.texture(benchTime(s.i++ % 2));
     },
     dispose(_, s) {
       s.layer.dispose();
