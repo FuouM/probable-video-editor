@@ -12,6 +12,7 @@
 //             swung and bent by the lag of the springs; each gives its card (`drillCard`) and the root and the tip of
 //             its coil in figure units (a scene can track them).
 // The hair part (`figure/hair`) puts the drills on a figure.
+import { LOGICAL_FRAG } from '../scale';
 import { clamp01, smooth, TAU } from '../util';
 import { trace, type V3 } from '../puppet';
 import type { Rig } from './body';
@@ -498,7 +499,7 @@ void main() {
   vec3 col = vTint;
   if (near) {
     float rim = (1.0 - abs(vAux.x)) * vAux.y;
-    if (vAux2.x >= u0 && vAux2.x < u1 && dotAt(gl_FragCoord.xy)) col = ${vec(g.line)};
+    if (vAux2.x >= u0 && vAux2.x < u1 && dotAt(${LOGICAL_FRAG})) col = ${vec(g.line)};
     if (gloss && abs(vAux.x + 0.32) * vAux.y < vAux2.w) col = ${vec(g.gloss)};
     if (rim < vAux.w) col = ${vec(g.line)};
   }

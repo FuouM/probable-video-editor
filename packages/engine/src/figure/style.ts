@@ -6,6 +6,7 @@
 // `lt` (inner details), the stitch dash, and the halftone pattern `dots` on a fixed device grid.
 // GPU side: the same inks as sheet bytes (0..1, the values the canvas holds), the GLSL of the halftone (`glsl.dots`)
 // and the output calibration of cel-shaded 3D pieces (`glsl.sheetOut`).
+import { LOGICAL_FRAG } from '../scale';
 import { smooth } from '../util';
 
 export type RGB = [number, number, number];
@@ -66,7 +67,7 @@ export class FigureStyle {
   readonly halftone: Readonly<Halftone>;
   /** The inks as sheet bytes (0..1): what the canvas holds, and what a GPU figure layer writes. */
   readonly bytes: { readonly ink: RGB; readonly paper: RGB; readonly accent: RGB };
-  /** GLSL blocks. `dots`: `bool dotAt(vec2 px)` and `vec3 shade(vec3 c, float lv)` (lv 0..1, as `dotLevel / 8`).
+  /** GLSL blocks. `dots`: `bool dotAt(vec2 px)` (logical px: `LOGICAL_FRAG`) and `vec3 shade(vec3 c, float lv)` (lv 0..1, as `dotLevel / 8`).
    *  `sheetOut`: a `main` that calls `pieceMain` and turns its linear output into sheet bytes (see `sheetMat`). */
   readonly glsl: { readonly dots: string; readonly sheetOut: string };
   /** The halftone tiles of this style by level (0..8), made on first use. */
@@ -93,7 +94,7 @@ bool dotAt(vec2 px) {
 }
 vec3 shade(vec3 c, float lv) {
   c *= 1.0 - ${glf(h.shade)} * (1.0 - lv);
-  if (dotAt(gl_FragCoord.xy)) c *= 1.0 - lv;
+  if (dotAt(${LOGICAL_FRAG})) c *= 1.0 - lv;
   return c;
 }`,
       sheetOut: /* glsl */ `

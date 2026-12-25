@@ -43,14 +43,14 @@ export const bench: EffectBench[] = [
       const out = new THREE.WebGLRenderTarget(gl.PW, gl.PH, { type: THREE.HalfFloatType });
       const figs = new CharacterGL(ch, renderer);
       figs.reserve(N);
-      return { layer, out, m, ch, figs, t: 0 };
+      return { layer, out, m, ch, figs, gl, t: 0 };
     },
     run(_ctx, s) {
       s.t += 1 / 60;
       const c = s.layer.begin(), key = Math.floor(s.t * 12);
       for (let i = 0; i < N; i++) {
         const p = s.m.mannequinPose({ act: (['walk', 'run', 'idle', 'reach'] as const)[i % 4], actT: key / 12 + i * 0.1, yaw: 0.25 * i });
-        s.figs.draw(c.getTransform(), 120 + i * 230, 1000, 0.7, () => s.ch.solve(p), s.layer.cut(s.figs), `fig${i}|${key}`);
+        s.figs.draw(s.gl.deviceTransform(c), 120 + i * 230, 1000, 0.7, () => s.ch.solve(p), s.layer.cut(s.figs), `fig${i}|${key}`);
       }
       s.layer.end(s.out);
     },

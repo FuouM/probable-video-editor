@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { Xf, type V3 } from '../puppet';
 import type { RigParam } from '../rig';
+import { LOGICAL_FRAG } from '../scale';
 import { smooth, TAU } from '../util';
 import type { FigurePose, Rig } from './body';
 import { DRILL_CARDS, DRILL_CORE_VERTS, DRILL_MIN, DRILL_VERTS, drillCoreIndex, drillFrag, drillIndex, drillTag, putDrill, solveDrills, type DrillPose, type DrillsDef, type DrillState } from './drill';
@@ -400,7 +401,7 @@ export function hairMat(L: HairLook): THREE.ShaderMaterial {
         ${L.nape ? `if (vRest.y > ${glf(L.nape.y)} && ndl < ${glf(L.nape.ndl)}) col = shd;` : ''}
         if (ndl < ${glf(L.steps.deep)}) col = deep;
         if (col.r < ${glf(D.below)}) {
-          vec2 q = mod(gl_FragCoord.xy, ${glf(D.cell)});
+          vec2 q = mod(${LOGICAL_FRAG}, ${glf(D.cell)});
           bool dotHit = length(q - vec2(${glf(D.at[0])})) < ${glf(D.r)} || length(q - vec2(${glf(D.at[1])})) < ${glf(D.r)};
           if (dotHit) col *= ${glf(D.k)};
         }
