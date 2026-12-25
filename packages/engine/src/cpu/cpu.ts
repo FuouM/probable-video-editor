@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { LIN } from '../palette';
 import type { PostParams } from '../post';
 import { SCALE } from '../scale';
+import { touch } from '../repeat';
 import { cpuAllowed, slowSoftwareGl } from '../software';
 import type { NoisePart } from './noise';
 import type { ToThread } from './thread.worker';
@@ -163,6 +164,7 @@ export function writeTarget(r: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget,
   const gl = r.getContext() as WebGL2RenderingContext;
   const format = rt.texture.format === THREE.RedFormat ? gl.RED : rt.texture.format === THREE.RGFormat ? gl.RG : gl.RGBA;
   r.initRenderTarget(rt);
+  touch(rt);
   r.state.bindTexture(gl.TEXTURE_2D, (r.properties as Slots).get(rt.texture).__webglTexture!);
   r.state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   r.state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
