@@ -3,8 +3,8 @@
 //   HostGL      the GPU route of any character (`Character` of `@pve/engine/figure/character`): one painter
 //               (`CharacterGL`) for each host, its instances held while a key stays (`hold`), spares made ahead for a
 //               crowd (`reserve`), the draw layers of held figures solved ahead (`prebuild`), the crispness of the
-//               figures (`printed`). A figure that the GPU cannot draw is not drawn: the page logs an error once for
-//               each place that draws it (so a render or a gate fails on it).
+//               figures (`printed`). Where a host takes no figure layer (another canvas, a plate without GPU figures,
+//               a clip that is not a box), the same GPU figure goes onto the canvas as pixels (`CanvasFigures`).
 //   TetoDrawer  Teto on that route: the figure kind `teto` of the figure pass, the Canvas2D Teto (`draw2d`, only
 //               for boards) and the draw record (`TetoDrawn`: her drills as the last solve left them).
 // The depth buffer decides what is in front; the materials' ranks and the surfaces' keys fix the order at an equal
@@ -12,6 +12,7 @@
 import type * as THREE from 'three';
 import type { FigureMotion, FigurePose, Layers } from '@pve/engine/figure/body';
 import { CharacterGL, type Character, type CharacterGLOpts, type CharacterSolve, type SolveOpts } from '@pve/engine/figure/character';
+import { CanvasFigures } from '@pve/engine/figure/oncanvas';
 import type { DrillState } from '@pve/engine/figure/drill';
 import type { HairPartState } from '@pve/engine/figure/hair';
 import type { HandArm } from '@pve/engine/figure/hand';
@@ -39,8 +40,7 @@ export type HostOf = (c: CanvasRenderingContext2D) => TetoHost | undefined;
 /** The solve of a figure for the route: its pose, its motion and the solve options of the draw. */
 type SolveOf<P extends FigurePose, A extends object, K extends string> = (p: P, motion: FigureMotion<P> | undefined, o: SolveOpts) => CharacterSolve<P, A, K>;
 
-/** The GPU route of character `ch` on the hosts of `hostOf` (see the header). `refusal` gives the error text of a
- *  figure that the GPU cannot draw, from the reason. */
+/** The GPU route of character `ch` on the hosts of `hostOf`, and on every other canvas (see the header). */
 export class HostGL<P extends FigurePose, A extends object, K extends string> {
   private readonly pages = new WeakMap<TetoHost, CharacterGL<P, A, K>>();
   /** The held figures being drawn now (`hold`): their key, and how many were drawn under it so far. */
@@ -50,10 +50,10 @@ export class HostGL<P extends FigurePose, A extends object, K extends string> {
   private prebuilding: { key: string; n: number } | null = null;
   /** Crispness of GPU figures drawn now (`1` = full crisp, `<1` = partial sheet print/boil, `printed`). */
   private crispness = 1;
-  /** The refusals logged so far (reason and place). */
-  private readonly told = new Set<string>();
+  /** The painter of the figures that go onto a canvas as pixels, made when first asked. */
+  private plain: CanvasFigures<P, A, K> | null = null;
 
-  constructor(readonly ch: Character<P, A, K>, readonly hostOf: HostOf, private readonly o: CharacterGLOpts, private readonly refusal: (why: string) => string) {}
+  constructor(readonly ch: Character<P, A, K>, readonly hostOf: HostOf, private readonly o: CharacterGLOpts) {}
 
   private pageOf(host: TetoHost) {
     let gl = this.pages.get(host);
@@ -113,39 +113,25 @@ export class HostGL<P extends FigurePose, A extends object, K extends string> {
     }
   }
 
-  /** Log the refusal `why` once for each place that draws the figure. Always true: the figure is not drawn. */
-  private refuse(why: string) {
-    const at = new Error().stack?.split('\n').slice(3, 6).map((l) => l.trim()).join(' <- ') ?? '';
-    if (!this.told.has(why + at)) {
-      this.told.add(why + at);
-      console.error(`${this.refusal(why)} At ${at}`);
-    }
-    return true;
-  }
-
   /**
-   * Draw a figure, feet centre at (x, y), `scale` px per unit, into the figure layers of the host of `c` (or, under
-   * `prebuild`, solve its steadied draw layers only). `solve` solves it when the draw builds. Returns true when the
-   * figure is done (drawn, held, or refused and logged).
+   * Draw a figure, feet centre at (x, y), `scale` px per unit, into the figure layers of the host of `c`, or onto `c`
+   * itself where the host takes no layer (or, under `prebuild`, solve its steadied draw layers only). `solve` solves it
+   * when the draw builds.
    */
-  draw(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: P, motion: FigureMotion<P> | undefined, solve: SolveOf<P, A, K>): boolean {
+  draw(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: P, motion: FigureMotion<P> | undefined, solve: SolveOf<P, A, K>) {
     const pre = this.prebuilding;
     if (pre) {
       if (motion) this.prebuilt.set(`${pre.key}#${pre.n}`, this.ch.body.steadyOf(p, motion.t, (u) => motion.at(u).pose));
       pre.n++;
-      return true;
+      return;
     }
-    const host = this.hostOf(c);
-    if (!host) return this.refuse('not on a print sheet');
-    if (!host.gpu) return this.refuse('the plate takes no GPU figures');
-    const holding = this.holding;
-    const gl = this.pageOf(host);
-    const layer = host.cut(gl, this.crispness);
-    if (layer < 0) return this.refuse('inside a clip that is not a box');
+    const host = this.hostOf(c), holding = this.holding;
+    const gl = host?.gpu ? this.pageOf(host) : null, layer = gl ? host!.cut(gl, this.crispness) : -1;
     const layers = holding ? this.prebuilt.get(`${holding.key}#${holding.n}`) : undefined;
     const key = holding ? `${holding.key}#${holding.n++}|${x}|${y}|${scale}` : undefined;
-    gl.draw(c.getTransform(), x, y, scale, (coarse) => solve(p, motion, { coarse, ...(layers ? { layers } : {}) }), layer, key);
-    return true;
+    const S = (coarse: boolean) => solve(p, motion, { coarse, ...(layers ? { layers } : {}) });
+    if (gl && layer >= 0) gl.draw(c.getTransform(), x, y, scale, S, layer, key);
+    else (this.plain ??= new CanvasFigures(this.ch, this.o)).draw(c, x, y, scale, S);
   }
 }
 
@@ -176,11 +162,11 @@ export class TetoDrawer<P extends TetoPose, D extends TetoDrawn = TetoDrawn> {
   /** Teto for the figure pass (`@pve/engine/figure/show`): a call is drawn again on the host sheet it was drawn on,
    *  with the host's GPU setting of that moment. */
   private readonly kind: FigureKind<[number, number, number, P, FigureMotion<P> | undefined]>;
-  /** Whether `draw2d` draws now: `draw` then skips the GPU route. */
+  /** Whether `draw2d` draws now: `draw` then takes the Canvas2D painters. */
   private canvasDraw = false;
 
   constructor(readonly ch: TetoCharacter<P>, hostOf: HostOf, readonly drawn: D) {
-    this.gl = new HostGL(ch, hostOf, { coarse: COARSE_BELOW, orderFrom: 0 }, (why) => `drawTeto: the GPU cannot draw this Teto (${why}); the Canvas2D Teto is off.`);
+    this.gl = new HostGL(ch, hostOf, { coarse: COARSE_BELOW, orderFrom: 0 });
     this.hair = ch.parts.findIndex((x) => x.name === 'hair');
     this.kind = figureKind<[number, number, number, P, FigureMotion<P> | undefined]>(
       'teto',
@@ -205,14 +191,14 @@ export class TetoDrawer<P extends TetoPose, D extends TetoDrawn = TetoDrawn> {
 
   /**
    * Draw Teto, feet centre at (x, y) in sheet px, `scale` px per unit (the figure is about 1000 units tall). With
-   * `motion`, the drills, ahoge, skirt, tail and straps follow her recent motion (springs). The GPU route draws her;
-   * the Canvas2D Teto draws her only under `draw2d`.
+   * `motion`, the drills, ahoge, skirt, tail and straps follow her recent motion (springs). The GPU route draws her on
+   * any canvas. The Canvas2D painters draw her only under `draw2d`.
    */
   draw(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: P, motion?: FigureMotion<P>) {
     // the figure pass records the call, then the draw goes on: the draw record is written as usual
     recordFigure(this.kind, c, x, y, scale, p, motion);
-    if (!this.canvasDraw && this.gl.draw(c, x, y, scale, p, motion, (q, m, o) => this.solve(q, m, o))) return;
-    this.ch.paint2d(c, x, y, scale, this.solve(p, motion));
+    if (this.canvasDraw) this.ch.paint2d(c, x, y, scale, this.solve(p, motion));
+    else this.gl.draw(c, x, y, scale, p, motion, (q, m, o) => this.solve(q, m, o));
   }
 
   /** The Canvas2D Teto: `draw` without the GPU route, for the `2d` renderer of a rig board. A video does not draw

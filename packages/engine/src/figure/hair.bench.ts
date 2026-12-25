@@ -25,7 +25,7 @@ export const bench: EffectBench[] = [
       s.layer.clear('#f4f1ea');
       for (let i = 0; i < N; i++) {
         const x = 240 + i * 460, t = s.t;
-        s.m.drawMannequin(s.layer.ctx, x, 1000, 0.8, poseOf(i, t), { t, at: (u) => ({ x, y: 1000, scale: 0.8, pose: poseOf(i, u) }) });
+        s.m.drawMannequin(s.layer.ctx, x, 1000, 0.8, poseOf(i, t), { t, at: (u) => ({ x, y: 1000, scale: 0.8, pose: poseOf(i, u) }) }, '2d');
       }
       s.layer.upload();
     },

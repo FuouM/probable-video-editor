@@ -1,5 +1,6 @@
-// Board of the GPU Teto (`DRAWER` of `_cast.ts`) next to the Canvas2D Teto: the same solve drawn both ways, Canvas2D
-// on the left, the GPU figure layer on the right (through `DRAWER.draw`, as the plates draw her).
+// Board of Teto (`DRAWER.draw` of `_cast.ts`) on the two routes that must give one picture: on the left the GPU figure
+// put onto the canvas as pixels (the sheet takes no figure layers there), on the right the GPU figure layer, as the
+// plates draw her.
 // `pve board video/scenes/tetogl-board.ts -p igaku --at a,b,.. --sheet out.png`. Board time picks the view:
 //   0.00..0.20  one figure each side (walk), 0.20..0.40 a kick, 0.40..0.60 a crouch turned away,
 //   0.60..0.80  her head close up, 0.80..0.92 a crowd of 8 small runners each side,
@@ -49,8 +50,8 @@ export default class TetoGLBoard extends Scene {
     for (const g of figs) DRAWER.draw(c, g.x, g.y, g.s, g.p);
     c.fillStyle = '#000';
     c.fillRect(958, 0, 4, 1080);
-    label(c, 'Canvas2D', 40, 60, { size: 40, font: 'mono' });
-    label(c, 'GPU', 1000, 60, { size: 40, font: 'mono' });
+    label(c, 'on the canvas', 40, 60, { size: 40, font: 'mono' });
+    label(c, 'figure layer', 1000, 60, { size: 40, font: 'mono' });
     this.p.gpu = true;
     for (const g of figs) DRAWER.draw(c, g.x + 960, g.y, g.s, g.p);
     this.p.gpu = false;

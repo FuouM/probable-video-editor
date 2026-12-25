@@ -45,8 +45,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:79
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:90 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:80
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:91 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -308,9 +308,9 @@ A character: a body (`figure/body`: proportions, springs, the hooks of the hands
   - body, style, parts, params, solve(), paint2d(), probe()
 - fn `figure<P extends FigurePose, A extends object = object, K extends string = string>(spec: CharacterSpec<P, A, K>): Character<P, A, K>` figure/character.ts:161 — A character of a body, a style and parts.
 - fn `limb2d(c: CanvasRenderingContext2D, k: Ink, caps: readonly (readonly [V3, V3, number, number])[], fill: string)` figure/character.ts:167 — The ink and fill of a piece on Canvas2D: one path of tapered capsules (a limb) stroked at twice the line widt…
-- class `class CharacterGL<P extends FigurePose = FigurePose, A extends object = object, K extends string = string> implements GpuFigures` figure/character.ts:218 — The GPU painter of a character (`GpuFigures` of `figure/layer`).
-  - reserve(), warm(), draw(), render(), clear()
-- types: `CharacterSpec` :30, `CharacterSolve` :43, `SolveOpts` :51, `CharacterGLOpts` :204, `CharacterDraw` :210
+- class `class CharacterGL<P extends FigurePose = FigurePose, A extends object = object, K extends string = string> implements GpuFigures` figure/character.ts:220 — The GPU painter of a character (`GpuFigures` of `figure/layer`).
+  - reserve(), warm(), draw(), box(), render(), renderAt(), clear()
+- types: `CharacterSpec` :30, `CharacterSolve` :43, `SolveOpts` :51, `CharacterGLOpts` :206, `CharacterDraw` :212
 
 ## @pve/engine/figure/drill
 
@@ -566,23 +566,23 @@ What a figure wears on its legs: stockings, socks, bands and the bare skin, as d
 
 The mannequin: a plain figure of the engine, built from the parts of `figure/part` on the body of `figure/body`. It shows that a body is code plus numbers: a build (`MannequinBuild`: the height, the head, the neck, the shoulders, the hips,…
 
-- const `NEUTRAL_BUILD: MannequinBuild` figure/mannequin.ts:69 — A plain adult body about 7.7 heads tall.
-- const `TALL_BUILD: MannequinBuild` figure/mannequin.ts:71 — A tall adult: long legs, broad shoulders, a smaller head for its height.
-- const `CHIBI_BUILD: MannequinBuild` figure/mannequin.ts:73 — A chibi: a big head (2.6 heads tall), a short neck, short thick limbs.
-- const `MANNEQUIN_BUILDS = { neutral, tall, chibi }` figure/mannequin.ts:75
-- fn `mannequinProportions(b: MannequinBuild): Proportions` figure/mannequin.ts:86 — The proportions (`figure/proportions`) of a build.
-- const `MANNEQUIN_PROPORTIONS: Proportions` figure/mannequin.ts:117 — The proportions of the neutral build.
-- const `MANNEQUIN_STYLE = new FigureStyle({ ink: '#16181c', paper: '#f4f1ea', accent: '#d8343c', …` figure/mannequin.ts:120 — The style of the mannequin: a dark ink, a warm paper, a red accent, plain greys.
-- const `MANNEQUIN_ACTS: readonly MannequinAct[]` figure/mannequin.ts:146
-- fn `mannequinAct(b: MannequinBuild, name: MannequinAct, t: number): FigurePose` figure/mannequin.ts:181 — The body fields of an act at time t for a body of build b.
-- fn `mannequinOf(b: MannequinBuild, style: FigureStyle = MANNEQUIN_STYLE, hairdo: MannequinHairdo = 'none'): Character<MannequinPose>` figure/mannequin.ts:697 — The mannequin character of a build, with its hair (`hairdo`; the hair's springs and head cards only with hair…
-- fn `mannequinPose(p: MannequinPose): MannequinPose` figure/mannequin.ts:724 — A pose with its act resolved for its build: the act's fields, then the pose's own over them.
-- fn `solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<MannequinPose>): { ch: Character<MannequinPose>; S: CharacterSolve<MannequinPose, objec…` figure/mannequin.ts:731 — The solve of a mannequin pose (`Character.solve`), its act resolved.
-- fn `drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: Man…` figure/mannequin.ts:757 — Draw the mannequin with its feet at (x, y), `scale` px per unit.
-- fn `mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose>` figure/mannequin.ts:832 — The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in…
-- const `mannequinBoard = rigBoard(mannequinRig)` figure/mannequin.ts:863 — The board of the mannequin for `pve rig` (a project module default-exports it: `pve rig --rig <file>`).
-- const `MANNEQUIN_MOCAP: MocapRig<MannequinPose>` figure/mannequin.ts:869 — The neutral mannequin as a target of `pve track` (`figure/mocap`): the retarget on its proportions, with the …
-- types: `MannequinBuild` :51, `MannequinBuildName` :76, `MannequinAct` :145, `MannequinPose` :154, `MannequinHairdo` :169, `MannequinRenderer` :737
+- const `NEUTRAL_BUILD: MannequinBuild` figure/mannequin.ts:72 — A plain adult body about 7.7 heads tall.
+- const `TALL_BUILD: MannequinBuild` figure/mannequin.ts:74 — A tall adult: long legs, broad shoulders, a smaller head for its height.
+- const `CHIBI_BUILD: MannequinBuild` figure/mannequin.ts:76 — A chibi: a big head (2.6 heads tall), a short neck, short thick limbs.
+- const `MANNEQUIN_BUILDS = { neutral, tall, chibi }` figure/mannequin.ts:78
+- fn `mannequinProportions(b: MannequinBuild): Proportions` figure/mannequin.ts:89 — The proportions (`figure/proportions`) of a build.
+- const `MANNEQUIN_PROPORTIONS: Proportions` figure/mannequin.ts:120 — The proportions of the neutral build.
+- const `MANNEQUIN_STYLE = new FigureStyle({ ink: '#16181c', paper: '#f4f1ea', accent: '#d8343c', …` figure/mannequin.ts:123 — The style of the mannequin: a dark ink, a warm paper, a red accent, plain greys.
+- const `MANNEQUIN_ACTS: readonly MannequinAct[]` figure/mannequin.ts:149
+- fn `mannequinAct(b: MannequinBuild, name: MannequinAct, t: number): FigurePose` figure/mannequin.ts:184 — The body fields of an act at time t for a body of build b.
+- fn `mannequinOf(b: MannequinBuild, style: FigureStyle = MANNEQUIN_STYLE, hairdo: MannequinHairdo = 'none'): Character<MannequinPose>` figure/mannequin.ts:700 — The mannequin character of a build, with its hair (`hairdo`; the hair's springs and head cards only with hair…
+- fn `mannequinPose(p: MannequinPose): MannequinPose` figure/mannequin.ts:727 — A pose with its act resolved for its build: the act's fields, then the pose's own over them.
+- fn `solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<MannequinPose>): { ch: Character<MannequinPose>; S: CharacterSolve<MannequinPose, objec…` figure/mannequin.ts:734 — The solve of a mannequin pose (`Character.solve`), its act resolved.
+- fn `drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: Man…` figure/mannequin.ts:763 — Draw the mannequin with its feet at (x, y), `scale` px per unit.
+- fn `mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose>` figure/mannequin.ts:846 — The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in…
+- const `mannequinBoard = rigBoard(mannequinRig)` figure/mannequin.ts:877 — The board of the mannequin for `pve rig` (a project module default-exports it: `pve rig --rig <file>`).
+- const `MANNEQUIN_MOCAP: MocapRig<MannequinPose>` figure/mannequin.ts:883 — The neutral mannequin as a target of `pve track` (`figure/mocap`): the retarget on its proportions, with the …
+- types: `MannequinBuild` :54, `MannequinBuildName` :79, `MannequinAct` :148, `MannequinPose` :157, `MannequinHairdo` :172, `MannequinRenderer` :741
 
 ## @pve/engine/figure/mocap
 
@@ -607,6 +607,14 @@ Motion capture tracks (`pve track`): a scene plays a baked track of a performer'
 - const `MOCAP_PART_FIELDS: readonly MocapField[]` figure/mocap.ts:672 — The face and hand fields of `mocapParts`, for a figure with the face of `figure/face` and the hands of `figur…
 - fn `mocapParts(rec: MocapRecord): { eyeOpenR: number; eyeOpenL: number; look?: [number, number]; browLift: number; browTilt: number; mouthShape: MouthSha…` figure/mocap.ts:687 — The face (`figure/face`: eyes, the gaze when the record has it, brows, a continuous mouth) and the hands (`fi…
 - types: `MocapFaceField` :25, `MocapFace` :29, `TrackChannel` :32, `TrackHeader` :49, `MocapField` :148, `TrackContacts` :152, `MocapRig` :156, `GapFade` :205, `MocapData` :244, `MocapSample` :256, `FramePair` :259, `Bone2D` :407, `MocapBone` :410, `MocapRecord` :416, `PlantOptions` :544
+
+## @pve/engine/figure/oncanvas
+
+A GPU figure on any Canvas2D canvas. A `FigureLayer` (`figure/layer`) puts GPU figures between the cuts of its own canvas. Every other canvas (a page, a small picture, a drawing under a clip) had only the Canvas2D painters of the parts, wh…
+
+- fn `straighten(px: Uint8ClampedArray | Uint8Array)` figure/oncanvas.ts:43 — Premultiplied bytes to straight alpha, in place (`putImageData` takes straight alpha).
+- class `class CanvasFigures<P extends FigurePose, A extends object, K extends string>` figure/oncanvas.ts:52 — The GPU painter of a character for ordinary canvases (see the header).
+  - draw(), warm()
 
 ## @pve/engine/figure/paint2d
 
@@ -828,16 +836,17 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
   - render(), dispose()
 - fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:312 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
 - fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:343 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
-- class `class Layer2D` gl.ts:385 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
+- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:347 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
+- class `class Layer2D` gl.ts:390 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
   - canvas, ctx, texture, clear(), upload(), drawTo(), dispose()
-- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:471 — A scaled Canvas2D and context for CPU-side rasterization.
-- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:483 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
-- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:500 — Clear a render target to a linear colour.
-- const `MISSING_CELLS = 8` gl.ts:512 — Default cells along the longest side of a mesh.
-- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:521 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
-- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:550 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
-- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:564 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
-- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:581 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
+- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:476 — A scaled Canvas2D and context for CPU-side rasterization.
+- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:488 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
+- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:505 — Clear a render target to a linear colour.
+- const `MISSING_CELLS = 8` gl.ts:517 — Default cells along the longest side of a mesh.
+- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:526 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
+- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:555 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
+- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:569 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
+- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:586 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
 - types: `BlendMode` :209, `GlitchOptions` :251
 
 ## @pve/engine/glsl/common

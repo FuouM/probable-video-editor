@@ -24,7 +24,7 @@ export const bench: EffectBench[] = [
       s.layer.clear('#f4f1ea');
       for (let i = 0; i < N; i++) {
         const p = { act: ACTS[i]!, actT: s.t + i * 0.1, yaw: 0.4 * i, dress: 'skirt' as const };
-        s.m.drawMannequin(s.layer.ctx, 240 + i * 460, 1000, 0.8, p);
+        s.m.drawMannequin(s.layer.ctx, 240 + i * 460, 1000, 0.8, p, undefined, '2d');
       }
       s.layer.upload();
     },
