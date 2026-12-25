@@ -1,7 +1,7 @@
 // Benchmarks of the garments (figure/garment.ts), on the mannequin's skirt (`dress: 'skirt'`): 4 figures a frame in a
 // walk, a crouch and an idle. `figure.garment2d`: each solved (the rig, the cloth replay of `solveGarments` over the
 // legs that `legSweep` turns from hanging to their pose) and painted on Canvas2D (`paintGarments`: the refined cells
-// in one depth order). `figure.garmentgl`: the same on the GPU (`GarmentGL`: the solved mesh with the baked design and
+// in one depth order), without the body. `figure.garmentgl`: the same on the GPU (`GarmentGL`: the solved mesh with the baked design and
 // its ink hull) between the cuts of a `FigureLayer`, composited into a target. `figure.garmentpin`: the cloth alone of
 // 4 crowd figures that kick (`pinGarments`: a 24x6 pleated skirt turned with the thighs, no solve). Engine modules
 // load with import() in setup (bun test imports this file).
@@ -16,15 +16,20 @@ export const bench: EffectBench[] = [
     id: 'figure.garment2d',
     kind: 'helper',
     async setup() {
-      const [gl, m] = await Promise.all([import('../gl'), import('./mannequin')]);
-      return { layer: new gl.Layer2D(), m, t: 0 };
+      const [gl, m, { inkAt }] = await Promise.all([import('../gl'), import('./mannequin'), import('./ink')]);
+      return { layer: new gl.Layer2D(), m, k: inkAt(m.MANNEQUIN_STYLE, 0.8), t: 0 };
     },
     run(_ctx, s) {
       s.t += 1 / 60;
       s.layer.clear('#f4f1ea');
       for (let i = 0; i < N; i++) {
         const p = { act: ACTS[i]!, actT: s.t + i * 0.1, yaw: 0.4 * i, dress: 'skirt' as const };
-        s.m.drawMannequin(s.layer.ctx, 240 + i * 460, 1000, 0.8, p, undefined, '2d');
+        const { ch, S } = s.m.solveMannequin(p), j = ch.parts.findIndex((x) => x.name === 'skirt'), c = s.layer.ctx;
+        c.save();
+        c.translate(240 + i * 460, 1000);
+        c.scale(0.8, 0.8);
+        for (const { part, piece } of S.pieces) if (part === j) ch.parts[j]!.paint2d!(c, s.k, S.states[j], piece, S.f[j]!, { ch: S.f[j]!.ch, members: () => [] });
+        c.restore();
       }
       s.layer.upload();
     },

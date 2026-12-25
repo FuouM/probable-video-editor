@@ -1,51 +1,14 @@
 // Teto's sleeves (`teto_misprint_spritesheet.jpg`) as the data of `@pve/engine/figure/sleeve` (`TETO_SLEEVE`): white on
-// her right, black on her left, a stripe down the outer side (halftone on the white, grey on the black), red dashed
-// seams, a flared cuff with its line, its stitch and a V mark, the shield badge on the black upper arm.
-//   2D   the arm in one outline (or the upper arm and the forearm back to front), the cuff opening of a forearm that
-//        points at the camera, the shoulder merged into her jacket (`TETO_TOP`), the armhole seam.
-//   GPU  one swept tube from the armhole (welded to the bodice, `BODICE_RINGS`) through a rounded elbow to the flared
-//        cuff, its dark inside and the wrist; the cuff lip, the cuff stitch, the outer seam, the V mark and the shield
-//        crest on the black sleeve in its shader.
-// Coordinates: figure space (2D), chest space (GPU): +y down, +z front, -x her right.
-import { line, shape } from '@pve/engine/figure/paint2d';
-import type { Ink } from '@pve/engine/figure/ink';
+// her right, black on her left, red dashed seams, a flared cuff with its stitch and a V mark, the shield badge on the
+// black upper arm.
+// One swept tube from the armhole (welded to the bodice, `BODICE_RINGS`) through a rounded elbow to the flared cuff,
+// its dark inside and the wrist; the cuff lip, the cuff stitch, the outer seam, the V mark and the shield crest on the
+// black sleeve in its shader. Coordinates: chest space, +y down, +z front, -x her right.
 import type { SleeveDef } from '@pve/engine/figure/sleeve';
 import { BODICE_RINGS } from './top';
 
-/** The shield badge on the black upper sleeve (its own frame: +y down the arm). */
-function armBadgeArt(c: CanvasRenderingContext2D, ic: Ink) {
-  shape(c, ic, [[-6.5, -7, 1], [6.5, -7, 1], [6.5, 2], [0, 8.5, 1], [-6.5, 2]], ic.style.paper, 1.3);
-  line(c, ic, [[-3.2, -2], [0, 2.5], [3.2, -2]], 1.2, ic.style.ink);
-}
-
 /** Her sleeves (`@pve/engine/figure/sleeve`): [her right (white), her left (black)]. */
 export const TETO_SLEEVE: SleeveDef = {
-  flat: {
-    r: { shoulder: 16, elbow: 13.4, cuff: 14.5, union: 14.0 },
-    bell: [14.0, 16.5],
-    cuff: { back: 3, len: 18, line: 15, half: 19, stitch: 6, v: 11, vHalf: 4.2 },
-    seams: { upper: [12, 10.5], lower: [10.5, 12], taper: 1.15 },
-    depth: { k: 0.0016, range: [0.82, 1.32] },
-    front: { vz: 0.48, dz: 38 },
-    overlap: 42,
-    opening: { vz: 0.48, k: 0.72, min: 2.2, line: 0.9 },
-    show: { lines: 0.35, vmark: 0.42 },
-    crease: { dot: 0.96, w: 1.35 },
-    shoulder: {
-      in: [44, -732, 0], r: 17.5, pit: [54, -714, 4], mid: 0.65, back: 4, tip: [12, 10], w: 1.25,
-      side: 0.72, top: [54, -742, 0], topR: 13.5, lift: 4, crease: [[-12, -6], [-4, 5], [10, -4]], creaseW: 1.35,
-    },
-    merge: { in: [48, -733, 0], out: 14, r: 12.2, pit: [57, -714, 4], tip: [4, 10], w: 1.25 },
-    armhole: { x: 60, lean: 4, y: -724, ry: 24, rz: 26, n: 40, nx: 0.5, back: -0.15, w: 1.3, out: 3, stitch: { dash: [5, 4], w: 1.4 } },
-    sides: [
-      { fill: 'paper', stripe: { k: -15.5, w: 11, fill: 'dots' }, cuff: 'ink', crease: 'ink', shoulder: 'ink', opening: 0.18, vmark: { w: 1.5, col: 'ink' }, armhole: 0.55 },
-      {
-        // a black sleeve in front of the black jacket gets a paper rim round its ink line (side views of her left)
-        fill: 'ink', rim: 1.7, stripe: { k: 8, w: 4.5, fill: 0.3 }, cuff: 'paper', crease: 'paper', shoulder: 0.55, opening: 0.24,
-        vmark: { w: 1.6, col: 'paper' }, armhole: 0.4, badge: { at: 32, out: 5.5, art: armBadgeArt },
-      },
-    ],
-  },
   gpu: {
     rings: 30, cols: 24, back: 4, fillet: 0.14,
     radius: { top: 17.6, elbow: 13.8, at: 0.50, cuff: 0.88, flare: [0.7, 3.5] },

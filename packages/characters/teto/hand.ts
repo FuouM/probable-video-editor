@@ -1,14 +1,14 @@
 // Teto's hand as numbers (`HandDef` of `@pve/engine/figure/hand`): the size, the finger chains the mesh is built on
-// and the solve reads, the sleeve round her forearm, the 2D hand and the look (`handlook.ts`). The engine has the
+// and the solve reads, the sleeve round her forearm and the look (`handlook.ts`). The engine has the
 // skeleton, the solve, the painters and the part; her contacts (`TETO_CONTACTS`) are in her character, the grip on a
 // held prop comes from the host (`TetoSlots.grip`).
 import type { HandDef } from '@pve/engine/figure/hand';
 import { TETO_HAND_LOOK } from './handlook';
 
-/** Her hand: 2.3 hand units to a figure unit, her five fingers, her sleeve, the 2D hand at 1.46, bare skin. */
+/** Her hand: 2.3 hand units to a figure unit, her five fingers, her sleeve, bare skin. */
 export const TETO_HAND: HandDef = {
   // On the reference sheet (`teto_misprint_spritesheet.jpg`) a hand is about 0.6 of her head's height long and a third
-  // of its width wide: ~100 and ~40 units. The 2D's 1.46 made hands half that, and a fist or an edge-on hand read as a
+  // of its width wide: ~100 and ~40 units. At a scale of 1.46 hands were half that, and a fist or an edge-on hand read as a
   // stub. One size for every hand in every scene.
   scale: 2.3,
   // seated inside the palm's knuckle ridge, the thumb first
@@ -24,6 +24,5 @@ export const TETO_HAND: HandDef = {
   fore: [[0.45, 13.8], [0.7, 14.2], [0.9, 15.5]],
   sleeve: { upper: [17.6, 13.8], fore: [13.8, 18], pad: 1 },
   line: 1.55,
-  flat: { scale: 1.46, boost: 0.14 },
   look: TETO_HAND_LOOK,
 };

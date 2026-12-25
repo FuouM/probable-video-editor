@@ -1,19 +1,15 @@
 // Teto's variant part (`@pve/engine/figure/part`): a variant's genes (`TetoPose.geneHair`, `geneLegs`, `geneStamp`
 // of `genes.ts`) and a scene's own drawings (`TetoPose.hair`, `under`, `hips`, `over`; a scene's `hair` replaces
-// `geneHair`, its `under` replaces `geneLegs`). Canvas2D: what grows in place of the drills behind her (-0.1) and over
-// her head (3.01), as her drills draw; the legs (`under` or `geneLegs`) join the depth-sorted pass of her cloth
-// (`cloth`) as a member when they name colliders (`underCaps`), else they draw behind her skirts; `hips` in front of
-// the skirts, under her front arm; `over` and the stamp over her head in head space. GPU: the genes are geometry
-// (`genesgl.ts`); a scene's drawings are painted on pictures in figure space (`VARIANT_BOX`), at the depths of the 2D
-// order (the hair behind all of her and in front of the head, `HAIR_DEPTH`; the legs at the depth of her pelvis;
-// `hips` in front of the skirt, `HIPS_FRONT`), painted again only when a drawing or its transform changes
-// (`drawKey`).
+// `geneHair`, its `under` replaces `geneLegs`). The genes are geometry
+// (`genesgl.ts`). A scene's drawings are painted on pictures in figure space (`VARIANT_BOX`): the hair behind all of
+// her and in front of the head (`HAIR_DEPTH`), the legs (`under`) at the depth of her pelvis, `hips` in front of the
+// skirt (`HIPS_FRONT`), `over` over her head in head space. A picture is painted again only when a drawing or its
+// transform changes (`drawKey`).
 import * as THREE from 'three';
 import type { Xf } from '@pve/engine/puppet';
 import { CARD_FRAG, Picture, shader } from '@pve/engine/figure/gpu';
-import { HAIR_DEPTH, type Part, type PartPiece } from '@pve/engine/figure/part';
+import { HAIR_DEPTH, type Part } from '@pve/engine/figure/part';
 import type { TetoPose } from './character';
-import { paintGeneHair2d, paintGeneLegs2d, paintStamp2d } from './genes';
 import { buildGenes, poseGenes, type GenesGL } from './genesgl';
 
 /** The box (figure units: x, y, w, h) of a variant's pictures: all of her, and room round her. */
@@ -48,42 +44,6 @@ const HIPS_FRONT = [-505, 96, 68] as const;
 export const variantPart: Part<TetoPose, VariantState> = {
   name: 'variant',
   solve: (f) => ({ H: f.R.b.head, pelvis: f.R.b.pelvis, p: f.p }),
-  pieces: (s) => {
-    const p = s.p, out: PartPiece[] = [];
-    if (p.hide?.drills && p.geneHair && !p.hair) {
-      out.push({ order: -0.1, tag: { part: 'gene', side: 0, layer: 0 }, i: 3 }, { order: 3.01, tag: { part: 'gene', side: 0, layer: 3 }, i: 4 });
-    }
-    if (p.hide?.legs && (p.under || p.geneLegs)) {
-      const sort = (p.underCaps?.(s.pelvis) ?? []).map((cp) => ({ a: cp.a, b: cp.b, ra: cp.r, rb: cp.rb ?? cp.r }));
-      const tag = { part: 'under', side: 0 as const, layer: 1 };
-      out.push(sort.length ? { order: 1, tag, i: 0, join: { pass: 'cloth', member: 'under', sort } } : { order: 0.99, tag, i: 0 });
-    }
-    if (p.hips) out.push({ order: 2.49, tag: { part: 'hips', side: 0, layer: 2 }, i: 2 });
-    if (p.over) out.push({ order: 3.02, tag: { part: 'over', side: 0, layer: 3 }, i: 1 });
-    if (p.geneStamp) out.push({ order: 3.02, tag: { part: 'stamp', side: 0, layer: 3 }, i: 5 });
-    return out;
-  },
-  paint2d: (c, k, s, piece) => {
-    const p = s.p;
-    if (piece.i === 0) {
-      if (p.under) p.under(c, s.pelvis);
-      else paintGeneLegs2d(c, k.style, p.geneLegs!, s.pelvis);
-      return;
-    }
-    if (piece.i === 2) {
-      p.hips!(c, s.pelvis);
-      return;
-    }
-    if (piece.i === 3 || piece.i === 4) {
-      paintGeneHair2d(c, k.style, p.geneHair!, s.H, piece.i === 4);
-      return;
-    }
-    c.save();
-    c.transform(...s.H.affine());
-    if (piece.i === 1) p.over!(c);
-    else paintStamp2d(c, k.style);
-    c.restore();
-  },
   gpu: {
     build: ({ style, group }): VariantGL => ({ pics: new Map(), genes: buildGenes(style, group) }),
     update: (h, s, f) => {
@@ -93,7 +53,7 @@ export const variantPart: Part<TetoPose, VariantState> = {
       const swap = p.hide?.drills ? p.hair : undefined, d = f.ch.get(HAIR_DEPTH)!;
       const kc = Math.min(1.5, Math.max(0.3, f.px)), B = VARIANT_BOX;
       // a drawing on a picture in figure space at depth z (the drawings take the line weights of the figure's scale,
-      // and the halftone without smoothing, as the 2D draws them)
+      // and the halftone without smoothing)
       const variant = (slot: string, z: number, key: string, paint: (g: CanvasRenderingContext2D) => void) => {
         let v = pics.get(slot);
         if (!v) {

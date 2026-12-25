@@ -1,7 +1,6 @@
 // A GPU figure on any Canvas2D canvas. A `FigureLayer` (`figure/layer`) puts GPU figures between the cuts of its own
-// canvas. Every other canvas (a page, a small picture, a drawing under a clip) had only the Canvas2D painters of the
-// parts, which draw another figure: other sleeves, hands and shades. `CanvasFigures.draw` renders the same figure as the
-// layer does (`CharacterGL`) into a target of its own, reads the pixels back and puts them on the canvas:
+// canvas. For every other canvas (a page, a small picture, a drawing under a clip) `CanvasFigures.draw` renders the same
+// figure as the layer does (`CharacterGL`) into a target of its own, reads the pixels back and puts them on the canvas:
 //   box      only the part of the canvas that the meshes of the figure reach is rendered and read
 //   pixels   on whole device px, with the halftone on the grid of the canvas: the picture of a `FigureLayer`, up to the
 //            rounding of a soft edge

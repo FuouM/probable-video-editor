@@ -1,13 +1,13 @@
 // Teto's genes on the GPU: what grows in place of her drills (`TetoPose.geneHair`), the legs in place of hers
 // (`geneLegs`) and the 偽 stamp (`geneStamp`) as geometry of her GPU figure, for `variantPart` of `variant.ts`. The
-// shapes are those of the Canvas2D drawings of `genes.ts`, from the same numbers.
+// shapes come from the numbers of `genes.ts`.
 //   hair   cel-shaded meshes (extruded outlines, spheres, cylinders) with ink hulls, in a group on her head. A gene
 //          grows at the root of a drill (`GENE_ROOT`), in the plane of its outward axis and the head's y, swung by
 //          `geneSwing`; her right side mirrors her left. The meshes of a kind are made the first time a figure
 //          instance shows it (the geometries once for all instances); a draw sets only transforms (the swing, the size,
 //          the spin of the saw, the snip of the shears, the pump of the syringe, the flap of the wings). The cords (the
 //          waveform, the ribbon, the power cord) and the spark are capsule impostors (`GpuFrame.cap`).
-//   legs   capsule impostors in pelvis space (the chains of the Canvas2D legs, with their ink rims), and meshes for the
+//   legs   capsule impostors in pelvis space (chains with ink rims), and meshes for the
 //          coil springs (pressed by a scale) and the wheels (the spokes turn).
 //   stamp  a picture (`Picture`) of the stamp, painted once per figure instance, on a paper sticker that lies on her
 //          hair shell (`SHELL_RINGS`) as the taped sticker lies on her mouth: it turns and hides with her head.
@@ -170,7 +170,7 @@ function makeKind(G: GenesGL, kind: GeneHair['kind'], s: number): HairKind {
     add(root, geo('bun.ball', () => new THREE.SphereGeometry(44, 24, 16).translate(50, -10, 0)), 'red', 'ball', 1);
     add(root, geo('bun.gloss', () => new THREE.TorusGeometry(30, 2.5, 6, 12, 1.2).rotateZ(-2.4).translate(50, -10, 33)), 'paper', 'gloss', 0);
   } else if (kind === 'cube') {
-    // blocks, smaller toward the tip, as the Canvas2D draws them: a red tile with its right side in ink, each a thin
+    // blocks, smaller toward the tip: a red tile with its right side in ink, each a thin
     // slab one step in front of the one before (the boxes crossed each other where they overlap and broke up)
     let x = 22, y = -40;
     [70, 54, 40, 28, 18].forEach((c, i) => {

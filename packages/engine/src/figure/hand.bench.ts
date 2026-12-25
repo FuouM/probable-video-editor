@@ -1,6 +1,6 @@
-// Benchmarks of the hands (figure/hand.ts), on the mannequin's gloved hands (`hands: 'hand'`): 4 figures a frame in
-// a walk, a reach, a crouch and an idle, each with a new hand shape every few frames. `figure.hand2d`: each solved and
-// painted on Canvas2D (`paintHand2d` with the other parts). `figure.handgl`: the same on the GPU (`HandMeshes`: a
+// Benchmark of the hands (figure/hand.ts), on the mannequin's gloved hands (`hands: 'hand'`): 4 figures a frame in
+// a walk, a reach, a crouch and an idle, each with a new hand shape every few frames. `figure.handgl`: each solved and
+// drawn on the GPU (`HandMeshes`: a
 // shape built once, then placed again) between the cuts of a `FigureLayer`, composited into a target. Engine modules
 // load with import() in setup (bun test imports this file).
 import { defineBench } from '../bench/kit';
@@ -16,23 +16,6 @@ const poseOf = (i: number, t: number) => ({
 });
 
 export const bench: EffectBench[] = [
-  defineBench({
-    id: 'figure.hand2d',
-    kind: 'helper',
-    async setup() {
-      const [gl, m] = await Promise.all([import('../gl'), import('./mannequin')]);
-      return { layer: new gl.Layer2D(), m, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      s.layer.clear('#f4f1ea');
-      for (let i = 0; i < N; i++) s.m.drawMannequin(s.layer.ctx, 240 + i * 460, 1000, 0.8, poseOf(i, s.t), undefined, '2d');
-      s.layer.upload();
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-    },
-  }),
   defineBench({
     id: 'figure.handgl',
     kind: 'stage',

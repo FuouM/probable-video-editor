@@ -37,7 +37,6 @@ const drawn: CastDrawn = { drills: [], props: {} };
 /** The lead: Teto in the print's inks, the props in her hands. */
 export const CAST = tetoCharacter<CastPose>(tetoStyle({ ink: P.ink, paper: P.paper, accent: P.red, tone, sheet: PIECE_SHEET }), heldProps(TETO_HAND, drawn.props));
 
-/** The drawer of the lead on the print sheet: `DRAWER.draw` (the GPU figure layers of the sheet), `DRAWER.draw2d`
- *  (the Canvas2D figure, boards only), `DRAWER.gl` (held, prebuilt, reserved and printed figures) and the draw record
+/** The drawer of the lead on the print sheet: `DRAWER.draw` (the GPU figure layers of the sheet), `DRAWER.gl` (held, prebuilt, reserved and printed figures) and the draw record
  *  `DRAWER.drawn` that a scene reads right after a draw. */
 export const DRAWER = new TetoDrawer(CAST, sheetOf, drawn);

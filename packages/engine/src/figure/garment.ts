@@ -23,13 +23,13 @@ import * as THREE from 'three';
 import { ClothLathe, clearOf, latheMesh, offsetCloth, ribbonMesh, solveLayers, type ClothMesh, type LatheMeshOpts, type SolveOpts } from '../cloth';
 import { paintCloth, refineGrid, type PaintGrid, type PaintLimb, type Stroke } from '../clothpaint';
 import type { Capsule } from '../drape';
-import { lerp3, sub3, trace, type Lathe, type V3, type Xf } from '../puppet';
+import { lerp3, sub3, type Lathe, type V3, type Xf } from '../puppet';
 import { TAU } from '../util';
 import { rectUV, Bake } from './bake';
 import type { BodyLeg, FigurePose } from './body';
 import { CARD_FRAG, gridHull, gridIndex, inkFrag, inkSteps, Picture, rank, shader, stripIndex, Surf } from './gpu';
 import { inkAt, lw, type Ink } from './ink';
-import { CLOTH, TOP_OUTLINE, type FigureSolve, type Part, type PartTag } from './part';
+import { CLOTH, type FigureSolve, type Part, type PartTag } from './part';
 import type { FigureStyle, RGB } from './style';
 import { DRAPE, latheVol, type Vol } from './volumes';
 
@@ -509,13 +509,10 @@ function checkPanels(name: string, d: ClothDesign) {
 
 // ---------------------------------------------------------------- Canvas2D
 
-/** The options of `paintGarments`: the limbs to sort with the cells (`paintCloth`), the depth gap of the layers, and
- *  which cells to keep (a middle point of a cell in bone space, and whether it is a strap or a loop's): a second pass
- *  over another piece takes only the cells in front of it. */
+/** The options of `paintGarments`: the limbs to sort with the cells (`paintCloth`), the depth gap of the layers. */
 export interface GarmentPaint {
   limbs?: readonly PaintLimb[];
   gap: number;
-  keep?: (q: V3, strap: boolean) => boolean;
 }
 
 /** The points of a mesh as a list. */
@@ -531,13 +528,11 @@ const meshPts = (m: ClothMesh): V3[] => {
  * and the loops lie on the top layer after them. Returns the cycle breaks of the order (`paintCloth`).
  */
 export function paintGarments(c: CanvasRenderingContext2D, k: Ink, list: readonly Garment[], S: GarmentSolve, o: GarmentPaint): number {
-  const st = k.style, X = S.X, mirror = X.det() < 0, keep = o.keep, css = (i: GarmentInk) => garmentCss(st, i);
-  // the middle of cell (K, J) of a grid: on the diagonal from its first corner
-  const mid = (local: readonly V3[], cols: number, K: number, J: number) => lerp3(local[J * cols + K]!, local[(J + 1) * cols + ((K + 1) % cols)]!, 0.5);
+  const st = k.style, X = S.X, mirror = X.det() < 0, css = (i: GarmentInk) => garmentCss(st, i);
   const cloth = (m: ClothMesh, layer: number, d: ClothDesign): PaintGrid => {
     const [SC, SR] = d.refine ?? [1, 3];
-    const g = refineGrid(meshPts(m), m.cols, m.rows, m.closed, SC, SR), Rr = g.rows, local = g.pts;
-    const pts = local.map((q) => X.apply(q));
+    const g = refineGrid(meshPts(m), m.cols, m.rows, m.closed, SC, SR), Rr = g.rows;
+    const pts = g.pts.map((q) => X.apply(q));
     // the rest angle of fine column K (the coarse columns' angles, between them on a line)
     const phi = (K: number) => {
       const kk = Math.floor(K / SC), t = (K % SC) / SC, a = m.phi?.[kk % m.cols] ?? 0;
@@ -556,7 +551,6 @@ export function paintGarments(c: CanvasRenderingContext2D, k: Ink, list: readonl
     return {
       pts, cols: g.cols, rows: Rr, closed: m.closed, layer, mirror,
       fill: (K, J, out) => {
-        if (keep && !keep(mid(local, g.cols, K, J), false)) return null;
         if (!out) return lining(K);
         const ph = phi(K + 0.5);
         if (d.cut && ph > d.cut[0] && ph < d.cut[1]) return null;
@@ -591,11 +585,7 @@ export function paintGarments(c: CanvasRenderingContext2D, k: Ink, list: readonl
     }
     return {
       pts, cols: g.cols, rows: g.rows, closed: false, layer, onTop: true, mirror, ...(hole ? { hole } : {}),
-      fill: (kk, j) => {
-        if (hole?.(kk, j)) return null;
-        if (!keep) return fill;
-        return keep(mid(local, g.cols, kk, j), true) ? fill : null;
-      },
+      fill: (kk, j) => hole?.(kk, j) ? null : fill,
       outline: { w: lw(k, d.outline), col: st.ink },
       fold: null,
     };
@@ -901,24 +891,10 @@ export interface GarmentWear {
   pin?: boolean;
 }
 
-/** A second pass of the garments in front of a top (`GarmentPartSpec.front`): the cells and the limb pieces ahead of
- *  the top (on the camera side and out past the ring of the body's trunk at their height), and the strap cells on the
- *  camera side above a height (they hang from the belt over the top), clipped to the top's outline (`TOP_OUTLINE`). */
-export interface GarmentFront {
-  order: number;
-  /** The heights (rest y of the trunk) that a point's height is clamped to before its ring is read. */
-  band: readonly [number, number];
-  /** How far out past the ring a point must lie (a part of the ring). */
-  out: number;
-  /** The height (pelvis space) above which a strap cell on the camera side draws in the pass. */
-  strapAbove: number;
-}
-
 /** A garment part of a character: its name, the garment list, what it hangs on for a pose (`wear`; null: not worn;
  *  the volumes of the parts before it are in `f.vols`; `f.coarse`: a small figure), its 2D draw order and the depth gap
  *  of its layers, the width of its GPU ink hull (a part of the style's outline width), and the pose fields it adds.
- *  `pass`: the depth-sorted pass that it hosts (the pieces that join it, such as legs, draw between its cells);
- *  `front`: its second pass in front of a top. */
+ *  `pass`: the depth-sorted pass that it hosts (the pieces that join it, such as legs, draw between its cells). */
 export interface GarmentPartSpec<P extends FigurePose, A extends object, K extends string> {
   name: string;
   garments: readonly Garment[];
@@ -928,7 +904,6 @@ export interface GarmentPartSpec<P extends FigurePose, A extends object, K exten
   hull: number;
   params?: Part<P, GarmentSolve | null, A, K>['params'];
   pass?: string;
-  front?: GarmentFront;
 }
 
 /** The meshes and cards of one figure instance in its group (`GarmentHost`). */
@@ -973,12 +948,12 @@ class GroupHost implements GarmentHost {
 /**
  * The garments as a part of a character (`figure/part`): `solve` hangs them for the pose (`wear`, `solveGarments`)
  * and gives the solved cloth (`CLOTH`), `colliders` gives the rest lathes of the cloth garments as drape volumes for
- * the parts after it, the piece paints them on Canvas2D (`paintGarments` with the members of its `pass` as limbs; the
- * front pass in front of a top, `GarmentFront`), and the GPU painter draws them on its own meshes in the instance's
+ * the parts after it, the piece paints them on Canvas2D (`paintGarments` with the members of its `pass` as limbs), and
+ * the GPU painter draws them on its own meshes in the instance's
  * group (`GarmentGL`).
  */
 export function garmentPart<P extends FigurePose, A extends object = object, K extends string = string>(spec: GarmentPartSpec<P, A, K>): Part<P, GarmentSolve | null, A, K> {
-  const tag: PartTag = { part: spec.name, side: 0, layer: 1 }, frontTag: PartTag = { part: spec.name, side: 0, layer: 2 };
+  const tag: PartTag = { part: spec.name, side: 0, layer: 1 };
   const host = spec.pass ? { host: spec.pass } : {};
   const gls = new WeakMap<FigureStyle, GarmentGL>();
   const glOf = (st: FigureStyle) => {
@@ -1001,39 +976,10 @@ export function garmentPart<P extends FigurePose, A extends object = object, K e
       for (const g of spec.garments) if (g.kind === 'cloth') out.push(latheVol(g.name, DRAPE, s.lathes[g.name]!, s.X, 0, g.span));
       return out;
     },
-    pieces: (s) => (s ? [
-      { order: spec.order, tag, i: 0, ...host },
-      ...(spec.front ? [{ order: spec.front.order, tag: frontTag, i: 1, ...host }] : []),
-    ] : []),
-    paint2d: (c, k, s, piece, f, d) => {
+    pieces: (s) => (s ? [{ order: spec.order, tag, i: 0, ...host }] : []),
+    paint2d: (c, k, s, _piece, _f, d) => {
       if (!s) return;
-      const limbs = spec.pass ? d.members(spec.pass) : [];
-      if (piece.i === 0) {
-        paintGarments(c, k, spec.garments, s, { limbs, gap: spec.gap });
-        return;
-      }
-      const outline = d.ch.get(TOP_OUTLINE), F = spec.front!, T = f.body.trunk;
-      if (!outline || !T) return;
-      const X = s.X, Xi = X.inv();
-      // the camera side of a point in pelvis space: its outward direction (from the axis) turned to the figure; ahead of
-      // the top: on the camera side and out past the trunk's ring at its height (the trunk below the chest follows
-      // the pelvis, so its rest rings hold there)
-      const facing = (q: V3) => X.dir([q[0], 0, q[2]])[2] > 0;
-      const ahead = (q: V3) => {
-        const r = T.ring(Math.max(F.band[0], Math.min(F.band[1], q[1])));
-        return facing(q) && ((q[0] - r.x) / r.a) ** 2 + ((q[2] - r.z) / r.b) ** 2 > F.out ** 2;
-      };
-      const kept: PaintLimb[] = [];
-      for (const l of limbs) {
-        const pieces = l.pieces.filter((pc) => ahead(Xi.apply(lerp3(pc.a, pc.b, 0.5))));
-        if (pieces.length) kept.push({ ...l, pieces });
-      }
-      c.save();
-      c.beginPath();
-      for (const q of outline) trace(c, q);
-      c.clip();
-      paintGarments(c, k, spec.garments, s, { limbs: kept, gap: spec.gap, keep: (q, strap) => (strap ? facing(q) && (q[1] < F.strapAbove || ahead(q)) : ahead(q)) });
-      c.restore();
+      paintGarments(c, k, spec.garments, s, { limbs: spec.pass ? d.members(spec.pass) : [], gap: spec.gap });
     },
     gpu: {
       build: ({ style, group }) => ({ host: new GroupHost(group, rank(shader(inkFrag(style), THREE.BackSide), 2)), mats: glOf(style).materials() }),

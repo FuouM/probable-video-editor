@@ -1,8 +1,7 @@
-// Benchmarks of the face (figure/face.ts), on the mannequin's simple face (`face: 'simple'`: dot eyes, brows, a mouth
+// Benchmark of the face (figure/face.ts), on the mannequin's simple face (`face: 'simple'`: dot eyes, brows, a mouth
 // that opens for the visemes) with its bob: 4 figures a frame in a walk, a reach, a crouch and an idle, turning, each
-// with a new expression and a sung viseme every few frames. `figure.face2d`: each solved (`solveFace`) and painted on
-// Canvas2D (`paintFace2d` with the other parts). `figure.facegl`: the same on the GPU (the eye and mouth patches with
-// their shaders, posed by `poseFace`) between the cuts of a `FigureLayer`, composited into a target. Engine modules
+// with a new expression and a sung viseme every few frames. `figure.facegl`: each solved (`solveFace`) and drawn on
+// the GPU (the eye and mouth patches with their shaders, posed by `poseFace`) between the cuts of a `FigureLayer`, composited into a target. Engine modules
 // load with import() in setup (bun test imports this file).
 import { defineBench } from '../bench/kit';
 import type { EffectBench } from '../bench/types';
@@ -18,23 +17,6 @@ const poseOf = (i: number, t: number) => ({
 });
 
 export const bench: EffectBench[] = [
-  defineBench({
-    id: 'figure.face2d',
-    kind: 'helper',
-    async setup() {
-      const [gl, m] = await Promise.all([import('../gl'), import('./mannequin')]);
-      return { layer: new gl.Layer2D(), m, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      s.layer.clear('#f4f1ea');
-      for (let i = 0; i < N; i++) s.m.drawMannequin(s.layer.ctx, 240 + i * 460, 1000, 0.8, poseOf(i, s.t), undefined, '2d');
-      s.layer.upload();
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-    },
-  }),
   defineBench({
     id: 'figure.facegl',
     kind: 'stage',

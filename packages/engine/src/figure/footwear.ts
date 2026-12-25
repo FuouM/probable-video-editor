@@ -1,7 +1,5 @@
 // The footwear of a figure: a boot (or a shoe) as a definition (`BootDef`: the shaft, the foot, the sole, the straps
 // with their buckles, the laces, the seams and the lugs, as numbers) and the code that is the same for every boot:
-//   2D    `paintBoot2d` draws the boot in ankle space from its keyforms (a front view and a profile, morphed by how far
-//         the toe points across the picture); `paintBootOn` puts it on the shin.
 //   GPU   `makeBoot` lofts the shaft, the foot and the sole from their rings and adds the bands, the straps with their
 //         buckles, the stitches, the laces and the lugs (cel-shaded meshes, colours of the definition's look);
 //         `bootPiece` merges it for the figure layer (`flatten`, `outline`), `poseBoot` places it on the shin.
@@ -10,17 +8,14 @@
 // ankle pivot), `footRoll` (the sole rolls level), `bootDrop` (the boot slides down the shin to the floor). The engine
 // has no character's boot: a character gives its own definition, the mannequin a plain shoe (`plainShoe`).
 // Ankle space: the origin at the ankle point (the top of the shaft), +y down to the sole, +z to the toe, +x to the
-// left of the boot (`side` -1 the right boot, +1 the left; the buckles go on the outer side). The 2D art: x across the
-// picture, the toe toward +x in the profile.
+// left of the boot (`side` -1 the right boot, +1 the left; the buckles go on the outer side).
 import * as THREE from 'three';
-import { morph, norm3, sub3, type V3, type Xf } from '../puppet';
+import type { V3, Xf } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import type { BodyLeg, FigurePose } from './body';
 import { bootFrame } from './body';
 import { box, flatten, glf, outline, outlineMat, placeOn, tintPiece } from './gpu';
-import type { Ink } from './ink';
-import { line, rect, shape, stitch, within, type Q } from './paint2d';
-import { sortCaps, type FigureSolve, type Part, type PartTag } from './part';
+import type { FigureSolve, Part, PartTag } from './part';
 import type { Proportions } from './proportions';
 import type { FigureStyle, RGB } from './style';
 
@@ -34,9 +29,6 @@ export interface BootRing { y: number; cx: number; cz: number; rx: number; rz: n
  *  leaves every other segment out (a stitch). */
 export interface BootBand { ring: BootRing; h: number; lift: number; segs: number; dashed?: boolean }
 
-/** A point of a 2D line whose x moves with the profile: x + kx * v (v 0 in the front view, 1 in the profile). */
-export type BootPt = readonly [number, number] | readonly [number, number, number];
-
 /** The look of the GPU boot: the leather (linear colours of a cel shade in three steps, and a rim where it turns away),
  *  the buckles (lit, shade), and the flat colours of the bands and stitches (sRGB hex). */
 export interface BootLook {
@@ -48,7 +40,7 @@ export interface BootLook {
 /** The numbers of a boot. */
 export interface BootDef {
   /** The straps round the shaft, top to bottom: the height (ankle space), the radius of the 3D shaft there and the
-   *  centre z of the strap, and the strap end past the buckle (the 2D length in a profile; > 0 gives the 3D tab). */
+   *  centre z of the strap, and the strap end past the buckle (`tail`; > 0 gives the tab). */
   straps: readonly { y: number; r: number; z: number; tail: number }[];
   /** The lace bars on the tongue (heights). */
   laces: readonly number[];
@@ -81,132 +73,7 @@ export interface BootDef {
       mid: number; half: number; width: readonly [number, number];
     };
   };
-  /** The Canvas2D boot (ankle space; mirrored for the other side of the picture). */
-  flat: {
-    /** The fill of the shaft, the foot, the sole and the straps. */
-    fill: 'ink' | 'paper';
-    shaft: readonly Q[];
-    /** A shine strip inside the shaft (x toward the inner side) and its tone. */
-    sheen?: { pts: readonly (readonly [number, number])[]; tone: number };
-    /** The side stitches (x mirrored to both sides). */
-    seams?: readonly (readonly [number, number])[];
-    /** The rim of the shaft top. */
-    cuff?: readonly BootPt[];
-    /** The toe and the sole: the front view and the profile. */
-    toe: readonly [readonly Q[], readonly Q[]];
-    sole: readonly [readonly Q[], readonly Q[]];
-    /** The back view: the heel seam (a stitch) and the top line of the heel counter. */
-    heel?: { seam: readonly BootPt[]; counter: readonly BootPt[] };
-    /** The tongue's two seams (x, from y to y) and the half width of a lace bar. */
-    tongue?: { x: number; y: readonly [number, number]; bar: number };
-    /** The stitch round the toe cap, the welt line over the sole, the line of the tread. */
-    toeWelt?: readonly BootPt[];
-    welt?: readonly BootPt[];
-    tread?: readonly BootPt[];
-    /** The half width of the shaft at the straps (their ends and the buckle place go by it). */
-    strapX?: number;
-  };
   look: BootLook;
-}
-
-// ---------- Canvas2D ----------
-
-/** Below this profile (|side|) a boot seen from behind shows its back (the heel seam, the strap ends). */
-const BACK_BELOW = 0.45;
-/** Below this profile the tongue and the laces show. */
-const TONGUE_BELOW = 0.65;
-
-const ptsAt = (pts: readonly BootPt[], v: number): [number, number][] => pts.map((p) => [p[2] === undefined ? p[0] : p[0] + p[2] * v, p[1]]);
-
-/**
- * The boot of `def` in ankle space, side `s` of the figure. `side` is the toe across the shaft on the picture (its
- * sign: the side of the toe, its size: the profile), `facing` the toe toward the camera. `flex` turns the foot about
- * the ankle pivot at height `pivotY` (rad, + toes down). The inks are the style's.
- */
-export function paintBoot2d(c: CanvasRenderingContext2D, k: Ink, def: BootDef, s: number, side: number, facing: number, flex: number, pivotY: number) {
-  const F = def.flat, st = k.style, fill = F.fill === 'ink' ? st.ink : st.paper;
-  const v = Math.abs(side), inS = -s, back = facing < -0.15;
-  // the vamp, the toe and the sole turn about the ankle pivot. The shaft stays on the shin.
-  const foot = (draw: () => void) => {
-    c.save();
-    c.translate(0, pivotY);
-    c.rotate(flex);
-    c.translate(0, -pivotY);
-    draw();
-    c.restore();
-  };
-  const toe = [{ at: 0, pts: F.toe[0] as Q[] }, { at: 1, pts: F.toe[1] as Q[] }];
-  const sole = [{ at: 0, pts: F.sole[0] as Q[] }, { at: 1, pts: F.sole[1] as Q[] }];
-  c.save();
-  if (side < 0) c.scale(-1, 1);
-  shape(c, k, F.shaft, fill);
-  if (F.sheen) within(c, F.shaft, F.sheen.pts.map(([x, y]) => [-inS * x, y]), st.tone(F.sheen.tone));
-  if (F.seams) {
-    stitch(c, k, F.seams.map(([x, y]) => [-x, y]), st.paper, [1.2, 3.2], 1.2);
-    stitch(c, k, F.seams, st.paper, [1.2, 3.2], 1.2);
-  }
-  if (F.cuff) line(c, k, ptsAt(F.cuff, v), 1.3, st.paper);
-  foot(() => shape(c, k, morph(toe, v), fill));
-  const X = F.strapX ?? 0;
-  if (back && v < BACK_BELOW) {
-    // the back view: the heel seam and the top of the heel counter (no buckles)
-    if (F.heel) {
-      stitch(c, k, ptsAt(F.heel.seam, v), st.paper, [1.2, 3.2], 1.25);
-      line(c, k, ptsAt(F.heel.counter, v), 1.3, st.paper);
-    }
-    foot(() => {
-      shape(c, k, morph(sole, v), fill);
-      if (F.welt) line(c, k, ptsAt(F.welt, v), 1.3, st.paper);
-    });
-    // the ends of the straps round the back
-    for (const { y } of def.straps) {
-      line(c, k, [[-X, y - 5], [X, y - 5]], 1.1, st.tone(0.42));
-      line(c, k, [[-X, y + 5], [X, y + 5]], 1.1, st.tone(0.42));
-    }
-  } else {
-    // the front, the 3/4 view and the side: the tongue and the lace bars, the toe cap stitch, the sole, the straps
-    if (F.tongue && v < TONGUE_BELOW) {
-      const { x, y, bar } = F.tongue;
-      line(c, k, [[-x, y[0]], [-x, y[1]]], 1.0, st.tone(0.4));
-      line(c, k, [[x, y[0]], [x, y[1]]], 1.0, st.tone(0.4));
-      for (const ly of def.laces) line(c, k, [[-bar, ly], [bar, ly]], 1.3, st.paper);
-    }
-    foot(() => {
-      if (F.toeWelt) stitch(c, k, ptsAt(F.toeWelt, v), st.paper, [1.3, 3.2], 1.2);
-      shape(c, k, morph(sole, v), fill);
-      if (F.welt) line(c, k, ptsAt(F.welt, v), 1.3, st.paper);
-      if (F.tread) line(c, k, ptsAt(F.tread, v), 1.0, st.tone(0.42));
-    });
-    for (const { y, tail } of def.straps) {
-      // the strap round the shaft (its end past the buckle shows in a profile), its stitch, the buckle and its prong
-      const x1 = X + tail * v;
-      const strap: Q[] = [[-X, y - 6, 1], [x1, y - 6.5, 1], [x1 + 1, y + 6, 1], [-X - 1, y + 6.5, 1]];
-      shape(c, k, strap, fill, 1.6);
-      stitch(c, k, [[-X + 3, y - 3.8], [x1 - 3, y - 4.4]], st.paper, [1.2, 3], 1.1);
-      const b = -inS * (X - 4) * (1 - v) + (X - 6) * v;
-      shape(c, k, rect(b - 5.0, y - 7.4, b + 5.0, y + 7.4), st.paper, 1.5);
-      shape(c, k, rect(b - 2.0, y - 4.2, b + 2.0, y + 4.2), st.ink, 0);
-      line(c, k, [[b - 2.0, y], [b + 2.6, y]], 1.25, st.paper);
-    }
-  }
-  c.restore();
-}
-
-/**
- * The boot of `def` on a shin: at the ankle point `A`, slid `drop` units down the shaft, turned with the shaft frame
- * `X` (`bootFrame`) on the picture, the toe across the shaft by the frame's +z, the foot flexed by `flex` (scaled by the
- * profile: a boot seen from the front shows no flex).
- */
-export function paintBootOn(c: CanvasRenderingContext2D, k: Ink, def: BootDef, s: number, A: V3, X: Xf, flex: number, pivotY: number, drop: number) {
-  c.save();
-  // the shaft on the shin: the in-plane angle of the frame's +y
-  const ey = X.dir([0, 1, 0]), ez = X.dir([0, 0, 1]), r = Math.atan2(-ey[0], ey[1]);
-  c.translate(A[0] + ey[0] * drop, A[1] + ey[1] * drop);
-  c.rotate(r);
-  // the toe across the shaft on the picture: its sign is the side of the art, its size the profile
-  const across = ez[0] * Math.cos(r) + ez[1] * Math.sin(r);
-  paintBoot2d(c, k, def, s, across, ez[2], flex * Math.abs(across), pivotY);
-  c.restore();
 }
 
 // ---------- GPU ----------
@@ -477,26 +344,19 @@ export function poseBoot(boot: THREE.Object3D, foot: THREE.Object3D, X: Xf, drop
  *  roll. */
 export interface BootState { s: -1 | 1; K: V3; A: V3; X: Xf; drop: number; flex: number; roll: number }
 
-/** The options of `footwearPart`: the poses that wear the boots (default all), the poses whose boots Canvas2D draws
- *  (default `when`), whether the 2D boot slides down the shin (`bootDrop`; default true; false: it stands on the ankle
- *  point), and a depth-sorted pass that the 2D boot joins (`PartPiece.join`: the member `leg<side>`, one capsule from
- *  the ankle point `length` units on along the shin, radius `r`). */
+/** The options of `footwearPart`: the poses that wear the boots (default all). */
 export interface FootwearPartOpts<P> {
   when?: (p: P) => boolean;
-  flatWhen?: (p: P) => boolean;
-  flatDrop?: boolean;
-  join?: { pass: string; length: number; r: number };
 }
 
 /**
- * The boots of `def` as a part (`figure/part`) of a body of proportions `P`, one on each leg of the rig. Each boot
- * draws right after its leg (the leg pieces of order 1 + 0.01 i). Canvas2D: `paintBootOn`; GPU: `bootPiece` and
- * `poseBoot` (slid down the shin), with their ink hull 2 lines wide. Its debug tag: part `boot`, the leg's side,
- * layer 1.
+ * The boots of `def` as a part (`figure/part`) of a body of proportions `P`, one on each leg of the rig:
+ * `bootPiece` and `poseBoot` (slid down the shin), with their ink hull 2 lines wide. Its debug tag: part `boot`, the
+ * leg's side, layer 1.
  */
 export function footwearPart<P extends FigurePose>(def: BootDef, P: Proportions, o: FootwearPartOpts<P> = {}): Part<P, BootState[]> {
   const tagOf = (b: BootState): PartTag => ({ part: 'boot', side: b.s, layer: 1 });
-  const pivot = P.foot.pivot, J = o.join;
+  const pivot = P.foot.pivot;
   return {
     name: 'boot',
     solve: (f: FigureSolve<P>) => {
@@ -504,15 +364,6 @@ export function footwearPart<P extends FigurePose>(def: BootDef, P: Proportions,
       return f.R.legs.map((l: BodyLeg) => ({
         s: l.s, K: l.l.b, A: l.l.c, X: bootFrame(l), drop: f.body.bootDrop(l), flex: f.body.footFlex(l), roll: f.body.footRoll(l),
       }));
-    },
-    pieces: (st, f) => (o.flatWhen && !o.flatWhen(f.p) ? [] : st.map((b, i) => {
-      if (!J) return { order: 1 + 0.01 * i, tag: tagOf(b), i };
-      const d = norm3(sub3(b.A, b.K)), foot: V3 = [b.A[0] + d[0] * J.length, b.A[1] + d[1] * J.length, b.A[2] + d[2] * J.length];
-      return { order: 1 + 0.01 * i, tag: tagOf(b), i, join: { pass: J.pass, member: `leg${b.s}`, sort: sortCaps(b.A, foot, J.r, J.r, 1) } };
-    })),
-    paint2d: (c, k, st, piece) => {
-      const b = st[piece.i]!;
-      paintBootOn(c, k, def, b.s, b.A, b.X, b.flex, pivot[1], o.flatDrop === false ? 0 : b.drop);
     },
     gpu: {
       build: ({ style, group }) => {
@@ -539,19 +390,6 @@ export function footwearPart<P extends FigurePose>(def: BootDef, P: Proportions,
 
 // ---------- the plain shoe ----------
 
-/** The 2D teeth of a lugged sole (ankle space, from x1 back to x0): `n` teeth between `y` (the sole's bottom) and
- *  `y - h`, each `w[0]` wide at the bottom and `w[1]` at the top, raised `gap[2]` over the arch from `gap[0]` to
- *  `gap[1]`. Corners sharp. */
-export function lugTeeth(x0: number, x1: number, n: number, y: number, h: number, w: readonly [number, number], gap?: readonly [number, number, number]): Q[] {
-  const o: Q[] = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const x = x0 + ((x1 - x0) * (i + 0.5)) / n;
-    const arch = gap && x > gap[0] && x < gap[1] ? -gap[2] : 0;
-    o.push([x + w[0], y + arch, 1], [x + w[1], y - h + arch, 1], [x - w[1], y - h + arch, 1], [x - w[0], y + arch, 1]);
-  }
-  return o;
-}
-
 /**
  * A plain low shoe for a foot of the proportions `foot` (`Proportions.foot`: the ankle point at the pivot's height
  * or above it, the sole `boot` units under the ankle point, the heel, the toe and the half width of the sole): a
@@ -562,7 +400,6 @@ export function plainShoe(foot: Proportions['foot'], look: BootLook): BootDef {
   const B = foot.boot, { heel, toe, half } = foot.sole, mid = (heel + toe) / 2, len = (toe - heel) / 2;
   const sy = 0.88 * B, collar = 0.75 * half;
   const ring = (y: number, f: number, fz: number, front = 0): BootRing => ({ y, cx: 0, cz: mid * fz, rx: half * f, rz: len * fz, front });
-  const pts = (q: [number, number, 0 | 1][]): Q[] => q.map(([x, y, c]) => (c ? [x, y, 1] : [x, y]));
   return {
     straps: [],
     laces: [],
@@ -571,19 +408,6 @@ export function plainShoe(foot: Proportions['foot'], look: BootLook): BootDef {
       foot: [ring(0.2 * B, 0.8, 0.35), ring(0.5 * B, 0.95, 0.7), ring(0.75 * B, 1, 0.92), ring(sy, 1, 1)],
       sole: [ring(sy, 1.04, 1.02), ring(B, 1.04, 1.02)],
       welt: { ring: ring(0.94 * B, 1.04, 1.02), h: 0.02 * B, lift: 0.3, segs: 32 },
-    },
-    flat: {
-      fill: 'paper',
-      shaft: pts([[-collar, 0, 1], [collar, 0, 1], [collar, 0.3 * B, 0], [-collar, 0.3 * B, 0]]),
-      toe: [
-        pts([[-collar, 0.2 * B, 0], [-half, 0.6 * B, 0], [-half, sy, 1], [half, sy, 1], [half, 0.6 * B, 0], [collar, 0.2 * B, 0]]),
-        pts([[heel * 0.8, 0.2 * B, 0], [heel, 0.6 * B, 0], [heel, sy, 1], [toe, sy, 1], [toe * 0.92, 0.55 * B, 0], [collar, 0.2 * B, 0]]),
-      ],
-      sole: [
-        pts([[-half * 1.04, sy, 1], [half * 1.04, sy, 1], [half * 1.04, B, 1], [-half * 1.04, B, 1]]),
-        pts([[heel * 1.02, sy, 1], [toe * 1.02, sy, 1], [toe * 1.02, B, 1], [heel * 1.02, B, 1]]),
-      ],
-      welt: [[-half, 0.94 * B], [half, 0.94 * B, toe - half]],
     },
     look,
   };

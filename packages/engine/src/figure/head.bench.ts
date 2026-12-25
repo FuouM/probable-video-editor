@@ -1,11 +1,11 @@
-// Benchmarks of the head (figure/head.ts), on a plain sculpted test head (`HEAD`: an egg with a nose, lips and a
-// chin, ears): 8 heads a frame, turning and nodding. `figure.head2d`: the face patch with its shades (`paintHead2d`),
-// the nose (`paintNose2d`) and the neck (`paintNeck2d`) on Canvas2D. `figure.headgl`: the sculpted mesh with its skin
+// Benchmark of the head (figure/head.ts), on a plain sculpted test head (`HEAD`: an egg with a nose, lips and a
+// chin, ears): 8 heads a frame, turning and nodding. `figure.headgl`: the sculpted mesh with its skin
 // shader (the nose tick, the blush) and the ears (`addHead`, the geometries made once), placed on each head and drawn
 // into a target. Engine modules load with import() in setup (bun test imports this file).
 import { defineBench } from '../bench/kit';
 import type { EffectBench } from '../bench/types';
 import type { Group, ShaderMaterial } from 'three';
+import type { Lathe } from '../puppet';
 import type { HeadDef } from './head';
 
 const N = 8;
@@ -16,11 +16,7 @@ const RINGS = [
 const INK: [number, number, number] = [0.0035, 0.0035, 0.0035], PAPER: [number, number, number] = [0.89, 0.89, 0.89];
 
 /** The test head: its numbers only (its lathe is made in setup). */
-const head = (L: HeadDef['flat']['lathe'], neck: HeadDef['flat']['lathe']): HeadDef => ({
-  flat: {
-    lathe: L, patch: { span: 1.3, top: { y: -160, drop: 40, from: 0.9, span: 0.5 }, chin: -50, n: 24 }, fill: 'paper',
-    shades: [{ outline: [[-56, -162], [56, -162], [56, -130], [0, -124], [-56, -130]], fill: 0.86 }, { view: [-100, -50, Math.PI / 2 - 0.34, Math.PI / 2], fill: 0.92 }],
-  },
+const head = (neck: Lathe): HeadDef => ({
   gpu: {
     rings: RINGS,
     cheek: { k: 2.5, f: [['phi', 'g', 0.7, 0.4], ['y', 'g', -80, 14]] },
@@ -48,49 +44,18 @@ const head = (L: HeadDef['flat']['lathe'], neck: HeadDef['flat']['lathe']): Head
       bangs: { mid: -130, edge: -136, at: 24, side: -130, span: 36 }, cel: { ndl: 0.24, below: -120 },
     },
   },
-  neck: { lathe: neck, bottom: 0, fill: 'paper', shade: { to: -40, fill: 0.84 }, flat: { top: -60 }, gpu: { top: -60, cols: 16, rows: 4 } },
+  neck: { lathe: neck, bottom: 0, fill: 'paper', shade: { to: -40, fill: 0.84 }, gpu: { top: -60, cols: 16, rows: 4 } },
   anchors: {},
   collision: { center: [0, -125, -8], radii: [64, 80, 66] },
 });
 
 export const bench: EffectBench[] = [
   defineBench({
-    id: 'figure.head2d',
-    kind: 'helper',
-    async setup() {
-      const [gl, puppet, H, ink, m] = await Promise.all([import('../gl'), import('../puppet'), import('./head'), import('./ink'), import('./mannequin')]);
-      const L = new puppet.Lathe(RINGS.map((r) => ({ y: r.y, a: r.rx, b: r.rz, z: r.z0 })));
-      const def = head(L, new puppet.Lathe([{ y: -60, a: 14, b: 13 }, { y: 0, a: 15, b: 14 }]));
-      const nose = { bridge: { y: -110, lift: 0.5 }, tip: { y: -96, lift: 5.8, min: 0.18 }, base: { y: -90, lift: 0.5 }, facing: -0.2, profile: 0.28, line: { w: 1.6, grow: 1.15, k: 0.75 }, tick: { pts: [[-0.6, -2], [0.8, 1]] as [number, number][], w: 1.4 } };
-      return { layer: new gl.Layer2D(), puppet, H, k: ink.inkAt(m.MANNEQUIN_STYLE, 2), def, nose, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      s.layer.clear('#f4f1ea');
-      const c = s.layer.ctx;
-      for (let i = 0; i < N; i++) {
-        const X = new s.puppet.Xf(s.puppet.euler(0.6 * Math.sin(s.t + i), 0.2 * Math.sin(s.t * 0.7 + i), 0));
-        c.save();
-        c.translate(120 + i * 230, 800);
-        c.scale(2, 2);
-        s.H.paintNeck2d(c, s.k, s.def.neck!, X);
-        s.H.paintHead2d(c, s.k, s.def.flat, X);
-        s.H.paintNose2d(c, s.k, s.nose, s.def.flat.lathe, X);
-        c.restore();
-      }
-      s.layer.upload();
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-    },
-  }),
-  defineBench({
     id: 'figure.headgl',
     kind: 'stage',
     async setup({ renderer }) {
       const [THREE, gl, puppet, H] = await Promise.all([import('three'), import('../gl'), import('../puppet'), import('./head')]);
-      const L = new puppet.Lathe(RINGS.map((r) => ({ y: r.y, a: r.rx, b: r.rz, z: r.z0 })));
-      const def = head(L, new puppet.Lathe([{ y: -60, a: 14, b: 13 }, { y: 0, a: 15, b: 14 }]));
+      const def = head(new puppet.Lathe([{ y: -60, a: 14, b: 13 }, { y: 0, a: 15, b: 14 }]));
       const scene = new THREE.Scene(), heads: { g: Group; skin: ShaderMaterial }[] = [];
       for (let i = 0; i < N; i++) {
         const g = new THREE.Group();

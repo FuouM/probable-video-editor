@@ -1,6 +1,6 @@
-// The hand of a figure: one skeleton, a solve on the body, a Canvas2D painter, a GPU painter and a part. The numbers
-// of one hand (its size, its fingers, its palm, the sleeve round the forearm, its look) are a `HandDef`. The engine
-// has no character's hand: a character gives its own definition, the mannequin a plain one (`plainHand`).
+// The hand of a figure: one skeleton, a solve on the body, a GPU painter and a part. The numbers of one hand (its size,
+// its fingers, its palm, the sleeve round the forearm, its look) are a `HandDef`. The engine has no character's hand: a
+// character gives its own definition, the mannequin a plain one (`plainHand`).
 //   skeleton  the finger chains (`fingerJoints`) that the mesh is built on, and spheres that fill the palm and the
 //             fingers (`handBalls`). The mesh and the solve read the same bones.
 //   solve     `solveHandRig` puts a hand on the body (a contact: the palm lies on the surface, the wrist turns to its
@@ -9,8 +9,6 @@
 //             the volumes of `figure/volumes`. `settleHands` makes the `hands` hook of `figure/body` from a
 //             definition, the contacts of a character (`HandContacts`: where a palm lies on the head, the face, the
 //             hip) and its volumes.
-//   2D        `paintHand2d`: the flat hand of `solveHand` (`../puppet`): one outline round the palm and the fingers,
-//             a crease, the curled fingers over the palm, the clefts.
 //   GPU       `makeHand` builds a hand of cel-shaded meshes (a sculpted palm, one swept tube for each finger, an
 //             inverted ink hull), `poseHand` places it again. `HandMeshes` keeps the built hands of one figure
 //             instance by their shape, for the figure layer (`flatten`).
@@ -19,16 +17,14 @@
 // thumb (before the mirror of a side), +z out of the palm. Hand units times `HandDef.scale` are figure units.
 import * as THREE from 'three';
 import {
-  add3, capsule, clockwise, cross3, dot3, handPose, ik2, lerp3, limbFrame, mul3, norm3 as unitOrZero, solveHand, sub3, Xf,
+  add3, cross3, dot3, handPose, ik2, limbFrame, mul3, norm3 as unitOrZero, sub3, Xf,
   type HandPose, type HandPreset, type V3,
 } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import { clamp01, smooth } from '../util';
 import type { BodyArm, BodyLeg, Bones, FigurePose, Limb } from './body';
 import { flatten, glf, tintPiece } from './gpu';
-import { lw, type Ink } from './ink';
-import { line, type Q } from './paint2d';
-import { ARM_HAND, armPush, type FigureSolve, type Part, type PartTag } from './part';
+import { armPush, type FigureSolve, type Part, type PartTag } from './part';
 import type { FigureStyle, RGB } from './style';
 import { ALL, ARMS, bodyDist, capVol, deepest, DRAPE, HEAD, LEGS, TRUNK, type Hit, type Vol } from './volumes';
 
@@ -81,11 +77,8 @@ export interface HandDef {
   /** The other arm as volumes (its sleeve) that a hand keeps clear of: the radii at the shoulder and the elbow, at
    *  the elbow and the wrist, and their pad (figure units). */
   sleeve: { upper: readonly [number, number]; fore: readonly [number, number]; pad: number };
-  /** The outline: the width of the 2D ink line round the hand and of the GPU hull (units, times the ink factor). */
+  /** The outline: the width of the ink hull round the hand (units, times the ink factor). */
   line: number;
-  /** The Canvas2D hand (`solveHand` of `../puppet`, its own flat skeleton): its scale, and how much it grows as the
-   *  forearm points at the camera (the camera is orthographic). */
-  flat: { scale: number; boost: number };
   look: HandLook;
 }
 
@@ -570,82 +563,6 @@ export function settleHands<P extends FigurePose & HandParams>(h: HandsSpec<P>) 
   };
 }
 
-// ---------- Canvas2D ----------
-
-/**
- * The flat hand of `def` at wrist `W` (forearm `E -> W`), side `s`, shape `kind`, wrist flex `wrist`: one outline round
- * the palm and all the fingers (no seam across the knuckles), a crease on the palm or the back, the curled fingers in
- * front of the palm with their own outline, the clefts between straight fingers. The inks are the style's.
- */
-export function paintHand2d(c: CanvasRenderingContext2D, k: Ink, def: HandDef, s: -1 | 1, E: V3, W: V3, frontHint: V3, kind: HandShape, wrist = 0) {
-  const st = k.style;
-  const base = handPose(kind);
-  const pose: HandPose = { ...base, pitch: (base.pitch ?? 0) + wrist };
-  const frame = limbFrame(E, W, frontHint);
-  // a hand that reaches toward the camera grows a little: the orthographic camera would make it a stub
-  const u2 = unitOrZero([W[0] - E[0], W[1] - E[1], W[2] - E[2]]);
-  const handScale = def.flat.scale * (1 + def.flat.boost * Math.max(0, u2[2]));
-  const sh = solveHand(frame, s, pose, handScale);
-
-  // the palm as a solid (`outline`): seen edge-on it keeps the thickness of a hand, not a blade
-  const palm2: Q[] = clockwise(sh.outline.map((p): Q => [p[0], p[1], 1]));
-  const palmZ = sh.center[2];
-  const sorted = sh.fingers.slice().sort((a, b) => a.z - b.z);
-  const front = sh.palmFacing > 0.15;
-
-  // 1. one outline round the palm and all the fingers
-  c.beginPath();
-  c.moveTo(palm2[0]![0], palm2[0]![1]);
-  for (const q of palm2.slice(1)) c.lineTo(q[0], q[1]);
-  c.closePath();
-  for (const fg of sorted) {
-    capsule(c, fg.pts[0], fg.pts[1], fg.r[0], fg.r[1]);
-    capsule(c, fg.pts[1], fg.pts[2], fg.r[1], fg.r[2]);
-  }
-  c.lineWidth = lw(k, def.line) * 2;
-  c.strokeStyle = st.ink;
-  c.lineJoin = 'round';
-  c.stroke();
-  c.fillStyle = st.paper;
-  c.fill();
-
-  // the back of the hand or the palm crease
-  if (!front) {
-    const k0 = lerp3(sh.palm[0]!, sh.palm[5]!, 0.5), k1 = lerp3(sh.palm[2]!, sh.palm[3]!, 0.5);
-    line(c, k, [[k0[0], k0[1]], [k1[0], k1[1]]], 0.9, st.tone(0.7));
-  } else {
-    const a = lerp3(sh.palm[1]!, sh.palm[4]!, 0.25), b = lerp3(sh.palm[1]!, sh.palm[4]!, 0.78);
-    line(c, k, [[a[0], a[1]], [sh.center[0], sh.center[1] + 1.5], [b[0], b[1]]], 0.85, st.tone(0.42));
-  }
-
-  // 2. an outline of their own only for the curled fingers in front of the palm (a fist, the curled fingers of point
-  // and peace, an opposing thumb): straight fingers flow out of the palm with no knuckle seam
-  const indexed = sh.fingers.map((fg, idx) => ({ fg, curl: pose.curl[idx] ?? 0 })).sort((a, b) => a.fg.z - b.fg.z);
-  const frontF = indexed.filter((x) => x.fg.z > palmZ + 1.4 && (x.curl > 0.35 || (x.fg.isThumb && x.curl > 0.25)));
-  if (frontF.length && k.px >= 0.45) {
-    for (const { fg } of frontF) {
-      c.beginPath();
-      capsule(c, fg.pts[0], fg.pts[1], fg.r[0], fg.r[1]);
-      capsule(c, fg.pts[1], fg.pts[2], fg.r[1], fg.r[2]);
-      c.lineWidth = lw(k, 1.0) * 2;
-      c.strokeStyle = st.ink;
-      c.stroke();
-      c.fillStyle = st.paper;
-      c.fill();
-    }
-  }
-  // the clefts between neighbouring straight fingers (index, middle, ring, little)
-  if (k.px >= 0.55) {
-    for (let i = 1; i <= 3; i++) {
-      const a = sh.fingers[i]!, b = sh.fingers[i + 1]!;
-      if ((pose.curl[i] ?? 0) <= 0.35 && (pose.curl[i + 1] ?? 0) <= 0.35) {
-        const m0 = lerp3(a.pts[0], b.pts[0], 0.5), m1 = lerp3(a.pts[1], b.pts[1], 0.5);
-        line(c, k, [[m0[0], m0[1]], [m1[0], m1[1]]], 0.9);
-      }
-    }
-  }
-}
-
 // ---------- GPU ----------
 
 const vec3 = (v: readonly number[]) => `vec3(${v.map(glf).join(', ')})`;
@@ -813,7 +730,8 @@ function buildPalmGeo(def: HandDef, mx: number): THREE.BufferGeometry {
   return finalizeGeo(pos, idx, mx);
 }
 
-/** One finger of `def` as a swept tube (a rounded knuckle base of 3 rings, 16 rings along the chain, a rounded tip of 4 more), mirrored by `mx`. */
+/** One finger of `def` as a swept tube (a rounded knuckle base of 3 rings, 16 rings along the chain, a
+ *  rounded tip of 4 more), mirrored by `mx`. */
 function buildFingerGeo(def: HandDef, i: number, pose: HandPose, mx: number): THREE.BufferGeometry {
   const fm = def.fingers[i]!;
   const joints = fingerJoints(def, i, pose);
@@ -1020,43 +938,29 @@ export class HandMeshes {
 
 // ---------- the part ----------
 
-/** A hand of a solved pose: its side, its forearm (elbow, wrist), the free hand's hint and the front of the 2D hand,
- *  the shape, the wrist flex, the frame and the pose of the GPU hand, the draw layer and the index of its arm, how it
- *  draws with its sleeve (`ARM_HAND`), and the point the 2D hand points from (`aim`: the elbow; a hand that holds a
- *  prop: back along its frame's fingers, so that the flat hand lies as the held hand). */
-export interface HandState {
-  s: -1 | 1; E: V3; W: V3; hint: V3; flat: V3; kind: HandShape; wrist: number; frame: Xf; pose: HandPose; layer: number; i: number;
-  aim: V3;
-  sleeve?: { front: boolean; k: number };
-}
+/** A hand of a solved pose: its side, its forearm (elbow, wrist), its frame, its pose, and the draw layer of its arm. */
+export interface HandState { s: -1 | 1; E: V3; W: V3; frame: Xf; pose: HandPose; layer: number }
 
-/** The options of `handPart`: when the pose wears the hands (default always), the 2D draw order of the hand of an
- *  arm on draw layer l (default the arm layers of `figure/body`: 0 behind all, else over the trunk of that layer), the
- *  front of the 2D hand (`chest`: the chest's forward; default the free hand's hint), and `push`: on the GPU a hand on
- *  the top layer comes forward with its arm (`armPush` of `figure/part`). With the sleeves' order (`ARM_HAND`), each
- *  hand draws under or over its sleeve, arm by arm, scaled about its wrist by the sleeve's depth scale. */
+/** The options of `handPart`: when the pose wears the hands (default always), and `push`: a hand on the top layer comes
+ *  forward with its arm (`armPush` of `figure/part`). */
 export interface HandPartOpts<P> {
   when?: (p: P) => boolean;
-  order?: (layer: number) => number;
-  flatHint?: 'chest';
   push?: boolean;
 }
 
 /**
  * The hands of `def` as a part (`figure/part`), on the arms of the rig. A hand that the `hands` hook solved
  * (`settleHands`: its arm's `hand`) takes that frame and pose; a free hand faces its palm down and in, turned by the
- * wrist flex of the pose. Canvas2D: `paintHand2d`; GPU: `HandMeshes`. Its debug tag: part `hand`, the arm's side and
+ * wrist flex of the pose. `HandMeshes` draws them. The debug tag: part `hand`, the arm's side and
  * layer.
  */
 export function handPart<P extends FigurePose & HandParams>(def: HandDef, o: HandPartOpts<P> = {}): Part<P, HandState[]> {
-  const order = o.order ?? ((l: number) => (l === 0 ? 0 : l + 0.5));
   const tagOf = (h: HandState): PartTag => ({ part: 'hand', side: h.s, layer: h.layer });
   return {
     name: 'hand',
     solve: (f: FigureSolve<P>) => {
       if (o.when && !o.when(f.p)) return [];
-      const sleeve = f.ch.get(ARM_HAND);
-      return f.R.arms.map((a, i) => {
+      return f.R.arms.map((a) => {
         // the hand data of the body's `arm` hook (`handArm`), else of the pose
         const ha: HandArm = 'handKind' in a ? (a as unknown as HandArm) : handArm(a.s, f.p);
         const inward = f.R.b.chest.dir([-a.s, 0, 0]), hp = a.s < 0 ? f.p.handHintR : f.p.handHintL;
@@ -1065,26 +969,8 @@ export function handPart<P extends FigurePose & HandParams>(def: HandDef, o: Han
         const turned: HandPose = { ...base, pitch: (base.pitch ?? 0) + ha.wrist };
         const frame = ha.hand ? ha.hand.frame : limbFrame(a.l.b, a.l.c, hint).mul(new Xf(wristTurn(turned, -a.s)));
         const pose: HandPose = ha.hand ? ha.hand.pose : { ...turned, pitch: 0, roll: 0, yaw: 0 };
-        const sl = sleeve?.[i], held = ha.hand?.gripped ?? false, W = a.l.c, fy = frame.dir([0, 1, 0]);
-        return {
-          s: a.s, E: a.l.b, W, hint, flat: held ? frame.dir([0, 0, 1]) : o.flatHint === 'chest' ? f.R.chestFwd : hint, kind: ha.handKind, wrist: ha.wrist,
-          frame, pose, layer: a.layer, i, aim: held ? [W[0] - fy[0] * 100, W[1] - fy[1] * 100, W[2] - fy[2] * 100] : a.l.b, ...(sl ? { sleeve: sl } : {}),
-        };
+        return { s: a.s, E: a.l.b, W: a.l.c, frame, pose, layer: a.layer };
       });
-    },
-    pieces: (st) => st.map((h, i) => ({ order: order(h.layer), ...(h.sleeve ? { sub: 3 * h.i + (h.sleeve.front ? 2 : 0) } : {}), tag: tagOf(h), i })),
-    paint2d: (c, k, st, piece) => {
-      const h = st[piece.i]!, sl = h.sleeve, W = h.W;
-      if (!sl) {
-        paintHand2d(c, k, def, h.s, h.aim, W, h.flat, h.kind, h.wrist);
-        return;
-      }
-      c.save();
-      c.translate(W[0], W[1]);
-      c.scale(sl.k, sl.k);
-      c.translate(-W[0], -W[1]);
-      paintHand2d(c, k, def, h.s, h.aim, W, h.flat, h.kind, h.wrist);
-      c.restore();
     },
     gpu: {
       build: ({ style, group }) => new HandMeshes(def, style, group),
@@ -1119,7 +1005,6 @@ export function plainHand(scale: number, look: HandLook, fore: readonly (readonl
     fore,
     sleeve: { upper: [fore[0]![1], fore[0]![1]], fore: [fore[0]![1], fore[fore.length - 1]![1]], pad: 1 },
     line,
-    flat: { scale: scale * 0.63, boost: 0.14 },
     look,
   };
 }

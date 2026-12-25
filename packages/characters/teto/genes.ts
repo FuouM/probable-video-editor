@@ -3,13 +3,13 @@
 // data `geneHair`, `geneLegs`, `geneStamp` that `variantPart` (`variant.ts`) draws.
 //   genera      a genus (`GENERA`), and four sub-variants of it, each one step further (`variantAt`)
 //   wild type   Teto as she is (`WILD`)
-//   Canvas2D    `paintGeneHair2d`, `paintGeneLegs2d`, `paintStamp2d`
-//   shapes      the numbers that Canvas2D and the GPU (`genesgl.ts`) share: the root of a hair gene (`GENE_ROOT`,
+//   stamp       `paintStamp2d`: the picture of the 偽 stamp
+//   shapes      the numbers that the GPU geometry (`genesgl.ts`) reads: the root of a hair gene (`GENE_ROOT`,
 //               `geneSwing`), its cords (`spikePts`, `ribbonPts`, `plugPts`), the legs (`tagameLegs`, `SPRING`,
 //               `springCoil`, `bladeSpine`, `WHEEL`, `tentacles`)
 import type { FigureStyle } from '@pve/engine/figure/style';
 import type { TetoPose } from './character';
-import { capsule, type V3, type Xf } from '@pve/engine/puppet';
+import type { V3, Xf } from '@pve/engine/puppet';
 import type { Capsule } from '@pve/engine/drape';
 
 /** A point of a 2D shape (x, y). */
@@ -74,7 +74,7 @@ export function variantAt(genus: string, beat: number): Genes {
   return { ...WILD, ...g.base, ...g.subs[Math.max(0, Math.min(3, beat))]! };
 }
 
-// ---------- the shapes (Canvas2D and GPU) ----------
+// ---------- the shapes ----------
 
 /** Where a hair gene grows (head space, her left side; her right side mirrors x): the root on the side of the head
  *  shell, and the outward axis, angled back a little as her drills. */
@@ -226,167 +226,12 @@ export function geneLegCaps(l: GeneLegs): Capsule[] {
   return out;
 }
 
-// ---------- Canvas2D ----------
-
-/** Trace the points as one open path (after a `beginPath`). */
-function polyline(c: CanvasRenderingContext2D, pts: readonly (readonly number[])[]) {
-  pts.forEach((p, i) => (i ? c.lineTo(p[0]!, p[1]!) : c.moveTo(p[0]!, p[1]!)));
-}
+// ---------- the stamp ----------
 
 /** Start a new path with a full circle of radius r about (x, y): fill or stroke it after. */
 function circle(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.beginPath();
   c.arc(x, y, r, 0, Math.PI * 2);
-}
-
-/** A closed polygon through the points: filled with `fill`, then edged `lw` px in ink (no edge when lw is 0). */
-function poly(c: CanvasRenderingContext2D, st: FigureStyle, pts: Pt[], fill: string, lw = 2.5) {
-  c.beginPath();
-  polyline(c, pts);
-  c.closePath();
-  c.fillStyle = fill; c.fill();
-  if (lw > 0) { c.lineWidth = lw; c.strokeStyle = st.ink; c.stroke(); }
-}
-
-/** A box filled with `fill`, then edged `lw` px in ink. */
-function inkRect(c: CanvasRenderingContext2D, st: FigureStyle, x: number, y: number, w: number, h: number, fill: string, lw: number) {
-  c.fillStyle = fill; c.fillRect(x, y, w, h);
-  c.lineWidth = lw; c.strokeStyle = st.ink; c.strokeRect(x, y, w, h);
-}
-
-/** A thick line with an ink edge (a ribbon, a wire). */
-const cord = (c: CanvasRenderingContext2D, st: FigureStyle, pts: Pt[], w: number, col: string) => {
-  for (const [lw, s] of [[w + 6, st.ink], [w, col]] as [number, string][]) {
-    c.beginPath();
-    polyline(c, pts);
-    c.lineWidth = lw; c.strokeStyle = s; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
-  }
-};
-
-/** What grew in place of a drill, her left one, at its root (origin), pointing to +x. `turn` moves it (rad). */
-function headPart(c: CanvasRenderingContext2D, st: FigureStyle, hair: GeneHair['kind'], turn: number) {
-  if (hair === 'hammer') {
-    poly(c, st, [[-4, -8], [30, -14], [30, 6], [-4, 8]], st.tone(0.5));
-    poly(c, st, [[26, -58], [112, -66], [118, 54], [30, 50]], st.ink);
-    poly(c, st, [[104, -60], [112, -66], [118, 54], [110, 50]], st.tone(0.3), 0);
-    for (const x of [44, 90]) { c.fillStyle = st.paper; c.fillRect(x, -58, 5, 108); }
-    c.fillStyle = st.accent;
-    c.fillRect(56, -20, 28, 28);
-  } else if (hair === 'saw') {
-    // a saw blade on an axle; it turns
-    c.save();
-    c.translate(66, -4);
-    c.rotate(turn * 6);
-    const pts: Pt[] = [];
-    for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, r = i % 2 ? 66 : 50; pts.push([Math.cos(a + (i % 2 ? 0.1 : 0)) * r, Math.sin(a + (i % 2 ? 0.1 : 0)) * r]); }
-    poly(c, st, pts, st.tone(0.6), 3);
-    circle(c, 0, 0, 30); c.lineWidth = 2; c.stroke();
-    circle(c, 0, 0, 13); c.fillStyle = st.accent; c.fill(); c.lineWidth = 3; c.stroke();
-    c.restore();
-  } else if (hair === 'spike') {
-    cord(c, st, spikePts(turn), 11, st.accent);
-  } else if (hair === 'bun') {
-    circle(c, 50, -10, 44); c.fillStyle = st.accent; c.fill(); c.lineWidth = 3; c.strokeStyle = st.ink; c.stroke();
-    c.beginPath(); c.arc(50, -10, 30, -2.4, -1.2); c.lineWidth = 5; c.strokeStyle = st.paper; c.stroke();
-  } else if (hair === 'cube') {
-    // blocks, smaller toward the tip
-    let x = 22, y = -40;
-    for (const s of [70, 54, 40, 28, 18]) {
-      inkRect(c, st, x, y, s, s, st.accent, 3);
-      c.fillStyle = st.ink; c.fillRect(x + s * 0.62, y, s * 0.38, s);
-      x += s * 0.3; y += s * 0.86;
-    }
-  } else if (hair === 'ribbon') {
-    cord(c, st, ribbonPts(turn), 20, st.accent);
-    circle(c, 30, -8, 20); c.fillStyle = st.accent; c.fill(); c.lineWidth = 3; c.strokeStyle = st.ink; c.stroke();
-  } else if (hair === 'none') {
-    // the stump that pruning left
-    poly(c, st, [[-2, -12], [20, -16], [24, 8], [-2, 10]], st.accent);
-    c.fillStyle = st.ink; c.fillRect(20, -16, 5, 25);
-  } else if (hair === 'syringe') {
-    // oversized clinic syringe: glass barrel, pumping crimson serum, plunger, sharp needle
-    const pump = 0.5 + 0.5 * Math.sin(turn * 3.5);
-    c.save();
-    c.rotate(0.28);
-    // plunger rod & thumb flange (near head)
-    poly(c, st, [[-4, -22], [4, -22], [4, 22], [-4, 22]], st.ink, 2);
-    poly(c, st, [[4, -6], [28 + pump * 26, -6], [28 + pump * 26, 6], [4, 6]], st.tone(0.75), 2.2);
-    // barrel flange
-    poly(c, st, [[24, -26], [32, -26], [32, 26], [24, 26]], st.paper, 2.5);
-    // glass barrel
-    poly(c, st, [[32, -19], [112, -19], [112, 19], [32, 19]], st.paper, 2.8);
-    // crimson serum inside barrel
-    const serumX = 36 + pump * 26;
-    poly(c, st, [[serumX, -15], [110, -15], [110, 15], [serumX, 15]], st.accent, 0);
-    // rubber piston stopper
-    poly(c, st, [[serumX - 10, -16], [serumX + 2, -16], [serumX + 2, 16], [serumX - 10, 16]], st.ink, 0);
-    // graduation ticks
-    c.strokeStyle = st.ink; c.lineWidth = 2;
-    for (let i = 0; i < 5; i++) {
-      const x = 46 + i * 14;
-      c.beginPath(); c.moveTo(x, -19); c.lineTo(x, i % 2 ? -10 : -6); c.stroke();
-    }
-    // hub & gleaming sharp needle
-    poly(c, st, [[112, -10], [126, -7], [126, 7], [112, 10]], st.ink, 2);
-    poly(c, st, [[126, -3], [174, 0], [126, 3]], st.paper, 2.2);
-    c.restore();
-  } else if (hair === 'scissor') {
-    // giant surgical shears snipping with `turn`
-    const open = 0.14 + 0.24 * Math.abs(Math.sin(turn * 3));
-    c.save();
-    c.translate(36, -6);
-    for (const dir of [-1, 1]) {
-      c.save();
-      c.rotate(dir * open);
-      // finger ring handle
-      c.beginPath(); c.ellipse(-22, dir * 18, 18, 12, dir * 0.2, 0, Math.PI * 2);
-      c.lineWidth = 8; c.strokeStyle = st.ink; c.stroke();
-      c.lineWidth = 4; c.strokeStyle = st.paper; c.stroke();
-      // gleaming surgical blade
-      poly(c, st, [[-6, -dir * 4], [110, -dir * 2], [94, dir * 14], [-6, dir * 10]], dir < 0 ? st.paper : st.tone(0.68), 2.8);
-      c.restore();
-    }
-    // red pivot screw
-    circle(c, 0, 0, 9); c.fillStyle = st.accent; c.fill(); c.lineWidth = 2.6; c.strokeStyle = st.ink; c.stroke();
-    c.restore();
-  } else if (hair === 'plug') {
-    // coiled black power cord ending in a two-prong electrical plug with red sparks
-    const pts = plugPts(turn);
-    cord(c, st, pts, 11, st.ink);
-    const tip = pts[pts.length - 1]!;
-    c.save();
-    c.translate(tip[0], tip[1]);
-    c.rotate(0.45 + 0.15 * Math.sin(turn * 4));
-    poly(c, st, [[-6, -15], [22, -18], [26, 18], [-6, 15]], st.accent, 2.8);
-    poly(c, st, [[26, -11], [46, -11], [46, -5], [26, -5]], st.paper, 2.2);
-    poly(c, st, [[26, 5], [46, 5], [46, 11], [26, 11]], st.paper, 2.2);
-    // crisp crackling red spark
-    const sp = Math.sin(turn * 11) > -0.2 ? 1 : 0.4;
-    c.beginPath();
-    c.moveTo(48, 0); c.lineTo(58 + 8 * sp, -12 * sp); c.lineTo(54, -2); c.lineTo(68 + 8 * sp, 8 * sp);
-    c.lineWidth = 3.2; c.strokeStyle = st.accent; c.stroke();
-    c.restore();
-  } else if (hair === 'wing') {
-    // layered crimson & bone-paper origami angel wings flapping gently
-    const flap = Math.sin(turn * 2.5) * 0.14;
-    c.save();
-    c.rotate(-0.35 + flap);
-    for (const [len, y, w, col] of WING_FEATHERS) {
-      poly(c, st, [[0, 0], [len * 0.55, y - w * 0.65], [len, y], [len * 0.6, y + w * 0.55], [4, 10]], col === 'red' ? st.accent : st.paper, 2.6);
-      c.beginPath(); c.moveTo(10, 4); c.lineTo(len * 0.82, y); c.lineWidth = 1.4; c.strokeStyle = st.ink; c.stroke();
-    }
-    c.restore();
-  } else if (hair === 'horn') {
-    // curved ribbed crimson demon horn sweeping upward and outward
-    c.save();
-    c.rotate(-0.55);
-    poly(c, st, HORN, st.accent, 3);
-    // crisp ink ridge rings along the horn
-    for (const [x0, y0, x1, y1] of HORN_RIDGES) {
-      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineWidth = 3; c.strokeStyle = st.ink; c.stroke();
-    }
-    c.restore();
-  }
 }
 
 /** The feathers of `wing` (hair-local units): length, the y of the tip, the width, the ink. */
@@ -396,214 +241,6 @@ export const WING_FEATHERS: readonly [number, number, number, 'red' | 'paper'][]
 /** The outline of `horn` and its ridge lines (hair-local units, before its turn of -0.55 rad). */
 export const HORN: Pt[] = [[0, 14], [38, 12], [78, 0], [116, -26], [138, -62], [108, -42], [70, -24], [30, -16], [0, -14]];
 export const HORN_RIDGES: readonly [number, number, number, number][] = [[24, -15, 28, 13], [52, -21, 58, 7], [80, -29, 88, -7], [104, -40, 112, -23]];
-
-/** What grows in place of her drills (figure space, the head transform H) in style `st`: the sides whose root is in
- *  front of the head's middle (`front`), or the others. */
-export function paintGeneHair2d(c: CanvasRenderingContext2D, st: FigureStyle, h: GeneHair, H: Xf, front: boolean) {
-  const hc = H.apply([0, -900, 0]), R = GENE_ROOT.at, O = GENE_ROOT.out;
-  // Mount each variant part on the true left/right sides of the head shell, angled slightly back like her drills
-  const sides = ([-1, 1] as const)
-    .map((s) => {
-      const at = H.apply([s * R[0], R[1], R[2]]);
-      const out = H.dir([s * O[0], O[1], O[2]]);
-      return { s, at, out, isFront: at[2] > hc[2] + 4 };
-    })
-    .filter((item) => item.isFront === front)
-    .sort((a, b) => a.at[2] - b.at[2]);
-  for (const { at, out } of sides) {
-    c.save();
-    c.translate(at[0], at[1]);
-    const sx = out[0] < 0 ? -1 : 1;
-    // True foreshortening along the 3D outward axis (never collapses completely to 0)
-    const horiz = Math.max(0.26, Math.hypot(out[0], out[1]));
-    const ang = Math.atan2(out[1], Math.abs(out[0]));
-    c.rotate(ang * sx);
-    c.scale(sx * horiz * h.size, h.size);
-    c.rotate(geneSwing(h.turn));
-    headPart(c, st, h.kind, h.turn);
-    c.restore();
-  }
-}
-
-/** A 3D tapered chain of capsules with one unified ink outline. */
-const chain3 = (c: CanvasRenderingContext2D, st: FigureStyle, pts: V3[], rads: number[], fill: string, lw = 2.6) => {
-  c.beginPath();
-  for (let i = 0; i + 1 < pts.length; i++) capsule(c, pts[i]!, pts[i + 1]!, rads[i]!, rads[i + 1]!);
-  c.lineWidth = lw * 2; c.strokeStyle = st.ink; c.lineJoin = 'round'; c.stroke();
-  c.fillStyle = fill; c.fill();
-};
-const sideOrder = (X: Xf) => ([-1, 1] as const).slice().sort((a, b) => X.apply([a * 46, -260, 0])[2] - X.apply([b * 46, -260, 0])[2]);
-
-/** The legs in place of hers (figure space, the pelvis transform X) in style `st`, depth-sorted back to front. */
-export function paintGeneLegs2d(c: CanvasRenderingContext2D, st: FigureStyle, l: GeneLegs, X: Xf) {
-  const { turn, snap } = l;
-  if (l.kind === 'tagame') {
-    // Real 3D water-bug legs splayed in (x, y, z) and depth-sorted back to front
-    const projected = tagameLegs(snap).map((L) => {
-      const pts = L.pts.map((q) => X.apply(q));
-      const z = pts.reduce((sum, q) => sum + q[2], 0) / pts.length;
-      return { ...L, pts, z };
-    }).sort((a, b) => a.z - b.z);
-    for (const L of projected) {
-      chain3(c, st, L.pts, L.w, st.ink, 2.8);
-      for (let i = 1; i + 1 < L.pts.length; i++) {
-        const q = L.pts[i]!;
-        circle(c, q[0], q[1], L.w[i]! * 0.82); c.lineWidth = 3.5; c.strokeStyle = st.accent; c.stroke();
-      }
-      if (L.pincer) {
-        const k = L.pts[1]!, f = L.pts[2]!;
-        const ang = Math.atan2(f[1] - k[1], f[0] - k[0]), open = 0.55 * (1 - snap) + 0.06;
-        for (const [side, len, hook] of [[-1, 68, 1], [1, 56, 0]] as [number, number, number][]) {
-          const a = ang + side * open, ex = f[0] + Math.cos(a) * len, ey = f[1] + Math.sin(a) * len;
-          const nx = -Math.sin(a) * 7.5, ny = Math.cos(a) * 7.5;
-          const tip: Pt = hook ? [ex - Math.cos(a + side * 1.6) * 15, ey - Math.sin(a + side * 1.6) * 15] : [ex, ey];
-          poly(c, st, [[f[0] + nx, f[1] + ny], [ex, ey], tip, [f[0] - nx, f[1] - ny]], st.ink, 2.8);
-          if (!hook) for (let i = 1; i < 4; i++) {
-            const u = i / 4, x = f[0] + (ex - f[0]) * u, y = f[1] + (ey - f[1]) * u;
-            poly(c, st, [[x + nx * 0.6, y + ny * 0.6], [x - nx * side * 1.3 + Math.cos(a) * 6, y - ny * side * 1.3 + Math.sin(a) * 6], [x + Math.cos(a) * 8, y + Math.sin(a) * 8]], st.accent, 0);
-          }
-        }
-      }
-    }
-  } else if (l.kind === 'spring') {
-    // Real 3D helical coil springs + central telescoping damper rod + 3D hydraulic boot pads: the coil is her
-    // suspension, its foot on the floor (`springCoil`)
-    for (const s of sideOrder(X)) {
-      const cx = s * SPRING.x;
-      const sockTop = SPRING.sockTop, sockBot = SPRING.sockBot;
-      // 1. 3D upper thigh & prosthetic socket collar
-      const tA = X.apply([cx, sockTop, 0]), tB = X.apply([cx, sockBot, 0]);
-      chain3(c, st, [tA, tB], [23, 19], s < 0 ? st.ink : st.paper, 2.6);
-      const colA = X.apply([cx, sockBot - 4, 0]), colB = X.apply([cx, sockBot + 14, 0]);
-      chain3(c, st, [colA, colB], [25, 24], st.tone(0.5), 2.4);
-      if (s < 0) {
-        const rA = X.apply([cx - 20, sockBot - 16, 12]), rB = X.apply([cx + 20, sockBot - 16, 12]);
-        c.beginPath(); c.moveTo(rA[0], rA[1]); c.lineTo(rB[0], rB[1]); c.lineWidth = 7; c.strokeStyle = st.accent; c.stroke();
-      }
-      // 2. True 3D helical coil segments + central hydraulic damper depth-sorted together
-      const k = springCoil(X, s), y1 = k.bot, dy = k.dy;
-      const span = k.bot - k.top, topY = k.top;
-      const turns = SPRING.turns, N = SPRING.n, rad = SPRING.rad;
-      const rodZ = X.apply([cx, (topY + y1) / 2, 0])[2];
-      type Item = { z: number; draw: () => void };
-      const items: Item[] = [{
-        z: rodZ,
-        draw: () => {
-          const p0 = X.apply([cx, sockBot + 12, 0]), p1 = X.apply([cx, topY + (SPRING.y1 - topY) * 0.55, 0]), p2 = X.apply([cx, y1 + 4, 0]);
-          chain3(c, st, [p0, p1], [9, 9], st.ink, 2.0);
-          chain3(c, st, [p1, p2], [5.5, 5.5], st.paper, 1.8);
-        },
-      }];
-      const helixPt = (i: number) => {
-        const u = i / N, th = u * turns * Math.PI * 2;
-        return X.apply([cx + rad * Math.cos(th), topY + u * span, rad * Math.sin(th)]);
-      };
-      let prev = helixPt(0);
-      for (let i = 1; i <= N; i++) {
-        const curr = helixPt(i);
-        const a = prev, b = curr, zm = (a[2] + b[2]) / 2, front = zm >= rodZ;
-        items.push({
-          z: zm,
-          draw: () => {
-            c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
-            c.lineCap = 'round';
-            c.lineWidth = 11.5; c.strokeStyle = st.ink; c.stroke();
-            c.lineWidth = 6.8; c.strokeStyle = front ? st.tone(0.76) : st.tone(0.32); c.stroke();
-            if (front) { c.lineWidth = 2.1; c.strokeStyle = st.paper; c.stroke(); }
-          },
-        });
-        prev = curr;
-      }
-      items.sort((a, b) => a.z - b.z).forEach((it) => it.draw());
-      // 3. 3D hydraulic foot pad (extends in +z toward toes, -z toward heel!)
-      const aYoke = X.apply([cx, y1, 0]), aBot = X.apply([cx, -24 + dy, 6]);
-      chain3(c, st, [aYoke, aBot], [22, 24], st.ink, 2.4);
-      const heel = X.apply([cx, -14 + dy, -22]), toe = X.apply([cx, -14 + dy, 42]);
-      chain3(c, st, [heel, toe], [15, 16], st.ink, 2.6);
-      const f0 = X.apply([cx - 14, -44 + dy, 18]), f1 = X.apply([cx + 14, -44 + dy, 18]);
-      c.beginPath(); c.moveTo(f0[0], f0[1]); c.lineTo(f1[0], f1[1]); c.lineWidth = 6; c.strokeStyle = st.accent; c.stroke();
-    }
-  } else if (l.kind === 'blade') {
-    // Real 3D Cheetah J-curved cybernetic running blades: straight athletic line in front, sweeping J-curve in 3/4 & side!
-    const flex = Math.sin(turn * 3) * 5;
-    for (const s of sideOrder(X)) {
-      const cx = s * 46;
-      // 1. 3D upper thigh & mechanical knee housing
-      const tA = X.apply([cx, -505, 0]), tB = X.apply([cx, -358, 2]);
-      chain3(c, st, [tA, tB], [23, 18], s < 0 ? st.ink : st.paper, 2.6);
-      const kA = X.apply([cx, -360, 2]), kB = X.apply([cx, -314, -4]);
-      chain3(c, st, [kA, kB], [19, 15], st.tone(0.48), 2.4);
-      const kn = X.apply([cx, -338, 8]);
-      circle(c, kn[0], kn[1], 8.5); c.fillStyle = st.ink; c.fill();
-      circle(c, kn[0], kn[1], 4.5); c.fillStyle = st.accent; c.fill();
-      // 2. 3D J-curved blade spine (sweeps back to z=-44 at mid-calf, then curves forward to z=+32 at forefoot!)
-      const spine = bladeSpine(cx, s, flex).map((q) => X.apply(q));
-      chain3(c, st, spine, BLADE_W, st.ink, 2.6);
-      // metallic paper inner bevel + crimson outer racing stripe
-      c.beginPath();
-      polyline(c, spine);
-      c.lineWidth = 5.5; c.strokeStyle = st.paper; c.lineCap = 'round'; c.stroke();
-      c.lineWidth = 2.6; c.strokeStyle = st.accent; c.stroke();
-      // rubber forefoot tread pad
-      const padA = X.apply([cx + s * 3, -4, 12]), padB = X.apply([cx + s * 3, -4, 42]);
-      chain3(c, st, [padA, padB], [6, 5.5], st.ink, 2.0);
-    }
-  } else if (l.kind === 'wheel') {
-    // Real 3D motorized monowheel skate legs: tire tread in front view, full spinning 6-spoke wheel in 3/4 & side!
-    for (const s of sideOrder(X)) {
-      const cx = s * WHEEL.x;
-      // 1. 3D thigh & fork strut
-      chain3(c, st, [X.apply([cx, -505, 0]), X.apply([cx, -240, 0])], [22, 15], s < 0 ? st.ink : st.paper, 2.6);
-      chain3(c, st, [X.apply([cx, -246, 0]), X.apply([cx, -64, 0])], [16, 12], st.tone(0.55), 2.4);
-      // 2. 3D spinning spoked wheel in the y-z plane (radius 64, tire half-width 14)
-      const wy = WHEEL.y, wr = WHEEL.r, rin = WHEEL.rin, segs = 24;
-      const ringPts = (r: number, xOff: number): Pt[] =>
-        Array.from({ length: segs }, (_, i) => {
-          const a = (i / segs) * Math.PI * 2;
-          const q = X.apply([cx + xOff, wy + Math.sin(a) * r, Math.cos(a) * r]);
-          return [q[0], q[1]];
-        });
-      const sideFace = Math.abs(X.dir([1, 0, 0])[2]); // 0 in front view, 1 in side view
-      if (sideFace < 0.25) {
-        // Front/back view: tire tread cylinder + side caliper
-        const top = X.apply([cx, wy - wr + 14, 0]), bot = X.apply([cx, wy + wr - 14, 0]);
-        chain3(c, st, [top, bot], [18, 18], st.ink, 2.6);
-        c.beginPath(); c.moveTo(top[0], top[1]); c.lineTo(bot[0], bot[1]);
-        c.lineWidth = 4; c.strokeStyle = st.tone(0.45); c.setLineDash([7, 7]); c.stroke(); c.setLineDash([]);
-      } else {
-        // 3/4 & side view: full 3D tire rim + spinning 6 spokes + red hub
-        poly(c, st, ringPts(wr, 0), st.ink, 2.6);
-        poly(c, st, ringPts(rin, 0), st.paper, 2.4);
-        const hub = X.apply([cx, wy, 0]);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2 + turn * 5;
-          const rim = X.apply([cx, wy + Math.sin(a) * rin, Math.cos(a) * rin]);
-          c.beginPath(); c.moveTo(hub[0], hub[1]); c.lineTo(rim[0], rim[1]);
-          c.lineWidth = 3.8; c.strokeStyle = st.ink; c.stroke();
-        }
-        circle(c, hub[0], hub[1], 12); c.fillStyle = st.accent; c.fill(); c.lineWidth = 2.6; c.strokeStyle = st.ink; c.stroke();
-      }
-      // red brake caliper at the top of the wheel
-      const calA = X.apply([cx, wy - wr + 2, -16]), calB = X.apply([cx, wy - wr + 2, 16]);
-      chain3(c, st, [calA, calB], [11, 11], st.accent, 2.2);
-    }
-  } else {
-    // Real 3D writhing crimson bio-mechanical tendrils curving in (x, y, z), depth-sorted back to front
-    const tendrils = tentacles(turn).map(({ pts, rads }) => {
-      const fp = pts.map((q) => X.apply(q));
-      const z = fp.reduce((sum, q) => sum + q[2], 0) / fp.length;
-      return { pts: fp, rads, z };
-    }).sort((a, b) => a.z - b.z);
-    for (const tnd of tendrils) {
-      chain3(c, st, tnd.pts, tnd.rads, st.accent, 2.8);
-      for (let i = 2; i <= 8; i += 2) {
-        const q = tnd.pts[i]!;
-        circle(c, q[0], q[1], 4.5); c.fillStyle = st.paper; c.fill(); c.lineWidth = 1.6; c.strokeStyle = st.ink; c.stroke();
-      }
-    }
-  }
-}
-
 /** Where the 偽 stamp sits (head space): its middle and its radius. */
 export const STAMP = { at: [-34, -936] as Pt, r: 30 };
 

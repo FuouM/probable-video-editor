@@ -6,11 +6,10 @@
 // body (`TETO_PROPORTIONS`, her springs, her hands on her body, her drills as head cards), her style, and her parts
 // with her data. Units: the figure stands with her feet at (0, 0), y down, about 1000 units to the tip of the ahoge.
 // Her right side is at -x (the viewer's left) in the front view.
-//   parts    her skirts, tail and belt straps (`TETO_GARMENTS`, the host of the depth-sorted pass `cloth` and its front
-//            pass over the jacket), her head and neck (`TETO_HEAD`), her face (`TETO_FACE`), her hair and drills
-//            (`TETO_HAIR`), a variant's genes and a scene's own drawings (`variant.ts`), her legs (`TETO_LEGWEAR`) and
-//            boots (`TETO_BOOT`, both in the `cloth` pass), her sleeves (`TETO_SLEEVE`, which order her hands) and
-//            hands (`TETO_HAND`), what the host puts in her hands (`TetoSlots`), her jacket and collar (`TETO_TOP`)
+//   parts    her skirts, tail and belt straps (`TETO_GARMENTS`), her head and neck (`TETO_HEAD`), her face
+//            (`TETO_FACE`), her hair and drills (`TETO_HAIR`), a variant's genes and a scene's own drawings
+//            (`variant.ts`), her legs (`TETO_LEGWEAR`) and boots (`TETO_BOOT`), her sleeves (`TETO_SLEEVE`) and hands
+//            (`TETO_HAND`), what the host puts in her hands (`TetoSlots`), her jacket and collar (`TETO_TOP`)
 //   motion   a solve with motion: stateless springs replay her recent motion, so the drills, the ahoge, the skirt,
 //            the tail and the belt straps lag, whip and settle (the same frame in any render order)
 //
@@ -35,11 +34,11 @@ import { TETO_SLEEVE } from './sleeve';
 import { topHemRest, topPart, topVols } from '@pve/engine/figure/top';
 import { sleevePart } from '@pve/engine/figure/sleeve';
 import { legwearPart, type LegwearDef } from '@pve/engine/figure/legwear';
-import { faceOutline, headHull, headPart, sculptSurface } from '@pve/engine/figure/head';
+import { headHull, headPart, sculptSurface } from '@pve/engine/figure/head';
 import { facePart, type FaceEyes, type FaceMouth, type FaceParams } from '@pve/engine/figure/face';
 import { TETO_HAND } from './hand';
 import { TETO_BOOT } from './boot';
-import { handArm, handPart, settleHands, type HandArm, type HandContacts, type HandParams, type HandsSpec, type HandState } from '@pve/engine/figure/hand';
+import { handArm, handPart, settleHands, type HandArm, type HandContacts, type HandParams, type HandsSpec } from '@pve/engine/figure/hand';
 import { footwearPart } from '@pve/engine/figure/footwear';
 import { makeHead } from './head';
 import { TETO_FACE, TETO_HEAD } from './face';
@@ -85,11 +84,11 @@ export interface TetoPose extends FigurePose, HandParams, HairParams, FaceParams
    *  A scene's own drawing replaces the gene's: `hair` replaces `geneHair`, `under` replaces `geneLegs`. */
   hide?: { drills?: boolean; legs?: boolean; ahoge?: boolean };
   /** The genes of a variant (`express` of `_genes.ts`): what grows in place of her drills, the legs in place of hers,
-   *  the 偽 stamp over her head. `variantPart` draws them (Canvas2D drawings; GPU geometry, `_variantgl.ts`). */
+   *  the 偽 stamp over her head. `variantPart` draws them (`genesgl.ts`). */
   geneHair?: GeneHair;
   geneLegs?: GeneLegs;
   geneStamp?: boolean;
-  /** A scene's own legs in place of hers (Canvas2D, with the 3D pelvis transform; a picture on the GPU). */
+  /** A scene's own legs in place of hers (a Canvas2D drawing, with the 3D pelvis transform; shown as a picture). */
   under?: (c: CanvasRenderingContext2D, xf: Xf) => void;
   /** The colliders of the legs that `under` draws (figure space, from the 3D pelvis transform): the skirts drape over
    *  them and the straps lie on them, as on her own legs. Name a thigh `thighR`/`thighL` and a shin `shinR`/`shinL` so
@@ -435,8 +434,7 @@ function tipArt(c: CanvasRenderingContext2D, ic: Ink, wk: number) {
  * Her cloth from the inside out (`@pve/engine/figure/garment`; hung by `clothWear`):
  *   under   the underskirt inside the pleated skirt (3.5 units in, a row shorter: no frill below the pleats, no lining
  *           at the skirt's edge where its hem folds over a thigh): halftone outside, only its lining shows under a
- *           skirt that a leg lifts. Canvas2D leaves its outside out on the tail's span: the tail hangs outside it
- *           there, and its frill a few units inside would sort through the tail by cell middles.
+ *           skirt that a leg lifts.
  *   tail    the long black coat tail on her back right (`TAIL_PHI`), cut on the slant, a red hem band, a grey line down
  *           each inner column; its lining shows the design with the ink turned grey.
  *   sk      the pleated skirt: black on her right, white on her left (shaded under the jacket), split at phi 0.01,
@@ -481,12 +479,9 @@ const TETO_GARMENTS: readonly Garment[] = [
 
 // ---------- the figure ----------
 
-/** What a host adds to Teto (`tetoCharacter`): its own parts at the places of her part order that its draw order
- *  needs, and the grip of her hands on what they hold. A host that adds nothing passes the hand part as it is, no
- *  parts and a grip that holds no hand. */
+/** What a host adds to Teto (`tetoCharacter`): its own parts after her hands, and the grip of her hands on what
+ *  they hold. A host that adds nothing passes no parts and a grip that holds no hand. */
 export interface TetoSlots<P extends TetoPose> {
-  /** Her hand part as the host shows it (a hand that holds a prop draws another shape). */
-  hand: (part: Part<P, HandState[]>) => Part<P, HandState[]>;
   /** Parts after her hands and before her jacket: what her hands hold. */
   afterHands: readonly Part<P, unknown, HandArm, LagKey>[];
   /** The frame of a hand that holds a prop (`HandsSpec.grip` of `@pve/engine/figure/hand`). */
@@ -494,15 +489,9 @@ export interface TetoSlots<P extends TetoPose> {
 }
 
 /**
- * Teto as a character of parts (see the header), with the host's `slots`. Her draw order on Canvas2D: the drills
- * behind; the arms behind the body; the skirts, the belt straps and the legs (with the boots, standing on the ankle
- * point) in one depth order (`cloth`); the arms of layer 1; the neck, the jacket, the shoulders of layer-1 sleeves
- * merged into it, the collar; the straps and a lap or a knee that come forward in front of the jacket (the front pass
- * of `cloth`, clipped to the jacket's outline: between the collar and the panel's hem, trunk rings from -560 to -508,
- * 1.12 out); the arms of layer 2; the hair under the head, the head, the face, the hair over it, the sweat, the front
- * drills, a variant's `over`; the arms of layer 3. In each arm the hand draws under its sleeve or over it, scaled with
- * the sleeve's depth. On the GPU a crowd figure (under `COARSE_BELOW` px a unit) solves its cloth on coarse grids, and
- * an arm of layer 3 comes in front of the head and the front drills.
+ * Teto as a character of parts (see the header), with the host's `slots`. A crowd figure (under
+ * `COARSE_BELOW` px a unit) solves its cloth on coarse grids, and an arm of layer 3 comes in front of the head and the
+ * front drills.
  *
  * Her hands on her body (`settleHands`): a hand held to the head (`handsTo`) lies on it; a hand at its IK target
  * (`reachR`, `reachL`) with `touchR`, `touchL` settles on the waist or the thigh there; a hand on the hip settles on
@@ -526,20 +515,17 @@ export function tetoCharacter<P extends TetoPose>(style: FigureStyle, slots: Tet
         // the layers lie a few units apart and their cells are as big: a gap of 8 units keeps each layer whole where
         // two of them overlap (cells of the far side of the body are far more apart than that)
         gap: 8,
-        pass: 'cloth',
-        front: { order: 2.48, band: [-560, -508], out: 1.12, strapAbove: -505 },
       }),
       headPart<P>(TETO_HEAD, { marks: TETO_FACE.gpu.skin }),
-      facePart<P>(TETO_FACE, { lathe: TETO_HEAD.flat.lathe, clip: (H) => faceOutline(TETO_HEAD.flat, H), gpu: sculptSurface(TETO_HEAD.gpu), morph: TETO_HEAD.gpu.morph }),
+      facePart<P>(TETO_FACE, { gpu: sculptSurface(TETO_HEAD.gpu), morph: TETO_HEAD.gpu.morph }),
       hairPart<P>(TETO_HAIR, { swap: false }),
       variantPart,
-      // a variant that hides her legs draws its own on Canvas2D (`variantPart`); the GPU draws hers under it
-      legwearPart<P>(TETO_LEGWEAR, style, { flatWhen: (p) => !p.hide?.legs, join: { pass: 'cloth', split: 3 }, into: 24 }),
-      footwearPart<P>(TETO_BOOT, TETO_PROPORTIONS, { flatWhen: (p) => !p.hide?.legs, flatDrop: false, join: { pass: 'cloth', length: 120, r: 46 } }),
-      sleevePart<P>(TETO_SLEEVE, TETO_TOP, { hand: true, push: true }),
-      slots.hand(handPart<P>(TETO_HAND, { flatHint: 'chest', push: true })),
+      legwearPart<P>(TETO_LEGWEAR, style, { into: 24 }),
+      footwearPart<P>(TETO_BOOT, TETO_PROPORTIONS),
+      sleevePart<P>(TETO_SLEEVE, { push: true }),
+      handPart<P>(TETO_HAND, { push: true }),
       ...slots.afterHands,
-      topPart<P>(TETO_TOP, { collar: 2.45, hem: 'peplum' }),
+      topPart<P>(TETO_TOP, { hem: 'peplum' }),
     ] as Part<P, never, HandArm, LagKey>[],
   });
   return ch;

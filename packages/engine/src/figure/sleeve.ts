@@ -1,103 +1,24 @@
 // The sleeves of a figure's top: a definition (`SleeveDef`: the sizes of the sleeve, the cuff and the armhole, and the
 // look of each side, as data) and the code that is the same for every sleeve:
-//   2D    `paintSleeve2d` paints one arm's sleeve: one outline round the upper arm and the forearm with a bell cuff
-//         when the arm lies in the picture plane, else the two parts drawn back to front; a stripe down the outer
-//         side, dashed seams, the cuff line and its stitch, a V mark, an elliptical cuff opening when the forearm
-//         points at or away from the camera, an elbow crease, a card on the upper arm (a badge), and the shoulder
-//         merged into the side of the top it joins (`topPanelUV` of `figure/top`). `paintArmhole2d` draws the dashed
-//         armhole seam; `paintShoulder2d` merges the shoulder of an arm that draws under the trunk.
-//         `sleeveHand`: whether the hand draws over the sleeve, and its depth scale.
 //   GPU   `makeSleeve`: a swept tube from the armhole (welded to the surface of the bodice lathe) through a rounded
 //         elbow to a flared cuff, the dark inside of the cuff, the wrist; one cel shader for both sides (`uRight`)
 //         with the cuff lip, the cuff stitch, the outer seam, the V mark and a crest per side. `sleeveGeos` sets the
 //         meshes again for a new arm (the grids keep their size).
 //   part  `sleevePart`: the sleeves as a part of a character (`figure/part`).
-// Space: figure space for the 2D arm, chest space for the GPU sleeve. Side s: -1 the right arm, 1 the left.
+// Space: chest space. Side s: -1 the right arm, 1 the left.
 import * as THREE from 'three';
 import {
-  add3, capsule, clockwise, cross3, dir2, dot3, len3, mul3, norm3, offset2, sub3, type Ring, type V3, type Xf,
+  add3, cross3, dot3, len3, mul3, norm3, sub3, type Ring, type V3, type Xf,
 } from '../puppet';
 import { Lathe } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import { TAU } from '../util';
 import type { FigurePose, Limb } from './body';
-import { garmentCss, type GarmentInk } from './garment';
 import { celLookGlsl, glf, outline, outlineMat, placeOn, sheetMat, tintPiece, vec3, type CelLook } from './gpu';
-import { lw, type Ink } from './ink';
 import type { FigureStyle } from './style';
-import { clipped, dots, line, stitch } from './paint2d';
-import { ARM_HAND, armPush, type FigureSolve, type Part, type PartTag } from './part';
-import { topPanelUV, type TopDef } from './top';
+import { armPush, type FigureSolve, type Part, type PartTag } from './part';
 
 // ---------- the definition ----------
-
-/** An ink of a sleeve: the style's inks, a grey, or the halftone. */
-export type SleeveInk = GarmentInk | 'dots';
-
-/** The look of one side's sleeve on Canvas2D. */
-export interface SleeveSide {
-  fill: GarmentInk;
-  /** A paper rim this wide round the ink outline when the arm draws over the trunk (a dark sleeve on a dark top). */
-  rim?: number;
-  /** The stripe down the outer side: its offset from the arm's axis (+ out), its width, its ink. */
-  stripe: { k: number; w: number; fill: SleeveInk };
-  /** The ink of the cuff line, of the elbow crease and of the shoulder line. */
-  cuff: GarmentInk;
-  crease: GarmentInk;
-  shoulder: GarmentInk;
-  /** The inside of the cuff seen through its opening (a forearm that points at the camera). */
-  opening: GarmentInk;
-  /** The V mark above the cuff. */
-  vmark: { w: number; col: GarmentInk };
-  /** The armhole seam's crease line. */
-  armhole: GarmentInk;
-  /** A card on the upper arm (`at` units down from the shoulder, `out` units to the outer side), drawn along the arm. */
-  badge?: { at: number; out: number; art: (c: CanvasRenderingContext2D, k: Ink) => void };
-}
-
-/** The sleeve on Canvas2D (units). */
-export interface SleeveFlat {
-  /** The radii: at the shoulder, at the elbow, at the cuff's start (the lower part alone, and in the one outline of
-   *  an arm in the picture plane). */
-  r: { shoulder: number; elbow: number; cuff: number; union: number };
-  /** The bell of the cuff: its half width where it starts and at its end. */
-  bell: readonly [number, number];
-  /** The cuff: its end `back` units before the wrist, `len` long; its line `line` units up from its end and
-   *  `half` wide; its stitch `stitch` units under the line; the V mark `v` units over the line, `vHalf` wide. The
-   *  numbers along the forearm shrink with its foreshortening. */
-  cuff: { back: number; len: number; line: number; half: number; stitch: number; v: number; vHalf: number };
-  /** The dashed seams down the outer side: their offsets at the shoulder and the elbow (`upper`), at the elbow and
-   *  the cuff line (`lower`). The stripe of the forearm widens by `taper` to the cuff. */
-  seams: { upper: readonly [number, number]; lower: readonly [number, number]; taper: number };
-  /** Forced perspective: the parts nearer the camera than the shoulder grow by `k` a unit (within `range`). */
-  depth: { k: number; range: readonly [number, number] };
-  /** The hand draws over the sleeve when the forearm points at the camera over `vz` or the wrist is `dz` units nearer
-   *  than the elbow. */
-  front: { vz: number; dz: number };
-  /** The arm draws as one outline when its forearm and its upper arm lie within `overlap` units of depth. */
-  overlap: number;
-  /** The cuff opening: shown over |vz| `vz`, its depth half `k` times the cuff's half width (at least `min`), its ink
-   *  line `line` times the outline. The cuff lines show over foreshortening `lines`, the V mark over `vmark`. */
-  opening: { vz: number; k: number; min: number; line: number };
-  show: { lines: number; vmark: number };
-  /** The elbow crease (a bend under `dot`: the cos of the angle between the bones). */
-  crease: { dot: number; w: number };
-  /** The shoulder merged into the top (an arm over the trunk): in the front view a capsule `r` from `in` (chest space)
-   *  to the shoulder, a line from the armpit `pit` toward the arm; in a side view (|front x| over `side`) a capsule
-   *  `topR` from `top` to `lift` units over the shoulder and a crease. */
-  shoulder: {
-    in: V3; r: number; pit: V3; mid: number; back: number; tip: readonly [number, number]; w: number;
-    side: number; top: V3; topR: number; lift: number; crease: readonly (readonly [number, number])[]; creaseW: number;
-  };
-  /** The shoulder of an arm under the trunk (`paintShoulder2d`): a capsule `r` from `in` (chest space) to `out` units
-   *  down the arm, a line from the armpit `pit` to `tip` (along the arm, down). */
-  merge: { in: V3; out: number; r: number; pit: V3; tip: readonly [number, number]; w: number };
-  /** The armhole seam: a ring in the side plane of the chest (x + lean cos t, y - ry cos t, rz sin t), `n` steps, its
-   *  normal (nx, -cos t, sin t); drawn when the side faces the camera over `back`; its crease `w` wide, its stitch
-   *  `out` units further out. */
-  armhole: { x: number; lean: number; y: number; ry: number; rz: number; n: number; nx: number; back: number; w: number; out: number; stitch: { dash: readonly [number, number]; w: number } };
-  sides: readonly [SleeveSide, SleeveSide];
-}
 
 /** The sleeve's cel shader (`v` 0 at the shoulder, 1 at the cuff's lip; `u` round the sleeve, 0 along the outer
  *  seam). Per side (right, left): the colour of the V mark, a crest (a shield on the outer upper arm), the look. */
@@ -147,239 +68,7 @@ export interface SleeveGpu {
   shader: SleeveShader;
 }
 
-export interface SleeveDef { flat: SleeveFlat; gpu: SleeveGpu }
-
-// ---------- Canvas2D ----------
-
-const css = (c: CanvasRenderingContext2D, k: Ink, f: SleeveInk) => (f === 'dots' ? dots(c, k) : garmentCss(k.style, f));
-
-/** Whether the hand of arm `l` draws over its sleeve, and the depth scale of the wrist (the hand scales with it). */
-export function sleeveHand(def: SleeveDef, l: Limb): { front: boolean; k: number } {
-  const F = def.flat, S = l.a, E = l.b, W = l.c;
-  const u2 = norm3([W[0] - E[0], W[1] - E[1], W[2] - E[2]]);
-  return { front: u2[2] > F.front.vz || W[2] > E[2] + F.front.dz, k: Math.max(F.depth.range[0], Math.min(F.depth.range[1], 1 + (W[2] - S[2]) * F.depth.k)) };
-}
-
-/**
- * The sleeve of arm `l` (side s) on Canvas2D, in figure space. `chest` is the chest transform, `T` the shell of the
- * top (`Body.trunkOf`) and `top` its definition (the shoulder of an arm over the trunk merges into the side of the top
- * it joins), `frontHint` the chest's forward direction, `layer` the arm's draw layer (`figure/body`).
- */
-export function paintSleeve2d(c: CanvasRenderingContext2D, ic: Ink, def: SleeveDef, s: -1 | 1, l: Limb, chest: Xf, T: Lathe, top: TopDef, frontHint: V3, layer: number) {
-  const F = def.flat, sd = F.sides[s < 0 ? 0 : 1]!, st = ic.style;
-  const S = l.a, E = l.b, W = l.c, R = F.r, cf = F.cuff;
-  const d1 = dir2(S, E), d2 = dir2(E, W);
-  const u2 = norm3([W[0] - E[0], W[1] - E[1], W[2] - E[2]]);
-  const vz2 = u2[2]; // > 0 forearm points toward camera, < 0 away from camera
-  const foreScale = Math.sqrt(Math.max(0.08, 1 - vz2 * vz2));
-  const cuffLen = cf.len * foreScale;
-  const C: V3 = [W[0] - d2[0] * cf.back * foreScale, W[1] - d2[1] * cf.back * foreScale, W[2]];
-  const nC: [number, number] = [-d2[1], d2[0]];
-  const c0b: V3 = [C[0] - d2[0] * cuffLen, C[1] - d2[1] * cuffLen, 0];
-  // forced perspective: the camera is orthographic, so an arm that reaches at the camera would shrink to a stub of
-  // even width. The parts nearer the camera than the shoulder grow a little (a comic's lens), the far ones shrink
-  const depthK = (p: V3) => Math.max(F.depth.range[0], Math.min(F.depth.range[1], 1 + (p[2] - S[2]) * F.depth.k));
-  const kE = depthK(E), kW = depthK(W);
-  const bell = clockwise([offset2(c0b, nC, F.bell[0] * kW), offset2(C, nC, F.bell[1] * kW), offset2(C, nC, -F.bell[1] * kW), offset2(c0b, nC, -F.bell[0] * kW)]);
-  const nA: [number, number] = [-d1[1] * s, d1[0] * s], nB: [number, number] = [-d2[1] * s, d2[0] * s];
-  const fillCol = garmentCss(st, sd.fill);
-  const k = sd.stripe.k;
-  const shW = sd.stripe.w, shCol = css(c, ic, sd.stripe.fill);
-  const c0: V3 = [C[0] - d2[0] * cf.line * foreScale, C[1] - d2[1] * cf.line * foreScale, 0];
-  const cuffAng = Math.atan2(d2[1], d2[0]) + Math.PI / 2;
-
-  const zUp = (S[2] + E[2]) * 0.5, zLo = (E[2] + W[2]) * 0.5;
-  const zDiff = zLo - zUp; // > 0 forearm closer than upper arm
-
-  const traceUpper = () => {
-    c.beginPath();
-    capsule(c, S, E, R.shoulder, R.elbow * kE);
-  };
-  const traceLower = () => {
-    c.beginPath();
-    capsule(c, E, c0b, R.elbow * kE, R.cuff * kW);
-    c.moveTo(bell[0]![0], bell[0]![1]);
-    for (const q of bell.slice(1)) c.lineTo(q[0], q[1]);
-    c.closePath();
-  };
-  const strokeFill = (traceFn: () => void) => {
-    traceFn();
-    c.lineJoin = 'round';
-    // a dark sleeve in front of a dark top: a paper rim round the ink line, or the arm vanishes into the body
-    if (sd.rim && layer >= 2) {
-      c.lineWidth = lw(ic, st.lw) * 2 + lw(ic, sd.rim) * 2;
-      c.strokeStyle = st.paper;
-      c.stroke();
-    }
-    c.lineWidth = lw(ic, st.lw) * 2;
-    c.strokeStyle = st.ink;
-    c.stroke();
-    c.fillStyle = fillCol;
-    c.fill();
-  };
-  const detailUpper = () => {
-    c.save();
-    traceUpper();
-    c.clip();
-    line(c, ic, [offset2(S, nA, k), offset2(E, nA, k)], shW, shCol);
-    stitch(c, ic, [offset2(S, nA, F.seams.upper[0]), offset2(E, nA, F.seams.upper[1])], st.accent);
-    c.restore();
-    const b = sd.badge;
-    if (b) {
-      const m: V3 = [S[0] + d1[0] * b.at, S[1] + d1[1] * b.at, 0], o = offset2(m, nA, b.out);
-      c.save();
-      c.translate(o[0], o[1]);
-      c.rotate(Math.atan2(d1[1], d1[0]) - Math.PI / 2);
-      b.art(c, ic);
-      c.restore();
-    }
-  };
-  const detailLower = () => {
-    c.save();
-    traceLower();
-    c.clip();
-    line(c, ic, [offset2(E, nB, k), offset2(C, nB, k * F.seams.taper)], shW, shCol);
-    if (foreScale > F.show.lines) {
-      line(c, ic, [offset2(c0, nB, -cf.half), offset2(c0, nB, cf.half)], st.lt, garmentCss(st, sd.cuff));
-      stitch(c, ic, [offset2([c0[0] + d2[0] * cf.stitch * foreScale, c0[1] + d2[1] * cf.stitch * foreScale, 0], nB, -cf.half), offset2([c0[0] + d2[0] * cf.stitch * foreScale, c0[1] + d2[1] * cf.stitch * foreScale, 0], nB, cf.half)], st.accent);
-      stitch(c, ic, [offset2(E, nB, F.seams.lower[0]), offset2(c0, nB, F.seams.lower[1])], st.accent);
-    }
-    c.restore();
-    // the elliptical cuff opening (only when the forearm points steeply toward or away from the camera)
-    const op = F.opening;
-    if (Math.abs(vz2) > op.vz) {
-      const ry = Math.max(op.min, F.bell[1] * kW * Math.abs(vz2) * op.k);
-      c.save();
-      c.beginPath();
-      c.ellipse(C[0], C[1], F.bell[1] * kW, ry, cuffAng, 0, TAU);
-      c.fillStyle = vz2 > 0 ? garmentCss(st, sd.opening) : fillCol;
-      c.fill();
-      c.lineWidth = lw(ic, st.lw * op.line);
-      c.strokeStyle = st.ink;
-      c.stroke();
-      c.restore();
-    }
-    if (foreScale > F.show.vmark) {
-      const v0: V3 = [c0[0] - d2[0] * cf.v * foreScale, c0[1] - d2[1] * cf.v * foreScale, 0];
-      line(c, ic, [offset2(v0, nB, -cf.vHalf), [v0[0] + d2[0] * cf.vHalf * foreScale, v0[1] + d2[1] * cf.vHalf * foreScale], offset2(v0, nB, cf.vHalf)], sd.vmark.w, garmentCss(st, sd.vmark.col));
-    }
-  };
-  const connectShoulder = () => {
-    if (layer < 2) return;
-    const sh = F.shoulder, half = T.patch(chest, topPanelUV(top, T, chest, s));
-    if (!half.length) return;
-    const lineCol = garmentCss(st, sd.shoulder);
-    if (Math.abs(frontHint[0]) < sh.side) {
-      // front, three-quarter and back: fill the inner shoulder into the side of the top
-      const Sin = chest.apply([s * sh.in[0], sh.in[1], sh.in[2]]);
-      clipped(c, half, () => {
-        c.beginPath();
-        capsule(c, Sin, S, sh.r, sh.r);
-        c.fillStyle = fillCol;
-        c.fill();
-      });
-      const pit = chest.apply([s * sh.pit[0], sh.pit[1], sh.pit[2]]);
-      const mid = [S[0] + (pit[0] - S[0]) * sh.mid - d1[0] * sh.back, S[1] + (pit[1] - S[1]) * sh.mid - d1[1] * sh.back] as [number, number];
-      line(c, ic, [[pit[0], pit[1]], mid, [S[0] + d1[0] * sh.tip[0] + nA[0] * sh.tip[1], S[1] + d1[1] * sh.tip[0] + nA[1] * sh.tip[1]]], sh.w, lineCol);
-    } else {
-      // a side view: only the top of the shoulder merges into the top, the front and back edges of the sleeve stay
-      const Stop = chest.apply([s * sh.top[0], sh.top[1], sh.top[2]]);
-      clipped(c, half, () => {
-        c.beginPath();
-        capsule(c, Stop, [S[0], S[1] - sh.lift, S[2]], sh.topR, sh.topR);
-        c.fillStyle = fillCol;
-        c.fill();
-      });
-      // the armhole cap crease
-      line(c, ic, sh.crease.map(([x, y]): [number, number] => [S[0] + x, S[1] + y]), sh.creaseW, lineCol);
-    }
-  };
-  const crease = () => {
-    const bendDot = d1[0] * d2[0] + d1[1] * d2[1];
-    if (bendDot < F.crease.dot) {
-      line(c, ic, [offset2(E, nA, -11), [E[0] - d1[0] * 4 + nA[0] * -3, E[1] - d1[1] * 4 + nA[1] * -3], offset2(E, nA, 3)], F.crease.w, garmentCss(st, sd.crease));
-    }
-  };
-  const hole = () => {
-    if (layer >= 2) paintArmhole2d(c, ic, def, chest, s);
-  };
-
-  if (Math.abs(zDiff) <= F.overlap) {
-    // an arm in the picture plane (front, back): one outline, so the elbow never kinks
-    strokeFill(() => {
-      c.beginPath();
-      capsule(c, S, E, R.shoulder, R.elbow * kE);
-      capsule(c, E, c0b, R.elbow * kE, R.union * kW);
-      c.moveTo(bell[0]![0], bell[0]![1]);
-      for (const q of bell.slice(1)) c.lineTo(q[0], q[1]);
-      c.closePath();
-    });
-    detailUpper();
-    detailLower();
-    connectShoulder();
-    hole();
-    crease();
-  } else if (zDiff > F.overlap) {
-    // the forearm nearer the camera: the upper arm first, then the forearm over it
-    strokeFill(traceUpper);
-    detailUpper();
-    connectShoulder();
-    hole();
-    strokeFill(traceLower);
-    detailLower();
-  } else {
-    // the upper arm nearer the camera: the forearm first, then the upper arm over it
-    strokeFill(traceLower);
-    detailLower();
-    strokeFill(traceUpper);
-    detailUpper();
-    connectShoulder();
-    hole();
-  }
-}
-
-/**
- * The armhole seam of a sleeve: a 3D ring round the shoulder joint, in the side plane of the chest, drawn as a dashed
- * stitch over a crease. Only its half that faces the camera shows, and only when that side of the chest faces the
- * camera (the far shoulder is behind the body).
- */
-export function paintArmhole2d(c: CanvasRenderingContext2D, ic: Ink, def: SleeveDef, chest: Xf, s: -1 | 1) {
-  const A = def.flat.armhole, st = ic.style, col = garmentCss(st, def.flat.sides[s < 0 ? 0 : 1]!.armhole);
-  const out = norm3(chest.dir([s, 0, 0]));
-  if (out[2] < A.back) return;
-  const runs: [number, number][][] = [];
-  let run: [number, number][] = [];
-  for (let i = 0; i <= A.n; i++) {
-    const t = (i / A.n) * TAU;
-    // the ring leans out at the top, like a set-in sleeve
-    const q = chest.apply([s * (A.x + A.lean * Math.cos(t)), A.y - A.ry * Math.cos(t), A.rz * Math.sin(t)]);
-    const n = norm3(chest.dir([A.nx * s, -Math.cos(t), Math.sin(t)]));
-    if (n[2] >= 0) run.push([q[0], q[1]]);
-    else if (run.length) { runs.push(run); run = []; }
-  }
-  if (run.length) runs.push(run);
-  for (const r of runs) {
-    if (r.length < 3) continue;
-    line(c, ic, r, A.w, col);
-    stitch(c, ic, r.map(([x, y]): [number, number] => [x + out[0] * A.out, y + out[1] * A.out]), st.accent, A.stitch.dash, A.stitch.w);
-  }
-}
-
-/** The shoulder of an arm that draws under the trunk, merged into the top so that the top's outline does not cut the
- *  arm off (`SleeveFlat.merge`), with its armhole seam. */
-export function paintShoulder2d(c: CanvasRenderingContext2D, ic: Ink, def: SleeveDef, s: -1 | 1, l: Limb, chest: Xf) {
-  const M = def.flat.merge, sd = def.flat.sides[s < 0 ? 0 : 1]!, st = ic.style, S = l.a, E = l.b, d1 = dir2(S, E);
-  const Sin = chest.apply([s * M.in[0], M.in[1], M.in[2]]);
-  const Sout: V3 = [S[0] + d1[0] * M.out, S[1] + d1[1] * M.out, S[2]];
-  c.beginPath();
-  capsule(c, Sin, Sout, M.r, M.r);
-  c.fillStyle = garmentCss(st, sd.fill);
-  c.fill();
-  // a tailored crease from the armpit
-  const pit = chest.apply([s * M.pit[0], M.pit[1], M.pit[2]]);
-  line(c, ic, [[pit[0], pit[1]], [S[0] + d1[0] * M.tip[0], S[1] + d1[1] * M.tip[0] + M.tip[1]]], M.w, garmentCss(st, sd.shoulder));
-  paintArmhole2d(c, ic, def, chest, s);
-}
+export interface SleeveDef { gpu: SleeveGpu }
 
 // ---------- GPU ----------
 
@@ -798,47 +487,26 @@ export function sleeveGeos(def: SleeveDef, g: THREE.Group, s: -1 | 1, S: V3, E: 
 // ---------- the part ----------
 
 /** An arm's sleeve of a solved pose. */
-export interface SleeveState { s: -1 | 1; l: Limb; layer: number; chest: Xf; T: Lathe; fwd: V3 }
+export interface SleeveState { s: -1 | 1; l: Limb; layer: number; chest: Xf }
 
-/** The options of `sleevePart`: the poses that wear the sleeves (default all); `hand`: the sleeves order the hands
- *  (`ARM_HAND`: a hand draws under its sleeve, or over it where the forearm points at the camera, and scales with the
- *  sleeve's depth, `sleeveHand`; arm by arm); `push`: on the GPU an arm on the top layer comes in front of what draws
- *  over the head (`armPush`). */
+/** The options of `sleevePart`: the poses that wear the sleeves (default all); `push`: an arm on the top layer comes in
+ *  front of what draws over the head (`armPush`). */
 export interface SleevePartOpts<P> {
   when?: (p: P) => boolean;
-  hand?: boolean;
   push?: boolean;
 }
 
 /**
- * The sleeves of `def` as a part (`figure/part`) of a body with a trunk (`Proportions.trunk`), on the top `top` (the
- * shoulder merges into its sides). Each sleeve draws at the draw order of its arm (`layer`: 0 behind all, else over
- * the trunk of that layer), debug tag `sleeve`, the arm's side and layer. An arm under the trunk (layer 1) merges its
- * shoulder into the top (`paintShoulder2d`, at order 2.4). Canvas2D: `paintSleeve2d`; GPU: `sleevePiece` and
- * `sleeveGeos`, its ink hull 2 lines wide.
+ * The sleeves of `def` as a part (`figure/part`) : `sleevePiece` and `sleeveGeos`, the ink hull 2
+ * lines wide. The debug tag: part `sleeve`, the arm's side and layer.
  */
-export function sleevePart<P extends FigurePose>(def: SleeveDef, top: TopDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]> {
+export function sleevePart<P extends FigurePose>(def: SleeveDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]> {
   const tagOf = (a: SleeveState): PartTag => ({ part: 'sleeve', side: a.s, layer: a.layer });
   return {
     name: 'sleeve',
     solve: (f: FigureSolve<P>) => {
       if (o.when && !o.when(f.p)) return [];
-      const b = f.R.b, T = f.body.trunkOf(b.chest, b.pelvis);
-      if (o.hand) f.ch.put(ARM_HAND, f.R.arms.map((a) => sleeveHand(def, a.l)));
-      return f.R.arms.map((a) => ({ s: a.s, l: a.l, layer: a.layer, chest: b.chest, T, fwd: f.R.chestFwd }));
-    },
-    pieces: (st) => [
-      ...st.map((a, i) => ({ order: a.layer === 0 ? 0 : a.layer + 0.5, ...(o.hand ? { sub: 3 * i + 1 } : {}), tag: tagOf(a), i })),
-      ...st.flatMap((a, i) => (a.layer === 1 ? [{ order: 2.4, tag: tagOf(a), i: st.length + i }] : [])),
-    ],
-    paint2d: (c, k, st, piece) => {
-      if (piece.i >= st.length) {
-        const a = st[piece.i - st.length]!;
-        paintShoulder2d(c, k, def, a.s, a.l, a.chest);
-        return;
-      }
-      const a = st[piece.i]!;
-      paintSleeve2d(c, k, def, a.s, a.l, a.chest, a.T, top, a.fwd, a.layer);
+      return f.R.arms.map((a) => ({ s: a.s, l: a.l, layer: a.layer, chest: f.R.b.chest }));
     },
     gpu: {
       build: ({ style, group }) => {

@@ -1,7 +1,6 @@
-// Benchmarks of the sleeves (figure/sleeve.ts), on the mannequin's long sleeves (`top: 'top'`): 4 figures a frame
+// Benchmark of the sleeves (figure/sleeve.ts), on the mannequin's long sleeves (`top: 'top'`): 4 figures a frame
 // with their arms out and moving (a T pose, a reach, a sprint, a run), so the sleeves fill the picture.
-// `figure.sleeve2d`: each solved and painted on Canvas2D (`paintSleeve2d`, `paintShoulder2d` with the other parts).
-// `figure.sleevegl`: the same on the GPU (`sleevePiece` built once per figure instance, `sleeveGeos` rebuilds the tube
+// `figure.sleevegl`: each solved and drawn on the GPU (`sleevePiece` built once per figure instance, `sleeveGeos` rebuilds the tube
 // each draw) between the cuts of a `FigureLayer`, composited into a target. Engine modules load with import() in
 // setup (bun test imports this file).
 import { defineBench } from '../bench/kit';
@@ -13,23 +12,6 @@ const ACTS = ['tpose', 'reach', 'sprint', 'run'] as const;
 const poseOf = (i: number, t: number) => ({ act: ACTS[i]!, actT: t + i * 0.1, yaw: 0.4 * i, top: 'top' as const });
 
 export const bench: EffectBench[] = [
-  defineBench({
-    id: 'figure.sleeve2d',
-    kind: 'helper',
-    async setup() {
-      const [gl, m] = await Promise.all([import('../gl'), import('./mannequin')]);
-      return { layer: new gl.Layer2D(), m, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      s.layer.clear('#f4f1ea');
-      for (let i = 0; i < N; i++) s.m.drawMannequin(s.layer.ctx, 240 + i * 460, 1000, 0.8, poseOf(i, s.t), undefined, '2d');
-      s.layer.upload();
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-    },
-  }),
   defineBench({
     id: 'figure.sleevegl',
     kind: 'stage',

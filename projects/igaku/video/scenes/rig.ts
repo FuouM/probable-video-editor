@@ -121,8 +121,7 @@ function set(p: CastPose, key: string, v: RigValue): CastPose {
 
 export default rigBoard(async (ctx): Promise<RigFigure<CastPose>> => {
   // the board draws on a print sheet whose figures go to the GPU (`DRAWER` of `_cast.ts`), as every plate of the
-  // video does: the rig shows the Teto of the video, not the Canvas2D one (`pve rig cost` still times the Canvas2D
-  // draw)
+  // video does
   const sheet = await print2d(ctx);
   const a = ctx.audio;
   const poses: Record<string, (t: number) => CastPose> = {};
@@ -169,16 +168,9 @@ export default rigBoard(async (ctx): Promise<RigFigure<CastPose>> => {
     draw: (c, x, y, scale, p, t, at) => DRAWER.draw(c, x, y, scale, p, { t, at: (u) => ({ x, y, scale, pose: at(u) }) }),
     probe: (p, t, at) => tetoProbe(CAST, p, t, at),
     surface: sheet.surface(true),
-    // `gpu`: the Teto of the video (`DRAWER.draw`); `2d`: the Canvas2D Teto (`DRAWER.draw2d`: the GPU route off) on
-    // the same sheet with its GPU figures off; `canvas`: the GPU Teto put onto that sheet as pixels
-    renderers: [
-      { name: 'gpu' },
-      { name: 'canvas', surface: sheet.surface(false) },
-      {
-        name: '2d', surface: sheet.surface(false),
-        draw: (c, x, y, scale, p, t, at) => DRAWER.draw2d(c, x, y, scale, p, { t, at: (u) => ({ x, y, scale, pose: at(u) }) }),
-      },
-    ],
+    // `gpu`: the Teto of the video (`DRAWER.draw`); `canvas`: the same Teto put onto the sheet as pixels (its GPU
+    // figures off)
+    renderers: [{ name: 'gpu' }, { name: 'canvas', surface: sheet.surface(false) }],
     // known hard frames (`pve rig regress`): the act times are parts of the 1.4118 s act loop (`act` in `_gait.ts`)
     regress: [
       { name: 'kick-chamber', pose: 'act:kick', t: 0.28 * 1.4118 },
@@ -189,7 +181,7 @@ export default rigBoard(async (ctx): Promise<RigFigure<CastPose>> => {
       { name: 'nod-sticker', pose: 'idle', t: 0, set: [['mouth', 'taped'], ['headPitch', 0.45]] },
       { name: 'sprint', pose: 'act:sprint', t: 0.2 },
       { name: 'victory-apex', pose: 'act:victory', t: 0.35 * 1.4118 },
-      { name: 'crouch-front-2d', pose: 'act:crouch', t: 0, yaw: 0, renderer: '2d' },
+      { name: 'crouch-front-canvas', pose: 'act:crouch', t: 0, yaw: 0, renderer: 'canvas' },
     ],
   };
 });

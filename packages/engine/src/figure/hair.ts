@@ -1,43 +1,32 @@
 // Hair as a part of a figure. A hair is data (`HairDef`); the code is the same for every hair. Its pieces:
-//   shell   the hair volume over the head with an opening for the face: on Canvas2D a lathe band from the crown down
-//           to its hem (`Hem`), with a halftone shade, lines on it (a parting, strands, a gloss); on the GPU a crown
-//           mesh down to its own hem, with an inner hem ring that closes its edge.
-//   bangs   on Canvas2D a front-view outline on the shell (filled, its fringe inked, shaded, strands and a gloss on
-//           it); on the GPU tufts (a lens section swept along a spline: `hairTuftsGeo`).
-//   locks   side locks: on Canvas2D cards on the shell (a front-view drawing at a root on the shell, `HairLock`); on
-//           the GPU tufts.
-//   clip    a hair accessory: on Canvas2D a front-view drawing on the shell; on the GPU an extruded outline.
+//   shell   the hair volume over the head with an opening for the face: a crown mesh down to its hem (`Hem`), with an
+//           inner hem ring that closes its edge.
+//   bangs   tufts (a lens section swept along a spline: `hairTuftsGeo`).
+//   locks   side locks: tufts.
+//   clip    a hair accessory: an extruded outline.
 //   ahoge   a blade on a 3D spine from the crown, swung by a spring, with a screen-space width (never edge-on).
 //   drills  twin-tails wound as helix ribbons on head cards (`figure/drill`).
 // The rules that every hair keeps:
-//   - the hair keeps the face open: the shell's hem in front stays at the hairline (`ShellFlat.opening`, or a hem whose
-//     front is the hairline), a lock that turns away goes behind the face (it is clipped out of the face's outline,
-//     which the face painter gives: `paintHairFront2d`), and the face painter draws between the two passes;
-//   - a flat card narrows as it turns edge-on (a side lock takes the x scale of its root's facing over its facing at
-//     rest);
-//   - hair layers sort against the head by the head cards' front flags (`figure/body`): a lock that faces away draws
-//     under the shell, a drill behind the head goes behind the body, a front drill over the head.
+//   - the hair keeps the face open: the shell's hem in front stays at the hairline;
+//   - hair layers sort against the head by the head cards' front flags (`figure/body`): a drill behind the head goes
+//     behind the body, a front drill over the head.
 // The pose fields (`HairParams`): the drills, the mood, `hide` (the drills, the ahoge), `hair` (a painter of what grows
 // in place of the drills: a variant), `plain` (the hair's plain variant, `HairDef.plain`: another hair definition).
 // Space: figure space; the hair's own numbers are in head space (the head bone of `figure/body`).
 import * as THREE from 'three';
-import { Xf, type Lathe, type UV, type V3 } from '../puppet';
-import { rigPart, type RigParam } from '../rig';
+import { Xf, type V3 } from '../puppet';
+import type { RigParam } from '../rig';
 import { smooth, TAU } from '../util';
 import type { FigurePose, Rig } from './body';
-import { DRILL_CARDS, DRILL_CORE_VERTS, DRILL_MIN, DRILL_VERTS, drillCoreIndex, drillFrag, drillIndex, drillTag, paintDrillOn2d, putDrill, solveDrills, type DrillPose, type DrillsDef, type DrillState } from './drill';
-import { garmentBytes, garmentCss, type GarmentInk } from './garment';
+import { DRILL_CARDS, DRILL_CORE_VERTS, DRILL_MIN, DRILL_VERTS, drillCoreIndex, drillFrag, drillIndex, drillTag, putDrill, solveDrills, type DrillPose, type DrillsDef, type DrillState } from './drill';
+import { garmentBytes, type GarmentInk } from './garment';
 import { CARD_FRAG, inflate, merge, outline, outlineMat, Picture, placeOn, rank, shader, sheetMat, smoothLoop, Surf, tintPiece } from './gpu';
-import type { Ink } from './ink';
-import { card, clipped, dots, fillIn, line, lines, mirror, onSurface, polys, ringUV, shape, toUV, within, type Pts, type Q } from './paint2d';
-import { FACE_OUTLINE, HAIR_DEPTH, HEAD_DEPTH, HEAD_MESHES, type FigureSolve, type Part, type PartPiece, type PartTag } from './part';
+import type { Q } from './paint2d';
+import { HAIR_DEPTH, HEAD_DEPTH, HEAD_MESHES, type FigureSolve, type Part, type PartTag } from './part';
 import type { RGB } from './style';
 import { headRingAt, inkHull } from './head';
 
 // ---------- the definition ----------
-
-/** An ink of the hair: an ink of the style, a grey, or the halftone. */
-export type HairInk = GarmentInk | 'dots';
 
 /**
  * The hem of a shell: its height (y) at each angle phi round the head (0 the front). a = |phi| (wrapped), back =
@@ -69,83 +58,6 @@ export function hemAt(h: Hem, phi: number): number {
   return base + (h.back.drop ?? 0) * back + vTaper - tips;
 }
 
-/** A line on a surface: points (phi, y), a width, an ink (default the style's), lifted off the surface (units). */
-export interface SurfLine {
-  uv: readonly UV[];
-  w: number;
-  ink?: GarmentInk;
-  lift?: number;
-}
-
-/** The shell on Canvas2D. */
-export interface ShellFlat {
-  /** The surface of the shell (head space). */
-  lathe: Lathe;
-  /** The top of its band, its hem, and the points round it. */
-  top: number;
-  hem: Hem;
-  n: number;
-  /** The face opening: in front the hem goes up by `depth` (fully under |phi| `from`, none past `from + span`). */
-  opening?: { depth: number; from: number; span: number };
-  fill: GarmentInk;
-  /** A shade from a height down to the hem, clipped to the shell. */
-  shade?: { from: number; ink: HairInk };
-  lines: readonly SurfLine[];
-  /** The shell draws over the head (the head painter draws the whole head; the opening keeps the face clear), not
-   *  under the face (the face painter draws only the face). */
-  over?: boolean;
-}
-
-/** The bangs on Canvas2D: a front-view outline on the shell (its fringe inked from point `fringe` round to point
- *  0), its shades (front-view outlines, clipped to it), strands, a gloss (`halo`) and gloss ticks (front view). */
-export interface BangsFlat {
-  outline: readonly Q[];
-  fringe: number;
-  fill: GarmentInk;
-  shade: readonly (readonly Q[])[];
-  shadeInk: HairInk;
-  strands: readonly (readonly Q[])[];
-  strandW: number;
-  halo: readonly { pts: readonly Q[]; w: number }[];
-  haloInk: GarmentInk;
-  ticks?: { at: readonly (readonly [number, number])[]; d: readonly [number, number]; w: number };
-}
-
-/** A front-view outline filled and inked (`w` units; default the style's outline). */
-export interface HairShape { outline: readonly Q[]; w?: number }
-
-/**
- * The side locks on Canvas2D: a card each, hung on the shell at the root (s x, y) of lock s (x: the root of the left
- * lock), its angle turned `turn` rad outward, the drawing in front view (the right lock's; mirrored for the left). A
- * lock whose root faces the camera under `far` draws under the shell, under `near` behind the face, else over the
- * bangs. Its card turns with the head and with the lag `lag.name` (times `lag.k`).
- */
-export interface LockFlat {
-  root: readonly [number, number];
-  turn: number;
-  far: number;
-  near: number;
-  fill: GarmentInk;
-  pieces: readonly HairShape[];
-  strands: readonly { pts: Pts; w: number }[];
-  /** A shade on the lock of one side, inside its first piece. */
-  shade?: { side: -1 | 1; box: readonly Q[]; ink: HairInk };
-  lag?: { name: string; k: number };
-}
-
-/** A hair accessory on Canvas2D: a front-view drawing on the shell at (x, y), turned `rotate`, shown while that spot
- *  faces the camera by `min`, lifted `lift` units. */
-export interface ClipFlat {
-  at: readonly [number, number];
-  min: number;
-  lift: number;
-  rotate: number;
-  outline: readonly Q[];
-  w: number;
-  fill: GarmentInk;
-  lines: readonly { pts: Pts; w: number; ink: GarmentInk }[];
-}
-
 /** The ahoge: a spine in head space (its first point the root), its half widths (the last 0: the tip), the swing of
  *  its spring (rad per unit of the lag `lag`, at most `clamp`). A spine that projects nearly straight (the tip less
  *  than `minDx` across) bends by `nudge` (units across, per point). */
@@ -157,8 +69,8 @@ export interface AhogeDef {
   lag?: string;
   minDx: number;
   nudge: readonly number[];
-  flat: { fill: GarmentInk; w: number };
-  /** GPU: the points per segment of its smoothed outline and the half width of its ink line (units). */
+  fill: GarmentInk;
+  /** The points per segment of its smoothed outline and the half width of its ink line (units). */
   gpu: { sub: number; line: number };
 }
 
@@ -226,7 +138,6 @@ export interface HairGpu {
 
 /** A hair. */
 export interface HairDef {
-  flat: { shell: ShellFlat; bangs?: BangsFlat; locks?: LockFlat; clip?: ClipFlat };
   gpu: HairGpu;
   ahoge?: AhogeDef;
   drills?: DrillsDef;
@@ -261,18 +172,11 @@ export function hairCards(def: HairDef): { name: string; at: V3 }[] {
 
 // ---------- the solve ----------
 
-/** A side lock of a pose: its side, its root (figure space), how much its root faces the camera. */
-export interface LockState { s: -1 | 1; at: V3; f: number }
-
 /** The hair of a pose. */
 export interface HairState {
   /** The hair drawn (the plain variant on `plain`). */
   def: HairDef;
   H: Xf;
-  /** The screen angle of the head. */
-  roll: number;
-  lag: Readonly<Record<string, number>>;
-  locks: LockState[];
   /** The ahoge's outline (figure space), or null. */
   ahoge: Q[] | null;
   /** The drills (also when hidden: their root and tip stay known). */
@@ -281,10 +185,6 @@ export interface HairState {
   hidden: boolean;
   swap?: HairSwap;
 }
-
-const lockPhi = (L: Lathe, lk: LockFlat, s: -1 | 1) => L.phiOf(s * lk.root[0], lk.root[1]) + s * lk.turn;
-/** The facing of a lock's root at rest, by lock. */
-const LOCK_FRONT = new WeakMap<LockFlat, number>();
 
 /** The ahoge of head H with the lag of its spring (see `AhogeDef`): its outline in figure space. */
 function ahogeOutline(A: AhogeDef, H: Xf, lag: number): Q[] {
@@ -319,147 +219,10 @@ function ahogeOutline(A: AhogeDef, H: Xf, lag: number): Q[] {
 /** The hair of a pose on rig R (the head bone, the head cards of its drills) with the lag of the springs. */
 export function solveHair(def: HairDef, R: Rig, p: HairParams, lag: Readonly<Record<string, number>>): HairState {
   const d = p.plain && def.plain ? def.plain : def, H = R.b.head;
-  const ey = H.dir([0, 1, 0]), roll = Math.atan2(-ey[0], ey[1]);
-  const L = d.flat.shell.lathe, lk = d.flat.locks;
-  const locks = lk ? ([-1, 1] as const).map((s): LockState => {
-    const phi = lockPhi(L, lk, s);
-    return { s, at: H.apply(L.local(phi, lk.root[1])), f: L.facing(H, phi, lk.root[1]) };
-  }) : [];
   const A = d.ahoge, ahoge = A && !p.hide?.ahoge ? ahogeOutline(A, H, A.lag ? lag[A.lag] ?? 0 : 0) : null;
   const drills = d.drills ? solveDrills(d.drills, R, p, lag) : [];
   const hidden = !!p.hide?.drills;
-  return { def: d, H, roll, lag, locks, ahoge, drills, hidden, ...(hidden && p.hair ? { swap: p.hair } : {}) };
-}
-
-// ---------- Canvas2D ----------
-
-/** The y of the 2D shell's hem at phi: its hem, with the face opening. */
-export function shellHem2d(S: ShellFlat, phi: number): number {
-  const y = hemAt(S.hem, phi);
-  if (!S.opening) return y;
-  const a = Math.abs(Math.atan2(Math.sin(phi), Math.cos(phi)));
-  return y - S.opening.depth * (1 - smooth((a - S.opening.from) / S.opening.span));
-}
-
-const ink2d = (k: Ink, c: HairInk, c2: CanvasRenderingContext2D) => (c === 'dots' ? dots(c2, k) : garmentCss(k.style, c));
-
-/** The tag of the hair's head pieces (shell, bangs) and of a lock. */
-const HAIR_TAG = { side: 0, layer: 3 } as const;
-
-function paintShell(c: CanvasRenderingContext2D, k: Ink, s: HairState) {
-  const S = s.def.flat.shell, L = S.lathe, H = s.H, hem = (phi: number) => shellHem2d(S, phi);
-  rigPart(c, 'hair', () => {
-    const back = L.patch(H, ringUV(L, H, S.top, hem, S.n));
-    polys(c, k, back, garmentCss(k.style, S.fill));
-    if (S.shade) {
-      const sh = S.shade;
-      clipped(c, back, () => fillIn(c, L.patch(H, ringUV(L, H, sh.from, hem, S.n)), ink2d(k, sh.ink, c)));
-    }
-    for (const l of S.lines) lines(c, k, L.curve(H, l.uv, l.lift === undefined ? {} : { lift: l.lift }), l.w, garmentCss(k.style, l.ink ?? 'ink'));
-  }, HAIR_TAG);
-}
-
-function paintLock(c: CanvasRenderingContext2D, k: Ink, s: HairState, l: LockState, layer: number) {
-  const lk = s.def.flat.locks!, L = s.def.flat.shell.lathe, fill = garmentCss(k.style, lk.fill);
-  let front = LOCK_FRONT.get(lk);
-  if (front === undefined) LOCK_FRONT.set(lk, (front = L.facing(Xf.I, lockPhi(L, lk, 1), lk.root[1])));
-  const lag = lk.lag ? s.lag[lk.lag.name] ?? 0 : 0, roll = lk.lag ? s.roll + lk.lag.k * lag * -1 : s.roll;
-  // the card narrows as the lock turns edge-on (a lock on the far cheek goes thin behind the cheek)
-  const sx = Math.min(1, Math.abs(l.f) / front);
-  rigPart(c, 'lock', () => card(c, l.at, roll, l.s * lk.root[0], lk.root[1], sx, () => {
-    for (const p of lk.pieces) shape(c, k, l.s < 0 ? p.outline : mirror(p.outline), fill, p.w);
-    for (const st of lk.strands) line(c, k, l.s < 0 ? st.pts : mirror(st.pts as Q[]), st.w);
-    if (lk.shade && l.s === lk.shade.side) {
-      const o = lk.pieces[0]!.outline;
-      within(c, l.s < 0 ? o : mirror(o), lk.shade.box, ink2d(k, lk.shade.ink, c) as CanvasPattern);
-    }
-  }), { side: l.s, layer });
-}
-
-/**
- * The hair under the face (Canvas2D, figure space): the side locks that face away (under the shell), the shell
- * (unless it draws over the head). The face painter draws next, then `paintHairFront2d`.
- */
-export function paintHairBack2d(c: CanvasRenderingContext2D, k: Ink, s: HairState) {
-  const F = s.def.flat;
-  if (F.locks) for (const l of s.locks) if (l.f < F.locks.far) paintLock(c, k, s, l, 0);
-  if (!F.shell.over) paintShell(c, k, s);
-}
-
-/**
- * The hair over the face (Canvas2D, figure space): the shell that draws over the head, the bangs, the locks that
- * turn away (behind the face: clipped out of `face`, the outline of the face that the face painter drew), the locks
- * in front, the accessory and the ahoge.
- */
-export function paintHairFront2d(c: CanvasRenderingContext2D, k: Ink, s: HairState, face: readonly Pts[]) {
-  const F = s.def.flat, L = F.shell.lathe, H = s.H, st = k.style;
-  if (F.shell.over) paintShell(c, k, s);
-  const B = F.bangs;
-  if (B) {
-    rigPart(c, 'hair', () => {
-      // the bangs fill onto the shell without an edge; only their fringe is inked
-      const bangs = L.patch(H, toUV(L, B.outline));
-      polys(c, k, bangs, garmentCss(st, B.fill), 0);
-      clipped(c, bangs, () => {
-        for (const b of B.shade) fillIn(c, L.patch(H, toUV(L, b)), ink2d(k, B.shadeInk, c));
-      });
-      lines(c, k, L.curve(H, toUV(L, [...B.outline.slice(B.fringe), B.outline[0]!])), st.lw);
-      for (const sd of B.strands) lines(c, k, L.curve(H, toUV(L, sd)), B.strandW);
-      const halo = garmentCss(st, B.haloInk);
-      for (const h of B.halo) lines(c, k, L.curve(H, toUV(L, h.pts)), h.w, halo);
-      if (B.ticks) for (const [x, y] of B.ticks.at) lines(c, k, L.curve(H, toUV(L, [[x, y], [x + B.ticks.d[0], y + B.ticks.d[1]]])), B.ticks.w, halo);
-    }, HAIR_TAG);
-  }
-  const lk = F.locks;
-  if (lk) {
-    // a lock that turns away goes behind the face but stays over the bangs: it hangs from under their side edge in
-    // every view, so the bangs never cut off its top when the head turns a little
-    const turned = s.locks.filter((l) => l.f >= lk.far && l.f < lk.near);
-    if (turned.length) {
-      c.save();
-      c.beginPath();
-      c.rect(-1e5, -1e5, 2e5, 2e5);
-      for (const poly of face) {
-        c.moveTo(poly[0]![0]!, poly[0]![1]!);
-        for (const q of poly.slice(1)) c.lineTo(q[0]!, q[1]!);
-        c.closePath();
-      }
-      c.clip('evenodd');
-      for (const l of turned) paintLock(c, k, s, l, 3);
-      c.restore();
-    }
-    for (const l of s.locks) if (l.f >= lk.near) paintLock(c, k, s, l, 3);
-  }
-  const C = F.clip;
-  if (C) {
-    rigPart(c, 'hairclip', () => onSurface(c, L, H, C.at[0], C.at[1], () => {
-      c.save();
-      c.translate(C.at[0], C.at[1]);
-      c.rotate(C.rotate);
-      shape(c, k, C.outline, garmentCss(st, C.fill), C.w);
-      for (const l of C.lines) line(c, k, l.pts, l.w, garmentCss(st, l.ink));
-      c.restore();
-    }, C.min, C.lift), HAIR_TAG);
-  }
-  const A = s.def.ahoge;
-  if (s.ahoge && A) rigPart(c, 'ahoge', () => shape(c, k, s.ahoge!, garmentCss(st, A.flat.fill), A.flat.w), HAIR_TAG);
-}
-
-/**
- * The drills of one side of the head on Canvas2D (figure space): those that draw over the head (`front`) or behind
- * the body. Hidden drills: what grows in their place (`HairState.swap`). `scale`: the sheet px a unit of the figure.
- */
-export function paintDrills2d(c: CanvasRenderingContext2D, k: Ink, s: HairState, front: boolean, scale: number) {
-  if (s.hidden) {
-    s.swap?.(c, s.H, front);
-    return;
-  }
-  const D = s.def.drills;
-  if (!D) return;
-  for (const dr of s.drills) {
-    if (dr.front !== front || (dr.d.size ?? 1) <= DRILL_MIN) continue;
-    rigPart(c, 'drill', () => paintDrillOn2d(c, k, D, dr, scale), drillTag(dr));
-  }
+  return { def: d, H, ahoge, drills, hidden, ...(hidden && p.hair ? { swap: p.hair } : {}) };
 }
 
 // ---------- GPU ----------
@@ -714,10 +477,6 @@ export function putAhoge(s: Surf, A: AhogeDef, outlinePts: readonly Q[], G: numb
 
 // ---------- the part ----------
 
-/** The 2D draw order of the hair's pieces: the drills behind (before the arms behind the body), the hair under the
- *  head, the hair over it (after the head part), the drills in front. */
-const ORDER = { drillsBack: -0.1, back: 2.99, front: 3, drillsFront: 3.01 } as const;
-
 /** The part state: the hair of the pose, and the depths the GPU drills keep to without a head's depth
  *  (`HEAD_DEPTH`): in front of the shell (`near`), behind it and the body (`far`), behind the body (`body`). */
 export interface HairPartState { hair: HairState; near: number; far: number; body: number }
@@ -743,11 +502,9 @@ const SWAP_BOX = [-420, -1300, 840, 700] as const;
 
 /**
  * The hair of `def` as a part of a character (`figure/part`), for the poses of `when` (default all). The character's
- * body must hang the head cards of its drills (`hairCards`) and may give the spring channels that `def` names. The
- * head part draws before it (order 3): the hair under the head draws at 2.99, over it at 3 (a lock that turns away is
- * clipped out of the face's outline, `FACE_OUTLINE`), the drills behind the body at -0.1 and in front of the head at
- * 3.01. Debug tags: `hair` (shell, bangs), `lock`, `hairclip`, `ahoge`, `drill`.
- * GPU: the shell, the bangs, the locks and the clip go into the head's group with the head's ink hulls when the head
+ * body must hang the head cards of its drills (`hairCards`) and may give the spring channels that `def` names.
+ * Debug tags: `hair` (shell, bangs), `lock`, `hairclip`, `ahoge`, `drill`.
+ * The shell, the bangs, the locks and the clip go into the head's group with the head's ink hulls when the head
  * gives one (`HEAD_MESHES`), else into a group of their own on the head transform; the ahoge and the drills are
  * meshes of the instance (keys `ahoge`, `drill<side>`, `dcore<side>`), kept in front of the head and behind the body
  * (`HEAD_DEPTH` when the head gives it, else the shell's rings); the hair gives the depth in front of its front drills
@@ -775,18 +532,6 @@ export function hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { w
       for (const q of [b.chest.apply([0, J.chest, -60]), b.pelvis.apply([0, J.pelvis + 40, -70])]) body = Math.min(body, q[2]);
       for (const l of [...f.R.arms, ...f.R.legs]) for (const q of [l.l.a, l.l.b, l.l.c]) body = Math.min(body, q[2] - 30);
       return { hair, near: near + 3, far: Math.min(far, body), body };
-    },
-    pieces: (s) => (s ? [
-      { order: ORDER.drillsBack, tag: { part: 'drill', side: 0, layer: 0 }, i: 0 },
-      { order: ORDER.back, tag, i: 1 },
-      { order: ORDER.front, tag, i: 2 },
-      { order: ORDER.drillsFront, tag: { part: 'drill', side: 0, layer: 3 }, i: 3 },
-    ] : []),
-    paint2d: (c, k, s, piece: PartPiece, _f, d) => {
-      if (!s) return;
-      if (piece.i === 1) paintHairBack2d(c, k, s.hair);
-      else if (piece.i === 2) paintHairFront2d(c, k, s.hair, d.ch.get(FACE_OUTLINE) ?? []);
-      else paintDrills2d(c, k, s.hair, piece.i === 3, k.px);
     },
     gpu: {
       build: ({ style, group, ch }): HairGL => {
@@ -871,7 +616,7 @@ export function hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { w
         if (hs.ahoge && d.ahoge) {
           const A = d.ahoge, n = hs.ahoge.length;
           const a = f.surf('ahoge', 2 * n * A.gpu.sub, () => bladeIndex(n, A.gpu.sub));
-          putAhoge(a, A, hs.ahoge, f.G, hd ? hd.near + 2 : s.near - 1, f.tint({ part: 'ahoge', side: 0, layer: 3 }, garmentBytes(st, A.flat.fill)), ink);
+          putAhoge(a, A, hs.ahoge, f.G, hd ? hd.near + 2 : s.near - 1, f.tint({ part: 'ahoge', side: 0, layer: 3 }, garmentBytes(st, A.fill)), ink);
         }
         const D = d.drills;
         if (D && !hs.hidden && h.drillMat) {

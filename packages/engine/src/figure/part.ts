@@ -14,19 +14,18 @@
 // Channels: a part gives a value that the parts after it read, under a typed name (`Channel`), and never names the
 // part that gives or reads it. There are four sets of channels: one per solve (`FigureSolve.ch`), one per Canvas2D
 // paint (`Paint2D.ch`), one per GPU figure instance (`GpuBuild.ch`) and one per GPU draw (`GpuFrame.ch`). The names
-// that the engine's parts use are below (`FACE_OUTLINE` .. `HAIR_DEPTH`).
+// that the engine's parts use are below (`CLOTH` .. `HAIR_DEPTH`).
 // Space: figure space (`figure/proportions`).
 import type * as THREE from 'three';
 import type { ClothMesh } from '../cloth';
 import type { PaintLimb } from '../clothpaint';
 import type { SortPiece } from '../depthsort';
-import { lerp3, type Lathe, type V3, type Xf } from '../puppet';
+import type { Lathe, V3, Xf } from '../puppet';
 import type { RigParam, RigProbe } from '../rig';
 import type { Body, FigureMotion, FigurePose, Lag, Rig } from './body';
 import type { Surf } from './gpu';
 import type { Ink } from './ink';
 import type { FigureStyle, RGB } from './style';
-import type { Pts } from './paint2d';
 import type { Vol } from './volumes';
 
 /** The debug tag of a draw piece: the part, the side (-1 the figure's right, 0 the middle, 1 its left) and the draw
@@ -62,16 +61,8 @@ export class Channels {
   }
 }
 
-/** Paint: the outline of the face on Canvas2D (the head gives it; the hair clips a lock that turns away out of it). */
-export const FACE_OUTLINE = channel<readonly Pts[]>('faceOutline');
-/** Paint: the outline of the top on Canvas2D (a top with `TopFlat.outline` gives it; the front pass of the garments
- *  is clipped to it). */
-export const TOP_OUTLINE = channel<readonly Pts[]>('topOutline');
 /** Solve: the solved cloth (the garments give it; a top that drapes its hem as a `mesh` garment reads its mesh). */
 export const CLOTH = channel<{ X: Xf; meshes: Readonly<Record<string, ClothMesh>> }>('cloth');
-/** Solve: how each arm's hand draws with its sleeve (the sleeves give it, the hands read it): over the sleeve or under
- *  it (`front`) and the depth scale `k` of the 2D hand, by the arm's index in the rig. */
-export const ARM_HAND = channel<readonly { front: boolean; k: number }[]>('armHand');
 /** GPU instance: the head's group in head space, its skin material and its ink (the head gives it; the face and the
  *  hair add their meshes to it with `add`: the sheet material, no culling, the ink hulls of the head). */
 export const HEAD_MESHES = channel<HeadMeshesGL>('headMeshes');
@@ -96,20 +87,11 @@ export interface HeadMeshesGL {
  * How far an arm comes toward the camera on the GPU (the sleeves' and the hands' `push`): an arm on the top draw layer
  * (3: a hand up at the head) comes 1 unit in front of what draws over the head (`HAIR_DEPTH.front`), measured from 30
  * units in front of its nearer joint (elbow E, wrist W); else 0. The depth buffer then draws it over the head and the
- * front drills, as the 2D draws the top layer last.
+ * front drills.
  */
 export function armPush(f: GpuFrame, layer: number, E: V3, W: V3): number {
   const d = f.ch.get(HAIR_DEPTH);
   return layer === 3 && d ? Math.max(0, d.front + 1 - (Math.min(E[2], W[2]) - 30)) : 0;
-}
-
-/** The capsule a..b (radius ra at a, rb at b) as `n` pieces for a depth-sorted pass (`PieceJoin.sort`). */
-export function sortCaps(a: V3, b: V3, ra: number, rb: number, n: number): SortPiece[] {
-  const out: SortPiece[] = [];
-  for (let i = 0; i < n; i++) {
-    out.push({ a: lerp3(a, b, i / n), b: lerp3(a, b, (i + 1) / n), ra: ra + ((rb - ra) * i) / n, rb: ra + ((rb - ra) * (i + 1)) / n });
-  }
-  return out;
 }
 
 // ---------- the part ----------
