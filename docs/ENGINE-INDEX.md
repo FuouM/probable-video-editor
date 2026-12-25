@@ -315,21 +315,21 @@ A character: a body (`figure/body`: proportions, springs, the hooks of the hands
 
 A drill: a twin-tail wound as a helix ribbon (a ringlet, a drill curl), hung from a card on the head. The shape is data (`DrillShape`: the turns, the length, the radius and its taper, the bend of the springs, the light); the code is the sa…
 
-- fn `drillGeom(S: DrillShape, d: DrillPose, spin: number, bend: number, px: number)` figure/drill.ts:78 — The helix of a drill in its own frame: the ribbon point `at(s, v)` (projected x, y and depth: the coil is see…
-- fn `paintDrill2d(c: CanvasRenderingContext2D, k: Ink, S: DrillShape, L: DrillLook, d: DrillPose, spin: number, bend: number, px: number, o: DrillPaint = …` figure/drill.ts:180 — One drill on Canvas2D in its own frame (the root at 0, the coil down +y; mirror the context for a drill of th…
-- const `DRILL_CARDS = ['drillR', 'drillL'] as const` figure/drill.ts:430 — The head card names of the drills: her right one, her left one.
-- fn `solveDrills(D: DrillsDef, R: Rig, p: { drillR?: DrillPose; drillL?: DrillPose; drillMood?: number }, lag: Readonly<Record<string, number>>): DrillSta…` figure/drill.ts:436 — The drills of a pose on the head cards of rig R (`DRILL_CARDS`): each hangs from its card, swung by the pose …
-- fn `drillCard(dr: DrillState): DOMMatrix` figure/drill.ts:466 — The card of a drill: the transform from its own frame (`drillGeom`) to figure units.
-- const `DRILL_MIN = 0.001` figure/drill.ts:477 — A drill smaller than this (its `size`) is left out.
-- fn `drillFrag(style: FigureStyle, g: { line: RGB; gloss: RGB })` figure/drill.ts:488 — The shader of a drill's ribbon (`shader` of `figure/gpu`).
-- const `DRILL_SEGS = 512` figure/drill.ts:512 — The most segments of a drill on the GPU, and the vertices of its ribbon and of its core.
-- const `DRILL_VERTS = DRILL_SEGS * 6` figure/drill.ts:513
-- const `DRILL_CORE_VERTS = 30 + 48` figure/drill.ts:514
-- fn `drillIndex(): number[]` figure/drill.ts:517 — The indices of a drill's ribbon (6 vertices a segment: its upper rim, its ridge, its lower rim at both ends).
-- fn `drillCoreIndex(): number[]` figure/drill.ts:524 — A drill's core (a strip of 15 points down one side and back up the other: 0..29), its cap (a fan of 24 points…
-- fn `putDrill(s: Surf, core: Surf, D: DrillsDef, dr: DrillState, scale: number, G: number, col: { fill: RGB; hollow: RGB; ink: RGB }, depth: DrillDepth): …` figure/drill.ts:540 — A drill on the GPU: its ribbon on `s` (`drillIndex`, the material of `drillFrag`) and, under the coils as the…
-- fn `drillTag(dr: DrillState)` figure/drill.ts:599 — The place of a drill's tag on a figure: the side, over the head (layer 3) or behind all (layer 0).
-- types: `DrillPose` :25, `DrillShape` :45, `DrillLook` :67, `DrillPaint` :168, `DrillsDef` :389, `DrillState` :410, `DrillDepth` :531
+- fn `drillGeom(S: DrillShape, d: DrillPose, spin: number, bend: number, px: number)` figure/drill.ts:79 — The helix of a drill in its own frame: the ribbon point `at(s, v)` (projected x, y and depth: the coil is see…
+- fn `paintDrill2d(c: CanvasRenderingContext2D, k: Ink, S: DrillShape, L: DrillLook, d: DrillPose, spin: number, bend: number, px: number, o: DrillPaint = …` figure/drill.ts:181 — One drill on Canvas2D in its own frame (the root at 0, the coil down +y; mirror the context for a drill of th…
+- const `DRILL_CARDS = ['drillR', 'drillL'] as const` figure/drill.ts:431 — The head card names of the drills: her right one, her left one.
+- fn `solveDrills(D: DrillsDef, R: Rig, p: { drillR?: DrillPose; drillL?: DrillPose; drillMood?: number }, lag: Readonly<Record<string, number>>): DrillSta…` figure/drill.ts:437 — The drills of a pose on the head cards of rig R (`DRILL_CARDS`): each hangs from its card, swung by the pose …
+- fn `drillCard(dr: DrillState): DOMMatrix` figure/drill.ts:467 — The card of a drill: the transform from its own frame (`drillGeom`) to figure units.
+- const `DRILL_MIN = 0.001` figure/drill.ts:478 — A drill smaller than this (its `size`) is left out.
+- fn `drillFrag(style: FigureStyle, g: { line: RGB; gloss: RGB })` figure/drill.ts:489 — The shader of a drill's ribbon (`shader` of `figure/gpu`).
+- const `DRILL_SEGS = 512` figure/drill.ts:513 — The most segments of a drill on the GPU, and the vertices of its ribbon and of its core.
+- const `DRILL_VERTS = DRILL_SEGS * 6` figure/drill.ts:514
+- const `DRILL_CORE_VERTS = 30 + 48` figure/drill.ts:515
+- fn `drillIndex(): number[]` figure/drill.ts:518 — The indices of a drill's ribbon (6 vertices a segment: its upper rim, its ridge, its lower rim at both ends).
+- fn `drillCoreIndex(): number[]` figure/drill.ts:525 — A drill's core (a strip of 15 points down one side and back up the other: 0..29), its cap (a fan of 24 points…
+- fn `putDrill(s: Surf, core: Surf, D: DrillsDef, dr: DrillState, scale: number, G: number, col: { fill: RGB; hollow: RGB; ink: RGB }, depth: DrillDepth): …` figure/drill.ts:541 — A drill on the GPU: its ribbon on `s` (`drillIndex`, the material of `drillFrag`) and, under the coils as the…
+- fn `drillTag(dr: DrillState)` figure/drill.ts:600 — The place of a drill's tag on a figure: the side, over the head (layer 3) or behind all (layer 0).
+- types: `DrillPose` :26, `DrillShape` :46, `DrillLook` :68, `DrillPaint` :169, `DrillsDef` :390, `DrillState` :411, `DrillDepth` :532
 
 ## @pve/engine/figure/face
 
@@ -444,19 +444,19 @@ The GPU kit of the figure painters: a figure drawn as triangle meshes into an or
 
 Hair as a part of a figure. A hair is data (`HairDef`); the code is the same for every hair. Its pieces: shell the hair volume over the head with an opening for the face: a crown mesh down to its hem (`Hem`), with an inner hem ring that cl…
 
-- fn `hemAt(h: Hem, phi: number): number` figure/hair.ts:48 — The height of a hem at angle phi (see `Hem`).
-- fn `hairCards(def: HairDef): { name: string; at: V3 }[]` figure/hair.ts:167 — The head cards of a hair's drills (`BodyOpts.cards` of `figure/body`): `drillR`, `drillL`.
-- fn `solveHair(def: HairDef, R: Rig, p: HairParams, lag: Readonly<Record<string, number>>): HairState` figure/hair.ts:220 — The hair of a pose on rig R (the head bone, the head cards of its drills) with the lag of the springs.
-- fn `hairShellGeo(S: HairGpu['shell']): THREE.BufferGeometry` figure/hair.ts:240 — The crown mesh of a GPU shell (head space): rows from the top ring down to the hem, then an inner hem ring th…
-- fn `hairTuftGeo(t: Tuft, segs = 14): THREE.BufferGeometry` figure/hair.ts:292 — One tuft: a hex lens section (a ridge on its outer face) swept along a Catmull-Rom spline from root to tip, `…
-- fn `hairTuftsGeo(tufts: readonly Tuft[]): THREE.BufferGeometry` figure/hair.ts:340 — The tufts of a list (bangs, locks) as one mesh (head space).
-- fn `hairClipGeo(C: NonNullable<HairGpu['clip']>): THREE.BufferGeometry` figure/hair.ts:345 — The accessory of a GPU hair: its outline extruded and bevelled, centred, turned, placed (head space).
-- fn `hairMat(L: HairLook): THREE.ShaderMaterial` figure/hair.ts:369 — The cel shader of the hair (a three.js material for a y-up view; `sheetMat` of `figure/gpu` puts it in a figu…
-- fn `hairClipMat(L: ClipLook): THREE.ShaderMaterial` figure/hair.ts:429 — The cel shader of an accessory (see `hairMat`).
-- fn `bladeIndex(n: number, sub: number): number[]` figure/hair.ts:459 — The blade of an ahoge (n points, odd: one side up to the tip, the other back) smoothed with `sub` points a se…
-- fn `putAhoge(s: Surf, A: AhogeDef, outlinePts: readonly Q[], G: number, z: number, fill: RGB, ink: RGB)` figure/hair.ts:471 — The ahoge of a state on `s` (`bladeIndex(outline length, A.gpu.sub)`, a flat tint): its smoothed outline, the…
-- fn `hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { when?: (p: P) => boolean; swap?: boolean } = {}): Part<P, HairPartState | null>` figure/hair.ts:514 — The hair of `def` as a part of a character (`figure/part`), for the poses of `when` (default all).
-- types: `Hem` :38, `AhogeDef` :64, `ShellRing` :78, `Tuft` :82, `HairLook` :87, `ClipLook` :106, `HairGpu` :109, `HairDef` :140, `HairSwap` :150, `HairParams` :153, `HairState` :176, `HairPartState` :482
+- fn `hemAt(h: Hem, phi: number): number` figure/hair.ts:49 — The height of a hem at angle phi (see `Hem`).
+- fn `hairCards(def: HairDef): { name: string; at: V3 }[]` figure/hair.ts:168 — The head cards of a hair's drills (`BodyOpts.cards` of `figure/body`): `drillR`, `drillL`.
+- fn `solveHair(def: HairDef, R: Rig, p: HairParams, lag: Readonly<Record<string, number>>): HairState` figure/hair.ts:221 — The hair of a pose on rig R (the head bone, the head cards of its drills) with the lag of the springs.
+- fn `hairShellGeo(S: HairGpu['shell']): THREE.BufferGeometry` figure/hair.ts:241 — The crown mesh of a GPU shell (head space): rows from the top ring down to the hem, then an inner hem ring th…
+- fn `hairTuftGeo(t: Tuft, segs = 14): THREE.BufferGeometry` figure/hair.ts:293 — One tuft: a hex lens section (a ridge on its outer face) swept along a Catmull-Rom spline from root to tip, `…
+- fn `hairTuftsGeo(tufts: readonly Tuft[]): THREE.BufferGeometry` figure/hair.ts:341 — The tufts of a list (bangs, locks) as one mesh (head space).
+- fn `hairClipGeo(C: NonNullable<HairGpu['clip']>): THREE.BufferGeometry` figure/hair.ts:346 — The accessory of a GPU hair: its outline extruded and bevelled, centred, turned, placed (head space).
+- fn `hairMat(L: HairLook): THREE.ShaderMaterial` figure/hair.ts:370 — The cel shader of the hair (a three.js material for a y-up view; `sheetMat` of `figure/gpu` puts it in a figu…
+- fn `hairClipMat(L: ClipLook): THREE.ShaderMaterial` figure/hair.ts:430 — The cel shader of an accessory (see `hairMat`).
+- fn `bladeIndex(n: number, sub: number): number[]` figure/hair.ts:460 — The blade of an ahoge (n points, odd: one side up to the tip, the other back) smoothed with `sub` points a se…
+- fn `putAhoge(s: Surf, A: AhogeDef, outlinePts: readonly Q[], G: number, z: number, fill: RGB, ink: RGB)` figure/hair.ts:472 — The ahoge of a state on `s` (`bladeIndex(outline length, A.gpu.sub)`, a flat tint): its smoothed outline, the…
+- fn `hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { when?: (p: P) => boolean; swap?: boolean } = {}): Part<P, HairPartState | null>` figure/hair.ts:515 — The hair of `def` as a part of a character (`figure/part`), for the poses of `when` (default all).
+- types: `Hem` :39, `AhogeDef` :65, `ShellRing` :79, `Tuft` :83, `HairLook` :88, `ClipLook` :107, `HairGpu` :110, `HairDef` :141, `HairSwap` :151, `HairParams` :154, `HairState` :177, `HairPartState` :483
 
 ## @pve/engine/figure/hand
 
@@ -589,8 +589,8 @@ Motion capture tracks (`pve track`): a scene plays a baked track of a performer'
 
 A GPU figure on any Canvas2D canvas. A `FigureLayer` (`figure/layer`) puts GPU figures between the cuts of its own canvas. For every other canvas (a page, a small picture, a drawing under a clip) `CanvasFigures.draw` renders the same figur…
 
-- fn `straighten(px: Uint8ClampedArray | Uint8Array)` figure/oncanvas.ts:42 — Premultiplied bytes to straight alpha, in place (`putImageData` takes straight alpha).
-- class `class CanvasFigures<P extends FigurePose, A extends object, K extends string>` figure/oncanvas.ts:51 — The GPU painter of a character for ordinary canvases (see the header).
+- fn `straighten(px: Uint8ClampedArray | Uint8Array)` figure/oncanvas.ts:43 — Premultiplied bytes to straight alpha, in place (`putImageData` takes straight alpha).
+- class `class CanvasFigures<P extends FigurePose, A extends object, K extends string>` figure/oncanvas.ts:52 — The GPU painter of a character for ordinary canvases (see the header).
   - draw(), warm()
 
 ## @pve/engine/figure/paint2d
@@ -684,11 +684,11 @@ The stride clock of a figure that runs to a grid (`figure/gait.ts`): its gait ph
 
 The style of a figure: the inks, the greys, the line widths and the halftone that its painters use, on Canvas2D and on the GPU. A project makes one style from its own palette (`new FigureStyle`) and passes it to the painters through the in…
 
-- fn `cssBytes(s: string): RGB` figure/style.ts:49 — A CSS colour (`#rrggbb` or `rgb(r, g, b)`) as bytes 0..1.
-- class `class FigureStyle` figure/style.ts:58 — A style for the figure painters.
+- fn `cssBytes(s: string): RGB` figure/style.ts:50 — A CSS colour (`#rrggbb` or `rgb(r, g, b)`) as bytes 0..1.
+- class `class FigureStyle` figure/style.ts:59 — A style for the figure painters.
   - ink, paper, accent, tone, lw, lt, stitch, halftone, bytes, glsl, grey(), dotLevel(), dots(), hardDots()
-  - GLSL: `bool dotAt(vec2 px)` :90, `vec3 shade(vec3 c, float lv)` :94
-- types: `RGB` :11, `Halftone` :14, `StyleSpec` :28
+  - GLSL: `bool dotAt(vec2 px)` :91, `vec3 shade(vec3 c, float lv)` :95
+- types: `RGB` :12, `Halftone` :15, `StyleSpec` :29
 
 ## @pve/engine/figure/top
 
@@ -802,18 +802,19 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
 - fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:327 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
 - fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:372 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
 - fn `allowGpuLayers()` gl.ts:390 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
-- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:398 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
-- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:402 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
-- class `class Layer2D` gl.ts:447 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
+- fn `deviceTransform(c: CanvasRenderingContext2D): DOMMatrix` gl.ts:398 — The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU.
+- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:406 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
+- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:410 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
+- class `class Layer2D` gl.ts:455 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
   - canvas, ctx, texture, clear(), upload(), drawTo(), dispose()
-- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:538 — A scaled Canvas2D and context for CPU-side rasterization.
-- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:550 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
-- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:567 — Clear a render target to a linear colour.
-- const `MISSING_CELLS = 8` gl.ts:579 — Default cells along the longest side of a mesh.
-- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:588 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
-- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:617 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
-- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:631 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
-- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:648 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
+- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:546 — A scaled Canvas2D and context for CPU-side rasterization.
+- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:558 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
+- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:575 — Clear a render target to a linear colour.
+- const `MISSING_CELLS = 8` gl.ts:587 — Default cells along the longest side of a mesh.
+- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:596 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
+- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:625 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
+- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:639 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
+- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:656 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
 - types: `BlendMode` :224, `GlitchOptions` :266
 
 ## @pve/engine/glsl/common
@@ -1203,6 +1204,7 @@ rig: the board and the checks of a 2D figure rig for `pve rig`. A project module
 Output resolution multiplier, read once from the page URL (`?scale=2` renders 3840x2160, `?scale=0.5` renders 960x540 for slow GPUs). Scenes keep laying out in logical 1920x1080 px; the engine renders at SCALE x that. Kept in its own modul…
 
 - const `SCALE = readScale()` scale.ts:13 — Physical pixels per logical pixel of the output (0.5, or an integer 1..4, default 1).
+- const `LOGICAL_FRAG = SCALE === 1 ? 'gl_FragCoord.xy' : '(gl_FragCoord.xy / ${SCALE.toFixed(1)})'` scale.ts:16 — GLSL: the place of the fragment in logical px, for a shader without `glsl/common.ts` (which has FRAG_PX).
 
 ## @pve/engine/scene
 

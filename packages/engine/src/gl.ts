@@ -391,6 +391,14 @@ export function allowGpuLayers() {
   liveLayers = true;
 }
 
+/**
+ * The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU. The
+ * `getTransform` of a context that `scaleContext2D` scaled gives logical px: the same only at output scale 1.
+ */
+export function deviceTransform(c: CanvasRenderingContext2D): DOMMatrix {
+  return CanvasRenderingContext2D.prototype.getTransform.call(c);
+}
+
 let layerRenderer: THREE.WebGLRenderer | null = null;
 /** For Layer2D.drawTo of a layer that cannot go to its target in one pass. */
 let layerComp: Compositor | null = null;

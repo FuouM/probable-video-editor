@@ -228,7 +228,7 @@ export interface SheetFigures {
 const OVER_FRAG = /* glsl */ `uniform sampler2D src; void main() { fragColor = texture(src, vUv); }`;
 const DIM_FRAG = /* glsl */ `uniform float uCut; void main() { fragColor = vec4(0.0, 0.0, 0.0, uCut); }`;
 
-/** A box in device px of the sheet: x0, y0, x1, y1. */
+/** A box in logical px of the sheet: x0, y0, x1, y1. */
 type Box = [number, number, number, number];
 
 /** The tracking of a sheet's context (`trackSheet`). */
@@ -493,8 +493,8 @@ export class Print2D {
         const targets = L.crisp > 0 ? [comp, this.crisp] : [comp];
         for (const tg of targets) {
           if (L.box) {
-            const x0 = Math.max(0, Math.floor(L.box[0])), y0 = Math.max(0, Math.floor(L.box[1]));
-            tg.scissor.set(x0, y0, Math.max(0, Math.ceil(L.box[2]) - x0), Math.max(0, Math.ceil(L.box[3]) - y0));
+            const x0 = Math.max(0, Math.floor(L.box[0] * SCALE)), y0 = Math.max(0, Math.floor(L.box[1] * SCALE));
+            tg.scissor.set(x0, y0, Math.max(0, Math.ceil(L.box[2] * SCALE) - x0), Math.max(0, Math.ceil(L.box[3] * SCALE) - y0));
             tg.scissorTest = true;
           }
           L.figures!.render(tg, i, tg === this.crisp);
