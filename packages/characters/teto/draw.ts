@@ -13,6 +13,7 @@ import type * as THREE from 'three';
 import type { FigureMotion, FigurePose, Layers } from '@pve/engine/figure/body';
 import { CharacterGL, type Character, type CharacterGLOpts, type CharacterSolve, type SolveOpts } from '@pve/engine/figure/character';
 import { CanvasFigures } from '@pve/engine/figure/oncanvas';
+import { deviceTransform } from '@pve/engine/gl';
 import type { DrillState } from '@pve/engine/figure/drill';
 import type { HairPartState } from '@pve/engine/figure/hair';
 import type { HandArm } from '@pve/engine/figure/hand';
@@ -130,7 +131,7 @@ export class HostGL<P extends FigurePose, A extends object, K extends string> {
     const layers = holding ? this.prebuilt.get(`${holding.key}#${holding.n}`) : undefined;
     const key = holding ? `${holding.key}#${holding.n++}|${x}|${y}|${scale}` : undefined;
     const S = (coarse: boolean) => solve(p, motion, { coarse, ...(layers ? { layers } : {}) });
-    if (gl && layer >= 0) gl.draw(c.getTransform(), x, y, scale, S, layer, key);
+    if (gl && layer >= 0) gl.draw(deviceTransform(c), x, y, scale, S, layer, key);
     else (this.plain ??= new CanvasFigures(this.ch, this.o)).draw(c, x, y, scale, S);
   }
 }

@@ -25,7 +25,7 @@
 //            `parts-<act>`: the act with the hands and the shoes; `top-<act>`: in the top, the sleeves and the socks.
 import type * as THREE from 'three';
 import type { Capsule } from '../drape';
-import { engineRenderer } from '../gl';
+import { deviceTransform, engineRenderer } from '../gl';
 import { HAND, Lathe, norm3, type Ring, type V3, type Xf } from '../puppet';
 import { rigBoard, type RigFigure, type RigParam, type RigValue } from '../rig';
 import type { SceneCtx } from '../scene';
@@ -687,7 +687,7 @@ export function drawMannequin(c: CanvasRenderingContext2D, x: number, y: number,
   if (!m) GL.set(L, (m = new Map()));
   let gl = m.get(ch);
   if (!gl) m.set(ch, (gl = new CharacterGL(ch, L.renderer)));
-  gl.draw(c.getTransform(), x, y, scale, S, L.cut(gl));
+  gl.draw(deviceTransform(c), x, y, scale, S, L.cut(gl));
 }
 
 type Num = { min: number; max: number; doc: string };

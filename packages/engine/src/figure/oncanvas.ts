@@ -7,13 +7,14 @@
 //   canvas   the figure goes through the clip, the alpha, the blend mode and the filter of the context as one image
 // Each draw waits for the GPU once (the read). For many figures in a frame, draw on a `FigureLayer`.
 import * as THREE from 'three';
-import { engineRenderer } from '../gl';
+import { deviceTransform, engineRenderer } from '../gl';
+import { SCALE } from '../scale';
 import type { FigurePose } from './body';
 import { CharacterGL, type Character, type CharacterDraw, type CharacterGLOpts } from './character';
 
-/** The corner and the size of a target go in steps of this (device px): a whole number of cells of each halftone (3, 4,
- *  5, 6, 8, 10, 12 px), so the dots of a figure stay on the grid of its canvas. */
-const STEP = 120;
+/** The corner and the size of a target go in steps of this (device px, 120 logical px): a whole number of cells of each
+ *  halftone (3, 4, 5, 6, 8, 10, 12 logical px), so the dots of a figure stay on the grid of its canvas. */
+const STEP = 120 * SCALE;
 
 /** The target of the figures and the canvas that takes its pixels, for each renderer. They grow and never shrink. */
 interface Page {
@@ -59,7 +60,7 @@ export class CanvasFigures<P extends FigurePose, A extends object, K extends str
    *  function that solves it, as for `CharacterGL.draw`. */
   draw(c: CanvasRenderingContext2D, x: number, y: number, scale: number, S: CharacterDraw<P, A, K>) {
     const gl = this.gl, r = this.renderer, cv = c.canvas;
-    gl.draw(c.getTransform(), x, y, scale, S, 0);
+    gl.draw(deviceTransform(c), x, y, scale, S, 0);
     const box = gl.box(0);
     const cut = (v: number, max: number) => Math.max(0, Math.min(max, v));
     const x0 = box ? cut(Math.floor(box[0]), cv.width) : 0, y0 = box ? cut(Math.floor(box[1]), cv.height) : 0;
@@ -83,7 +84,8 @@ export class CanvasFigures<P extends FigurePose, A extends object, K extends str
     straighten(im.data);
     pc.putImageData(im, 0, 0);
     c.save();
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    // (the pixels go to device px: the context's own setTransform is in logical px at another output scale)
+    CanvasRenderingContext2D.prototype.setTransform.call(c, new DOMMatrix());
     c.drawImage(pc.canvas, 0, 0, w, h, x0, y0, w, h);
     c.restore();
   }
