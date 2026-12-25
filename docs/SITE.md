@@ -47,9 +47,13 @@ The page is one column that scrolls: the picture at the width of the screen, the
 
 One box (`app/src/ui/loader.ts`, `.ld-*` in `app/src/ui/styles/loader.css`) in the start dialog of the player and in the monitor of the studio. It shows four steps: project data, fonts, scenes and audio. Each scene has a chip that turns green when the scene is ready. One bar covers all steps and never moves back. The studio waits for the decoded audio too. A failed step turns red and shows its message.
 
-The load compiles the shaders and does not draw full frames. A clip that keeps a picture of another clip (`keepOnce` in `projects/god_ish/video/scenes/_page.ts`) draws it before its own first frame. Firefox has no `KHR_parallel_shader_compile`: there the programs compile one after the other and hold up the page, so each program that a clip adds makes the load longer.
+The load compiles the shaders and does not draw full frames. A clip that keeps a picture of another clip (`keepOnce` in `projects/god_ish/video/scenes/_page.ts`) draws it before its own first frame. Firefox has no `KHR_parallel_shader_compile`: there the programs compile one after the other and hold up the page, so each program that a clip adds makes the load longer. A long shader costs most. Direct3D compiles a function again for each place in the code that calls it. Read the page or a texture in one place, in a loop, and not in five lines.
 
 While the player has nothing to draw (before Play, and in a pause), it draws the first frame of the other clips off screen, one at a time (`Engine.warmNext`). Playback then does not stall at their first frames.
+
+## Canvas2D and Firefox
+
+The player draws Canvas2D pictures on the GPU (`allowGpuLayers` in `gl.ts`). A `Layer2D` without options is then a `gpu` layer. Exports and stills keep the software canvas. Firefox takes a canvas off the GPU more easily than Chrome does. See "Canvas2D on the GPU in Firefox" in `docs/ENGINE.md` before you add canvases to a scene.
 
 ## Clock
 

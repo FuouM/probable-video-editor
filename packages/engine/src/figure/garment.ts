@@ -731,7 +731,7 @@ export class GarmentGL {
   private bake(g: { name: string; span?: readonly [number, number]; design?: ClothDesign }, L: ClothLathe, res: number, gq: number): Bake {
     const M = L.mesh, key = `${g.name}|${res}|${gq.toFixed(3)}|${M.cols}x${M.rows}`;
     let b = this.bakes.get(key);
-    if (!b) {
+    if (!b || b.lost) {
       b = new Bake(L, L.y0, L.y1, res, gq, M.rows);
       paintDesign(b, this.style, need(g.design, g.name), M, L.y0, L.y1, g.span);
       b.done();

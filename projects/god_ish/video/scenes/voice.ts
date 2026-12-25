@@ -8,7 +8,7 @@
 // steps.
 import * as THREE from 'three';
 import type { Frame, PostOverrides } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeRT, W } from '@pve/engine/gl';
+import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
 import { hash } from '@pve/engine/util';
 import { copyTimes, FRAKTUR, fnt, genAt, INK, keepOnce, PageScene, PAPER, POST, rebate, SANS, SERIF, statusLine, tone, VOICE, type EraDef, type SurfaceOpts } from './_page';
 import { MODERN } from './_era_modern';
@@ -66,7 +66,7 @@ export default class Voice extends PageScene {
   private words: { text: string; t: number }[] = [];
   private voiceRT = makeRT();
   private nextRT = makeRT();
-  private maskLayer = new Layer2D();
+  private maskLayer = new Layer2D(W, H, SCALE, { gpu: false });
   private maskKey = '';
   private debrisLayer!: Layer2D;
   private debrisKey = '';
@@ -83,7 +83,7 @@ export default class Voice extends PageScene {
     await this.warm([this.era], this.era === TEXTISH);
     await this.ctx.ensureClip(this.nextId);
     // (only the screen era has debris here: 33 MB of clear pixels are slow to upload, and 2 of them read the same)
-    this.debrisLayer = new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960);
+    this.debrisLayer = new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960, { gpu: false });
 
     this.maskLayer.texture.flipY = false;
     this.debrisLayer.texture.flipY = false;

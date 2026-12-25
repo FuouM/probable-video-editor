@@ -351,6 +351,46 @@ export function scaleContext2D(c: CanvasRenderingContext2D, s: number) {
   return c;
 }
 
+/** The drawing state of a 2D context, without its transform, its clip and its line dash. */
+const STATE_2D = [
+  'fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset', 'font', 'textAlign',
+  'textBaseline', 'direction', 'letterSpacing', 'wordSpacing', 'fontKerning', 'fontStretch', 'fontVariantCaps',
+  'textRendering', 'globalAlpha', 'globalCompositeOperation', 'imageSmoothingEnabled', 'imageSmoothingQuality',
+  'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'filter',
+] as const satisfies readonly (keyof CanvasRenderingContext2D)[];
+
+/** Firefox judges a canvas from its tenth frame on. */
+const RENEW = 8;
+const drawnFrames = new WeakMap<CanvasRenderingContext2D, number>();
+
+/**
+ * Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new picture (its
+ * pixels, its transform, its clip and its saves can go). Firefox counts the paths and the texts that a canvas draws for the
+ * first time. When most draws of a frame are such ones (a zoom, a figure that moves), the frame counts as slow, and after some
+ * slow frames the canvas goes to the CPU for good, with each upload of it. A new backing store starts that count again.
+ */
+export function keepOnGpu(c: CanvasRenderingContext2D) {
+  const n = (drawnFrames.get(c) ?? 0) + 1;
+  drawnFrames.set(c, n % RENEW);
+  if (n < RENEW) return;
+  const cv = c.canvas, w = cv.width, dash = c.getLineDash();
+  const state = STATE_2D.map((k) => c[k]);
+  // (the same size again would keep the backing store)
+  cv.width = w + 1;
+  cv.width = w;
+  STATE_2D.forEach((k, i) => Reflect.set(c, k, state[i]));
+  c.setLineDash(dash);
+}
+
+let liveLayers = false;
+/**
+ * From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer. The web player calls it before it makes
+ * an Engine. The GPU rounds the edges of shapes and texts in its own way, so exports and stills never call it.
+ */
+export function allowGpuLayers() {
+  liveLayers = true;
+}
+
 /**
  * The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU. The
  * `getTransform` of a context that `scaleContext2D` scaled gives logical px: the same only at output scale 1.
@@ -409,20 +449,26 @@ void main() {
  *   colour of transparent texels into edges; the shader divides by alpha itself.
  * - `readback: false`: only drops `willReadFrequently`, for a caller that uploads the canvas itself as RGBA8 (igaku's
  *   print sheet). Never sample `texture` of such a layer: a GPU canvas uploaded into SRGB8_ALPHA8 stalls the GPU.
+ * - `gpu: false`: a software canvas in the web player too, where a layer without options is a `gpu` layer
+ *   (`allowGpuLayers`). For a layer whose `texture` the scene sets up itself (`flipY`, `colorSpace`, `premultiplyAlpha`).
  */
 export class Layer2D {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   texture: THREE.Texture;
+  /** The canvas may raster on the GPU. */
+  private readonly live: boolean;
   private gpu: { raw: THREE.CanvasTexture; rt: THREE.WebGLRenderTarget; pass: FSPass; premultiplied: boolean; direct?: FSPass } | null = null;
   /** `scale`: backing px per drawing px (default SCALE; pass 1 for a deliberately low-res layer, e.g. a soft glow). */
   constructor(public w = W, public h = H, scale = SCALE, o: { gpu?: boolean; premultiplied?: boolean; readback?: boolean } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.width = Math.round(w * scale);
     this.canvas.height = Math.round(h * scale);
-    this.ctx = scaleContext2D(this.canvas.getContext('2d', { willReadFrequently: !o.gpu && (o.readback ?? true) })!, scale);
-    if (o.premultiplied && !o.gpu) throw new Error('Layer2D: premultiplied is an option of a gpu layer');
-    if (o.gpu) {
+    const gpu = o.gpu ?? (liveLayers && o.readback === undefined);
+    this.ctx = scaleContext2D(this.canvas.getContext('2d', { willReadFrequently: !gpu && (o.readback ?? true) })!, scale);
+    this.live = gpu || o.readback === false;
+    if (o.premultiplied && !gpu) throw new Error('Layer2D: premultiplied is an option of a gpu layer');
+    if (gpu) {
       const raw = new THREE.CanvasTexture(this.canvas);
       raw.premultiplyAlpha = true;
       raw.flipY = false;
@@ -443,6 +489,7 @@ export class Layer2D {
   }
   clear(color?: string) {
     const c = this.ctx;
+    if (this.live) keepOnGpu(c);
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';

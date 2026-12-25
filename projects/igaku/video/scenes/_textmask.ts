@@ -11,6 +11,7 @@
 //   textures   `maskOfTexture(tex)`: the mask of a texture whose image is such a canvas, or of a texture that
 //              `maskTextureOf` names (the sheet's composite), for the mask pass of the 3D rig.
 import * as THREE from 'three';
+import { keepOnGpu } from '@pve/engine/gl';
 
 interface Mask {
   cv: HTMLCanvasElement;
@@ -39,7 +40,7 @@ const P = {
   fill: proto.fill as (this: CanvasRenderingContext2D, ...a: unknown[]) => void,
   stroke: proto.stroke as (this: CanvasRenderingContext2D, ...a: unknown[]) => void,
   clip: proto.clip as (this: CanvasRenderingContext2D, ...a: unknown[]) => void,
-  fillRect: proto.fillRect, strokeRect: proto.strokeRect,
+  fillRect: proto.fillRect, strokeRect: proto.strokeRect, rect: proto.rect,
 };
 
 const masks = new WeakMap<HTMLCanvasElement, Mask>();
@@ -150,6 +151,7 @@ export function holdMask(cv: HTMLCanvasElement) {
 export function clearMask(cv: HTMLCanvasElement) {
   const m = masks.get(cv);
   if (!m || m.n === 0) return;
+  keepOnGpu(m.g);
   // under no clip and no transform, and the state of the mask's context kept (`coverMask` mirrors the canvas on it)
   m.g.save();
   P.setTransform.call(m.g, new DOMMatrix());
@@ -256,6 +258,24 @@ function hitCells(m: Mask, u0: number, v0: number, u1: number, v1: number): bool
   return true;
 }
 
+/** The calls of a path, as `coverMask` keeps it, and the count of their numbers. */
+const enum Op { Transform, Move, Line, Bezier, Quad, Arc, Close, Rare }
+const ARGS = [6, 2, 2, 6, 4, 6, 0, 1] as const;
+
+/** One canvas for the wide strokes of the masks of a size (`strokeWide`): it keeps nothing between two of them. */
+const scratches = new Map<string, CanvasRenderingContext2D>();
+function scratchOf(cv: HTMLCanvasElement): CanvasRenderingContext2D {
+  const key = `${cv.width}x${cv.height}`;
+  let c = scratches.get(key);
+  if (!c) {
+    const s = document.createElement('canvas');
+    s.width = cv.width;
+    s.height = cv.height;
+    scratches.set(key, (c = s.getContext('2d')!));
+  }
+  return c;
+}
+
 /** Take the text out of the cells that lie wholly inside the device box (an opaque rect covers them). */
 function unmarkCells(m: Mask, u0: number, v0: number, u1: number, v1: number) {
   const k = m.cells!;
@@ -275,9 +295,9 @@ const measure = proto.measureText;
 /**
  * Make what `c` draws over its text take that text out of the mask: each fill, stroke, rect and image drawn after a
  * text erases the mask in its own shape (by its alpha), as it covers the text on the canvas. For it the mask's context
- * mirrors the saves, the clips and the path of `c` from the first text of a frame on. The mirror costs a second path
- * call; the erase rasters only for a shape whose box touches a cell that holds text, and only inside the box of those
- * cells.
+ * mirrors the saves and the clips of `c` from the first text of a frame on, and the path of `c` is kept as numbers. The
+ * mask's context takes the path only for a shape that erases: one whose box touches a cell that holds text, and only
+ * inside the box of those cells.
  * Left as before (the text stays in the mask): a fill with a gradient or a pattern, a composite mode other than
  * source-over, source-atop and destination-out, a path begun before the first text, and all fills while a clip is
  * active that was set before the first text (the mask does not have that clip).
@@ -300,7 +320,7 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
     const M = P.getTransform.call(c);
     P.setTransform.call(g, M);
     ma = M.a; mb = M.b; mc = M.c; md = M.d; me = M.e; mf = M.f;
-    dirty = false;
+    dirty = pathM = false;
   };
   const pt = (x: number, y: number) => {
     const u = ma * x + mc * y + me, v = mb * x + md * y + mf;
@@ -308,6 +328,38 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
     if (u > x1) x1 = u;
     if (v < y0) y0 = v;
     if (v > y1) y1 = v;
+  };
+  // the current path of `c`: for each call its Op and its arguments. `rare` calls keep theirs in `rareArgs`
+  const path: number[] = [];
+  let rareArgs: { name: string; a: unknown[] }[] = [];
+  /** The transform of the last call in `path` is the one now. */
+  let pathM = false;
+  /** Starts the numbers of a path call. */
+  const put = (op: Op) => {
+    sync();
+    if (!pathM) path.push(Op.Transform, ma, mb, mc, md, me, mf);
+    pathM = true;
+    path.push(op);
+  };
+  /** Gives `to` (a context in canvas px) the current path of `c`. Its transform then is that of `c`. */
+  const play = (to: CanvasRenderingContext2D) => {
+    P.beginPath.call(to);
+    for (let i = 0; i < path.length;) {
+      const op = path[i++] as Op, q = (k: number) => path[i + k]!;
+      if (op === Op.Transform) setT.call(to, q(0), q(1), q(2), q(3), q(4), q(5));
+      else if (op === Op.Move) P.moveTo.call(to, q(0), q(1));
+      else if (op === Op.Line) P.lineTo.call(to, q(0), q(1));
+      else if (op === Op.Bezier) P.bezierCurveTo.call(to, q(0), q(1), q(2), q(3), q(4), q(5));
+      else if (op === Op.Quad) P.quadraticCurveTo.call(to, q(0), q(1), q(2), q(3));
+      else if (op === Op.Arc) P.arc.call(to, q(0), q(1), q(2), q(3), q(4), q(5) === 1);
+      else if (op === Op.Close) P.closePath.call(to);
+      else {
+        const r = rareArgs[q(0)]!;
+        (proto as unknown as Record<string, (this: CanvasRenderingContext2D, ...a: unknown[]) => void>)[r.name]!.apply(to, r.a);
+      }
+      i += ARGS[op];
+    }
+    setT.call(to, ma, mb, mc, md, me, mf);
   };
   const arm = () => {
     live = true;
@@ -343,15 +395,36 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
     m.v++;
     return op === 'source-over' ? al : 0;
   };
+  /**
+   * Strokes a large path into the mask by way of a canvas of its own: Firefox strokes a large path on the GPU only with
+   * `source-over`. With `destination-out` it reads the whole mask back from the GPU, and it moves a canvas that does this
+   * often to the CPU for good: each upload of it then takes about 10 ms.
+   */
+  const strokeWide = (a: unknown[]) => {
+    const w = scratchOf(m.cv), x = HIT[0], y = HIT[1], sw = HIT[2] - x, sh = HIT[3] - y;
+    w.save();
+    setT.call(w, 1, 0, 0, 1, 0, 0);
+    P.clearRect.call(w, x, y, sw, sh);
+    P.beginPath.call(w);
+    P.rect.call(w, x, y, sw, sh);
+    P.clip.call(w);
+    setT.call(w, ma, mb, mc, md, me, mf);
+    line(w);
+    if (!(a[0] instanceof Path2D)) play(w);
+    P.stroke.apply(w, a);
+    w.restore();
+    setT.call(g, 1, 0, 0, 1, 0, 0);
+    P.drawImage.call(g, w.canvas, x, y, sw, sh, x, y, sw, sh);
+  };
   /** Half the px a stroke of `c` reaches off its path. */
   const reach = () => c.lineWidth * Math.sqrt(Math.max(ma * ma + mb * mb, mc * mc + md * md)) * 0.5 * (c.lineJoin === 'miter' ? c.miterLimit : 1.5) + 1;
-  const line = () => {
-    g.lineWidth = c.lineWidth;
-    g.lineCap = c.lineCap;
-    g.lineJoin = c.lineJoin;
-    g.miterLimit = c.miterLimit;
-    g.setLineDash(c.getLineDash());
-    g.lineDashOffset = c.lineDashOffset;
+  const line = (to: CanvasRenderingContext2D) => {
+    to.lineWidth = c.lineWidth;
+    to.lineCap = c.lineCap;
+    to.lineJoin = c.lineJoin;
+    to.miterLimit = c.miterLimit;
+    to.setLineDash(c.getLineDash());
+    to.lineDashOffset = c.lineDashOffset;
   };
   /** Whether rect x, y, w, h (and `pad` device px round it) touches text; `rb` then is its device box. */
   const rb: [number, number, number, number] = [0, 0, 0, 0];
@@ -387,9 +460,10 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
   const clip = was<(...a: unknown[]) => void>('clip');
   o.clip = (...a: unknown[]) => {
     clip(...a);
-    const path = a[0] instanceof Path2D;
-    if (live && clipFloor === Infinity && (path || pathOk)) {
+    const own = a[0] instanceof Path2D;
+    if (live && clipFloor === Infinity && (own || pathOk)) {
       sync();
+      if (!own) play(g);
       P.clip.apply(g, a);
       mirFloor = Math.min(mirFloor, depth);
     } else clipFloor = Math.min(clipFloor, depth);
@@ -407,51 +481,53 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
   o.beginPath = () => {
     beginPath();
     if (!live) return;
-    P.beginPath.call(g);
+    path.length = 0;
+    rareArgs = [];
+    pathM = false;
     pathOk = true;
     x0 = y0 = Infinity; x1 = y1 = -Infinity;
   };
   o.closePath = () => {
     closePath();
-    if (live && pathOk) P.closePath.call(g);
+    if (live && pathOk) put(Op.Close);
   };
   const moveTo = was<(x: number, y: number) => void>('moveTo'), lineTo = was<(x: number, y: number) => void>('lineTo');
   o.moveTo = (x: number, y: number) => {
     moveTo(x, y);
     if (!live || !pathOk) return;
-    sync();
-    P.moveTo.call(g, x, y);
+    put(Op.Move);
+    path.push(x, y);
     pt(x, y);
   };
   o.lineTo = (x: number, y: number) => {
     lineTo(x, y);
     if (!live || !pathOk) return;
-    sync();
-    P.lineTo.call(g, x, y);
+    put(Op.Line);
+    path.push(x, y);
     pt(x, y);
   };
   const bezier = was<(a: number, b: number, c: number, d: number, x: number, y: number) => void>('bezierCurveTo');
   o.bezierCurveTo = (ax: number, ay: number, bx: number, by: number, x: number, y: number) => {
     bezier(ax, ay, bx, by, x, y);
     if (!live || !pathOk) return;
-    sync();
-    P.bezierCurveTo.call(g, ax, ay, bx, by, x, y);
+    put(Op.Bezier);
+    path.push(ax, ay, bx, by, x, y);
     pt(ax, ay); pt(bx, by); pt(x, y);
   };
   const quad = was<(a: number, b: number, x: number, y: number) => void>('quadraticCurveTo');
   o.quadraticCurveTo = (ax: number, ay: number, x: number, y: number) => {
     quad(ax, ay, x, y);
     if (!live || !pathOk) return;
-    sync();
-    P.quadraticCurveTo.call(g, ax, ay, x, y);
+    put(Op.Quad);
+    path.push(ax, ay, x, y);
     pt(ax, ay); pt(x, y);
   };
   const arc = was<(x: number, y: number, r: number, a0: number, a1: number, ccw?: boolean) => void>('arc');
   o.arc = (x: number, y: number, r: number, a0: number, a1: number, ccw?: boolean) => {
     arc(x, y, r, a0, a1, ccw);
     if (!live || !pathOk) return;
-    sync();
-    P.arc.call(g, x, y, r, a0, a1, ccw);
+    put(Op.Arc);
+    path.push(x, y, r, a0, a1, ccw ? 1 : 0);
     pt(x - r, y - r); pt(x + r, y - r); pt(x - r, y + r); pt(x + r, y + r);
   };
   // the rarer path calls: the box of each from its arguments (arcTo: its two points; ellipse: the larger radius)
@@ -466,12 +542,11 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
   rare.roundRect = rare.rect!;
   for (const name of Object.keys(rare)) {
     const f = was<(...a: unknown[]) => void>(name), box = rare[name]!;
-    const native = (proto as unknown as Record<string, (this: CanvasRenderingContext2D, ...a: unknown[]) => void>)[name]!;
     o[name] = (...a: unknown[]) => {
       f(...a);
       if (!live || !pathOk) return;
-      sync();
-      native.apply(g, a);
+      put(Op.Rare);
+      path.push(rareArgs.push({ name, a }) - 1);
       box(a as number[]);
     };
   }
@@ -481,19 +556,26 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
   o.fill = (...a: unknown[]) => {
     fill(...a);
     if (!live || clipFloor !== Infinity) return;
-    const path = a[0] instanceof Path2D;
-    if (path ? !hitCells(m, 0, 0, m.cv.width, m.cv.height) : !(pathOk && hitCells(m, x0, y0, x1, y1))) return;
+    const own = a[0] instanceof Path2D;
+    if (own ? !hitCells(m, 0, 0, m.cv.width, m.cv.height) : !(pathOk && hitCells(m, x0, y0, x1, y1))) return;
     sync();
-    erase('fillStyle', () => P.fill.apply(g, a));
+    erase('fillStyle', () => {
+      if (!own) play(g);
+      P.fill.apply(g, a);
+    });
   };
   o.stroke = (...a: unknown[]) => {
     stroke(...a);
     if (!live || clipFloor !== Infinity) return;
     sync();
-    const path = a[0] instanceof Path2D, pad = reach();
-    if (path ? !hitCells(m, 0, 0, m.cv.width, m.cv.height) : !(pathOk && hitCells(m, x0 - pad, y0 - pad, x1 + pad, y1 + pad))) return;
+    const own = a[0] instanceof Path2D, pad = reach();
+    if (own ? !hitCells(m, 0, 0, m.cv.width, m.cv.height) : !(pathOk && hitCells(m, x0 - pad, y0 - pad, x1 + pad, y1 + pad))) return;
+    // (Firefox calls a stroke large when its box covers a quarter of the canvas; the box of a Path2D is not known)
+    const w = m.cv.width, h = m.cv.height, wide = own || (Math.min(w, x1 + pad) - Math.max(0, x0 - pad)) * (Math.min(h, y1 + pad) - Math.max(0, y0 - pad)) > (w * h) / 5;
     erase('strokeStyle', () => {
-      line();
+      if (wide) return strokeWide(a);
+      line(g);
+      if (!own) play(g);
       P.stroke.apply(g, a);
     });
   };
@@ -513,7 +595,7 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
     sync();
     if (!rectHit(x, y, w, h, reach())) return;
     erase('strokeStyle', () => {
-      line();
+      line(g);
       P.strokeRect.call(g, x, y, w, h);
     });
   };

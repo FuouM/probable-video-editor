@@ -34,6 +34,8 @@ export class Bake {
   readonly gm: CanvasRenderingContext2D;
   readonly colTex: THREE.CanvasTexture;
   readonly maskTex: THREE.CanvasTexture;
+  /** A restored WebGL context took the textures again, and the canvases are free since the first time: paint a new bake. */
+  lost = false;
   readonly res: number;
   readonly ax: number;
   private readonly at = new Float32Array(65);
@@ -80,6 +82,12 @@ export class Bake {
       t.minFilter = THREE.LinearFilter;
       t.generateMipmaps = false;
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      // The texture holds the design now, so free the canvas. Firefox keeps a GPU copy of each canvas that WebGL took, and it
+      // allows 100 of them (512 MB). Beyond that, each upload of any GPU canvas reads its pixels back (10 to 30 ms at 1080p).
+      t.onUpdate = () => {
+        if (cv.width === 0) this.lost = true;
+        cv.width = cv.height = 0;
+      };
       return t;
     };
     this.colTex = tex(this.col);
