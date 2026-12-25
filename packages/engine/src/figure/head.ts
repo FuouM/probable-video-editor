@@ -1,30 +1,24 @@
 // The head of a figure as data (`HeadDef`): the code is the same for every head. Head space is the rest space of the
 // head bone of `figure/body` (y down, +z the front, +x the figure's left).
-//   flat     Canvas2D: the face surface (a lathe), the face patch on it (from a top edge under the hair down to the
-//            chin), its fill and its shades. The hair draws the rest of the head (`figure/hair`). `paintHead2d` gives
-//            the face's outline: the face features lie inside it (`figure/face`), the hair clips its turned locks out
-//            of it.
 //   gpu      a sculpted head mesh: rings (`HeadRing`) with sculpt bumps on the front (brow, eye orbits, nose, lips,
 //            chin), a cheek fullness and a tuck of the back skull into the neck; a profile morph (`aSideDelta`) that the
 //            shaders blend in as the head turns to the side; spherical face normals for the cel shade (`aShadeN`); a
 //            hull mask that hides the ink hull on the nose in a front view; the ears (an outline extruded and
 //            bevelled); the skin shader (a cast shade under the bangs, a cel band, and the marks of the face part:
 //            the nose tick and the blush).
-//   neck     the neck lathe under the head (Canvas2D and GPU numbers).
+//   neck     the neck lathe under the head.
 //   anchors  named points in head space (the ears, where a palm lies over an ear, the top of the neck).
 //   hull     `headHull`: the head as a polar hull (`figure/volumes`) measured from the GPU head of a figure (its skull,
 //            its face, its hair), once per head definition: the volume a hand keeps clear of.
 // The surfaces that the face features follow (`HeadSurface`): `sculptSurface` (the sculpted head) and `latheSurface`
 // (a plain lathe head).
 import * as THREE from 'three';
-import type { Lathe, UV, V3, Xf } from '../puppet';
+import type { Lathe, V3, Xf } from '../puppet';
 import { clamp01, smooth, TAU } from '../util';
 import type { FigurePose } from './body';
-import { garmentBytes, garmentCss, type GarmentInk } from './garment';
+import { garmentBytes, type GarmentInk } from './garment';
 import { glf, merge, placeOn, sheetMat } from './gpu';
-import type { Ink } from './ink';
-import { clipped, fillIn, line, polys, ringUV, toUV, viewBand, type Pts, type Q } from './paint2d';
-import { FACE_OUTLINE, HEAD_DEPTH, HEAD_MESHES, type FigureSolve, type Part, type PartTag } from './part';
+import { HEAD_DEPTH, HEAD_MESHES, type FigureSolve, type Part, type PartTag } from './part';
 import type { RGB } from './style';
 import { polarHull, type PolarHull } from './volumes';
 
@@ -102,30 +96,18 @@ export interface HeadGpu {
   skin: HeadSkin;
 }
 
-/** The Canvas2D head: the face surface, the face patch on it (phi within ±`span`, from the top edge `top.y` + `top.drop`
- *  smooth((|phi| - top.from) / top.span) down to `chin`, `n` columns), its fill and its shades (front-view outlines or
- *  view bands, clipped to the face). */
-export interface HeadFlat {
-  lathe: Lathe;
-  patch: { span: number; top: { y: number; drop: number; from: number; span: number }; chin: number; n: number };
-  fill: GarmentInk;
-  shades: readonly ({ outline: readonly Q[]; fill: GarmentInk } | { view: readonly [number, number, number, number]; fill: GarmentInk })[];
-}
-
-/** The neck: a lathe on the neck bone. Canvas2D: a band from `flat.top` to `bottom`; GPU: a grid from `gpu.top`, its
+/** The neck: a lathe on the neck bone. A grid from `gpu.top` to `bottom`, its
  *  inside the grey `gpu.back` where it shows (none: the fill). A shade from the top to `shade.to`. */
 export interface NeckDef {
   lathe: Lathe;
   bottom: number;
   fill: GarmentInk;
   shade: { to: number; fill: GarmentInk };
-  flat: { top: number };
   gpu: { top: number; cols: number; rows: number; back?: number };
 }
 
 /** A head. */
 export interface HeadDef {
-  flat: HeadFlat;
   gpu: HeadGpu;
   neck?: NeckDef;
   anchors: Readonly<Record<string, V3>>;
@@ -633,74 +615,6 @@ export function headHull(def: HeadDef, build: () => THREE.Object3D): PolarHull {
   return h;
 }
 
-// ---------- Canvas2D ----------
-
-/** The face patch of a Canvas2D head as UV for `Lathe.patch` (corners marked): the top edge under the hair, the chin. */
-export function faceUV(F: HeadFlat, n = F.patch.n): UV[] {
-  const P = F.patch, T = P.top, top: UV[] = [], bot: UV[] = [];
-  for (let k = 0; k <= n; k++) {
-    const ph = -P.span + (2 * P.span * k) / n, cr = k === 0 || k === n, y = T.y + T.drop * smooth((Math.abs(ph) - T.from) / T.span);
-    top.push(cr ? [ph, y, 1] : [ph, y]);
-    bot.push(cr ? [ph, P.chin, 1] : [ph, P.chin]);
-  }
-  return [...top, ...bot.reverse()];
-}
-
-/** The outline of the face on head transform H (`Lathe.patch`: one or two polygons, none when it faces away). */
-export const faceOutline = (F: HeadFlat, H: Xf): Pts[] => F.lathe.patch(H, faceUV(F));
-
-/** Paint the face of a Canvas2D head (its fill, its shades) on head transform H; gives the face's outline (the face
- *  features lie in it; the hair clips its turned locks out of it). */
-export function paintHead2d(c: CanvasRenderingContext2D, k: Ink, F: HeadFlat, H: Xf): Pts[] {
-  const L = F.lathe, st = k.style, face = L.patch(H, faceUV(F));
-  polys(c, k, face, garmentCss(st, F.fill));
-  clipped(c, face, () => {
-    for (const s of F.shades) fillIn(c, L.patch(H, 'outline' in s ? toUV(L, s.outline) : viewBand(L, H, ...s.view)), garmentCss(st, s.fill));
-  });
-  return face;
-}
-
-/** Paint the neck on its bone X (Canvas2D): the band, the shade under the chin. */
-export function paintNeck2d(c: CanvasRenderingContext2D, k: Ink, N: NeckDef, X: Xf) {
-  const L = N.lathe, top = N.flat.top, neck = L.patch(X, ringUV(L, X, top, () => N.bottom));
-  polys(c, k, neck, garmentCss(k.style, N.fill));
-  clipped(c, neck, () => fillIn(c, L.patch(X, ringUV(L, X, top, () => N.shade.to)), garmentCss(k.style, N.shade.fill)));
-}
-
-/** The Canvas2D nose (`FaceDef.flat.nose` of `figure/face`): three points down the middle of the face (the bridge,
- *  the tip raised `tip.lift` times the head's turn but at least `tip.min`, the base), shown while the tip faces the
- *  camera over `facing`. Past the turn `profile` a paper wedge with an ink line round the tip (`w` grown by `grow`
- *  with the turn, to `k` of the way down to the base); else a tick at the tip. */
-export interface NoseFlat {
-  bridge: { y: number; lift: number };
-  tip: { y: number; lift: number; min: number };
-  base: { y: number; lift: number };
-  facing: number;
-  profile: number;
-  line: { w: number; grow: number; k: number };
-  tick: { pts: readonly (readonly [number, number])[]; w: number };
-}
-
-/** Paint the nose on the face lathe L at head transform H. */
-export function paintNose2d(c: CanvasRenderingContext2D, k: Ink, N: NoseFlat, L: Lathe, H: Xf) {
-  const side = Math.abs(H.dir([0, 0, 1])[0]);
-  const n0 = H.apply(L.local(0, N.bridge.y, N.bridge.lift)), n1 = H.apply(L.local(0, N.tip.y, N.tip.lift * Math.max(N.tip.min, side))), n2 = H.apply(L.local(0, N.base.y, N.base.lift));
-  if (L.facing(H, 0, N.tip.y) <= N.facing) return;
-  if (side > N.profile) {
-    c.beginPath();
-    c.moveTo(n0[0], n0[1]);
-    c.lineTo(n1[0], n1[1]);
-    c.lineTo(n2[0], n2[1]);
-    c.closePath();
-    c.fillStyle = k.style.paper;
-    c.fill();
-    line(c, k, [[n0[0], n0[1]], [n1[0], n1[1], 1], [n1[0] + (n2[0] - n1[0]) * N.line.k, n1[1] + (n2[1] - n1[1]) * N.line.k]], N.line.w * Math.min(1, side * N.line.grow));
-  } else {
-    const [a, b] = N.tick.pts;
-    line(c, k, [[n1[0] + a![0], n1[1] + a![1]], [n1[0] + b![0], n1[1] + b![1]]], N.tick.w);
-  }
-}
-
 // ---------- the part ----------
 
 /** The box of `root`'s meshes in root's own space (the geometries' boxes on the children's transforms). */
@@ -722,13 +636,10 @@ function localBox(root: THREE.Object3D): THREE.Box3 {
 }
 
 /** The options of `headPart`: the poses that have the head (default all), the skin marks of the face (`SkinMarks`,
- *  from the face's `FaceDef.gpu.skin`), and the draw orders of the neck (default 2.2: under a top) and of the head
- *  (default 2.995: over the hair under it, 2.99, under the face, 3). */
+ *  from the face's `FaceDef.gpu.skin`). */
 export interface HeadPartOpts<P> {
   when?: (p: P) => boolean;
   marks?: SkinMarks;
-  neck?: number;
-  order?: number;
 }
 
 /** The state of a head: the head and the neck transforms. */
@@ -741,22 +652,16 @@ interface HeadGL { group: THREE.Group; hulls: [THREE.ShaderMaterial, number][]; 
 
 /**
  * The head `def` as a part (`figure/part`): the neck (debug tag `neck`, layer 2) and the head (tag `head`, layer 3).
- * Canvas2D: `paintNeck2d`; `paintHead2d`, which gives the face's outline (`FACE_OUTLINE`). GPU: the sculpted head
+ * The sculpted head
  * (`addHead`) in a group on the head transform, its ink hulls 2 lines wide; it gives its group to the face and the hair
  * (`HEAD_MESHES`) and, on each draw, the nearest and farthest depth of its box (`HEAD_DEPTH`; the box of all the
  * meshes in the group at rest). The neck is a lathe grid (`GpuFrame.lathe`, hull 2 lines wide).
  */
 export function headPart<P extends FigurePose>(def: HeadDef, o: HeadPartOpts<P> = {}): Part<P, HeadPartState | null> {
-  const tag: PartTag = { part: 'head', side: 0, layer: 3 }, neckTag: PartTag = { part: 'neck', side: 0, layer: 2 }, N = def.neck;
+  const neckTag: PartTag = { part: 'neck', side: 0, layer: 2 }, N = def.neck;
   return {
     name: 'head',
     solve: (f: FigureSolve<P>) => (o.when && !o.when(f.p) ? null : { H: f.R.b.head, neck: f.R.b.neck }),
-    pieces: (s) => (s ? [...(N ? [{ order: o.neck ?? 2.2, tag: neckTag, i: 0 }] : []), { order: o.order ?? 2.995, tag, i: 1 }] : []),
-    paint2d: (c, k, s, piece, _f, d) => {
-      if (!s) return;
-      if (piece.i === 0) paintNeck2d(c, k, N!, s.neck);
-      else d.ch.put(FACE_OUTLINE, paintHead2d(c, k, def.flat, s.H));
-    },
     gpu: {
       build: ({ style, group, ch }): HeadGL => {
         const g = new THREE.Group();

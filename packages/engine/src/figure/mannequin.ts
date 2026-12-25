@@ -14,12 +14,13 @@
 //            keeps the face open, bangs), `hairdo: 'twintail'` the bob with two helix twin-tails (`figure/drill`) on
 //            head cards, swung by the head's springs. `face: 'simple'` puts a simple face on the head (`figure/face`:
 //            dot eyes, brows, a mouth that opens for the visemes; the expressions of `expr` and the face fields work).
-//            Each has a Canvas2D and a GPU painter.
+//            All draw on the GPU.
 //   style    the ink outline, a paper fill, one grey for the far side (an arm behind the body, the far leg).
 //   poses    idle, tpose, walk, run, sprint (`figure/gait`, scaled to the legs), reach, crouch: `act` in the pose,
 //            resolved for the build when it is drawn, so `--set build=` changes the pose with the body.
 //   draw     `drawMannequin(c, x, y, scale, p, motion, renderer)`: 'gpu' (default) draws the figure on any canvas (a
-//            layer of a `FigureLayer`, else pixels: `figure/oncanvas`), '2d' takes the Canvas2D painters. The figure pass knows it as the kind `mannequin`.
+//            layer of a `FigureLayer`, else pixels: `figure/oncanvas`), 'canvas' always as pixels. The figure pass knows
+//            it as the kind `mannequin`.
 //   board    `mannequinRig(ctx)` is a `RigFigure` for `pve rig` with these renderers, and `mannequinBoard` its board.
 //            `parts-<act>`: the act with the hands and the shoes; `top-<act>`: in the top, the sleeves and the socks.
 import type * as THREE from 'three';
@@ -30,7 +31,7 @@ import { rigBoard, type RigFigure, type RigParam, type RigValue } from '../rig';
 import type { SceneCtx } from '../scene';
 import { Body, bootFrame, type BodyLeg, type FigureMotion, type FigurePose, type LagChannel } from './body';
 import { MOCAP_BODY_FIELDS, MOCAP_PART_FIELDS, mocapParts, plantTrack, retarget2d, type MocapRig } from './mocap';
-import { CharacterGL, figure, limb2d, type Character, type CharacterSolve } from './character';
+import { CharacterGL, figure, type Character, type CharacterSolve } from './character';
 import { gait, RUN, SPRINT, WALK, type Gait } from './gait';
 import { footwearPart, plainShoe, type BootLook } from './footwear';
 import { garmentPart, legSweep, type Garment } from './garment';
@@ -43,7 +44,6 @@ import { FACE_PARAMS, facePart, type FaceDef, type FaceParams, type FaceSurface 
 import { latheSurface } from './head';
 import { FigureLayer, figureLayerOf } from './layer';
 import { CanvasFigures } from './oncanvas';
-import { lines, shape } from './paint2d';
 import type { FigureSolve, Part } from './part';
 import type { Proportions } from './proportions';
 import { figureKind, recordFigure } from './show';
@@ -253,13 +253,8 @@ function shapeOf(b: MannequinBuild): Shape {
 }
 
 type MF = FigureSolve<MannequinPose>;
-const paper = (k: { style: FigureStyle }, far: boolean) => (far ? k.style.tone(FAR) : k.style.paper);
 const paperBytes = (st: FigureStyle, far: boolean): RGB => (far ? st.grey(FAR) : st.bytes.paper);
-/** The 2D draw order of an arm on draw layer `l` of `figure/body`: 0 behind all, else over the trunk of that layer. */
-const armOrder = (l: number) => (l === 0 ? 0 : l + 0.5);
 
-/** Surface lines of a lathe as polylines (the runs that face the camera). */
-const surfaceLines = (L: Lathe, X: Xf, uvs: readonly (readonly [number, number])[][]) => uvs.flatMap((uv) => L.curve(X, uv, { lift: 0.5 }));
 /** The same lines on the GPU: every sample, lifted off the surface (the depth test hides the far ones). */
 const surfacePts = (L: Lathe, X: Xf, uv: readonly (readonly [number, number])[], lift: number): V3[] => {
   const out: V3[] = [];
@@ -285,13 +280,6 @@ function headPart(sh: Shape): Part<MannequinPose, { X: Xf; na: V3; nb: V3; colla
     }),
     colliders: (s) => [latheVol('head', TRUNK, sh.head, s.X)],
     // in a top the neck draws on its own under the top's collar (piece 1), else with the head
-    pieces: (s) => (s.collar ? [{ order: 2.25, tag, i: 1 }, { order: 3, tag, i: 0 }] : [{ order: 3, tag, i: 0 }]),
-    paint2d: (c, k, s, piece) => {
-      if (piece.i === 1 || !s.collar) limb2d(c, k, [[s.na, s.nb, sh.neck.r, sh.neck.r]], k.style.paper);
-      if (piece.i === 1) return;
-      shape(c, k, sh.head.outline(s.X, sh.top, sh.chin), k.style.paper);
-      if (s.guides) lines(c, k, surfaceLines(sh.head, s.X, [[...centre], [...eyes]]));
-    },
     gpu: {
       update: (_h, s, f) => {
         const fill = f.tint(tag, f.style.bytes.paper);
@@ -324,27 +312,6 @@ function faceOf(b: MannequinBuild, sh: Shape): { def: FaceDef; surf: FaceSurface
   const closed: [number, number, number][] = [[-6 * u, 0, u], [0, 1.5 * u, -2 * u], [6 * u, 0, u]];
   const ma = L.ring(mouthY).a;
   const def: FaceDef = {
-    flat: {
-      eyes: {
-        at: [eyeX, eye],
-        brow: { y: -11 * u, lift: 3 * u, pts: [[-6 * u, u, 0, 2.5 * u], [0, -0.8 * u, -0.8 * u, 0.2 * u], [6 * u, 0, 0, -2 * u]], w: 1.8 },
-        closed: { pts: U([[-6, 0], [0, 1.5], [6, 0]]), w: 2.2 },
-        x: [{ pts: U([[-4.5, -4.5], [4.5, 4.5]]), w: 2.2, fixed: true }, { pts: U([[4.5, -4.5], [-4.5, 4.5]]), w: 2.2, fixed: true }],
-        happy: { pts: U([[-6, 2], [0, -3], [6, 2]]), w: 2.4 },
-        wince: { pts: [[5 * u, -4 * u, 1], [-4 * u, 0, 1], [5 * u, 4 * u, 1]], w: 2.4 },
-        dream: { line: { pts: U([[-6, -1], [0, 2], [6, -1]]), w: 2.2 } },
-        dizzy: { n: 30, turns: 4, r: [0.5 * u, 5 * u], w: 1.8 },
-        blink: { below: 0.12, pts: closed, w: 2.2 },
-        open: { kind: 'dot', r: 3.6 * u, wide: 1.3, half: 0.5, squint: 0.35, look: [2.5 * u, 1.5 * u], glint: { x: -0.35, y: -0.35, r: 0.3, above: 0.3 } },
-      },
-      mouth: {
-        at: [0, mouthY], y: mouthY,
-        line: { bend: 3 * u, hw: 5 * u, wide: 1.8 * u, form: 2 * u, corner: 0.72, inner: 0.35, sag: 0.32, w: 1.8 },
-        bowl: { min: 2.5 * u, hw: 5 * u, wide: 2.5 * u, round: 2 * u, depth: [u, 6 * u, u], top: [1.2 * u, u], corner: [1.2 * u, 1.2 * u], lip: { fv: 0.6 * u, smile: 0.8 * u, round: u }, side: [0.5, 0.42], low: [0.34, 0.3] },
-        open: { curve: [0.9, 0.1], flare: 1.6, w: [1.1, 1.8] },
-        side: { from: 0.8, span: 0.2, probe: 0.6, grow: 1.15, max: 1.1, steps: 12, lift: 0.4, n: 8 },
-      },
-    },
     gpu: {
       eyes: {
         patch: { phi: [ePhi - 0.35, ePhi + 0.35], y: [eye - 16 * u, eye + 10 * u], lift: 1, cols: 12, rows: 10 },
@@ -379,7 +346,7 @@ function faceOf(b: MannequinBuild, sh: Shape): { def: FaceDef; surf: FaceSurface
     },
     cards: [],
   };
-  return { def, surf: { lathe: L, clip: (H) => [L.outline(H, sh.top, sh.chin)], gpu: latheSurface(L), morph: [0.42, 0.92] } };
+  return { def, surf: { gpu: latheSurface(L), morph: [0.42, 0.92] } };
 }
 
 function torsoPart(sh: Shape): Part<MannequinPose, { C: Xf; P: Xf }> {
@@ -391,13 +358,6 @@ function torsoPart(sh: Shape): Part<MannequinPose, { C: Xf; P: Xf }> {
     name: 'torso',
     solve: (f: MF) => ({ C: f.R.b.chest, P: f.R.b.pelvis }),
     colliders: (s) => [latheVol('chest', TRUNK, sh.chest, s.C), latheVol('pelvis', TRUNK, sh.pelvis, s.P)],
-    pieces: () => [{ order: 2, tag, i: 0 }],
-    paint2d: (c, k, s) => {
-      shape(c, k, sh.pelvis.outline(s.P, pTop, sh.hip), k.style.paper);
-      lines(c, k, surfaceLines(sh.pelvis, s.P, [[...front(sh.waist, sh.hip)], [...back(sh.waist, sh.hip)]]));
-      shape(c, k, sh.chest.outline(s.C, cTop, sh.waist), k.style.paper);
-      lines(c, k, surfaceLines(sh.chest, s.C, [[...front(cTop + 8, sh.waist)], [...back(cTop + 8, sh.waist)]]));
-    },
     gpu: {
       update: (_h, s, f) => {
         const fill = f.tint(tag, f.style.bytes.paper), ink = f.style.bytes.ink, w = f.style.lt;
@@ -407,7 +367,7 @@ function torsoPart(sh: Shape): Part<MannequinPose, { C: Xf; P: Xf }> {
         f.line(surfacePts(sh.pelvis, s.P, back(sh.waist, sh.hip), 1), w, ink);
         f.line(surfacePts(sh.chest, s.C, front(cTop + 8, sh.waist), 1), w, ink);
         f.line(surfacePts(sh.chest, s.C, back(cTop + 8, sh.waist), 1), w, ink);
-        // the chest's lower edge over the pelvis, as the 2D outline of the chest draws it: the waist seam
+        // the chest's lower edge over the pelvis: the waist seam
         f.line(surfacePts(sh.chest, s.C, [[-Math.PI, sh.waist], [Math.PI, sh.waist]], 1.5), f.style.lw, ink);
       },
     },
@@ -438,11 +398,6 @@ function armsPart(sh: Shape): Part<MannequinPose, ArmState[]> {
       const M: V3 = [a.l.c[0] + (d[0]! / n) * ml, a.l.c[1] + (d[1]! / n) * ml, a.l.c[2] + (d[2]! / n) * ml];
       return { s: a.s, S: a.l.a, E: a.l.b, W: a.l.c, M, layer: a.layer, mitt: f.p.hands !== 'hand', sleeve: f.p.top === 'top' };
     }),
-    pieces: (st) => st.flatMap((a, i) => (caps(a).length ? [{ order: armOrder(a.layer), tag: tagOf(a), i }] : [])),
-    paint2d: (c, k, st, piece) => {
-      const a = st[piece.i]!;
-      limb2d(c, k, caps(a), paper(k, a.layer === 0));
-    },
     gpu: {
       update: (_h, st, f) => {
         for (const a of st) {
@@ -483,11 +438,6 @@ function legsPart(sh: Shape, P: Proportions): Part<MannequinPose, LegState[]> {
       }));
     },
     colliders: (st) => st.flatMap((l) => [capVol(`thigh${l.s < 0 ? 'R' : 'L'}`, LEGS, l.H, l.K, t0, t1), capVol(`shin${l.s < 0 ? 'R' : 'L'}`, LEGS, l.K, l.A, t1, t2)]),
-    pieces: (st) => st.flatMap((l, i) => (caps(l).length ? [{ order: 1 + 0.01 * i, tag: tagOf(l), i }] : [])),
-    paint2d: (c, k, st, piece) => {
-      const l = st[piece.i]!;
-      limb2d(c, k, caps(l), paper(k, l.far));
-    },
     gpu: {
       update: (_h, st, f) => {
         for (const l of st) {
@@ -562,11 +512,9 @@ function hairOf(b: MannequinBuild, style: FigureStyle, tails: boolean): HairDef 
     [-0.03, 0.2, 0.2, -0.03], [0.06, 0.72, 0.74, -0.03], [0.25, 1.03, 1.05, -0.04], [0.5, 1.1, 1.12, -0.05], [0.72, 1.0, 1.04, -0.04],
     [0.9, 0.8, 0.86, -0.03],
   ];
-  const lathe = new Lathe(R.map(([y, a, bb, z]) => ({ y: Y(y), a: a * rx, b: bb * rz, z: z * rz })));
   // the hairline in front, down to the jaw past the cheeks, a little longer at the back
   const hem: Hem = { front: Y(0.3), side: { from: 0.8, span: 0.5, drop: 0.52 * h }, back: { from: 1.7, span: 0.9, drop: 0.05 * h }, taper: { w: 0, k: 1 }, tips: { depth: 0, n: 1 } };
   const ink = style.bytes.ink, paper = style.bytes.paper;
-  const strands = [-0.8, -0.4, 0, 0.4, 0.8].map((k) => ({ uv: [[Math.PI + k * 0.4, Y(0.08)], [Math.PI + k * 0.8, Y(0.5)], [Math.PI + k * 0.85, Y(0.85)]] as [number, number][], w: 1.15 }));
   const tufts = [-2, -1, 0, 1, 2].map((k) => {
     const sx = Math.sin(k * 0.36), cz = Math.cos(k * 0.36);
     return {
@@ -575,18 +523,6 @@ function hairOf(b: MannequinBuild, style: FigureStyle, tails: boolean): HairDef 
     };
   });
   return {
-    flat: {
-      shell: { lathe, top: Y(-0.02), hem, n: 40, fill: HAIR_GREY, shade: { from: Y(0.7), ink: 'dots' }, lines: strands, over: true },
-      bangs: {
-        outline: [
-          [-0.92 * rx, Y(0.34), 1], [-0.85 * rx, Y(0.15)], [0, Y(0.01)], [0.85 * rx, Y(0.15)], [0.92 * rx, Y(0.34), 1],
-          [0.62 * rx, Y(0.37)], [0.36 * rx, Y(0.31), 1], [0.12 * rx, Y(0.38)], [-0.12 * rx, Y(0.31), 1], [-0.38 * rx, Y(0.38)], [-0.62 * rx, Y(0.31), 1],
-        ],
-        fringe: 4, fill: HAIR_GREY, shade: [], shadeInk: 'dots',
-        strands: [[[-0.3 * rx, Y(0.06)], [-0.42 * rx, Y(0.3)]], [[0.3 * rx, Y(0.06)], [0.4 * rx, Y(0.3)]]], strandW: 1.15,
-        halo: [{ pts: [[-0.55 * rx, Y(0.17)], [0, Y(0.1)], [0.55 * rx, Y(0.17)]], w: 2.8 }], haloInk: 'paper',
-      },
-    },
     gpu: {
       shell: {
         rings: R.map(([y, a, bb, z]) => ({ y: Y(y), rx: a * rx, rz: bb * rz, z0: z * rz })), hem, cols: 48, rows: 14, pow: 1.35,
@@ -638,12 +574,6 @@ function outfitOf(b: MannequinBuild, sh: Shape, P: Proportions): { top: TopDef; 
   const bodice = sh.chest.rings.map((q) => ring(q.y, 1.02));
   const light = { kind: 'light', lit: CLOTH.paper, shade: CLOTH.shade, step: 0.28, rimAt: 0.9 } as const;
   const top: TopDef = {
-    flat: {
-      base: { top: cTop, hem, fill: 'paper', shades: [{ view: [cTop + 0.05 * T, hem, 0.95, 1.5], fill: 0.86 }] },
-      lines: [{ uv: [[0, cTop + 0.06 * T], [0, hem]], w: 1.2, col: 0.55, lift: 0.5 }],
-      bands: [{ top: hem - 0.07 * T, bottom: hem, fill: 'accent', lift: 1, stitch: { y: hem - 0.05 * T, w: 0.8, col: 'paper', dash: [3, 4], lift: 1.2 } }],
-      collar: { lathe: collar, top: { y: y0, dip: 0.3 * cH, pow: 1.6 }, bottom: y1, base: { fill: 'paper', mid: (y0 + y1) / 2, n: 32 } },
-    },
     gpu: {
       collar: { rings: collar, cols: 24, rows: 4 },
       bodice: { rings: bodice, cols: 32, rows: 12 },
@@ -654,27 +584,7 @@ function outfitOf(b: MannequinBuild, sh: Shape, P: Proportions): { top: TopDef; 
       ink: 0x16181c,
     },
   };
-  const side = { fill: 'paper', stripe: { k: 0.55 * r1, w: 0.35 * r1, fill: 0.8 }, cuff: 'ink', crease: 'ink', shoulder: 0.55, opening: 0.3, vmark: { w: 1.2, col: 'ink' }, armhole: 0.55 } as const;
   const sleeve: SleeveDef = {
-    flat: {
-      r: { shoulder: r0 * 1.05, elbow: r1 * 1.05, cuff: r2 * 1.12, union: r2 * 1.08 },
-      bell: [r2 * 1.08, r2 * 1.25],
-      cuff: { back: 2 * k, len: 14 * k, line: 11 * k, half: r2 * 1.4, stitch: 4 * k, v: 8 * k, vHalf: 3 * k },
-      seams: { upper: [0.7 * r0, 0.65 * r1], lower: [0.65 * r1, 0.75 * r2], taper: 1.1 },
-      depth: { k: 0.0016 / k, range: [0.82, 1.32] },
-      front: { vz: 0.48, dz: 38 * k },
-      overlap: 42 * k,
-      opening: { vz: 0.48, k: 0.72, min: 2.2 * k, line: 0.9 },
-      show: { lines: 0.35, vmark: 0.42 },
-      crease: { dot: 0.96, w: 1.2 },
-      shoulder: {
-        in: [0.65 * W, shY + 0.1 * r0, 0], r: 0.75 * r0, pit: [0.8 * W, shY + 0.75 * r0, 4 * k], mid: 0.65, back: 4 * k, tip: [12 * k, 10 * k], w: 1.2,
-        side: 0.72, top: [0.85 * W, shY - 0.3 * r0, 0], topR: 0.6 * r0, lift: 4 * k, crease: [[-12 * k, -6 * k], [-4 * k, 5 * k], [10 * k, -4 * k]], creaseW: 1.2,
-      },
-      merge: { in: [0.7 * W, shY + 0.05 * r0, 0], out: 0.6 * r0, r: 0.55 * r0, pit: [0.85 * W, shY + 0.75 * r0, 4 * k], tip: [4 * k, 10 * k], w: 1.2 },
-      armhole: { x: W, lean: 0.15 * r0, y: shY + 0.25 * r0, ry: 1.1 * r0, rz: 1.15 * r0, n: 40, nx: 0.5, back: -0.15, w: 1.2, out: 3 * k, stitch: { dash: [5, 4], w: 1.3 } },
-      sides: [side, side],
-    },
     gpu: {
       rings: 24, cols: 20, back: 3 * k, fillet: 0.14,
       radius: { top: r0 * 1.1, elbow: r1 * 1.08, at: 0.5, cuff: 0.88, flare: [0.05 * r1, 0.25 * r2] },
@@ -706,7 +616,7 @@ export function mannequinOf(b: MannequinBuild, style: FigureStyle = MANNEQUIN_ST
     parts: [
       torsoPart(sh), topPart<MannequinPose>(wear.top, { when: top }), headPart(sh),
       facePart<MannequinPose>(face.def, face.surf, { when: (p) => p.face === 'simple' }), ...(hair ? [hairPart<MannequinPose>(hair)] : []),
-      sleevePart<MannequinPose>(wear.sleeve, wear.top, { when: top }), armsPart(sh),
+      sleevePart<MannequinPose>(wear.sleeve, { when: top }), armsPart(sh),
       handPart<MannequinPose>(handOf(b), { when: (p) => p.hands === 'hand' }), legsPart(sh, P),
       legwearPart<MannequinPose>(wear.socks, style, { when: (p) => p.legwear === 'socks' }),
       footwearPart<MannequinPose>(plainShoe(P.foot, SHOE), P, { when: (p) => p.feet === 'shoe' }), skirtPart(sh, P),
@@ -736,9 +646,9 @@ export function solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<Ma
   return { ch, S: ch.solve(mannequinPose(p), t, m) };
 }
 
-/** The renderers of the mannequin: `gpu` (a layer of a `FigureLayer`, on any other canvas as `canvas`), `canvas` (the GPU
- *  figure put onto the canvas as pixels, `figure/oncanvas`) and `2d` (the Canvas2D painters of the parts). */
-export type MannequinRenderer = 'gpu' | 'canvas' | '2d';
+/** The renderers of the mannequin: `gpu` (a layer of a `FigureLayer`, on any other canvas as `canvas`) and `canvas` (the
+ *  GPU figure put onto the canvas as pixels, `figure/oncanvas`). */
+export type MannequinRenderer = 'gpu' | 'canvas';
 
 const GL = new WeakMap<FigureLayer, Map<Character<MannequinPose>, CharacterGL<MannequinPose>>>();
 
@@ -763,10 +673,6 @@ const MANNEQUIN_FIGURE = figureKind<[number, number, number, MannequinPose, Figu
 export function drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: MannequinRenderer = 'gpu') {
   recordFigure(MANNEQUIN_FIGURE, c, x, y, scale, p, motion, renderer);
   const { ch, S } = solveMannequin(p, motion?.t ?? 0, motion);
-  if (renderer === '2d') {
-    ch.paint2d(c, x, y, scale, S);
-    return;
-  }
   const L = renderer === 'gpu' ? figureLayerOf(c) : null;
   if (!L) {
     const r = engineRenderer();
@@ -842,7 +748,7 @@ function set(p: MannequinPose, key: string, v: RigValue): MannequinPose {
 /** The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in the
  *  skirt (`skirt-idle`, `skirt-walk`, `skirt-crouch`; `--set dress=skirt` dresses any pose), the acts with hands and
  *  shoes (`parts-<act>`; `--set hands=hand,feet=shoe`), the acts in the top, the sleeves and the socks (`top-<act>`;
- *  `--set top=top,legwear=socks`), the renderers `gpu`, `canvas` and `2d`, and four regression frames. */
+ *  `--set top=top,legwear=socks`), the renderers `gpu` and `canvas`, and four regression frames. */
 export function mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose> {
   const layer = new FigureLayer(ctx.renderer);
   const draw = (r: MannequinRenderer): RigFigure<MannequinPose>['draw'] => (c, x, y, scale, p, t, at) =>
@@ -858,7 +764,7 @@ export function mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose> {
     params: params(),
     set,
     draw: draw('gpu'),
-    renderers: [{ name: 'gpu' }, { name: 'canvas', draw: draw('canvas') }, { name: '2d', draw: draw('2d') }],
+    renderers: [{ name: 'gpu' }, { name: 'canvas', draw: draw('canvas') }],
     probe: (p, t, at) => {
       const { ch, S } = solveMannequin(p, t ?? 0, at ? { t: t ?? 0, at: (u) => ({ x: 0, y: 0, scale: 1, pose: at(u) }) } : undefined);
       return ch.probe(S);
@@ -866,9 +772,9 @@ export function mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose> {
     surface: layer,
     regress: [
       { name: 'idle-34', pose: 'idle', t: 0, yaw: 0.5, renderer: 'gpu' },
-      { name: 'tpose-front', pose: 'tpose', t: 0, yaw: 0, renderer: '2d' },
+      { name: 'tpose-front', pose: 'tpose', t: 0, yaw: 0, renderer: 'canvas' },
       { name: 'walk-tall-side', pose: 'walk', t: 0.3, yaw: 1, renderer: 'gpu', set: [['build', 'tall']] },
-      { name: 'crouch-chibi', pose: 'crouch', t: 0, yaw: -0.5, renderer: '2d', set: [['build', 'chibi']] },
+      { name: 'crouch-chibi', pose: 'crouch', t: 0, yaw: -0.5, renderer: 'canvas', set: [['build', 'chibi']] },
     ],
   };
 }

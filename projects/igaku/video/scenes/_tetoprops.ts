@@ -1,21 +1,19 @@
 // Igaku's props in the hands of the cast (`@pve/engine/figure/part`; the slots of her character, `heldProps`):
 //   phone    a 3D smartphone held in both hands at her chest (`propR`/`propL: 'phone'`): placed between the reach
 //            targets of her wrists, its screen turned to her eyes (`phoneFrame`); her hands grip its sides
-//            (`phoneGrip`, the `grip` of her hands). GPU: cel-shaded boxes; Canvas2D: its faces that turn to the camera,
-//            under her hands. Its GPU update writes the sheet px of its middle into the props record (`PropPlaces`)
+//            (`phoneGrip`, the `grip` of her hands). Cel-shaded boxes. Its GPU update writes the sheet px of its middle
+//            into the props record (`PropPlaces`)
 //   mic      a TV reporter's handheld mic in one hand (`propR: 'mic', handR: MIC_HAND`; `propL`, `handL` its mirror):
 //            its frame follows the hand (`micFrame`), so the pose places it with the arm (`reachR` and `handHintR`
 //            give the fist's place and turn). The fist is round the handle (`MIC_GRIP`), the head comes out of the
-//            thumb side. GPU: cel-shaded lathes, a box and a ball with ink hulls, depth-tested in the fingers;
-//            Canvas2D: the handle under its hand, which draws a fist (`micHands`), the upper part over it (over her
-//            face when the head is in front of her mouth). Its GPU update writes the sheet px of its head there
+//            thumb side. Cel-shaded lathes, a box and a ball with ink hulls, depth-tested in the fingers. Its GPU update
+//            writes the sheet px of its head there
 import * as THREE from 'three';
 import { Xf, cross3, norm3, sub3, type HandPose, type V3 } from '@pve/engine/puppet';
-import type { HandArm, HandDef, HandState } from '@pve/engine/figure/hand';
+import type { HandArm, HandDef } from '@pve/engine/figure/hand';
 import type { Bones } from '@pve/engine/figure/body';
 import { flatten, outline, outlineMat, placeOn } from '@pve/engine/figure/gpu';
-import { lw, type Ink } from '@pve/engine/figure/ink';
-import { ARM_HAND, armPush, type Part } from '@pve/engine/figure/part';
+import { armPush, type Part } from '@pve/engine/figure/part';
 import type { CastPose, LagKey, TetoSlots } from './_cast';
 
 /** A 3D prop held in her hand (rendered on the GPU, `phonePart` and `micPart`, depth-tested inside her fingers):
@@ -113,55 +111,17 @@ function makePhone(): THREE.Group {
   return g;
 }
 
-/** The phone's state: its frame (`phoneFrame`) and the 2D draw order of the hands that hold it. */
-interface PhoneState { F: Xf; order: number }
+/** The phone's state: its frame (`phoneFrame`). */
+interface PhoneState { F: Xf }
 
-/** The faces of the phone box (phone space): the normal, two edge vectors (half sizes) from the middle of the face. */
-const PHONE_FACES: readonly { n: V3; a: V3; b: V3 }[] = (() => {
-  const { w, h, d } = PHONE_SIZE, X: V3 = [w / 2, 0, 0], Y: V3 = [0, h / 2, 0], Z: V3 = [0, 0, d / 2];
-  return [{ n: [0, 0, 1], a: X, b: Y }, { n: [0, 0, -1], a: X, b: Y }, { n: [1, 0, 0], a: Y, b: Z }, { n: [-1, 0, 0], a: Y, b: Z }, { n: [0, 1, 0], a: X, b: Z }, { n: [0, -1, 0], a: X, b: Z }];
-})();
-
-/** The phone (`propR`/`propL: 'phone'`) in both hands: on the GPU depth-tested between them, on Canvas2D under the
- *  hands (at their order, before them). Its state is none when the pose holds no phone. Its GPU update writes the
- *  sheet px of its middle into `seen`. */
+/** The phone (`propR`/`propL: 'phone'`) in both hands, depth-tested between them. Its state is none when the pose holds
+ *  no phone. Its GPU update writes the sheet px of its middle into `seen`. */
 function phonePart(seen: PropPlaces): Part<CastPose, PhoneState | null, HandArm, LagKey> {
   return {
     name: 'phone',
     solve: (f) => {
       const F = phoneFrame(f.R.b, f.p);
-      return F ? { F, order: Math.min(...f.R.arms.map((a) => a.layer)) + 0.5 } : null;
-    },
-    pieces: (s) => (s ? [{ order: s.order, sub: -1, tag: { part: 'phone', side: 0, layer: s.order - 0.5 }, i: 0 }] : []),
-    // the faces that turn to the camera (+z): the back ink with its camera island, the screen paper, the sides ink;
-    // each outlined
-    paint2d: (c, k, s) => {
-      const F = s!.F, st = k.style, quad = (o: V3, a: V3, b: V3) => {
-        c.beginPath();
-        [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([u, v], i) => {
-          const p = F.apply([o[0] + a[0] * u! + b[0] * v!, o[1] + a[1] * u! + b[1] * v!, o[2] + a[2] * u! + b[2] * v!]);
-          if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]);
-        });
-        c.closePath();
-      };
-      c.save();
-      c.lineJoin = 'round';
-      c.lineWidth = lw(k, st.lt);
-      c.strokeStyle = st.ink;
-      for (const { n, a, b } of PHONE_FACES) {
-        if (F.dir(n)[2] <= 0) continue;
-        const o: V3 = [n[0] * PHONE_SIZE.w / 2, n[1] * PHONE_SIZE.h / 2, n[2] * PHONE_SIZE.d / 2];
-        quad(o, a, b);
-        c.fillStyle = n[2] < 0 ? st.paper : st.ink;
-        c.fill();
-        c.stroke();
-        if (n[2] > 0) {
-          quad([-9, -25, PHONE_SIZE.d / 2], [5, 0, 0], [0, 8.5, 0]);
-          c.fillStyle = st.paper;
-          c.fill();
-        }
-      }
-      c.restore();
+      return F ? { F } : null;
     },
     gpu: {
       build: ({ style, group }) => {
@@ -223,15 +183,6 @@ export function micFrame(H: Xf, s: -1 | 1, k: number): Xf {
   const ey = norm3(m(MIC_GRIP.up)), ez = norm3([-ey[0] * ey[2], -ey[1] * ey[2], 1 - ey[2] * ey[2]]), ex = cross3(ey, ez);
   const at = m(MIC_GRIP.at);
   return H.mul(new Xf([ex[0], ey[0], ez[0], ex[1], ey[1], ez[1], ex[2], ey[2], ez[2]], [at[0] * k, at[1] * k, at[2] * k]));
-}
-
-/** A hand on the mic draws a fist on Canvas2D (`handPart` of `figure/hand`, wrapped): the flat hand has its own
- *  skeleton, so `MIC_HAND` would show it half open. */
-function micHands(part: Part<CastPose, HandState[]>): Part<CastPose, HandState[]> {
-  return {
-    ...part,
-    solve: (f) => part.solve(f).map((h) => ((h.s < 0 ? f.p.propR : f.p.propL) === 'mic' ? { ...h, kind: 'fist' } : h)),
-  };
 }
 
 /** The cel shader of a mic piece: three steps of the light (deep, mid, lit), and `mark` (GLSL that may change `col`
@@ -309,161 +260,22 @@ function makeMic(style: { accent: string; paper: string }): THREE.Group {
   return g;
 }
 
-/** The convex hull (2D, x and y) of points `pts`, counterclockwise. */
-function hull2(pts: readonly V3[]): [number, number][] {
-  const p = pts.map((q): [number, number] => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const half = (src: [number, number][]) => {
-    const h: [number, number][] = [];
-    for (const q of src) {
-      while (h.length > 1) {
-        const a = h[h.length - 2]!, b = h[h.length - 1]!;
-        if ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]) > 0) break;
-        h.pop();
-      }
-      h.push(q);
-    }
-    h.pop();
-    return h;
-  };
-  return [...half(p), ...half(p.slice().reverse())];
-}
+/** A held mic: its side, its frame (`micFrame`), the arm (its draw layer, elbow, wrist). */
+interface MicState { s: -1 | 1; F: Xf; layer: number; E: V3; W: V3 }
 
-/** The mic on Canvas2D (figure space) at frame F: the handle (`top` false) or the collar, the flag and the head (`top`
- *  true), the far ones first. A lathe is the hull of its end rings; the flag the faces that turn to the camera, the
- *  mark on its sides; the head a disc under a grid. */
-function paintMic2d(c: CanvasRenderingContext2D, k: Ink, F: Xf, top: boolean) {
-  const st = k.style, { r, bottom, collar: cl, flag, head } = MIC_SIZE, line = lw(k, st.lt);
-  const tube = (y0: number, y1: number, rr: number, fill: string) => {
-    const pts: V3[] = [];
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      pts.push(F.apply([Math.cos(a) * rr, y0, Math.sin(a) * rr]), F.apply([Math.cos(a) * rr, y1, Math.sin(a) * rr]));
-    }
-    const h = hull2(pts);
-    c.beginPath();
-    h.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-    c.closePath();
-    c.fillStyle = fill;
-    c.fill();
-    c.stroke();
-  };
-  const handle = () => {
-    tube(bottom, cl.from + 1, r, st.ink);
-    // a shine down the handle on the side of the light (up and left on the sheet)
-    const a = F.apply([0, bottom + 8, 0]), b = F.apply([0, cl.from - 4, 0]);
-    let nx = -(b[1] - a[1]), ny = b[0] - a[0];
-    const l = Math.hypot(nx, ny) || 1;
-    nx /= l; ny /= l;
-    if (nx + ny > 0) { nx = -nx; ny = -ny; }
-    c.beginPath();
-    c.moveTo(a[0] + nx * r * 0.5, a[1] + ny * r * 0.5);
-    c.lineTo(b[0] + nx * r * 0.5, b[1] + ny * r * 0.5);
-    c.strokeStyle = st.tone(0.45);
-    c.lineWidth = lw(k, 1.6);
-    c.stroke();
-    c.strokeStyle = st.ink;
-    c.lineWidth = line;
-  };
-  const flagCube = () => {
-    const h = flag.size / 2;
-    for (const n of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]] as V3[]) {
-      if (F.dir(n)[2] <= 0) continue;
-      // the face's edges: a across it, b along the mic (+y) or across it (top and bottom)
-      const A: V3 = n[0] ? [0, 0, 1] : [1, 0, 0], B: V3 = n[1] ? [0, 0, 1] : [0, 1, 0];
-      const o: V3 = [n[0] * h, flag.y + n[1] * h, n[2] * h];
-      c.beginPath();
-      [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([u, v], i) => {
-        const p = F.apply([o[0] + (A[0] * u! + B[0] * v!) * h, o[1] + (A[1] * u! + B[1] * v!) * h, o[2] + (A[2] * u! + B[2] * v!) * h]);
-        if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]);
-      });
-      c.closePath();
-      c.fillStyle = st.accent;
-      c.fill();
-      c.stroke();
-      if (n[1]) continue;
-      // the mark: its x across the face, its y down the mic; turned over where the face would show it mirrored
-      const O = F.apply(o), a = F.dir(A), b = F.dir(B);
-      const flip = a[0] * -b[1] - a[1] * -b[0] < 0 ? -1 : 1;
-      c.save();
-      c.transform(a[0] * flip, a[1] * flip, -b[0], -b[1], O[0], O[1]);
-      c.fillStyle = st.paper;
-      c.font = `bold 15px ${MIC_FONT}`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(MIC_MARK, 0, 0.5);
-      c.restore();
-    }
-  };
-  const ball = () => {
-    const P = F.apply(MIC_HEAD), R = head.r;
-    c.beginPath();
-    c.arc(P[0], P[1], R, 0, Math.PI * 2);
-    c.fillStyle = st.tone(0.22);
-    c.fill();
-    // the windscreen's mesh: a fine cross grid, clipped to the ball
-    c.save();
-    c.clip();
-    c.beginPath();
-    for (let d = -R * 2; d <= R * 2; d += 5) {
-      c.moveTo(P[0] + d - R, P[1] - R);
-      c.lineTo(P[0] + d + R, P[1] + R);
-      c.moveTo(P[0] + d + R, P[1] - R);
-      c.lineTo(P[0] + d - R, P[1] + R);
-    }
-    c.strokeStyle = st.tone(0.55);
-    c.lineWidth = lw(k, 0.5);
-    c.stroke();
-    c.restore();
-    c.beginPath();
-    c.arc(P[0], P[1], R, 0, Math.PI * 2);
-    c.stroke();
-  };
-  const items: { z: number; draw: () => void }[] = top ? [
-    { z: F.apply([0, (cl.from + cl.to) / 2, 0])[2], draw: () => tube(cl.from, cl.to, cl.r, st.tone(0.3)) },
-    { z: F.apply([0, flag.y, 0])[2], draw: flagCube },
-    { z: F.apply(MIC_HEAD)[2], draw: ball },
-  ] : [{ z: 0, draw: handle }];
-  c.save();
-  c.lineJoin = 'round';
-  c.lineWidth = line;
-  c.strokeStyle = st.ink;
-  for (const it of items.sort((a, b) => a.z - b.z)) it.draw();
-  c.restore();
-}
-
-/** Her mouth (head space): a mic head in front of it draws over her face on Canvas2D. */
-const MOUTH: V3 = [0, -815, 45];
-
-/** A held mic: its side, its frame (`micFrame`), the arm (its draw layer, elbow, wrist), the 2D order of its handle
- *  (`order`, `sub`) and of its upper part (`top`). */
-interface MicState { s: -1 | 1; F: Xf; layer: number; E: V3; W: V3; order: number; sub: number; top: number }
-
-/** The mic (`propR`/`propL: 'mic'`) in one hand of `k` hand units a figure unit: on the GPU depth-tested in the fist
- *  (with the hand's push of a top layer arm, `armPush`); on Canvas2D the handle just under its hand (the hand's order
- *  of `handPart`, under its `sub`), the collar, flag and head just over it, or over her face (the order of the arms of
- *  layer 3) when the head is in front of her mouth. Pieces: 2 i the handle, 2 i + 1 the upper part of mic i. Its GPU
- *  update writes the sheet px of each head into `seen`. */
+/** The mic (`propR`/`propL: 'mic'`) in one hand of `k` hand units a figure unit: depth-tested in the fist (with the
+ *  hand's push of a top layer arm, `armPush`). Its GPU update writes the sheet px of each head into `seen`. */
 function micPart(k: number, seen: PropPlaces): Part<CastPose, MicState[], HandArm, LagKey> {
   return {
     name: 'mic',
     solve: (f) => {
-      const sleeve = f.ch.get(ARM_HAND), out: MicState[] = [], mouth = f.R.b.head.apply(MOUTH)[2];
-      f.R.arms.forEach((a, i) => {
-        if ((a.s < 0 ? f.p.propR : f.p.propL) !== 'mic' || !a.hand) return;
-        const sl = sleeve?.[i], F = micFrame(a.hand.frame, a.s, k), order = a.layer === 0 ? 0 : a.layer + 0.5;
-        out.push({
-          s: a.s, F, layer: a.layer, E: a.l.b, W: a.l.c,
-          order, sub: (sl ? 3 * i + (sl.front ? 2 : 0) : 0) - 0.5,
-          top: a.layer > 0 && F.apply(MIC_HEAD)[2] > mouth ? 3.5 : order,
-        });
-      });
+      const out: MicState[] = [];
+      for (const a of f.R.arms) {
+        if ((a.s < 0 ? f.p.propR : f.p.propL) !== 'mic' || !a.hand) continue;
+        out.push({ s: a.s, F: micFrame(a.hand.frame, a.s, k), layer: a.layer, E: a.l.b, W: a.l.c });
+      }
       return out;
     },
-    pieces: (st) => st.flatMap((m, i) => {
-      const tag = { part: 'mic', side: m.s, layer: m.layer };
-      return [{ order: m.order, sub: m.sub, tag, i: 2 * i }, { order: m.top, sub: m.sub + 1, tag, i: 2 * i + 1 }];
-    }),
-    paint2d: (c, ik, st, piece) => paintMic2d(c, ik, st[piece.i >> 1]!.F, (piece.i & 1) === 1),
     gpu: {
       build: ({ style, group }) => {
         const hull: [THREE.ShaderMaterial, THREE.ShaderMaterial] = [outlineMat(1, style), outlineMat(-1, style)];
@@ -497,8 +309,8 @@ function micPart(k: number, seen: PropPlaces): Part<CastPose, MicState[], HandAr
 }
 
 /** The slots of the props in the hands of a character (`TetoSlots`) whose hand is `hand` (the mic's grip is in its
- *  hand units): the fist round the mic, the phone and the mic after her hands, the grip on the phone. The props write
- *  their sheet px into `seen` (`PropPlaces`). */
+ *  hand units): the phone and the mic after her hands, the grip on the phone. The props write their sheet px into
+ *  `seen` (`PropPlaces`). */
 export function heldProps(hand: HandDef, seen: PropPlaces): TetoSlots<CastPose> {
-  return { hand: micHands, afterHands: [phonePart(seen), micPart(hand.scale, seen)], grip: phoneGrip };
+  return { afterHands: [phonePart(seen), micPart(hand.scale, seen)], grip: phoneGrip };
 }

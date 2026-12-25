@@ -5,8 +5,8 @@
 //               crowd (`reserve`), the draw layers of held figures solved ahead (`prebuild`), the crispness of the
 //               figures (`printed`). Where a host takes no figure layer (another canvas, a plate without GPU figures,
 //               a clip that is not a box), the same GPU figure goes onto the canvas as pixels (`CanvasFigures`).
-//   TetoDrawer  Teto on that route: the figure kind `teto` of the figure pass, the Canvas2D Teto (`draw2d`, only
-//               for boards) and the draw record (`TetoDrawn`: her drills as the last solve left them).
+//   TetoDrawer  Teto on that route: the figure kind `teto` of the figure pass, and the draw record (`TetoDrawn`:
+//               her drills as the last solve left them).
 // The depth buffer decides what is in front; the materials' ranks and the surfaces' keys fix the order at an equal
 // depth. Colours are the host's bytes (premultiplied sRGB).
 import type * as THREE from 'three';
@@ -151,8 +151,8 @@ export interface TetoDrawn {
 }
 
 /**
- * Teto of character `ch` on the hosts of `hostOf`: on the GPU (`gl`, with the order and the coarse grid of her approved
- * pictures: `orderFrom` 0, `coarse` `COARSE_BELOW`), or on Canvas2D (`draw2d`). `drawn` is the draw record that her
+ * Teto of character `ch` on the hosts of `hostOf` (`gl`, with the order and the coarse grid of her approved pictures:
+ * `orderFrom` 0, `coarse` `COARSE_BELOW`). `drawn` is the draw record that her
  * solves write (the caller can add its own fields, which her parts write).
  */
 export class TetoDrawer<P extends TetoPose, D extends TetoDrawn = TetoDrawn> {
@@ -162,8 +162,6 @@ export class TetoDrawer<P extends TetoPose, D extends TetoDrawn = TetoDrawn> {
   /** Teto for the figure pass (`@pve/engine/figure/show`): a call is drawn again on the host sheet it was drawn on,
    *  with the host's GPU setting of that moment. */
   private readonly kind: FigureKind<[number, number, number, P, FigureMotion<P> | undefined]>;
-  /** Whether `draw2d` draws now: `draw` then takes the Canvas2D painters. */
-  private canvasDraw = false;
 
   constructor(readonly ch: TetoCharacter<P>, hostOf: HostOf, readonly drawn: D) {
     this.gl = new HostGL(ch, hostOf, { coarse: COARSE_BELOW, orderFrom: 0 });
@@ -192,23 +190,11 @@ export class TetoDrawer<P extends TetoPose, D extends TetoDrawn = TetoDrawn> {
   /**
    * Draw Teto, feet centre at (x, y) in sheet px, `scale` px per unit (the figure is about 1000 units tall). With
    * `motion`, the drills, ahoge, skirt, tail and straps follow her recent motion (springs). The GPU route draws her on
-   * any canvas. The Canvas2D painters draw her only under `draw2d`.
+   * any canvas.
    */
   draw(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: P, motion?: FigureMotion<P>) {
     // the figure pass records the call, then the draw goes on: the draw record is written as usual
     recordFigure(this.kind, c, x, y, scale, p, motion);
-    if (this.canvasDraw) this.ch.paint2d(c, x, y, scale, this.solve(p, motion));
-    else this.gl.draw(c, x, y, scale, p, motion, (q, m, o) => this.solve(q, m, o));
-  }
-
-  /** The Canvas2D Teto: `draw` without the GPU route, for the `2d` renderer of a rig board. A video does not draw
-   *  it. */
-  draw2d(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: P, motion?: FigureMotion<P>) {
-    this.canvasDraw = true;
-    try {
-      this.draw(c, x, y, scale, p, motion);
-    } finally {
-      this.canvasDraw = false;
-    }
+    this.gl.draw(c, x, y, scale, p, motion, (q, m, o) => this.solve(q, m, o));
   }
 }

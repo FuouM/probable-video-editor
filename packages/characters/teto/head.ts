@@ -6,7 +6,7 @@
 //   hair  her hair part (`TETO_HAIR` of `hair.ts` on `@pve/engine/figure/hair`): the crown and back shell with
 //         pointed V tips, the layered bang tufts (and the plain fringe of `TETO_HAIR_PLAIN`), the cheek locks and the
 //         bevelled cross clip, as meshes of the head.
-// `poseHead` sets a pose: the face of `solveFace` (the one solve that her Canvas2D face draws too) and the hair variant.
+// `poseHead` sets a pose: the face of `solveFace` and the hair variant.
 import * as THREE from 'three';
 import { addHead, inkHull, sculptSurface } from '@pve/engine/figure/head';
 import { addFace, poseFace, solveFace, type FaceGL } from '@pve/engine/figure/face';

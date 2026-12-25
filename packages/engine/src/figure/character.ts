@@ -14,12 +14,12 @@
 import * as THREE from 'three';
 import type { PaintLimb } from '../clothpaint';
 import type { SortPiece } from '../depthsort';
-import { capsule, type Lathe, type V3, type Xf } from '../puppet';
+import type { Lathe, V3, Xf } from '../puppet';
 import { warmTarget } from '../gl';
 import { debugColor, rigDebug, rigPart, rigStepEnd, rigStepStart, type RigParam, type RigProbe } from '../rig';
 import { Body, type BodyOpts, type FigureMotion, type FigurePose, type LagChannel, type Layers } from './body';
 import { angles, capsuleFrag, figureSort, FLAT_FRAG, gridHull, gridIndex, inkFrag, PLAIN_FRAG, quadIndex, rank, shader, Surf } from './gpu';
-import { inkAt, lw, type Ink } from './ink';
+import { inkAt, lw } from './ink';
 import type { GpuFigures } from './layer';
 import { Channels, type FigureSolve, type GpuFrame, type Paint2D, type Part, type PartPiece, type PartTag } from './part';
 import type { Proportions } from './proportions';
@@ -101,9 +101,12 @@ export class Character<P extends FigurePose = FigurePose, A extends object = obj
    * Paint a solve on Canvas2D with the feet at (x, y), `scale` px per unit. The halftone is a pattern on the device
    * grid: the paint samples it without smoothing. A piece that joins a pass with a host draws in the host's pass: the
    * pieces of one member (in draw order) as one painter, clipped to their capsules grown by the outline width and a
-   * unit.
+   * unit. Only a character whose parts have Canvas2D painters draws here: a part with only a GPU painter is an error
+   * (`CanvasFigures` of `figure/oncanvas` puts the GPU figure onto any canvas).
    */
   paint2d(c: CanvasRenderingContext2D, x: number, y: number, scale: number, S: CharacterSolve<P, A, K>) {
+    const gpuOnly = this.parts.find((x) => x.gpu && !x.paint2d);
+    if (gpuOnly) throw new Error(`paint2d: the part '${gpuOnly.name}' draws only on the GPU: draw this character with CanvasFigures (figure/oncanvas)`);
     const k = inkAt(this.style, scale);
     const hosts = new Set<string>();
     for (const { piece } of S.pieces) if (piece.host) hosts.add(piece.host);
@@ -160,18 +163,6 @@ export class Character<P extends FigurePose = FigurePose, A extends object = obj
 /** A character of a body, a style and parts. */
 export function figure<P extends FigurePose, A extends object = object, K extends string = string>(spec: CharacterSpec<P, A, K>): Character<P, A, K> {
   return new Character<P, A, K>(spec);
-}
-
-/** The ink and fill of a piece on Canvas2D: one path of tapered capsules (a limb) stroked at twice the line width,
- *  then filled, so the limb has one outline with no kink at its joints. */
-export function limb2d(c: CanvasRenderingContext2D, k: Ink, caps: readonly (readonly [V3, V3, number, number])[], fill: string) {
-  c.beginPath();
-  for (const [a, b, ra, rb] of caps) capsule(c, a, b, ra, rb);
-  c.lineWidth = 2 * lw(k, k.style.lw);
-  c.strokeStyle = k.style.ink;
-  c.stroke();
-  c.fillStyle = fill;
-  c.fill();
 }
 
 // ---------------------------------------------------------------- GPU

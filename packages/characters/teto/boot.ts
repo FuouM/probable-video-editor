@@ -4,10 +4,10 @@
 // chunky platform sole with a white welt stripe and lugs, three straps with white buckles on the outer side (the
 // lowest with its end sticking out). Ankle space: the top of the shaft at y = 0, the bottom of the sole at y = 174
 // (`TETO_PROPORTIONS.foot.boot`). The engine has the painters, the part and the kinematics.
-import { lugTeeth, type BootDef } from '@pve/engine/figure/footwear';
+import type { BootDef } from '@pve/engine/figure/footwear';
 
 /** Her boot: three straps with buckles (the lowest with a tail), four lace bars, the lofted shaft, toe box and sole,
- *  the lugs, the 2D keyforms, the black leather look. */
+ *  the lugs, the black leather look. */
 export const TETO_BOOT: BootDef = {
   straps: [{ y: 26, r: 25.0, z: 0, tail: 0 }, { y: 57, r: 24.4, z: 0, tail: 0 }, { y: 88, r: 23.8, z: 0.6, tail: 14 }],
   laces: [14, 41, 72, 102],
@@ -44,27 +44,6 @@ export const TETO_BOOT: BootDef = {
       rows: [[-25, 8], [-11, 8], [3, 8], [27, 8], [41, 8], [55, 8], [69, 8], [82, 7.5]], cols: [-24, -8, 8, 24],
       y: 169.8, w: 11.5, h: 8.8, mid: 25, half: 62, width: [18, 36],
     },
-  },
-  flat: {
-    fill: 'ink',
-    shaft: [[-25, 0, 1], [25, 0, 1], [24, 62], [23, 104], [26, 122, 1], [-26, 122, 1], [-23, 104], [-24, 62]],
-    sheen: { pts: [[12, 8], [6.5, 8], [6, 118], [11, 118]], tone: 0.34 },
-    seams: [[21, 4], [20, 114]],
-    cuff: [[-21, 3], [0, 7], [21, 3]],
-    toe: [
-      [[-26, 108], [-34, 140], [-33, 162, 1], [33, 162, 1], [34, 140], [26, 108]],
-      [[-26, 108], [-31, 140], [-29, 162, 1], [84, 162, 1], [86, 144], [48, 114]],
-    ],
-    sole: [
-      [[-37, 160, 1], [37, 160, 1], [38, 174, 1], ...lugTeeth(-36, 36, 7, 182, 5, [3.6, 3.2]), [-38, 174, 1]],
-      [[-34, 160, 1], [90, 160, 1], [91, 174, 1], ...lugTeeth(-33, 89, 7, 182, 5, [3.6, 3.2], [2, 30, 7]), [-35, 174, 1]],
-    ],
-    heel: { seam: [[0, 6], [0, 124]], counter: [[-23, 124], [0, 116], [23, 124]] },
-    tongue: { x: 6.5, y: [10, 108], bar: 5.5 },
-    toeWelt: [[-28, 144], [0, 138, 28], [28, 146, 50]],
-    welt: [[-34, 164], [34, 164, 52]],
-    tread: [[-33, 173], [33, 173, 50]],
-    strapX: 25,
   },
   look: {
     // deep print-ink black leather with a stepped sheen and a grazing rim, so overlapping boots stay apart

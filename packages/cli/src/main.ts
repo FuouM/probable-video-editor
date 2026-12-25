@@ -1383,7 +1383,7 @@ const COMMANDS: Record<string, Command> = {
       sheet: sOpt('show/sweep/matrix/film: PNG file (default <project>/out/rig/<sub>.png)'),
       cols: sOpt('show/sweep/film: columns of the sheet (default: the tiles up to 6)'),
       renderer: sOpt('show/sweep: the renderer of the figure (pve rig list names them; default the first)'),
-      renderers: sOpt('matrix: renderers, a row each per pose: such as 2d,gpu (default the first)'),
+      renderers: sOpt('matrix: renderers, a row each per pose: such as gpu,canvas (default the first)'),
       turns: sOpt('matrix: turns in a row (default 1: the pose\'s own yaw; 8: yaw 0, 0.5, ... 2, -1.5, ... -0.5)'),
       debug: sOpt('show/sweep/matrix: tint each draw piece by its side, its draw layer or its part (side|layer|part)'),
       approve: bOpt('regress: write the approved PNGs instead of comparing'),

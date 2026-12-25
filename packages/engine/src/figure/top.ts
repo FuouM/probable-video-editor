@@ -1,11 +1,6 @@
 // The top of a figure: a jacket, a shirt or a bodice as a shell over the trunk of the body (`Body.trunkOf`: the trunk
 // lathe of the proportions, skinned to the chest and the pelvis), with a stand collar. A definition (`TopDef`) holds
 // the design as data; the code is the same for every top:
-//   2D    `paintTop2d` paints the shell: the base all round, a side panel over it (the white front half of a jacket),
-//         the shades of each (clipped), lines on the surface (seams, folds, dashed stitches), cards placed by their
-//         front-view point on the surface (badges, tags, buttons), and bands round it (a belt, with its own shades,
-//         a stitch line round it and its cards: a buckle). `paintCollar2d` paints the stand collar on the chest.
-//         `topPanelUV`: the outline of one side of the shell (where a sleeve joins it, `figure/sleeve`).
 //   GPU   `makeTop`: the collar and the bodice lathes rigid on the chest, the bands round them (a belt and its borders),
 //         blocks of boxes (a buckle, a keeper) and the hem below the waist (`topHem`: a cloth mesh of the garment
 //         solve, a `mesh` garment of `figure/garment`), all in one cel shader generated from the design
@@ -16,97 +11,17 @@
 // figure is at -x.
 import * as THREE from 'three';
 import { latheMesh, type ClothMesh, type SolveOpts } from '../cloth';
-import type { Lathe, Ring, SP, UV, V3, Xf } from '../puppet';
+import type { Lathe, Ring, V3, Xf } from '../puppet';
 import { Lathe as LatheBody } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import type { FigurePose } from './body';
-import { garmentCss, type GarmentInk } from './garment';
 import { box, celLookGlsl, flatten, glf, outline, outlineMat, placeOn, sheetMat, tintPiece, vec3, type CelLook } from './gpu';
-import type { Ink } from './ink';
-import { clipped, dots, fillIn, lines, onSurface, polys, ringUV, toUV, viewBand, type Q } from './paint2d';
-import { CLOTH, TOP_OUTLINE, type FigureSolve, type Part, type PartTag } from './part';
+import { CLOTH, type FigureSolve, type Part, type PartTag } from './part';
 import type { FigureStyle } from './style';
 import type { SkinnedLathe } from './volumes';
 import { latheVol, type Vol } from './volumes';
 
 // ---------- the definition ----------
-
-/** An ink of a top: the style's inks, a grey (`tone`), or the style's halftone. */
-export type TopInk = GarmentInk | 'dots';
-
-/** A shade inside a panel (painted clipped to it): a band by view angle (`viewBand`: y0, y1, u0, u1), a front-view
- *  outline (`xy`, put on the surface by `toUV`) or a surface outline (`uv`). */
-export interface TopShade {
-  view?: readonly [number, number, number, number];
-  xy?: readonly Q[];
-  uv?: readonly UV[];
-  fill: TopInk;
-}
-
-/** A line on the surface: a front-view polyline (`xy`) or surface points (`uv`), `w` units wide, raised `lift` off
- *  the surface, optionally dashed (on, off). */
-export interface TopLine {
-  xy?: readonly Q[];
-  uv?: readonly UV[];
-  w: number;
-  col: GarmentInk;
-  dash?: readonly [number, number];
-  lift?: number;
-}
-
-/** A card on the surface: a front-view drawing (`art`, in the ink context) at the front-view point `at`, drawn where
- *  that spot faces the camera by `min` (`onSurface`), raised `lift`. */
-export interface TopMark {
-  at: readonly [number, number];
-  art: (c: CanvasRenderingContext2D, k: Ink) => void;
-  min?: number;
-  lift?: number;
-}
-
-/** A band round the shell (a belt) from y `top` to `bottom`, raised `lift`: its fill, its shades (bands of their own
- *  heights, clipped to it), a dashed line round it at y (`stitch`), and its cards. */
-export interface TopBand {
-  top: number;
-  bottom: number;
-  fill: TopInk;
-  lift: number;
-  shades?: readonly { top: number; bottom: number; fill: TopInk }[];
-  stitch?: { y: number; w: number; col: GarmentInk; dash: readonly [number, number]; lift: number };
-  marks?: readonly TopMark[];
-}
-
-/** The stand collar on Canvas2D: a lathe on the chest whose top edge dips toward the front (`top`: y + dip *
- *  ((1 + cos phi) / 2) ^ pow), down to the level `bottom`. */
-export interface CollarFlat {
-  lathe: readonly Ring[];
-  top: { y: number; dip: number; pow: number };
-  bottom: number;
-  /** The whole ring (centred on the side that faces the camera at y `mid`, `n` steps). */
-  base: { fill: TopInk; mid: number; n: number };
-  /** A line just under the top edge (`below` units) from angle `from` over `span`, in `n` steps. */
-  rim?: { from: number; span: number; n: number; below: number; w: number; col: GarmentInk; lift: number };
-  /** A panel between two angles, with shades. */
-  panel?: { phi: readonly [number, number]; fill: TopInk; shades?: readonly TopShade[] };
-  lines?: readonly TopLine[];
-  marks?: readonly TopMark[];
-}
-
-/** The top on Canvas2D: a shell over the trunk. */
-export interface TopFlat {
-  /** The shell all round from y `top` to `hem`. */
-  base: { top: number; hem: number; fill: TopInk; shades?: readonly TopShade[] };
-  /** A panel over the base on one side (`side` -1 the right, 1 the left): its front edge (front-view points down the
-   *  front, the ends sharp), its hem (surface points from the front edge round to the back), closed up the back to
-   *  y `top`. */
-  panel?: { side: -1 | 1; edge: readonly (readonly [number, number])[]; hem: readonly UV[]; top: number; fill: TopInk; shades?: readonly TopShade[] };
-  lines?: readonly TopLine[];
-  marks?: readonly TopMark[];
-  bands?: readonly TopBand[];
-  collar?: CollarFlat;
-  /** The outline that the parts in front of the top clip to (`TOP_OUTLINE` of `figure/part`): the shell's ring from y
-   *  `top` to `hem` (all round). */
-  outline?: { top: number; hem: number };
-}
 
 /** A colour of the top's shader: its ink, its accent, or a linear colour. */
 export type TopCol = 'ink' | 'accent' | readonly number[];
@@ -176,128 +91,11 @@ export interface TopGpu {
   ink: number;
 }
 
-/** A top: the design on Canvas2D and on the GPU, and the volumes that a hand keeps clear of (`bone`: the chest or
+/** A top: the design, and the volumes that a hand keeps clear of (`bone`: the chest or
  *  the pelvis; `phi`: only these angles). */
 export interface TopDef {
-  flat: TopFlat;
   gpu: TopGpu;
   colliders?: readonly { name: string; bone: 'chest' | 'pelvis'; rings: readonly Ring[]; pad: number; phi?: readonly [number, number] }[];
-}
-
-// ---------- Canvas2D ----------
-
-const fillOf = (c: CanvasRenderingContext2D, k: Ink, f: TopInk) => (f === 'dots' ? dots(c, k) : garmentCss(k.style, f));
-
-/** The surface outline of a shade on lathe L. */
-const shadeUV = (L: Lathe, X: Xf, s: TopShade): UV[] =>
-  s.view ? viewBand(L, X, s.view[0], s.view[1], s.view[2], s.view[3]) : s.xy ? toUV(L, s.xy as Q[]) : [...s.uv!];
-
-function paintShades(c: CanvasRenderingContext2D, k: Ink, L: Lathe, X: Xf, inside: SP[][], shades: readonly TopShade[] | undefined) {
-  if (!shades?.length) return;
-  clipped(c, inside, () => {
-    for (const s of shades) fillIn(c, L.patch(X, shadeUV(L, X, s)), fillOf(c, k, s.fill));
-  });
-}
-
-function paintLines(c: CanvasRenderingContext2D, k: Ink, L: Lathe, X: Xf, ls: readonly TopLine[] | undefined) {
-  for (const l of ls ?? []) {
-    const uv = l.xy ? toUV(L, l.xy as Q[]) : l.uv!;
-    lines(c, k, L.curve(X, uv, l.lift === undefined ? {} : { lift: l.lift }), l.w, garmentCss(k.style, l.col), l.dash);
-  }
-}
-
-function paintMarks(c: CanvasRenderingContext2D, k: Ink, L: Lathe, X: Xf, ms: readonly TopMark[] | undefined) {
-  for (const m of ms ?? []) onSurface(c, L, X, m.at[0], m.at[1], () => m.art(c, k), m.min, m.lift);
-}
-
-/** The panel of a top as surface points of the shell `T` (see `TopFlat.panel`). */
-export function topPanel(def: TopDef, T: Lathe): UV[] | null {
-  const p = def.flat.panel;
-  if (!p) return null;
-  const front = p.edge.map(([x, y]): UV => [T.phiOf(x, y), y]);
-  const last = front[front.length - 1]!, end = p.hem[p.hem.length - 1]!;
-  return [[front[0]![0], front[0]![1], 1], ...front.slice(1, -1), [last[0], last[1], 1], ...p.hem, [end[0], p.top, 1]];
-}
-
-/** The outline of the side `s` of the top on the shell `T` (chest transform X): its panel on the panel's side, else
- *  the base all round (as `paintTop2d` fills them). */
-export function topPanelUV(def: TopDef, T: Lathe, X: Xf, s: -1 | 1): UV[] {
-  const p = def.flat.panel, b = def.flat.base;
-  return p && p.side === s ? topPanel(def, T)! : ringUV(T, X, b.top, () => b.hem);
-}
-
-/**
- * Paint the top `def` on the shell `T` (`Body.trunkOf`) with the chest transform X: the base, the panel, their
- * shades, the lines, the cards, then each band with its shades, its stitch and its cards. The inks are the style's.
- */
-export function paintTop2d(c: CanvasRenderingContext2D, k: Ink, def: TopDef, T: SkinnedLathe, X: Xf) {
-  const F = def.flat, b = F.base;
-  const base = T.patch(X, ringUV(T, X, b.top, () => b.hem));
-  polys(c, k, base, fillOf(c, k, b.fill));
-  paintShades(c, k, T, X, base, b.shades);
-  const pv = topPanel(def, T);
-  if (pv) {
-    const panel = T.patch(X, pv);
-    polys(c, k, panel, fillOf(c, k, F.panel!.fill));
-    paintShades(c, k, T, X, panel, F.panel!.shades);
-  }
-  paintLines(c, k, T, X, F.lines);
-  paintMarks(c, k, T, X, F.marks);
-  for (const band of F.bands ?? []) {
-    const bp = T.patch(X, ringUV(T, X, band.top, () => band.bottom), { lift: band.lift });
-    polys(c, k, bp, fillOf(c, k, band.fill));
-    const st = band.stitch;
-    if (band.shades?.length || st) {
-      clipped(c, bp, () => {
-        for (const s of band.shades ?? []) fillIn(c, T.patch(X, ringUV(T, X, s.top, () => s.bottom), { lift: band.lift }), fillOf(c, k, s.fill));
-        // the line round the band: the top row of a band of no height
-        if (st) lines(c, k, T.curve(X, ringUV(T, X, st.y, () => st.y).slice(0, 33), { lift: st.lift }), st.w, garmentCss(k.style, st.col), st.dash);
-      });
-    }
-    paintMarks(c, k, T, X, band.marks);
-  }
-}
-
-const COLLARS = new WeakMap<CollarFlat, Lathe>();
-/** The rest lathe of a collar (made once per definition). */
-const collarLathe = (C: CollarFlat) => {
-  let L = COLLARS.get(C);
-  if (!L) COLLARS.set(C, (L = new LatheBody(C.lathe)));
-  return L;
-};
-
-/** Paint the stand collar of `def` on the chest transform X: the ring, the rim line, the panel and its shades, the
- *  lines and the cards. */
-export function paintCollar2d(c: CanvasRenderingContext2D, k: Ink, def: TopDef, X: Xf) {
-  const C = def.flat.collar;
-  if (!C) return;
-  const L = collarLathe(C), tp = C.top;
-  const topY = (phi: number) => tp.y + tp.dip * Math.pow((1 + Math.cos(phi)) / 2, tp.pow);
-  // a band of the collar from angle a to b: its top edge follows `top`, its bottom is level at y1
-  const band = (a: number, b: number, y1: number, n = 24): UV[] => {
-    const top: UV[] = [], bot: UV[] = [];
-    for (let i = 0; i <= n; i++) {
-      const ph = a + ((b - a) * i) / n, cr = i === 0 || i === n;
-      top.push(cr ? [ph, topY(ph), 1] : [ph, topY(ph)]);
-      bot.push(cr ? [ph, y1, 1] : [ph, y1]);
-    }
-    return [...top, ...bot.reverse()];
-  };
-  const mid = L.facingMiddle(X, C.base.mid);
-  polys(c, k, L.patch(X, band(mid - Math.PI, mid + Math.PI, C.bottom, C.base.n)), fillOf(c, k, C.base.fill));
-  const r = C.rim;
-  if (r) {
-    const rim: UV[] = [];
-    for (let i = 0; i <= r.n; i++) { const ph = r.from + (r.span * i) / r.n; rim.push([ph, topY(ph) + r.below]); }
-    lines(c, k, L.curve(X, rim, { lift: r.lift }), r.w, garmentCss(k.style, r.col));
-  }
-  if (C.panel) {
-    const w = L.patch(X, band(C.panel.phi[0], C.panel.phi[1], C.bottom));
-    polys(c, k, w, fillOf(c, k, C.panel.fill));
-    paintShades(c, k, L, X, w, C.panel.shades);
-  }
-  paintLines(c, k, L, X, C.lines);
-  paintMarks(c, k, L, X, C.marks);
 }
 
 // ---------- GPU ----------
@@ -544,25 +342,21 @@ export function topVols(def: TopDef, chest: Xf, pelvis: Xf, mask: number): Vol[]
   });
 }
 
-/** The options of `topPart`: the poses that wear the top (default all), its draw order (default 2.3: over the trunk
- *  and a skirt's waist), the draw order of the collar as a piece of its own (default: in the top's piece), and the
- *  name of the `mesh` garment that is its hem (the GPU draws the hem on that garment's solved mesh, `CLOTH`). */
+/** The options of `topPart`: the poses that wear the top (default all), and the name of
+ *  the `mesh` garment that is its hem (drawn on that garment's solved mesh, `CLOTH`). */
 export interface TopPartOpts<P> {
   when?: (p: P) => boolean;
-  order?: number;
-  collar?: number;
   hem?: string;
 }
 
 /**
- * The top `def` as a part (`figure/part`) of a body with a trunk (`Proportions.trunk`). One piece (debug tag `top`,
- * the middle, layer 2) at draw order `order`, the collar in it or at `collar`. Canvas2D: `paintTop2d` and
- * `paintCollar2d`; with `TopFlat.outline` the top gives its outline (`TOP_OUTLINE`). GPU: `makeTop` without a hem,
- * rigid on the chest, its ink hull 2 lines wide; with `hem`, the hem (`topHem`) on the solved mesh of that garment,
- * on its frame (a mesh made once per grid). Its colliders: `topVols` (TRUNK).
+ * The top `def` as a part (`figure/part`) of a body with a trunk (`Proportions.trunk`).
+ * `makeTop` without a hem, rigid on the chest, its ink hull 2 lines wide; with `hem`, the hem (`topHem`) on the solved
+ * mesh of that garment, on its frame (a mesh made once per grid). Its debug tag: part `top`, the middle, layer 2. Its
+ * colliders: `topVols` (TRUNK).
  */
 export function topPart<P extends FigurePose>(def: TopDef, o: TopPartOpts<P> = {}): Part<P, TopState | null> {
-  const tag: PartTag = { part: 'top', side: 0, layer: 2 }, collarTag: PartTag = { part: 'collar', side: 0, layer: 2 };
+  const tag: PartTag = { part: 'top', side: 0, layer: 2 };
   return {
     name: 'top',
     solve: (f: FigureSolve<P>) => {
@@ -571,18 +365,6 @@ export function topPart<P extends FigurePose>(def: TopDef, o: TopPartOpts<P> = {
       return { T: f.body.trunkOf(b.chest, b.pelvis), chest: b.chest, pelvis: b.pelvis, ...(cl && M ? { hem: { M, X: cl.X } } : {}) };
     },
     colliders: (s) => (s ? topVols(def, s.chest, s.pelvis, 1) : []),
-    pieces: (s) => (s ? [{ order: o.order ?? 2.3, tag, i: 0 }, ...(o.collar === undefined ? [] : [{ order: o.collar, tag: collarTag, i: 1 }])] : []),
-    paint2d: (c, k, s, piece, _f, d) => {
-      if (!s) return;
-      if (piece.i === 1) {
-        paintCollar2d(c, k, def, s.chest);
-        return;
-      }
-      paintTop2d(c, k, def, s.T, s.chest);
-      const O = def.flat.outline;
-      if (O) d.ch.put(TOP_OUTLINE, s.T.patch(s.chest, ringUV(s.T, s.chest, O.top, () => O.hem)));
-      if (o.collar === undefined) paintCollar2d(c, k, def, s.chest);
-    },
     gpu: {
       build: ({ style, group }) => {
         const hull: [THREE.ShaderMaterial, THREE.ShaderMaterial] = [outlineMat(1, style), outlineMat(-1, style)];
