@@ -33,6 +33,7 @@ import { bench as figureHead } from '../figure/head.bench';
 import { bench as figureHand } from '../figure/hand.bench';
 import { bench as figureLegwear } from '../figure/legwear.bench';
 import { bench as figureLayer } from '../figure/layer.bench';
+import { bench as figureOnCanvas } from '../figure/oncanvas.bench';
 import { bench as figureMannequin } from '../figure/mannequin.bench';
 import { bench as figureMocap } from '../figure/mocap.bench';
 import { bench as figurePaint2d } from '../figure/paint2d.bench';
@@ -76,7 +77,7 @@ import { bench as type } from '../type.bench';
 import { bench as ui } from '../ui.bench';
 import type { EffectBench } from './types';
 
-export const BENCH: readonly EffectBench[] = [...post, ...cpu, ...engine, ...tiles, ...readback, ...lines, ...gl, ...stroke, ...type, ...glslCommon, ...glslPrint, ...hud, ...hbtext, ...storyboard, ...image, ...jpeg, ...physics, ...lit, ...litview, ...textblock, ...textlayer, ...track, ...ui, ...frost, ...footage, ...blendcam, ...mosh, ...textmode, ...chunks, ...crt, ...dom, ...domnative, ...dompaint, ...print, ...puppet, ...radiance, ...drape, ...cloth, ...clothpaint, ...strands, ...cursor, ...depthsort, ...figureStyle, ...figurePaint2d, ...figureGpu, ...figureBake, ...figureShow, ...figureBody, ...figureVolumes, ...figureGait, ...figureCharacter, ...figureLayer, ...figureMannequin, ...figureMocap, ...figureGarment, ...figureHand, ...figureFootwear, ...figureTop, ...figureSleeve, ...figureLegwear, ...figureHair, ...figureDrill, ...figureHead, ...figureFace, ...draw2d, ...chrome2d, ...lyricline, ...figureStride, ...figureHexapod, ...figureStairs, ...swfKit, ...swfScene, ...swfShot, ...pae];
+export const BENCH: readonly EffectBench[] = [...post, ...cpu, ...engine, ...tiles, ...readback, ...lines, ...gl, ...stroke, ...type, ...glslCommon, ...glslPrint, ...hud, ...hbtext, ...storyboard, ...image, ...jpeg, ...physics, ...lit, ...litview, ...textblock, ...textlayer, ...track, ...ui, ...frost, ...footage, ...blendcam, ...mosh, ...textmode, ...chunks, ...crt, ...dom, ...domnative, ...dompaint, ...print, ...puppet, ...radiance, ...drape, ...cloth, ...clothpaint, ...strands, ...cursor, ...depthsort, ...figureStyle, ...figurePaint2d, ...figureGpu, ...figureBake, ...figureShow, ...figureBody, ...figureVolumes, ...figureGait, ...figureCharacter, ...figureLayer, ...figureOnCanvas, ...figureMannequin, ...figureMocap, ...figureGarment, ...figureHand, ...figureFootwear, ...figureTop, ...figureSleeve, ...figureLegwear, ...figureHair, ...figureDrill, ...figureHead, ...figureFace, ...draw2d, ...chrome2d, ...lyricline, ...figureStride, ...figureHexapod, ...figureStairs, ...swfKit, ...swfScene, ...swfShot, ...pae];
 
 /** Engine modules that do no GPU or draw work in a frame of a video: they need no bench file. `props` and `rig` draw
  *  only the boards of `pve props` and `pve rig` (`rigCapture` and `rigPart` are a branch each in a video frame).

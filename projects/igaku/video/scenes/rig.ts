@@ -170,9 +170,10 @@ export default rigBoard(async (ctx): Promise<RigFigure<CastPose>> => {
     probe: (p, t, at) => tetoProbe(CAST, p, t, at),
     surface: sheet.surface(true),
     // `gpu`: the Teto of the video (`DRAWER.draw`); `2d`: the Canvas2D Teto (`DRAWER.draw2d`: the GPU route off) on
-    // the same sheet with its GPU figures off
+    // the same sheet with its GPU figures off; `canvas`: the GPU Teto put onto that sheet as pixels
     renderers: [
       { name: 'gpu' },
+      { name: 'canvas', surface: sheet.surface(false) },
       {
         name: '2d', surface: sheet.surface(false),
         draw: (c, x, y, scale, p, t, at) => DRAWER.draw2d(c, x, y, scale, p, { t, at: (u) => ({ x, y, scale, pose: at(u) }) }),

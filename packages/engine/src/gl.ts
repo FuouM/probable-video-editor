@@ -358,6 +358,11 @@ let layerComp: Compositor | null = null;
 export function setLayerRenderer(r: THREE.WebGLRenderer) {
   layerRenderer = r;
 }
+/** The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas. */
+export function engineRenderer(): THREE.WebGLRenderer {
+  if (!layerRenderer) throw new Error('engineRenderer: no engine yet (setLayerRenderer)');
+  return layerRenderer;
+}
 
 /**
  * The decode of a `gpu` layer: canvas bytes (premultiplied, top row first, sRGB) to straight linear colour, or with

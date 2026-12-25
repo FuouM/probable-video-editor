@@ -405,7 +405,7 @@ Imported by: chorus.
 - `vsWarm(c, a, t)` (_versus.ts:571) — Draw once each kind of figure the versus screen shows (the copy's four sub-variants at crowd and lead scale, …
 - `versus(o)` (_versus.ts:1027) — カオが ..
 
-### rig.ts (195 lines)
+### rig.ts (196 lines)
 
 The rig of Teto for `pve rig -p igaku` (see `@pve/engine/rig`). Poses: idle, resist, coverEars, wave, sleep, victory   the named poses of `_kit.ts` at song time t (the drums move them) act:<name>                                      the acting loops of Teto (`act` of `@pve/characters/teto/acts`) at time t squat       …
 

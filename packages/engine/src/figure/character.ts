@@ -178,6 +178,8 @@ export function limb2d(c: CanvasRenderingContext2D, k: Ink, caps: readonly (read
 
 /** The most capsule impostors of one figure instance. */
 const CAPS = 640;
+/** How far a shader may push a mesh out of its vertices (units): the ink hulls and the turned face (`CharacterGL.box`). */
+const HULL_ROOM = 16;
 
 /** A figure instance on the GPU: its group, the cut it shows on, the frame it was placed in, its held key ('' when it
  *  holds none), the handles of the parts' own meshes, the channels of its build, the meshes of the helpers by key, the
@@ -408,11 +410,55 @@ export class CharacterGL<P extends FigurePose = FigurePose, A extends object = o
     f.caps.done(f.n * 6);
   }
 
+  /**
+   * The device px that the meshes of the figures on cut `cut` reach in this frame (x0, y0, x1, y1), with room for the ink
+   * hulls that the shaders push out. Null when there is no figure on the cut.
+   */
+  box(cut: number): [number, number, number, number] | null {
+    const b: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity], v = new THREE.Vector3();
+    const add = (f: Inst) => {
+      if (f.stamp !== this.frame || f.cut !== cut) return;
+      if (f.moved) {
+        f.group.updateMatrixWorld();
+        f.moved = false;
+      }
+      const e = f.group.matrix.elements, pad = HULL_ROOM * Math.sqrt(Math.abs(e[0]! * e[5]! - e[1]! * e[4]!)) + 2;
+      const walk = (o: THREE.Object3D) => {
+        const geo = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined, pos = geo?.attributes.position;
+        if (geo && pos) {
+          // a mesh made for more than it holds now draws only its first indices
+          const n = geo.index ? Math.min(geo.index.count, geo.drawRange.count) : Infinity;
+          const part = geo.index && n < geo.index.count ? geo.index : null, count = part ? n : pos.count;
+          for (let i = 0; i < count; i++) {
+            v.fromBufferAttribute(pos, part ? part.getX(i) : i).applyMatrix4(o.matrixWorld);
+            if (v.x - pad < b[0]) b[0] = v.x - pad;
+            if (v.y - pad < b[1]) b[1] = v.y - pad;
+            if (v.x + pad > b[2]) b[2] = v.x + pad;
+            if (v.y + pad > b[3]) b[3] = v.y + pad;
+          }
+        }
+        for (const k of o.children) if (k.visible) walk(k);
+      };
+      walk(f.group);
+    };
+    this.insts.forEach(add);
+    this.held.forEach(add);
+    return b[0] < b[2] ? b : null;
+  }
+
   render(target: THREE.WebGLRenderTarget, cut: number) {
+    this.renderAt(target, cut, 0, 0);
+  }
+
+  /** `render` into a target whose first px is the device px (x, y): a target for a part of the canvas. A method of its
+   *  own: a host may call `render` with an argument more (the mask of a print sheet). */
+  renderAt(target: THREE.WebGLRenderTarget, cut: number, x: number, y: number) {
     const r = target.texture.image as { width: number; height: number }, cam = this.cam;
-    if (cam.right !== r.width || cam.top !== r.height) {
-      cam.right = r.width;
-      cam.top = r.height;
+    if (cam.left !== x || cam.bottom !== y || cam.right !== x + r.width || cam.top !== y + r.height) {
+      cam.left = x;
+      cam.right = x + r.width;
+      cam.bottom = y;
+      cam.top = y + r.height;
       cam.updateProjectionMatrix();
     }
     const show = (f: Inst) => {

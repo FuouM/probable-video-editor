@@ -18,11 +18,13 @@
 //   style    the ink outline, a paper fill, one grey for the far side (an arm behind the body, the far leg).
 //   poses    idle, tpose, walk, run, sprint (`figure/gait`, scaled to the legs), reach, crouch: `act` in the pose,
 //            resolved for the build when it is drawn, so `--set build=` changes the pose with the body.
-//   draw     `drawMannequin(c, x, y, scale, p, motion, renderer)`: '2d' paints on Canvas2D, 'gpu' puts the figure on a
-//            `FigureLayer` (`figure/layer`). The figure pass knows it as the kind `mannequin`.
-//   board    `mannequinRig(ctx)` is a `RigFigure` for `pve rig` with both renderers, and `mannequinBoard` its board.
+//   draw     `drawMannequin(c, x, y, scale, p, motion, renderer)`: 'gpu' (default) draws the figure on any canvas (a
+//            layer of a `FigureLayer`, else pixels: `figure/oncanvas`), '2d' takes the Canvas2D painters. The figure pass knows it as the kind `mannequin`.
+//   board    `mannequinRig(ctx)` is a `RigFigure` for `pve rig` with these renderers, and `mannequinBoard` its board.
 //            `parts-<act>`: the act with the hands and the shoes; `top-<act>`: in the top, the sleeves and the socks.
+import type * as THREE from 'three';
 import type { Capsule } from '../drape';
+import { engineRenderer } from '../gl';
 import { HAND, Lathe, norm3, type Ring, type V3, type Xf } from '../puppet';
 import { rigBoard, type RigFigure, type RigParam, type RigValue } from '../rig';
 import type { SceneCtx } from '../scene';
@@ -40,6 +42,7 @@ import { hairCards, hairPart, type HairDef, type HairParams, type Hem } from './
 import { FACE_PARAMS, facePart, type FaceDef, type FaceParams, type FaceSurface } from './face';
 import { latheSurface } from './head';
 import { FigureLayer, figureLayerOf } from './layer';
+import { CanvasFigures } from './oncanvas';
 import { lines, shape } from './paint2d';
 import type { FigureSolve, Part } from './part';
 import type { Proportions } from './proportions';
@@ -733,10 +736,13 @@ export function solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<Ma
   return { ch, S: ch.solve(mannequinPose(p), t, m) };
 }
 
-/** The renderers of the mannequin. */
-export type MannequinRenderer = '2d' | 'gpu';
+/** The renderers of the mannequin: `gpu` (a layer of a `FigureLayer`, on any other canvas as `canvas`), `canvas` (the GPU
+ *  figure put onto the canvas as pixels, `figure/oncanvas`) and `2d` (the Canvas2D painters of the parts). */
+export type MannequinRenderer = 'gpu' | 'canvas' | '2d';
 
 const GL = new WeakMap<FigureLayer, Map<Character<MannequinPose>, CharacterGL<MannequinPose>>>();
+
+const PLAIN = new WeakMap<THREE.WebGLRenderer, Map<Character<MannequinPose>, CanvasFigures<MannequinPose, object, string>>>();
 
 /** The mannequin for the figure pass (`figure/show`): drawn again on the `FigureLayer` it was drawn on. */
 const MANNEQUIN_FIGURE = figureKind<[number, number, number, MannequinPose, FigureMotion<MannequinPose> | undefined, MannequinRenderer]>(
@@ -752,17 +758,25 @@ const MANNEQUIN_FIGURE = figureKind<[number, number, number, MannequinPose, Figu
 
 /**
  * Draw the mannequin with its feet at (x, y), `scale` px per unit. With `motion`, the draw layers are steadied over
- * it. `renderer` 'gpu' needs a canvas of a `FigureLayer` (`figure/layer`).
+ * it. The default renderer gives the GPU figure on any canvas.
  */
-export function drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: MannequinRenderer = '2d') {
+export function drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: MannequinRenderer = 'gpu') {
   recordFigure(MANNEQUIN_FIGURE, c, x, y, scale, p, motion, renderer);
   const { ch, S } = solveMannequin(p, motion?.t ?? 0, motion);
   if (renderer === '2d') {
     ch.paint2d(c, x, y, scale, S);
     return;
   }
-  const L = figureLayerOf(c);
-  if (!L) throw new Error('drawMannequin: the gpu renderer draws on a FigureLayer');
+  const L = renderer === 'gpu' ? figureLayerOf(c) : null;
+  if (!L) {
+    const r = engineRenderer();
+    let m = PLAIN.get(r);
+    if (!m) PLAIN.set(r, (m = new Map()));
+    let on = m.get(ch);
+    if (!on) m.set(ch, (on = new CanvasFigures(ch, {}, r)));
+    on.draw(c, x, y, scale, S);
+    return;
+  }
   let m = GL.get(L);
   if (!m) GL.set(L, (m = new Map()));
   let gl = m.get(ch);
@@ -828,7 +842,7 @@ function set(p: MannequinPose, key: string, v: RigValue): MannequinPose {
 /** The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in the
  *  skirt (`skirt-idle`, `skirt-walk`, `skirt-crouch`; `--set dress=skirt` dresses any pose), the acts with hands and
  *  shoes (`parts-<act>`; `--set hands=hand,feet=shoe`), the acts in the top, the sleeves and the socks (`top-<act>`;
- *  `--set top=top,legwear=socks`), the renderers `2d` and `gpu`, and four regression frames. */
+ *  `--set top=top,legwear=socks`), the renderers `gpu`, `canvas` and `2d`, and four regression frames. */
 export function mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose> {
   const layer = new FigureLayer(ctx.renderer);
   const draw = (r: MannequinRenderer): RigFigure<MannequinPose>['draw'] => (c, x, y, scale, p, t, at) =>
@@ -843,8 +857,8 @@ export function mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose> {
     poses,
     params: params(),
     set,
-    draw: draw('2d'),
-    renderers: [{ name: '2d' }, { name: 'gpu', draw: draw('gpu') }],
+    draw: draw('gpu'),
+    renderers: [{ name: 'gpu' }, { name: 'canvas', draw: draw('canvas') }, { name: '2d', draw: draw('2d') }],
     probe: (p, t, at) => {
       const { ch, S } = solveMannequin(p, t ?? 0, at ? { t: t ?? 0, at: (u) => ({ x: 0, y: 0, scale: 1, pose: at(u) }) } : undefined);
       return ch.probe(S);

@@ -22,7 +22,7 @@ export const bench: EffectBench[] = [
       s.layer.clear('#f4f1ea');
       for (let i = 0; i < N; i++) {
         const p = { act: (['walk', 'run', 'idle', 'reach'] as const)[i % 4], actT: s.t + i * 0.1, yaw: 0.25 * i, build: i % 3 ? 'neutral' as const : 'tall' as const };
-        s.m.drawMannequin(s.layer.ctx, 120 + i * 230, 1000, 0.7, p, { t: s.t, at: (u) => ({ x: 0, y: 0, scale: 0.7, pose: { ...p, actT: u + i * 0.1 } }) });
+        s.m.drawMannequin(s.layer.ctx, 120 + i * 230, 1000, 0.7, p, { t: s.t, at: (u) => ({ x: 0, y: 0, scale: 0.7, pose: { ...p, actT: u + i * 0.1 } }) }, '2d');
       }
       s.layer.upload();
     },
