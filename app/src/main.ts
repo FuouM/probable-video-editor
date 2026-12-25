@@ -1,7 +1,7 @@
 // Entry: preview player (default) or export mode (?export=1, driven by scripts/render.ts).
 import { Vector4 } from 'three';
 import { Engine, type AdaptiveSampling, type InitProgress } from '@pve/engine/engine';
-import { PW, PH, SCALE } from '@pve/engine/gl';
+import { PW, PH, SCALE, allowGpuLayers } from '@pve/engine/gl';
 import { cameras, marks, metrics, recordRender } from '@pve/engine/marks';
 import { indexedDbMemo, setMemoStore } from '@pve/engine/memo';
 import { lastFigures, setFigureMode } from '@pve/engine/figure/show';
@@ -26,6 +26,7 @@ canvas.height = PH;
 const themeHost = document.getElementById('menu-right');
 if (themeHost && !EXPORT) themeHost.append(themeMenu());
 
+if (!EXPORT) allowGpuLayers();
 const engine = new Engine(canvas, loadProject);
 
 declare global {

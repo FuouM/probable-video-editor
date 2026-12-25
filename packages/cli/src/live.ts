@@ -43,7 +43,7 @@ export interface LiveRun {
   ops?: LiveOps;
 }
 
-const READY = () => /FPS/.test(document.getElementById('monitor-fps')?.textContent ?? '');
+const READY = () => '__pvePerf' in window && /FPS/.test(document.getElementById('monitor-fps')?.textContent ?? '');
 
 /** Loads the studio at `t`, waits until it settles, and starts playback. */
 async function load(page: Page, url: string, project: string, t: number): Promise<void> {

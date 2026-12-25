@@ -384,8 +384,8 @@ export function keepOnGpu(c: CanvasRenderingContext2D) {
 
 let liveLayers = false;
 /**
- * From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer. The web player calls it before it makes
- * an Engine. The GPU rounds the edges of shapes and texts in its own way, so exports and stills never call it.
+ * From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer. The web player and the studio call it before they make
+ * an Engine. The GPU rounds the edges of shapes and texts in its own way, so `pve render` and stills never call it.
  */
 export function allowGpuLayers() {
   liveLayers = true;

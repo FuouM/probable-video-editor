@@ -136,6 +136,20 @@ The full `hbtest` board (all three parts) costs 0.49 ms on the GPU and 1.95 ms w
 
 The stills of the two ANGLE backends differ by at most 1 level, in 3 to 99 pixels of a frame.
 
+## What text costs in the finished videos
+
+Measured in December 2026 with `pve perf --step 3 --profile --gpu-canvas` (RTX 3060, headless Chrome), before the studio used GPU layers. The values are the CPU time of one frame, by clip.
+
+| Video | Text calls of Canvas2D | Upload of the canvases |
+|---|---|---|
+| `pdoom_original`, 22 clips | 0.2 to 0.8 ms | 17 to 34 ms |
+| `god_ish`, 12 of 13 clips | 0.2 to 2.0 ms | 0.1 to 4 ms |
+| `god_ish`, clip `gott2` | 1.3 ms | 32 ms |
+
+The letters are cheap. The upload of a software canvas is the cost. A GPU layer removes most of that cost without a change to the scene (`allowGpuLayers`): the studio then plays `pdoom_original` at 60 fps at 0:01, 0:25 and 0:45, where it had 29 to 43 fps.
+
+So do not move the text of a finished video to hb-gpu for speed. Use hb-gpu in a new scene for many letters that each move, zoom or change their axes.
+
 ## Interop study: hb-gpu next to the text of the existing projects
 
 ### Inventory of text paths
