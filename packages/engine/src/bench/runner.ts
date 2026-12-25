@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { Engine } from '../engine';
 import { clearRT, SCALE } from '../gl';
+import { repeatsOf } from '../repeat';
 import { BENCH } from './registry';
 import type { BenchCtx, BenchKind, BenchMethod, BenchOptions, BenchPageResult, BenchResult } from './types';
 
@@ -34,6 +35,9 @@ function p90(xs: number[]) {
 
 export async function runBench(engine: Engine, opts: BenchOptions = {}): Promise<BenchPageResult> {
   const renderer = engine.renderer, gl = renderer.getContext() as WebGL2RenderingContext;
+  // (each iteration must draw, also when its picture is the one before)
+  const repeats = repeatsOf(renderer);
+  if (repeats) repeats.on = false;
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as TimerQueryExt | null;
   const method: BenchMethod = ext ? 'timer-query' : 'fence';
   const info = gl.getExtension('WEBGL_debug_renderer_info');
