@@ -9,7 +9,7 @@
 import { Assets, type AssetUrl } from '@pve/engine/assets';
 import { Engine, type AdaptiveSampling } from '@pve/engine/engine';
 import type { PlayerOption, SubtitleStyle } from '@pve/engine/options';
-import { PW, PH, SCALE, allowLightEffects, setLightEffects } from '@pve/engine/gl';
+import { PW, PH, SCALE, allowGpuLayers, allowLightEffects, setLightEffects } from '@pve/engine/gl';
 import { DATA, fetchInputs, projectId, siteProjects, type SiteProject } from '../src/inputs';
 import { loadProject, project } from '../src/project';
 import { lineAt, type SubLine, type SubTrack, type Subtitles } from '../src/subtitles';
@@ -141,6 +141,7 @@ async function main() {
   if (effectsMode !== 'full') allowLightEffects();
   if (effectsMode === 'light') setLightEffects(true);
   const autoEffects = effectsMode === 'auto' ? new AutoEffects() : null;
+  allowGpuLayers();
   let engine: Engine;
   try {
     engine = new Engine(canvas, loadProject, { readable: false });

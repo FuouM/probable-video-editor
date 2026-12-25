@@ -17,7 +17,7 @@
 //    exactly that flatline.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
+import { FSPass, Layer2D, SCALE, W, H } from '@pve/engine/gl';
 import { rgba } from '@pve/engine/palette';
 import { F, font, layout, measure } from '@pve/engine/type';
 import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
@@ -135,7 +135,7 @@ export default class Shoggoth extends Scene {
     tpO: { value: [v3(0, 0, 0), v3(0, 0, 0)] }, tpU: { value: [v3(1, 0, 0), v3(1, 0, 0)] }, tpV: { value: [v3(0, -1, 0), v3(0, -1, 0)] },
     tpN: { value: [v3(0, 0, 1), v3(0, 0, 1)] }, tpCap: { value: [0.2, 0.2] }, tpK: { value: [0, 0] }, tpHot: { value: [0, 0] }, txXray: { value: 1 },
   });
-  private textL = new Layer2D();
+  private textL = new Layer2D(W, H, SCALE, { gpu: false });
   private over = new Layer2D();
 
   private L1!: Line; private L2!: Line; private shroomsW: Word | null = null; private tSee = 0;

@@ -12,7 +12,7 @@
 // then a burn pass cuts the page along the spark's path and composites the halves over the next plate.
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H, makeRT } from '@pve/engine/gl';
+import { FSPass, Layer2D, SCALE, W, H, makeRT } from '@pve/engine/gl';
 import { DEFAULT_POST, type PostParams } from '@pve/engine/post';
 import LeftTurn from './leftturn';
 import { type Line, type Word, norm } from '@pve/engine/lyrics';
@@ -268,7 +268,7 @@ const lerpCam = (p: Cam, q: Cam, k: number): Cam => ({ x: lerp(p.x, q.x, k), y: 
 interface TypeChar { ch: string; t: number; x: number; y: number; dens: number; jx: number; jy: number; rot: number }
 
 export default class Bureau extends Scene {
-  ink = new Layer2D();
+  ink = new Layer2D(W, H, SCALE, { gpu: false });
   pageRT = makeRT();
   paper = new FSPass(PAPER_FRAG, {
     inkTex: { value: null }, camA: { value: new THREE.Vector3() }, camB: { value: new THREE.Vector3() },

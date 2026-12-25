@@ -253,19 +253,19 @@ vec4 dk(vec4 a, vec4 b) {
   if (b.a < 0.5) return a;
   return vec4(min(a.rgb, b.rgb), 1.0);
 }
-// the sheet before any impression: a cut is still the paper under it
-vec4 imp0(vec2 x) { vec4 c = pageAt(x); return cutOf(c) > 0.0 ? vec4(1.0) : c; }
-// after the first impression and its cut
-vec4 imp1(vec2 x) {
-  if (cutOf(pageAt(x)) == 1.0) return vec4(0.0);
-  return dk(imp0(x), imp0(x - uImp0.xy));
-}
+// (each place of the page is read once: tapL is inlined in many places, and D3D compiles every read of it)
+// the sheet before any impression, where the page holds c: a cut is still the paper under it
+vec4 imp0(vec4 c) { return cutOf(c) > 0.0 ? vec4(1.0) : c; }
+// after the first impression and its cut: c is the page there, d the page that the impression puts there
+vec4 imp1(vec4 c, vec4 d) { return cutOf(c) == 1.0 ? vec4(0.0) : dk(imp0(c), imp0(d)); }
 vec4 tapL(vec2 lp) {
   vec4 c = pageAt(lp);
   if (uImp0.z > 0.5 && lp.x >= uImpRect.x && lp.y >= uImpRect.y && lp.x <= uImpRect.z && lp.y <= uImpRect.w) {
     float cut = cutOf(c);
-    if (uImp1.z < 0.5) c = cut > 0.0 ? vec4(0.0) : dk(imp0(lp), imp0(lp - uImp0.xy));
-    else c = cut == 2.0 ? vec4(0.0) : dk(imp1(lp), imp1(lp - uImp1.xy));
+    vec4 d = pageAt(lp - uImp0.xy);
+    vec2 q = lp - uImp1.xy;
+    if (uImp1.z < 0.5) c = cut > 0.0 ? vec4(0.0) : dk(imp0(c), imp0(d));
+    else c = cut == 2.0 ? vec4(0.0) : dk(imp1(c, d), imp1(pageAt(q), pageAt(q - uImp0.xy)));
   }
   return c;
 }
@@ -282,30 +282,41 @@ vec3 SUB(vec2 p) { return RED() * (0.92 + 0.08 * BAKE(p, fbm(p * 0.004 + 2.0, 3)
 // sparse 2 px specks, a new field 8 times a second
 float GRAIN(vec2 p) { return step(0.9993, hash12(floor(p / 2.0) + uGrainF * 7.31)); }
 // coverage contrast around p at radius r: 0 inside a flat area, up to 1 on an edge
+// (D3D compiles tapL once for each place in the code that calls it, and with IMP it is long: there one loop reads all taps)
 float edgeAt(vec2 p, float r) {
+#ifdef IMP
+  float t0 = 0.0, e = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float d = (i & 1) == 0 ? r : -r;
+    float t = toneOf(tapL(i == 0 ? p : p + (i < 3 ? vec2(d, 0.0) : vec2(0.0, d))));
+    if (i == 0) t0 = t;
+    e = max(e, abs(t - t0));
+  }
+#else
   float t0 = toneOf(tapL(p));
   float e = 0.0;
   e = max(e, abs(toneOf(tapL(p + vec2(r, 0.0))) - t0));
   e = max(e, abs(toneOf(tapL(p - vec2(r, 0.0))) - t0));
   e = max(e, abs(toneOf(tapL(p + vec2(0.0, r))) - t0));
   e = max(e, abs(toneOf(tapL(p - vec2(0.0, r))) - t0));
+#endif
   return e;
 }
 // the darkest tone within r (darks spread when a copy is made)
 float minTone(vec2 p, float r) {
-  float m = toneOf(tapL(p));
-  for (int i = 0; i < 8; i++) {
+  float m = 1e9;
+  for (int i = 0; i < 9; i++) {
     float a = float(i) * 0.785398;
-    m = min(m, toneOf(tapL(p + r * vec2(cos(a), sin(a)))));
+    m = min(m, toneOf(tapL(i == 8 ? p : p + r * vec2(cos(a), sin(a)))));
   }
   return m;
 }
 // 1 where every tap within r is a hole
 float holeAt(vec2 p, float r) {
-  float h = step(tapL(p).a, 0.5);
-  for (int i = 0; i < 8; i++) {
+  float h = 1.0;
+  for (int i = 0; i < 9; i++) {
     float a = float(i) * 0.785398;
-    h *= step(tapL(p + r * vec2(cos(a), sin(a))).a, 0.5);
+    h *= step(tapL(i == 8 ? p : p + r * vec2(cos(a), sin(a))).a, 0.5);
   }
   return h;
 }

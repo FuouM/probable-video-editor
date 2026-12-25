@@ -285,7 +285,7 @@ The baked design of a garment on a lathe: painted once into textures in the lath
 - fn `rectUV(p0: number, p1: number, y0: number, y1: number): number[][]` figure/bake.ts:12 — A rectangle in (phi, y).
 - fn `offsets(uv: UVs)` figure/bake.ts:15 — The turns to paint a shape at: itself, and a turn over where it comes near the back seam (phi = +-pi).
 - class `class Bake` figure/bake.ts:30 — The design of a garment in its lathe's rest coordinates, painted once: canvas x = phi * a(y) (the ring's half…
-  - col, mask, gc, gm, colTex, maskTex, res, ax, a(), u(), v(), fill(), line(), art(), done()
+  - col, mask, gc, gm, colTex, maskTex, lost, res, ax, a(), u(), v(), fill(), line(), art(), done()
 - types: `UVs` :9
 
 ## @pve/engine/figure/body
@@ -800,18 +800,20 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
 - class `class GlitchPass` gl.ts:282 — Fullscreen digital glitch, slice displacement, and RGB split post-effect.
   - render(), dispose()
 - fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:327 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
-- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:358 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
-- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:362 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
-- class `class Layer2D` gl.ts:405 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
+- fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:372 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
+- fn `allowGpuLayers()` gl.ts:390 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
+- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:398 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
+- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:402 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
+- class `class Layer2D` gl.ts:447 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
   - canvas, ctx, texture, clear(), upload(), drawTo(), dispose()
-- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:491 — A scaled Canvas2D and context for CPU-side rasterization.
-- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:503 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
-- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:520 — Clear a render target to a linear colour.
-- const `MISSING_CELLS = 8` gl.ts:532 — Default cells along the longest side of a mesh.
-- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:541 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
-- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:570 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
-- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:584 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
-- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:601 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
+- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:538 — A scaled Canvas2D and context for CPU-side rasterization.
+- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:550 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
+- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:567 — Clear a render target to a linear colour.
+- const `MISSING_CELLS = 8` gl.ts:579 — Default cells along the longest side of a mesh.
+- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:588 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
+- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:617 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
+- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:631 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
+- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:648 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
 - types: `BlendMode` :224, `GlitchOptions` :266
 
 ## @pve/engine/glsl/common

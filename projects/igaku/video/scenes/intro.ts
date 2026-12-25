@@ -457,12 +457,13 @@ export default class Intro extends Plate {
         c.strokeStyle = tone(0.74);
         c.lineWidth = 1.1 / kp;
         c.setLineDash([10 / kp, 12 / kp]);
-        c.beginPath();
+        // (a stroke for each rule: Firefox draws one dashed path that covers the canvas on the CPU)
         for (const frac of [0.25, 0.5, 0.75, 1.0]) {
           const y = BY - BH * frac;
+          c.beginPath();
           c.moveTo(sx0, y); c.lineTo(sx1, y);
+          c.stroke();
         }
-        c.stroke();
         c.setLineDash([]);
         // tiny mono probability labels along left/right margin of the wide chart
         const fs = 16 / kp;
