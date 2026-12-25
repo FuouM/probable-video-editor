@@ -5,6 +5,7 @@
 // After https://github.com/FuouM/rtjpeg (MIT), which does the same in one WebGPU compute pass.
 import * as THREE from 'three';
 import { cpuEffects, isFrame, readTexture, writeTarget } from './cpu/cpu';
+import { forgetRepeats, repeatsOf, Slots, uniformText } from './repeat';
 import { FSPass, H, hasLightEffects, lightEffects, makeRT, W } from './gl';
 import { arr, JpegLight, QC, QL } from './jpeg-light';
 import { lerp } from './util';
@@ -191,6 +192,7 @@ class JpegExact {
 export class Jpeg {
   private readonly full = new JpegExact();
   private readonly light = hasLightEffects() ? new JpegLight() : null;
+  private readonly slots = new Slots();
   private readonly all = [...this.full.all, ...(this.light?.all ?? [])];
 
   /** Re-save `src` (a 1920x1080 frame) `o.passes` times into `out`. */
@@ -198,9 +200,15 @@ export class Jpeg {
     const cpu = cpuEffects('jpeg');
     if (cpu && isFrame(src) && isFrame(out.texture)) {
       // (faster than the light form too, and all the re-saves)
-      readTexture(renderer, src, cpu.input);
-      cpu.saveJpeg(qualityScale(o.quality), Math.max(1, Math.round(o.passes)), o.shift ?? [3, 5]);
-      writeTarget(renderer, out, cpu.resaved);
+      const q = qualityScale(o.quality), passes = Math.max(1, Math.round(o.passes)), shift = o.shift ?? [3, 5];
+      const save = () => {
+        readTexture(renderer, src, cpu.input);
+        cpu.saveJpeg(q, passes, shift);
+        writeTarget(renderer, out, cpu.resaved);
+      };
+      const repeats = repeatsOf(renderer);
+      if (repeats) repeats.draw(this.slots, out, uniformText({ src: { value: src }, o: { value: [q, passes, ...shift] } }), false, save);
+      else save();
       return;
     }
     (this.light && lightEffects() ? this.light : this.full).render(renderer, src, out, o, qualityScale(o.quality));
@@ -218,6 +226,7 @@ export class Jpeg {
   }
 
   dispose() {
+    forgetRepeats(this.slots);
     this.full.dispose();
     this.light?.dispose();
   }

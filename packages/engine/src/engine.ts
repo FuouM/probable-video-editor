@@ -15,7 +15,8 @@ import { cutSpan } from './util';
 import { memo } from './memo';
 import { TileRefiner } from './tiles';
 import { startCpuEffects } from './cpu/cpu';
-import { detectSoftwareGl } from './software';
+import { detectSoftwareGl, softwareGl } from './software';
+import { startRepeats } from './repeat';
 import { PackedReadback } from './readback';
 import { beginFigures, figureMode, renderFigures } from './figure/show';
 
@@ -162,6 +163,7 @@ export class Engine {
     this.renderer.setSize(PW, PH, false);
     this.renderer.autoClear = false;
     detectSoftwareGl(this.renderer.getContext() as WebGL2RenderingContext);
+    if (softwareGl()) startRepeats(this.renderer);
     setLayerRenderer(this.renderer);
     collectPasses();
     this.blit = new FSPass(COPY_FRAG, { src: { value: null } });

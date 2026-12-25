@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLSL_COMMON } from './glsl/common';
 import { PrintFields } from './print-fields';
 import { Bakes, splitBakes } from './bake';
+import { Slots, forgetRepeats, repeatsOf, uniformText } from './repeat';
 import { SCALE } from './scale';
 import { softwareGl } from './software';
 
@@ -129,8 +130,13 @@ export class FSPass {
   private fields: PrintFields | null = null;
   /** The noise that stays, on a software renderer (bake.ts). */
   private bakes: Bakes | null = null;
+  /** What it drew last (repeat.ts). */
+  private readonly slots = new Slots();
+  /** The pass can leave a pixel of its target as it was. */
+  private readonly holes: boolean;
   constructor(frag: string, uniforms: Record<string, THREE.IUniform> = {}, opts: { blending?: THREE.Blending; transparent?: boolean } = {}) {
     let common = GLSL_COMMON;
+    this.holes = /\bdiscard\b/.test(frag);
     if (lightAllowed && frag.includes('PRINT_FIELDS') && uniforms.uSeed) {
       this.fields = printFields ??= new PrintFields();
       Object.assign(uniforms, this.fields.uniforms, { uPrintLight: lightOn });
@@ -166,6 +172,14 @@ export class FSPass {
     renderer.setRenderTarget(keep);
   }
   render(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, clear = false, scissor?: { x: number; y: number; w: number; h: number }) {
+    const repeats = scissor || clear || !target || this.mat.depthTest || this.mat.depthWrite ? null : repeatsOf(renderer);
+    if (!repeats) return this.draw(renderer, target, clear, scissor);
+    // (a material property that a scene changed, such as the blending, is not in the text of the uniforms)
+    const m = this.mat, text = uniformText(m.uniforms, '_bake');
+    const sig = text === null ? null : `${m.version},${m.blending},${m.blendSrc},${m.blendDst},${m.blendSrcAlpha},${m.blendDstAlpha},${m.blendEquation},${m.blendEquationAlpha}|${text}`;
+    repeats.draw(this.slots, target!, sig, this.holes || m.blending !== THREE.NoBlending, () => this.draw(renderer, target, clear));
+  }
+  private draw(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, clear: boolean, scissor?: { x: number; y: number; w: number; h: number }) {
     // (the first draw makes the fields too, at load: so the change to the light form compiles nothing)
     if (this.fields && (lightOn.value || !this.fields.ready)) this.fields.update(renderer, this.u.uSeed!.value as number);
     // (light effects draw their own small fields of the boil)
@@ -183,6 +197,7 @@ export class FSPass {
   }
   dispose() {
     this.mat.dispose();
+    forgetRepeats(this.slots);
   }
 }
 
