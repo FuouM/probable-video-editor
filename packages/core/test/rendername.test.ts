@@ -1,6 +1,6 @@
 // The destination of a render output (rendername.ts): a preview never gets the path of a master.
 import { describe, expect, test } from 'bun:test';
-import { isMasterName, isMasterScale, newRunId, parseRate, rationalRate, renderOutput, tempOutput } from '../src/rendername';
+import { isMasterName, isMasterScale, newRunId, parseRate, rationalRate, renderOutput, soundSamples, tempOutput } from '../src/rendername';
 
 const base = { project: 'song', f0: 0, f1: 60, frames: 60 };
 
@@ -77,4 +77,11 @@ describe('newRunId', () => {
     expect(a).not.toBe(b);
     expect(() => renderOutput({ ...base, purpose: 'preview', scale: 1, runId: a })).not.toThrow();
   });
+});
+
+test('soundSamples cuts at the frame edges, and spans that touch share a sample edge', () => {
+  expect(soundSamples(0, 30, [30, 1], 44100)).toEqual([0, 44100]);
+  // frame 37 at 29.97 fps is 1.234568 s
+  expect(soundSamples(37, 97, [2997, 100], 48000)).toEqual([59259, 155355]);
+  expect(soundSamples(97, 200, [2997, 100], 48000)[0]).toBe(155355);
 });

@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { Subprocess } from 'bun';
-import { newRunId, parseRate, rationalRate, renderOutput, tempOutput } from '@pve/core';
+import { newRunId, parseRate, rationalRate, renderOutput, soundSamples, tempOutput } from '@pve/core';
 import { loadSong } from '@pve/core/load';
 import { REPO, projectDir } from '@pve/core/projects';
 import { promoteOutput } from '@pve/core/renderfiles';
@@ -53,7 +53,7 @@ export function webcodecsApi(dirOf: (id: string) => string = projectDir) {
   return async (req: IncomingMessage, res: ServerResponse, id: string, action: string | undefined, params: URLSearchParams): Promise<boolean> => {
     if (action === 'start') {
       try {
-        const { f0, f1, rate: [num, den] } = uploadRange(params);
+        const { f0, f1, rate } = uploadRange(params);
         const dir = dirOf(id);
         const song = await loadSong(dir);
         const mixWav = song.prompt.mixPath;
@@ -65,11 +65,11 @@ export function webcodecsApi(dirOf: (id: string) => string = projectDir) {
         const tmp = tempOutput(outFile, runId);
         mkdirSync(path.dirname(outFile), { recursive: true });
 
-        const args = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'h264', '-r', `${num}/${den}`, '-i', 'pipe:0'];
+        const args = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'h264', '-r', `${rate[0]}/${rate[1]}`, '-i', 'pipe:0'];
         if (existsSync(absMixWav)) {
           // the audio of frames [f0, f1): samples from f0 * den / num s, cut in samples (no rounding of seconds)
           const sr = sampleRate(absMixWav);
-          const s0 = Math.round((f0 * den * sr) / num), s1 = Math.round((f1 * den * sr) / num);
+          const [s0, s1] = soundSamples(f0, f1, rate, sr);
           args.push('-i', absMixWav, '-map', '0:v', '-map', '1:a', '-af', `atrim=start_sample=${s0}:end_sample=${s1},asetpts=PTS-STARTPTS`, '-c:a', 'aac', '-b:a', '320k');
         } else {
           args.push('-map', '0:v');

@@ -125,6 +125,14 @@ export function rationalRate(fps: number): [number, number] {
   return [num / g, den / g];
 }
 
+/**
+ * The samples [s0, s1) of the mix that play during frames [f0, f1) at the rate [num, den], for a mix of `sampleRate` Hz. Each
+ * edge is rounded once, from the frame number, so the sound never moves against the picture.
+ */
+export function soundSamples(f0: number, f1: number, [num, den]: [number, number], sampleRate: number): [number, number] {
+  return [Math.round((f0 * den * sampleRate) / num), Math.round((f1 * den * sampleRate) / num)];
+}
+
 function gcd(a: number, b: number): number {
   return b ? gcd(b, a % b) : a;
 }

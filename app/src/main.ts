@@ -338,6 +338,11 @@ function setupPlayer(audio: StudioAudioEngine) {
 
 boot().catch((e) => {
   console.error(e);
-  document.body.insertAdjacentHTML('beforeend', `<pre class="nle-boot-error">${String(e?.stack ?? e)}</pre>`);
-  window.__pve = { error: String(e?.stack ?? e) };
+  const text = String(e?.stack ?? e);
+  // (as text, never as HTML: the message can repeat a part of the URL, such as ?project=)
+  const box = document.createElement('pre');
+  box.className = 'nle-boot-error';
+  box.textContent = text;
+  document.body.append(box);
+  window.__pve = { error: text };
 });

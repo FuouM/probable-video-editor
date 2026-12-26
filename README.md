@@ -121,11 +121,15 @@ The render pipeline operates in two stages:
 2. **Encode**: FFmpeg concatenates the segments and encodes the final H.264 MP4 with AAC audio on the GPU (`h264_nvenc -preset p7 -tune hq -cq 16`). Use `--encoder x264` to encode on the CPU. Before it renders frames, `pve render` encodes a few frames with the selected encoder. When that fails, the command stops before the render and names the other encoder. It never changes the encoder by itself.
    `--format webm` writes a WebM (AV1 and Opus) in place of the MP4. AV1 encodes on the CPU with SVT-AV1. `--encoder vp9` is for players without AV1. It is slower and its files are larger. To get both files, render the MP4 first. Then run `pve render --name <name> --encode-only --format webm`: it uses the segments of the first render again.
 
-In the studio UI, users can also export directly to MP4 using browser WebCodecs hardware encoding.
+In the studio UI, users can also export directly to MP4 using browser WebCodecs hardware encoding. The Export Engine list has two such engines:
+
+- **WebCodecs Hardware** sends the encoded picture to the dev server. FFmpeg writes the MP4 there with the mix.
+- **WebCodecs in the Browser** writes the MP4 in the page, without the dev server and FFmpeg. [Mediabunny](https://mediabunny.dev) writes the file.
 
 Outputs:
 - The master MP4 is `out/render/<name>/<id>-<name>.mp4`, with `full` at scale 1, `4k` at scale 2. A WebM has the same name with `.webm`, next to the MP4. Only a render of the whole edit at a whole scale writes it.
 - A range, a loop range, a WebCodecs export and a scale under 1 make a preview. A preview goes to `out/render/preview/<id>-<w>x<h>-f<f0>-<f1>-<run>.mp4`. It never replaces a master.
+- WebCodecs in the Browser uses the same file name, but you choose the place. Chrome and Edge ask for the file first. For more than one span they ask for a folder. The MP4 goes to disk while it renders. Other browsers keep the MP4 in memory and download it at the end, so use Chrome or Edge for a long or 4K export. A failed or cancelled export leaves no file.
 - FFmpeg writes a temporary file next to the output. The output is replaced only when FFmpeg succeeds and ffprobe accepts the file. A failed or cancelled encode keeps the earlier file.
 - A new render removes only the segment files of its folder. "Clear Segments" in the studio does the same. MP4 files and other files stay.
 - `pve render --resume --name <name>` renders the same frames with the same settings as the first run of that job. To change the range or a setting, start a new render.
@@ -134,6 +138,7 @@ Outputs:
 - The studio shows a segment as stale when its signature changed. It shows a segment as unknown when the segment has no record or a scene import cannot be read. "Encode Final" waits until every segment is up to date.
 - The Master Pipeline renders whole scales (1×, 2×). WebCodecs exports also render 0.5×. The studio offers only the scales of the pipeline that it uses.
 - A WebCodecs export sends whole frames and the exact frame rate. The audio starts at the same frame as the picture.
+- WebCodecs in the Browser cuts the mix at the same samples. It encodes the sound to AAC at 320 kbit/s with a WebAssembly build of the FFmpeg encoder, so the sound does not depend on the encoders of the browser.
 
 ## Verification
 
@@ -161,6 +166,7 @@ bun run determinism
 - **`sardine`**: "イワシがつちからはえてくるんだ" by Koronba. Original MV by Koronba. Timing from the UTAU projects and a fan MIDI. English is a fan translation.
 - **`igaku`**: "イガク" by Haraguchi Sasuke (原口沙輔), sung by Kasane Teto (重音テト). English translation by Incredibleflesh (`projects/igaku/user_input/lyrics.map.json`).
 - **Fonts**: Archivo, IBM Plex Mono, Cormorant Garamond, UnifrakturMaguntia, Pirata One, IM Fell English, Noto Sans, Noto Sans JP, Noto Serif JP, DotGothic16, Fusion Pixel (SIL Open Font License). Single-stroke EMS and Hershey fonts (OFL and Public Domain).
+- **Browser export**: [Mediabunny](https://github.com/Vanilagy/mediabunny) and `@mediabunny/aac-encoder` (MPL-2.0). The AAC encoder holds a build of FFmpeg (LGPL-2.1 or later).
 
 ## License
 

@@ -69,6 +69,7 @@ export {
   renderOutput,
   segmentName,
   segmentRecordName,
+  soundSamples,
   tempOutput,
   type OutputRequest,
   type RenderOutput,
