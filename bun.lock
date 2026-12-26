@@ -22,10 +22,12 @@
         "@codemirror/lang-markdown": "^6.5.2",
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.43.15",
+        "@mediabunny/aac-encoder": "^1.66.8",
         "@pve/core": "workspace:*",
         "@pve/engine": "workspace:*",
         "codemirror": "^6.0.2",
         "marked": "^18.2.1",
+        "mediabunny": "^1.66.8",
         "opentype.js": "^2.0.0",
         "soulwindow": "github:FuouM/soulwindow#77a1eabc0024e5096ac7c84a23a439d9d019dc38",
         "swfkit": "github:FuouM/swfkit#5b0054b3e28b0a34cb6c43f6a6b6cdb1e19a45d1",
@@ -151,6 +153,8 @@
     "@lezer/markdown": ["@lezer/markdown@1.8.1", "", { "dependencies": { "@lezer/common": "^1.5.0", "@lezer/highlight": "^1.0.0" } }, "sha512-M5YmEcKWO4mJ45Y1hECwqyu8cLv25EiXOK554PVOvDOWOP0olwelHHQUWr9sjF+d1bENVhy0nfJ8E57XZUTiXg=="],
 
     "@marijn/find-cluster-break": ["@marijn/find-cluster-break@1.0.4", "", {}, "sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ=="],
+
+    "@mediabunny/aac-encoder": ["@mediabunny/aac-encoder@1.66.8", "", { "peerDependencies": { "mediabunny": "^1.0.0" } }, "sha512-5hmiSA0KRHbQh8K+xvVBIjzfLQUckiNPpv8Kw9DQ7tbj0xZlTHsx9VMblF11afxnHjcsYdIHQRh+MV5djPbFCA=="],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2" } }, "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw=="],
 

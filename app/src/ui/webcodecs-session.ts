@@ -1,8 +1,9 @@
 // The upload of a WebCodecs export to the dev server (app/scripts/api-webcodecs.ts): start opens an ffmpeg session,
 // push collects encoded chunks, flush sends them, finish writes the MP4, cancel drops the session.
 import { apiJson, apiUrl } from './api';
+import type { ExportedFile, ExportSink, VideoChunk } from './export-sink';
 
-export class WebCodecsUpload {
+export class WebCodecsUpload implements ExportSink {
   private pendingChunks: BlobPart[] = [];
   /** Bytes pushed since the last flush. */
   pendingBytes = 0;
@@ -28,7 +29,7 @@ export class WebCodecsUpload {
   }
 
   /** Keeps an encoded chunk until the next flush. */
-  push(chunk: EncodedVideoChunk): void {
+  push(chunk: VideoChunk): void {
     const buf = new Uint8Array(chunk.byteLength);
     chunk.copyTo(buf);
     this.pendingChunks.push(buf);
@@ -45,7 +46,7 @@ export class WebCodecsUpload {
   }
 
   /** Closes the stream: the server writes the MP4 and answers its path (from the repository root) and size. */
-  finish(): Promise<{ ok: boolean; outputFile: string; size: number }> {
+  finish(): Promise<ExportedFile> {
     return apiJson(this.projectId, this.route('finish'), { method: 'POST' }, 'Failed to finalize MP4 export');
   }
 

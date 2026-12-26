@@ -95,11 +95,19 @@ export function renderTargets(i: TargetInput): RenderTargets {
   }
 }
 
-/** The two export engines of the dialog. `webcodecs`: the page encodes H.264. `ffmpeg`: the master pipeline (pve render). */
-export type RenderPipeline = 'webcodecs' | 'ffmpeg';
+/**
+ * The export engines of the dialog. `webcodecs`: the page encodes H.264 and the ffmpeg of the dev server writes the MP4.
+ * `browser`: the page encodes H.264 and writes the MP4 too. `ffmpeg`: the master pipeline (pve render).
+ */
+export type RenderPipeline = 'webcodecs' | 'browser' | 'ffmpeg';
+
+/** True for a value of the Export Engine select. */
+export function isPipeline(value: string | null): value is RenderPipeline {
+  return value !== null && Object.hasOwn(PIPELINE_SCALES, value);
+}
 
 /** The scales (values of the Resolution Scale select) that each pipeline renders. pve render takes whole scales only. */
-export const PIPELINE_SCALES: Record<RenderPipeline, readonly string[]> = { webcodecs: ['0.5', '1', '2'], ffmpeg: ['1', '2'] };
+export const PIPELINE_SCALES: Record<RenderPipeline, readonly string[]> = { webcodecs: ['0.5', '1', '2'], browser: ['0.5', '1', '2'], ffmpeg: ['1', '2'] };
 
 /**
  * The scale to use: `wanted` (the saved choice of the person) when `pipeline` renders it, else 1. The saved choice stays as
