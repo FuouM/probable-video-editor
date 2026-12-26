@@ -3,7 +3,7 @@
 // the stale ones (R3). The dialog offers only the scales that its pipeline renders (R7).
 import { describe, expect, test } from 'bun:test';
 import { isMasterScale } from '../packages/core/src/rendername';
-import { clipRanges, PIPELINE_SCALES, renderTargets, scaleFor, type TargetInput } from '../app/src/ui/render-options';
+import { clipRanges, isPipeline, PIPELINE_SCALES, renderTargets, scaleFor, type TargetInput } from '../app/src/ui/render-options';
 
 // four one-second clips A..D
 const entries = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, start: i, end: i + 1 }));
@@ -64,6 +64,12 @@ describe('scales per pipeline (R7)', () => {
   test('the segment pipeline offers only whole scales, which it accepts', () => {
     expect(PIPELINE_SCALES.ffmpeg.every((s) => isMasterScale(Number(s)))).toBe(true);
     expect(PIPELINE_SCALES.webcodecs).toContain('0.5');
+    expect(PIPELINE_SCALES.browser).toEqual(PIPELINE_SCALES.webcodecs);
+  });
+
+  test('a saved engine that the select does not have is not used', () => {
+    expect(['webcodecs', 'browser', 'ffmpeg'].every(isPipeline)).toBe(true);
+    expect([null, '', 'junk', 'toString'].some(isPipeline)).toBe(false);
   });
 
   test('a saved 0.5x falls back to 1x on the segment pipeline (chosen or automatic) and comes back on WebCodecs', () => {
