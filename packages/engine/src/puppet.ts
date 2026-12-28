@@ -1200,7 +1200,8 @@ function hash1(n: number): number {
 
 /**
  * Natural non-periodic anime eye blink (0 closed .. 1 open), pure function of `t`.
- * Fast lid close (~45 ms), slightly slower soft open (~90 ms), with occasional double-blinks.
+ * Fast lid close (60 ms), slower soft open (100 ms), with occasional double-blinks. The lids stay shut for 45 ms: longer
+ * than a frame at 24 fps, so a figure that steps at 24 fps shows every blink fully shut.
  */
 export function autoBlink(t: number, seed = 1): number {
   const slot = Math.floor(t / 2.6);
@@ -1209,13 +1210,29 @@ export function autoBlink(t: number, seed = 1): number {
   const dbl = hash1(slot * 31.7 + seed * 5.9) < 0.22;
   const pulseAt = (t0: number) => {
     const dt = t - t0;
-    if (dt < 0 || dt > 0.145) return 1;
-    if (dt < 0.045) return 1 - EASE.in(dt / 0.045);
-    if (dt < 0.06) return 0;
-    return EASE.out((dt - 0.06) / 0.085);
+    if (dt < 0 || dt > 0.205) return 1;
+    if (dt < 0.06) return 1 - EASE.in(dt / 0.06);
+    if (dt < 0.105) return 0;
+    return EASE.out((dt - 0.105) / 0.1);
   };
   const b1 = pulseAt(start);
-  return dbl ? Math.min(b1, pulseAt(start + 0.22)) : b1;
+  return dbl ? Math.min(b1, pulseAt(start + 0.275)) : b1;
+}
+
+/** The time of a breath in and out (s), and the rest that three breaths share. */
+const BREATH = (2 * Math.PI) / 2.2, BREATH_REST = 0.9;
+
+/**
+ * Uneven breathing (0 empty .. 1 full), pure function of `t`: soft breaths of 2.86 s, with a rest of 0 to 0.8 s on empty
+ * after each. At `t` = 0 the figure is halfway up a breath.
+ */
+export function autoBreath(t: number, seed = 1): number {
+  // a slot of fixed length holds three breaths: a rest after the first, what is left of the rest after the second, and
+  // none after the third
+  const x = t + BREATH / 4, len = 3 * BREATH + BREATH_REST, slot = Math.floor(x / len), u = x - slot * len;
+  const h = 0.1 + (BREATH_REST - 0.2) * hash1(slot * 23.9 + seed * 4.7);
+  const starts = [0, BREATH + h, 2 * BREATH + BREATH_REST], v = u - starts.findLast((s) => u >= s)!;
+  return v < BREATH ? 0.5 + 0.5 * Math.sin((v - BREATH / 4) * 2.2) : 0;
 }
 
 /** Natural anime eye micro-saccades (quick glance darts held for ~0.7-1.4 s), pure function of `t`. */

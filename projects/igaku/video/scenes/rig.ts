@@ -10,7 +10,7 @@ import { rigBoard, type RigFigure, type RigParam, type RigValue } from '@pve/eng
 import { EXPRESSION, HAND } from '@pve/engine/puppet';
 import { pose } from './_kit';
 import { print2d } from './_print2d';
-import { ACTS, CAST, DRAWER, act, tetoProbe, type CastPose, type Eyes, type Mouth, type PoseName } from './_cast';
+import { ACTS, CAST, DRAWER, act, tetoProbe, tetoSprings, type CastPose, type Eyes, type Mouth, type PoseName } from './_cast';
 import { MIC_HAND, PHONE_HAND } from './_tetoprops';
 
 const NAMED: readonly PoseName[] = ['idle', 'resist', 'coverEars', 'wave', 'sleep', 'victory'];
@@ -167,6 +167,7 @@ export default rigBoard(async (ctx): Promise<RigFigure<CastPose>> => {
     set,
     draw: (c, x, y, scale, p, t, at) => DRAWER.draw(c, x, y, scale, p, { t, at: (u) => ({ x, y, scale, pose: at(u) }) }),
     probe: (p, t, at) => tetoProbe(CAST, p, t, at),
+    springs: (p) => tetoSprings(CAST, p),
     surface: sheet.surface(true),
     // `gpu`: the Teto of the video (`DRAWER.draw`); `canvas`: the same Teto put onto the sheet as pixels (its GPU
     // figures off)

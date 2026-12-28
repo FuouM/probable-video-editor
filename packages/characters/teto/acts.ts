@@ -7,7 +7,7 @@
 // ankle joint (`Body.plant`): the walk at its planted point in each step (`gaitPlant`), the other acts where the foot
 // stands at rest.
 import { gait, gaitPlant, RUN, SPRINT, WALK } from '@pve/engine/figure/gait';
-import { handPose, keyed } from '@pve/engine/puppet';
+import { autoBlink, autoBreath, handPose, keyed } from '@pve/engine/puppet';
 import { TETO_PROPORTIONS, type TetoCharacter, type TetoPose } from './character';
 
 /** A sprinter's hands: loose, the fingers half curled (not a fist, not a blade). */
@@ -28,16 +28,32 @@ const REST_ACT: Partial<TetoPose> = {
 /** The turn each act reads best at (the side of a kick, three-quarter for the rest). */
 const ACT_TURN: Record<Act, number> = { idle: 0.3, walk: 0.7, run: 0.85, sprint: 0.85, kick: 0.85, crouch: 0.35, slam: 0.55, coverEars: 0.2, resist: 0.55, weep: 0.45, victory: 0.3 };
 
+/** The eye states whose lids blink (the other states are drawn shut, or as a sign). */
+const LIDS: readonly TetoPose['eyes'][] = ['open', 'half', 'wide'];
+/** How far the brows go down with shut lids (`browLift`). */
+const BROW_DIP = 0.25;
+
+/** `p` with the blink of time t in its own eye state, and the brows a little down with the lids. */
+function blinking(p: TetoPose, t: number): TetoPose {
+  const open = autoBlink(t);
+  if (open === 1 || !LIDS.includes(p.eyes)) return p;
+  return { ...p, eyeOpenR: open, eyeOpenL: open, browLift: (p.browLift ?? 0) - BROW_DIP * (1 - open) };
+}
+
 /**
  * An acting pose of character `ch` at time t (s): the motion loops (a run cycle of two steps per 0.71 s, a walk per
  * 1.06 s: ~113 steps a minute, a kick, a slam per 1.41 s). `yaw` is her turn (default: the turn the act reads best
- * at). Pure function of t, so the springs of a draw can replay it.
+ * at). The blinks and the breath have a time of their own, not the time of the loop. Pure function of t, so the springs
+ * of a draw can replay it.
  */
 export function act(ch: TetoCharacter, name: Act, t: number, yaw?: number): TetoPose {
+  return blinking(actPose(ch, name, t, yaw), t);
+}
+
+function actPose(ch: TetoCharacter, name: Act, t: number, yaw?: number): TetoPose {
   const B = ch.body, turn = yaw ?? ACT_TURN[name];
   const P1 = 1.4118, u = (((t / P1) % 1) + 1) % 1, step = t / (P1 / 2);
-  const blink = t % 3.1 < 0.1;
-  const base: TetoPose = { yaw: turn, breath: 0.5 + 0.5 * Math.sin(t * 2.2), eyes: blink ? 'closed' : 'open' };
+  const base: TetoPose = { yaw: turn, breath: autoBreath(t), eyes: 'open' };
   switch (name) {
     case 'idle': {
       const sw = Math.sin(t * 1.6);

@@ -25,6 +25,7 @@
 // Every function is a pure function of song time. The crowd is on twos (`onTwos`) and `chorus.ts` solves it ahead.
 import type { AudioData } from '@pve/engine/audio';
 import { glyphStart, type Line, type Lyrics } from '@pve/engine/lyrics';
+import { expression } from '@pve/engine/puppet';
 import { clamp01, lerp, rnd, springImpulse } from '@pve/engine/util';
 import { burst, circle } from '@pve/engine/draw2d';
 import { FONT, H, P, W, hold, label, tone, type LabelOpts, type Pt } from './_print2d';
@@ -235,8 +236,12 @@ export function vsCrowd(a: AudioData, L: Line[], lyrics: Lyrics, t: number): VsF
   const th = t;
   if (t < T.fight || t >= T.end) return out;
   // the portraits (not on the VS splash and the decision screen). Each comes in and changes face a few frames after
-  // the other, and redraws at most every 2 s, so the two never rebuild on one frame
-  const face = (o: CastPose, flip: number) => (g: CanvasRenderingContext2D, tr: number) => teto(g, a, tr, 0, 0, 0.5, 'idle', { yaw: 0.35 * flip, ...o, quickCloth: true, drape: false });
+  // the other, and redraws at most every 2 s, so the two never rebuild on one frame. A picture held that long does not
+  // blink: a blink would stay on it
+  const face = (o: CastPose, flip: number) => {
+    const { eyeOpenL, eyeOpenR } = expression(o.expr ?? 'neutral');
+    return (g: CanvasRenderingContext2D, tr: number) => teto(g, a, tr, 0, 0, 0.5, 'idle', { yaw: 0.35 * flip, eyeOpenL, eyeOpenR, ...o, quickCloth: true, drape: false });
+  };
   for (const i of [0, 1]) {
     const tp = t - (2 + 2 * i) / 30;
     if (tp < T.fight || (tp >= T.decide && tp < T.r108)) continue;

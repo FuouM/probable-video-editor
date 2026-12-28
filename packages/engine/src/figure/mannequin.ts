@@ -39,7 +39,7 @@ import { legwearPart, type LegwearDef } from './legwear';
 import { sleevePart, type SleeveDef } from './sleeve';
 import { topPart, type TopDef } from './top';
 import { handPart, plainHand, type HandLook, type HandParams } from './hand';
-import { hairCards, hairPart, type HairDef, type HairParams, type Hem } from './hair';
+import { hairCards, hairPart, hairSprings as springsOfHair, type HairDef, type HairParams, type Hem } from './hair';
 import { FACE_PARAMS, facePart, type FaceDef, type FaceParams, type FaceSurface } from './face';
 import { latheSurface } from './head';
 import { FigureLayer, figureLayerOf } from './layer';
@@ -768,6 +768,11 @@ export function mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose> {
     probe: (p, t, at) => {
       const { ch, S } = solveMannequin(p, t ?? 0, at ? { t: t ?? 0, at: (u) => ({ x: 0, y: 0, scale: 1, pose: at(u) }) } : undefined);
       return ch.probe(S);
+    },
+    springs: (p) => {
+      if (!p.hairdo || p.hairdo === 'none') return [];
+      const hair = hairOf(MANNEQUIN_BUILDS[p.build ?? 'neutral'], MANNEQUIN_STYLE, p.hairdo === 'twintail');
+      return springsOfHair(hair, charOf(p).body, mannequinPose(p));
     },
     surface: layer,
     regress: [

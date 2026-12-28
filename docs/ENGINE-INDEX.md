@@ -447,16 +447,17 @@ Hair as a part of a figure. A hair is data (`HairDef`); the code is the same for
 - fn `hemAt(h: Hem, phi: number): number` figure/hair.ts:49 — The height of a hem at angle phi (see `Hem`).
 - fn `hairCards(def: HairDef): { name: string; at: V3 }[]` figure/hair.ts:168 — The head cards of a hair's drills (`BodyOpts.cards` of `figure/body`): `drillR`, `drillL`.
 - fn `solveHair(def: HairDef, R: Rig, p: HairParams, lag: Readonly<Record<string, number>>): HairState` figure/hair.ts:221 — The hair of a pose on rig R (the head bone, the head cards of its drills) with the lag of the springs.
-- fn `hairShellGeo(S: HairGpu['shell']): THREE.BufferGeometry` figure/hair.ts:241 — The crown mesh of a GPU shell (head space): rows from the top ring down to the hem, then an inner hem ring th…
-- fn `hairTuftGeo(t: Tuft, segs = 14): THREE.BufferGeometry` figure/hair.ts:293 — One tuft: a hex lens section (a ridge on its outer face) swept along a Catmull-Rom spline from root to tip, `…
-- fn `hairTuftsGeo(tufts: readonly Tuft[]): THREE.BufferGeometry` figure/hair.ts:341 — The tufts of a list (bangs, locks) as one mesh (head space).
-- fn `hairClipGeo(C: NonNullable<HairGpu['clip']>): THREE.BufferGeometry` figure/hair.ts:346 — The accessory of a GPU hair: its outline extruded and bevelled, centred, turned, placed (head space).
-- fn `hairMat(L: HairLook): THREE.ShaderMaterial` figure/hair.ts:370 — The cel shader of the hair (a three.js material for a y-up view; `sheetMat` of `figure/gpu` puts it in a figu…
-- fn `hairClipMat(L: ClipLook): THREE.ShaderMaterial` figure/hair.ts:430 — The cel shader of an accessory (see `hairMat`).
-- fn `bladeIndex(n: number, sub: number): number[]` figure/hair.ts:460 — The blade of an ahoge (n points, odd: one side up to the tip, the other back) smoothed with `sub` points a se…
-- fn `putAhoge(s: Surf, A: AhogeDef, outlinePts: readonly Q[], G: number, z: number, fill: RGB, ink: RGB)` figure/hair.ts:472 — The ahoge of a state on `s` (`bladeIndex(outline length, A.gpu.sub)`, a flat tint): its smoothed outline, the…
-- fn `hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { when?: (p: P) => boolean; swap?: boolean } = {}): Part<P, HairPartState | null>` figure/hair.ts:515 — The hair of `def` as a part of a character (`figure/part`), for the poses of `when` (default all).
-- types: `Hem` :39, `AhogeDef` :65, `ShellRing` :79, `Tuft` :83, `HairLook` :88, `ClipLook` :107, `HairGpu` :110, `HairDef` :141, `HairSwap` :151, `HairParams` :154, `HairState` :177, `HairPartState` :483
+- fn `hairSprings<P extends FigurePose & HairParams, A extends object, K extends string>(def: HairDef, B: Body<P, A, K>, p: P): RigSpring[]` figure/hair.ts:237 — The springs that swing hair `def` on body `B` in pose `p`, for `pve rig check` (`RigFigure.springs`): the cha…
+- fn `hairShellGeo(S: HairGpu['shell']): THREE.BufferGeometry` figure/hair.ts:269 — The crown mesh of a GPU shell (head space): rows from the top ring down to the hem, then an inner hem ring th…
+- fn `hairTuftGeo(t: Tuft, segs = 14): THREE.BufferGeometry` figure/hair.ts:321 — One tuft: a hex lens section (a ridge on its outer face) swept along a Catmull-Rom spline from root to tip, `…
+- fn `hairTuftsGeo(tufts: readonly Tuft[]): THREE.BufferGeometry` figure/hair.ts:369 — The tufts of a list (bangs, locks) as one mesh (head space).
+- fn `hairClipGeo(C: NonNullable<HairGpu['clip']>): THREE.BufferGeometry` figure/hair.ts:374 — The accessory of a GPU hair: its outline extruded and bevelled, centred, turned, placed (head space).
+- fn `hairMat(L: HairLook): THREE.ShaderMaterial` figure/hair.ts:398 — The cel shader of the hair (a three.js material for a y-up view; `sheetMat` of `figure/gpu` puts it in a figu…
+- fn `hairClipMat(L: ClipLook): THREE.ShaderMaterial` figure/hair.ts:458 — The cel shader of an accessory (see `hairMat`).
+- fn `bladeIndex(n: number, sub: number): number[]` figure/hair.ts:488 — The blade of an ahoge (n points, odd: one side up to the tip, the other back) smoothed with `sub` points a se…
+- fn `putAhoge(s: Surf, A: AhogeDef, outlinePts: readonly Q[], G: number, z: number, fill: RGB, ink: RGB)` figure/hair.ts:500 — The ahoge of a state on `s` (`bladeIndex(outline length, A.gpu.sub)`, a flat tint): its smoothed outline, the…
+- fn `hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { when?: (p: P) => boolean; swap?: boolean } = {}): Part<P, HairPartState | null>` figure/hair.ts:543 — The hair of `def` as a part of a character (`figure/part`), for the poses of `when` (default all).
+- types: `Hem` :39, `AhogeDef` :65, `ShellRing` :79, `Tuft` :83, `HairLook` :88, `ClipLook` :107, `HairGpu` :110, `HairDef` :141, `HairSwap` :151, `HairParams` :154, `HairState` :177, `HairPartState` :511
 
 ## @pve/engine/figure/hand
 
@@ -557,8 +558,8 @@ The mannequin: a plain figure of the engine, built from the parts of `figure/par
 - fn `solveMannequin(p: MannequinPose, t = 0, motion?: FigureMotion<MannequinPose>): { ch: Character<MannequinPose>; S: CharacterSolve<MannequinPose, objec…` figure/mannequin.ts:644 — The solve of a mannequin pose (`Character.solve`), its act resolved.
 - fn `drawMannequin(c: CanvasRenderingContext2D, x: number, y: number, scale: number, p: MannequinPose, motion?: FigureMotion<MannequinPose>, renderer: Man…` figure/mannequin.ts:673 — Draw the mannequin with its feet at (x, y), `scale` px per unit.
 - fn `mannequinRig(ctx: SceneCtx): RigFigure<MannequinPose>` figure/mannequin.ts:752 — The mannequin as a `RigFigure` of `pve rig`: the acts as poses (`--set build=` for another body), the acts in…
-- const `mannequinBoard = rigBoard(mannequinRig)` figure/mannequin.ts:783 — The board of the mannequin for `pve rig` (a project module default-exports it: `pve rig --rig <file>`).
-- const `MANNEQUIN_MOCAP: MocapRig<MannequinPose>` figure/mannequin.ts:789 — The neutral mannequin as a target of `pve track` (`figure/mocap`): the retarget on its proportions, with the …
+- const `mannequinBoard = rigBoard(mannequinRig)` figure/mannequin.ts:788 — The board of the mannequin for `pve rig` (a project module default-exports it: `pve rig --rig <file>`).
+- const `MANNEQUIN_MOCAP: MocapRig<MannequinPose>` figure/mannequin.ts:794 — The neutral mannequin as a target of `pve track` (`figure/mocap`): the retarget on its proportions, with the …
 - types: `MannequinBuild` :54, `MannequinBuildName` :79, `MannequinAct` :148, `MannequinPose` :157, `MannequinHairdo` :172, `MannequinRenderer` :651
 
 ## @pve/engine/figure/mocap
@@ -1143,8 +1144,9 @@ Puppet: 2.5D cut-out character rigs for Canvas2D, in the manner of Live2D. A rig
 - fn `lipSync(lyrics: Lyrics | null | undefined, t: number, vocal = 0, smile = 0): MouthShape` puppet.ts:1103 — Pure syllable-accurate lip-sync at song time `t`.
 - const `EXPRESSION: Record<ExprName, FaceExpr>` puppet.ts:1174
 - fn `expression(a: ExprName | Partial<FaceExpr>, b?: ExprName | Partial<FaceExpr>, w = 0): FaceExpr` puppet.ts:1188 — Resolve a named expression, or smoothly blend two expressions `a -> b` by `w` (0..1).
-- fn `autoBlink(t: number, seed = 1): number` puppet.ts:1205 — Natural non-periodic anime eye blink (0 closed ..
-- fn `autoGaze(t: number, seed = 1): [number, number]` puppet.ts:1222 — Natural anime eye micro-saccades (quick glance darts held for ~0.7-1.4 s), pure function of `t`.
+- fn `autoBlink(t: number, seed = 1): number` puppet.ts:1206 — Natural non-periodic anime eye blink (0 closed ..
+- fn `autoBreath(t: number, seed = 1): number` puppet.ts:1229 — Uneven breathing (0 empty ..
+- fn `autoGaze(t: number, seed = 1): [number, number]` puppet.ts:1239 — Natural anime eye micro-saccades (quick glance darts held for ~0.7-1.4 s), pure function of `t`.
 - types: `V2` :24, `V3` :25, `Q` :27, `BoneDef` :185, `BonePose` :193, `Ik2Opts` :250, `HandPreset` :313, `HandPose` :315, `SolvedFinger` :348, `SolvedHand` :358, `SpringOpts` :468, `EaseName` :657, `EaseFn` :658, `Keyframe` :678, `Ring` :706, `UV` :715, `SP` :718, `Viseme` :988, `MouthShape` :991, `FaceExpr` :1153, `ExprName` :1172
 
 ## @pve/engine/radiance
@@ -1184,20 +1186,21 @@ Passes that repeat, on a software renderer (software.ts). A picture on twos, a p
 
 rig: the board and the checks of a 2D figure rig for `pve rig`. A project module describes its figure in a `RigFigure` (named poses, number settings, a draw function and a probe that names the joints) and exports `rigBoard(make)` as its de…
 
-- const `RIG_LIMITS: RigLimits` rig.ts:177
-- const `RIG_GLOBAL = '__pveRig'` rig.ts:188 — The global the board writes its API to (packages/cli/src/main.ts, `rig`).
-- const `RIG_CAPTURE = '__pveRigCapture'` rig.ts:190 — The global where `rigCapture` collects the figures that the scenes draw, while the CLI records.
-- fn `rigCapture(c: CanvasRenderingContext2D, t: number, x: number, y: number, scale: number, pose: unknown, at?: (u: number) => unknown, ground?: number)` rig.ts:205 — Report a figure that a scene draws on `c` with its feet at (x, y), `scale` px per unit, at song time t (call …
-- fn `debugColor(tag: RigTag, mode: RigDebug): [number, number, number]` rig.ts:234 — The debug colour (sheet bytes 0..1) of a piece by its tag in a mode.
-- fn `rigDebug(): RigDebug | null` rig.ts:244 — The debug mode of the board draw now (none outside it): a GPU painter tints its pieces with `debugColor`.
-- fn `rigDebugDraw(c: CanvasRenderingContext2D, mode: RigDebug, fn: () => void): Map<string, string>` rig.ts:282 — Draw `fn` (a figure) on `c` with the debug colours of `mode`: each pixel that a `rigPart` draws takes the col…
-- fn `rigPart(c: CanvasRenderingContext2D, name: string, fn: () => void, tag?: Omit<RigTag, 'part'>)` rig.ts:303 — Draw a named part of a figure.
-- fn `rigStepStart(): number` rig.ts:325 — The start of a step that `pve rig cost` times (a solve of a part, a build on the GPU): the time now while it …
-- fn `rigStepEnd(name: string, t0: number)` rig.ts:330 — Add the time since `t0` (`rigStepStart`) to step `name` of `pve rig cost`.
-- fn `poseIssues(pr: RigProbe, t: number, lim: RigLimits = RIG_LIMITS): RigIssue[]` rig.ts:340 — The faults of one pose.
-- fn `motionIssues(seq: { t: number; pr: RigProbe; place?: (j: RigV3) => RigV3; ground?: number; cut?: boolean }[], lim: RigLimits = RIG_LIMITS): { issues:…` rig.ts:419 — The faults of a sequence of poses of one figure (sorted by t).
-- fn `rigBoard<P>(make: (ctx: SceneCtx) => RigFigure<P> | Promise<RigFigure<P>>): SceneClass` rig.ts:579 — The board scene of a figure.
-- types: `RigV3` :27, `RigProbe` :31, `RigParam` :64, `RigValue` :67, `RigFigure` :69, `RigRenderer` :101, `RigRegress` :109, `RigDebug` :120, `RigTag` :124, `RigIssueKind` :130, `RigIssue` :133, `RigTile` :138, `RigSpec` :146, `RigLimits` :149, `RigSwitch` :181, `RigCaptured` :195, `RigApi` :541
+- const `RIG_LIMITS: RigLimits` rig.ts:194
+- const `RIG_GLOBAL = '__pveRig'` rig.ts:205 — The global the board writes its API to (packages/cli/src/main.ts, `rig`).
+- const `RIG_CAPTURE = '__pveRigCapture'` rig.ts:207 — The global where `rigCapture` collects the figures that the scenes draw, while the CLI records.
+- fn `rigCapture(c: CanvasRenderingContext2D, t: number, x: number, y: number, scale: number, pose: unknown, at?: (u: number) => unknown, ground?: number)` rig.ts:222 — Report a figure that a scene draws on `c` with its feet at (x, y), `scale` px per unit, at song time t (call …
+- fn `debugColor(tag: RigTag, mode: RigDebug): [number, number, number]` rig.ts:251 — The debug colour (sheet bytes 0..1) of a piece by its tag in a mode.
+- fn `rigDebug(): RigDebug | null` rig.ts:261 — The debug mode of the board draw now (none outside it): a GPU painter tints its pieces with `debugColor`.
+- fn `rigDebugDraw(c: CanvasRenderingContext2D, mode: RigDebug, fn: () => void): Map<string, string>` rig.ts:299 — Draw `fn` (a figure) on `c` with the debug colours of `mode`: each pixel that a `rigPart` draws takes the col…
+- fn `rigPart(c: CanvasRenderingContext2D, name: string, fn: () => void, tag?: Omit<RigTag, 'part'>)` rig.ts:320 — Draw a named part of a figure.
+- fn `rigStepStart(): number` rig.ts:342 — The start of a step that `pve rig cost` times (a solve of a part, a build on the GPU): the time now while it …
+- fn `rigStepEnd(name: string, t0: number)` rig.ts:347 — Add the time since `t0` (`rigStepStart`) to step `name` of `pve rig cost`.
+- fn `poseIssues(pr: RigProbe, t: number, lim: RigLimits = RIG_LIMITS): RigIssue[]` rig.ts:357 — The faults of one pose.
+- fn `motionIssues(seq: { t: number; pr: RigProbe; place?: (j: RigV3) => RigV3; ground?: number; cut?: boolean }[], lim: RigLimits = RIG_LIMITS): { issues:…` rig.ts:436 — The faults of a sequence of poses of one figure (sorted by t).
+- fn `springIssues(springs: readonly RigSpring[], t: number, lim: RigLimits = RIG_LIMITS): RigIssue[]` rig.ts:527 — The faults of springs, each alone: its driver steps by `RigSpring.step` and holds for 5 s, and the lag is rea…
+- fn `rigBoard<P>(make: (ctx: SceneCtx) => RigFigure<P> | Promise<RigFigure<P>>): SceneClass` rig.ts:620 — The board scene of a figure.
+- types: `RigV3` :27, `RigProbe` :31, `RigSpring` :64, `RigParam` :75, `RigValue` :78, `RigFigure` :80, `RigRenderer` :114, `RigRegress` :122, `RigDebug` :133, `RigTag` :137, `RigIssueKind` :143, `RigIssue` :146, `RigTile` :151, `RigSpec` :159, `RigLimits` :162, `RigSwitch` :198, `RigCaptured` :212, `RigApi` :582
 
 ## @pve/engine/scale
 

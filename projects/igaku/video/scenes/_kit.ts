@@ -8,7 +8,7 @@
 // Every function is a pure function of song time.
 import type { AudioData } from '@pve/engine/audio';
 import type { Lyrics } from '@pve/engine/lyrics';
-import { autoBlink, autoGaze, lipSync } from '@pve/engine/puppet';
+import { autoBlink, autoGaze, expression, lipSync } from '@pve/engine/puppet';
 import { rigCapture } from '@pve/engine/rig';
 import { clamp01, ease as curve, lerp, rnd, smoother, springImpulse } from '@pve/engine/util';
 import { poly } from '@pve/engine/draw2d';
@@ -169,8 +169,10 @@ export function pose(a: AudioData, t: number, name: PoseName, o: CastPose = {}, 
     p.browTilt = (p.browTilt ?? 0) + L * lk.browTilt;
     p.mouthForm = (p.mouthForm ?? 0) + L * lk.smile;
   } else {
-    delete p.eyeOpenL;
-    delete p.eyeOpenR;
+    // a named expression opens the eyes its own way: the blink goes on in it
+    const e = expression(o.expr);
+    p.eyeOpenL = e.eyeOpenL * blink;
+    p.eyeOpenR = e.eyeOpenR * blink;
   }
   // an override of a drill keeps the motion it does not set (a variant sets only the size)
   const merged: CastPose = { ...p, ...o, drillL: { ...p.drillL, ...o.drillL }, drillR: { ...p.drillR, ...o.drillR } };

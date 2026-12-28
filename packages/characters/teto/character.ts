@@ -19,7 +19,7 @@
 // left), halftone underskirt, a long black tail cut on the slant with a red hem; her right leg in a black thigh-high
 // with a red band, her left leg bare; three-buckle lug-sole boots; tsurime crimson eyes, swept bangs with a red cross
 // clip, a red plaster on her left cheek, a crescent ahoge, outward-tilted spiral drills.
-import type { RigProbe } from '@pve/engine/rig';
+import type { RigProbe, RigSpring } from '@pve/engine/rig';
 import type { ClothLathe, ClothMesh } from '@pve/engine/cloth';
 import { garmentBytes, garmentPart, legSweep, loopSheet, pinGarments, solveGarments, thighRoot, type Garment, type GarmentSolve, type GarmentWear } from '@pve/engine/figure/garment';
 import { taper, type Capsule } from '@pve/engine/drape';
@@ -42,7 +42,7 @@ import { handArm, handPart, settleHands, type HandArm, type HandContacts, type H
 import { footwearPart } from '@pve/engine/figure/footwear';
 import { makeHead } from './head';
 import { TETO_FACE, TETO_HEAD } from './face';
-import { hairCards, hairPart, solveHair, type HairParams } from '@pve/engine/figure/hair';
+import { hairCards, hairPart, hairSprings, solveHair, type HairParams } from '@pve/engine/figure/hair';
 import { paintDrill2d, type DrillPose } from '@pve/engine/figure/drill';
 import { TETO_HAIR } from './hair';
 import { variantPart } from './variant';
@@ -634,4 +634,9 @@ export function tetoProbe(ch: TetoCharacter, p: TetoPose, t?: number, at?: (u: n
     soles: core.soles, anchors: core.anchors, ...(core.ground ? { ground: core.ground } : {}), ...(core.steps ? { steps: core.steps } : {}),
     cloth: R.legs.length ? [cloth('skirt', cl.meshes.sk!), cloth('underskirt', cl.meshes.under!), cloth('tail', cl.meshes.tail!), ...straps] : [],
   };
+}
+
+/** The springs of the hair of character `ch` in a pose (her drills and her ahoge) for the spring check of `pve rig check`. */
+export function tetoSprings(ch: TetoCharacter, p: TetoPose): RigSpring[] {
+  return hairSprings(TETO_HAIR, ch.body, p);
 }
