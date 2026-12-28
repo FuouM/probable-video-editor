@@ -9,7 +9,7 @@ import { TetoDrawer, type TetoDrawn } from '@pve/characters/teto/draw';
 import { TETO_HAND } from '@pve/characters/teto/hand';
 
 export type { Eyes, LagKey, Mouth, TetoSlots } from '@pve/characters/teto/character';
-export { drawDrillAt, drawDrillSpiral, drillInks, tetoBody, tetoClothOf, tetoProbe } from '@pve/characters/teto/character';
+export { drawDrillAt, drawDrillSpiral, drillInks, tetoBody, tetoClothOf, tetoProbe, tetoSprings } from '@pve/characters/teto/character';
 export { ACTS, act, type Act } from '@pve/characters/teto/acts';
 export { VICTORY_LEGS, mixPoses, namedPose, type PoseName } from '@pve/characters/teto/poses';
 export { QUICK_DUTY, QUICK_STEP, SPIDER } from '@pve/characters/teto/motion';

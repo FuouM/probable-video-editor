@@ -12,7 +12,7 @@
 //   check         samples a pose over time (or the figure as the scenes of the video draw it: `rigCapture`) and lists
 //                 the faults it finds: an over-stretched limb, a bone that changed length, a hand inside the body, a
 //                 sole under or over the ground, a joint that jumps, a planted sole that slides, a part that flips
-//                 its draw layer for a frame or two
+//                 its draw layer for a frame or two, a hair spring that never shows or never settles
 //   cost          times the draw (JS and raster) and the parts that the figure wraps in `rigPart`
 //   numbers       the joints and layers of one pose (for diff)
 // The board writes its API to `globalThis[RIG_GLOBAL]`; the CLI calls it through the page.
@@ -21,7 +21,7 @@ import { COPY_FRAG, FSPass, Layer2D, makeRT } from './gl';
 import { markClip } from './marks';
 import { NO_FILM_POST } from './post';
 import type { FigureSurface } from './figure/show';
-import { segDist } from './puppet';
+import { segDist, spring, type SpringOpts } from './puppet';
 import { Scene, type Frame, type PostOverrides, type SceneClass, type SceneCtx } from './scene';
 
 export type RigV3 = readonly [number, number, number];
@@ -60,6 +60,17 @@ export interface RigProbe {
   inFront?: [string, string][];
 }
 
+/** A spring of a figure and what it moves, for `pve rig check` (`springIssues`). */
+export interface RigSpring extends SpringOpts {
+  name: string;
+  /** The most its lag may be (the unit of its driver: figure units, or rad). */
+  clamp: number;
+  /** An ordinary quick move of its driver (same unit). */
+  step: number;
+  /** How far the figure's drawing moves at a lag of the spring (figure units, its point that moves most). */
+  move(lag: number): number;
+}
+
 /** A setting of a figure: a number in a range, or one of named choices. */
 export type RigParam = { min: number; max: number; doc: string } | { choices: readonly string[]; doc: string };
 
@@ -80,6 +91,8 @@ export interface RigFigure<P = unknown> {
   /** The joints, limbs, bodies and layers of a pose at time t. `at(u)` is the pose at time u, when known: a figure that
    *  steadies its draw layers over time reads it, as its draw does. */
   probe(p: P, t?: number, at?: (u: number) => P): RigProbe;
+  /** The springs of the hair in a pose (`hairSprings` of `figure/hair`), for the spring check of `pve rig check`. */
+  springs?(p: P): readonly RigSpring[];
   /** The surface the board draws on, when the figure needs the project's own (a print sheet whose figures draw on
    *  the GPU): see `FigureSurface` (the figure pass of `figure/show` uses the same contract). The board paints the
    *  canvas with paper first. Default: a plain 2D layer. `pve rig cost` times the draw on it, with its `end`. */
@@ -127,7 +140,7 @@ export interface RigTag {
   layer?: number;
 }
 
-export type RigIssueKind = 'reach' | 'length' | 'inside' | 'sunk' | 'float' | 'jump' | 'slide' | 'flicker' | 'cloth' | 'prop' | 'order';
+export type RigIssueKind = 'reach' | 'length' | 'inside' | 'sunk' | 'float' | 'jump' | 'slide' | 'flicker' | 'cloth' | 'prop' | 'order' | 'frozen' | 'runaway';
 
 /** One fault: its kind, the time, the part, the measured value and the limit it broke. */
 export interface RigIssue { kind: RigIssueKind; t: number; where: string; value: number; limit: number; note: string }
@@ -172,9 +185,13 @@ export interface RigLimits {
   /** A step where this part of the joints or more jump (in two limbs or more) switches the whole pose: the motion
    *  checks skip its jumps and slides (default 1/3). */
   switch: number;
+  /** A spring that moves the drawing less than this after a step of its driver is frozen (default 1 unit). */
+  frozen: number;
+  /** A spring runs away when this part of its largest lag is still there 4 s after a step of its driver (default 0.5). */
+  runaway: number;
 }
 
-export const RIG_LIMITS: RigLimits = { reach: 0.02, length: 0.02, inside: 6, sunk: 4, jumpK: 4, jumpMin: 12, ground: 3, slide: 4, flicker: 2, cloth: 3, prop: 2, switch: 1 / 3 };
+export const RIG_LIMITS: RigLimits = { reach: 0.02, length: 0.02, inside: 6, sunk: 4, jumpK: 4, jumpMin: 12, ground: 3, slide: 4, flicker: 2, cloth: 3, prop: 2, switch: 1 / 3, frozen: 1, runaway: 0.5 };
 
 /** A step where the whole figure changes at once, at the time of the sample after it. `why` is `cut` (the shot cuts:
  *  the figure changes its place or size on the picture) or `pose` (the pose switches: most joints jump together). */
@@ -501,6 +518,30 @@ export function motionIssues(seq: { t: number; pr: RigProbe; place?: (j: RigV3) 
   return { issues: out, switches };
 }
 
+/**
+ * The faults of springs, each alone: its driver steps by `RigSpring.step` and holds for 5 s, and the lag is read on the
+ * frames of 24 fps after the step, as a figure shows it. `runaway`: the lag grows, never fades or is not a number (no
+ * damping, no pull). `frozen`: the drawing moves less than `lim.frozen` units (a spring too stiff to show, or one that
+ * nothing reads). The faults have the time `t`. After the physics check of Iki (https://github.com/zeikar/iki).
+ */
+export function springIssues(springs: readonly RigSpring[], t: number, lim: RigLimits = RIG_LIMITS): RigIssue[] {
+  const out: RigIssue[] = [];
+  for (const s of springs) {
+    const driver = (u: number) => (u < 0 ? 0 : s.step);
+    const lags = Array.from({ length: 120 }, (_, k) => spring(driver, (k + 1) / 24, s) - s.step);
+    const most = (ls: number[]) => ls.reduce((a, l) => (Number.isFinite(l) ? Math.max(a, Math.abs(l)) : Infinity), 0);
+    const peak = most(lags), left = most(lags.slice(96));
+    if (peak > 0 && !(left < lim.runaway * peak)) {
+      out.push({ kind: 'runaway', t, where: s.name, value: left, limit: lim.runaway * peak, note: Number.isFinite(left) ? `4 s after a step of ${s.step} it still lags by ${left.toFixed(2)}` : `after a step of ${s.step} its lag grows without end` });
+      continue;
+    }
+    const clamped = lags.map((l) => Math.max(-s.clamp, Math.min(s.clamp, l)));
+    const move = Math.max(s.move(Math.min(...clamped)), s.move(Math.max(...clamped)));
+    if (!(move >= lim.frozen)) out.push({ kind: 'frozen', t, where: s.name, value: move, limit: lim.frozen, note: s.step ? `a step of ${s.step} moves the drawing ${move.toFixed(1)} units` : 'the body has no spring of this name' });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- the board
 
 /** A figure followed through the captured frames: its clip, its number in the clip, and its captures in frame order. */
@@ -665,7 +706,8 @@ export function rigBoard<P>(make: (ctx: SceneCtx) => RigFigure<P> | Promise<RigF
         check: (s, l) => {
           const lim = limits(l), at = poseOf(s), seq: { t: number; pr: RigProbe }[] = [];
           for (let t = s.t; t <= s.to + 1e-9; t += s.step) seq.push({ t, pr: fig.probe(at(t), t, at) });
-          return [...seq.flatMap((q) => poseIssues(q.pr, q.t, lim)), ...motionIssues(seq, lim).issues].sort((a, b) => a.t - b.t);
+          const springs = fig.springs ? springIssues(fig.springs(at(s.t)), s.t, lim) : [];
+          return [...springs, ...seq.flatMap((q) => poseIssues(q.pr, q.t, lim)), ...motionIssues(seq, lim).issues].sort((a, b) => a.t - b.t);
         },
         captured: (l) => {
           const lim = limits(l), all = list(), tracks = tracksOf(all);

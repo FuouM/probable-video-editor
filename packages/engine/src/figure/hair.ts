@@ -15,10 +15,10 @@
 // Space: figure space; the hair's own numbers are in head space (the head bone of `figure/body`).
 import * as THREE from 'three';
 import { Xf, type V3 } from '../puppet';
-import type { RigParam } from '../rig';
+import type { RigParam, RigSpring } from '../rig';
 import { LOGICAL_FRAG } from '../scale';
 import { smooth, TAU } from '../util';
-import type { FigurePose, Rig } from './body';
+import type { Body, Driver, FigurePose, Rig } from './body';
 import { DRILL_CARDS, DRILL_CORE_VERTS, DRILL_MIN, DRILL_VERTS, drillCoreIndex, drillFrag, drillIndex, drillTag, putDrill, solveDrills, type DrillPose, type DrillsDef, type DrillState } from './drill';
 import { garmentBytes, type GarmentInk } from './garment';
 import { CARD_FRAG, inflate, merge, outline, outlineMat, Picture, placeOn, rank, shader, sheetMat, smoothLoop, Surf, tintPiece } from './gpu';
@@ -224,6 +224,34 @@ export function solveHair(def: HairDef, R: Rig, p: HairParams, lag: Readonly<Rec
   const drills = d.drills ? solveDrills(d.drills, R, p, lag) : [];
   const hidden = !!p.hide?.drills;
   return { def: d, H, ahoge, drills, hidden, ...(hidden && p.hair ? { swap: p.hair } : {}) };
+}
+
+/** An ordinary quick move of the head for the spring check: units, and rad of roll. */
+const STEP: Record<Driver, number> = { headX: 40, headY: 40, headRoll: 0.3, pelvisX: 40, pelvisY: 40 };
+
+/**
+ * The springs that swing hair `def` on body `B` in pose `p`, for `pve rig check` (`RigFigure.springs`): the channels that
+ * its drills and its ahoge read, each with how far a lag moves them. A channel that the body does not have moves nothing.
+ * Drills that the pose hides or shrinks away (`DrillPose.size` under 0.1) have no springs to check.
+ */
+export function hairSprings<P extends FigurePose & HairParams, A extends object, K extends string>(def: HairDef, B: Body<P, A, K>, p: P): RigSpring[] {
+  const d = p.plain && def.plain ? def.plain : def, R = B.rig(p);
+  const gone = p.hide?.drills || [p.drillR, p.drillL].every((x) => (x?.size ?? 1) < 0.1), L = gone ? undefined : d.drills?.lag;
+  const names = [...(L ? [L.x, L.y, L.roll] : []), ...(d.ahoge?.lag && !p.hide?.ahoge ? [d.ahoge.lag] : [])];
+  const points = (lag: Record<string, number>) => {
+    const h = solveHair(def, R, p, lag);
+    return [...(h.ahoge ?? []), ...(h.hidden ? [] : h.drills.flatMap((x) => [x.root, x.tip]))];
+  };
+  const rest = points({});
+  return [...new Set(names)].map((name): RigSpring => {
+    const c = B.opts.springs?.find((x) => x.name === name);
+    if (!c) return { name, hz: 1, zeta: 1, clamp: 0, step: 0, move: () => 0 };
+    // (the first channel sets the grid of all: `springs`)
+    return {
+      name, hz: c.hz, zeta: c.zeta, window: c.window, rate: B.opts.springs![0]!.rate, clamp: c.clamp, step: STEP[c.follows],
+      move: (lag) => points({ [name]: lag }).reduce((m, q, i) => Math.max(m, Math.hypot(q[0] - rest[i]![0], q[1] - rest[i]![1])), 0),
+    };
+  });
 }
 
 // ---------- GPU ----------
