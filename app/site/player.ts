@@ -462,6 +462,8 @@ async function main() {
     if (tag === 'SELECT' || tag === 'INPUT') return; // the control keeps its own keys
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const step = (dt: number) => seekTo(t + dt);
+    // a held key repeats: seek, section, volume and speed keys go on, an on/off key acts once per press
+    if (e.repeat && [' ', 'k', 'm', 'f', 'l', 'c'].includes(k)) return e.preventDefault();
     if (k === ' ' || k === 'k') toggle();
     else if (k === 'ArrowLeft') step(-5);
     else if (k === 'ArrowRight') step(5);

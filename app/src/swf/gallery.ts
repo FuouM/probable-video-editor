@@ -364,14 +364,17 @@ $('btn-prev').addEventListener('click', () => step(-1));
 $('btn-next').addEventListener('click', () => step(1));
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-  if (e.key === ' ') setPlaying(!playing);
-  else if (e.key === 'ArrowLeft') setTime(time() - 5);
+  if (e.key === ' ') {
+    if (!e.repeat) setPlaying(!playing); // a held key repeats: play and the view switch act once per press
+  } else if (e.key === 'ArrowLeft') setTime(time() - 5);
   else if (e.key === 'ArrowRight') setTime(time() + 5);
   else if (e.key === 'ArrowUp') step(-1);
   else if (e.key === 'ArrowDown') step(1);
   else if (e.key === 'f' && open?.movie.oracle) {
-    viewSel.value = viewSel.value === 'flash' ? 'pve' : 'flash';
-    applyView();
+    if (!e.repeat) {
+      viewSel.value = viewSel.value === 'flash' ? 'pve' : 'flash';
+      applyView();
+    }
   } else return;
   e.preventDefault();
 });

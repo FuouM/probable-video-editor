@@ -352,10 +352,14 @@ export class NleStudio {
     });
   }
 
+  /** The keys of the studio. A held key repeats: seek, step, volume and speed keys go on, an on/off key acts once per press. */
   private bindGlobalKeys() {
     window.addEventListener('keydown', (ev) => {
+      const renderKey = (ev.ctrlKey || ev.metaKey) && ev.shiftKey && ev.key.toLowerCase() === 'r';
+      // the open dialog has the focus, so the check of the target is too late: a held key must not reload the page
+      if (renderKey && ev.repeat) return ev.preventDefault();
       if (ev.target instanceof HTMLElement && ev.target.closest('.cm-editor, .cm-tooltip, input, textarea, select, [contenteditable="true"], #notes-pane, #render-dialog, .ds-modal-backdrop')) return;
-      if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && ev.key.toLowerCase() === 'r') {
+      if (renderKey) {
         ev.preventDefault();
         this.renderDialog.toggle();
         return;
@@ -384,11 +388,11 @@ export class NleStudio {
           return;
         } else if (ev.key === 'm' || ev.key === 'M') {
           ev.preventDefault();
-          this.volume.toggleMute();
+          if (!ev.repeat) this.volume.toggleMute();
           return;
         } else if (ev.key === 'f' || ev.key === 'F') {
           ev.preventDefault();
-          this.toggleFullscreen();
+          if (!ev.repeat) this.toggleFullscreen();
           return;
         }
       } else {
@@ -406,7 +410,7 @@ export class NleStudio {
 
       if (ev.key === ' ') {
         ev.preventDefault();
-        this.toggle();
+        if (!ev.repeat) this.toggle();
       } else if (ev.key === 'ArrowRight') {
         ev.preventDefault();
         this.seek(this.t + (ev.shiftKey ? 5 : 1));
@@ -421,7 +425,7 @@ export class NleStudio {
         this.seek(stepFrames(this.t, this.videoFps, -1));
       } else if (ev.key === 'l' || ev.key === 'L') {
         ev.preventDefault();
-        this.toggleLoop();
+        if (!ev.repeat) this.toggleLoop();
       } else if (ev.key === 'Home') {
         ev.preventDefault();
         this.seek(0);
@@ -435,7 +439,7 @@ export class NleStudio {
         if (prev) this.seek(prev.start);
       } else if (ev.key === 'f' || ev.key === 'F') {
         ev.preventDefault();
-        this.toggleFollow();
+        if (!ev.repeat) this.toggleFollow();
       } else if (ev.key === 'J' || (ev.key === '[' && ev.shiftKey)) {
         ev.preventDefault();
         const SPEEDS = [0.25, 0.5, 1.0, 2.0];
@@ -448,22 +452,22 @@ export class NleStudio {
         if (idx >= 0 && idx < SPEEDS.length - 1) this.setSpeed(SPEEDS[idx + 1]!);
       } else if (ev.key === 'n' || ev.key === 'N') {
         ev.preventDefault();
-        this.notesEditor.toggle();
+        if (!ev.repeat) this.notesEditor.toggle();
       } else if (ev.key === 'F11' || (ev.key === 'F' && ev.shiftKey)) {
         ev.preventDefault();
-        this.toggleFullscreen();
+        if (!ev.repeat) this.toggleFullscreen();
       } else if (ev.key === 'm' || ev.key === 'M') {
         ev.preventDefault();
-        this.metronome.toggle();
+        if (!ev.repeat) this.metronome.toggle();
       } else if (ev.key === 'g' || ev.key === 'G') {
         ev.preventDefault();
-        this.perfGraph.toggle();
+        if (!ev.repeat) this.perfGraph.toggle();
       } else if ((ev.key === 'c' || ev.key === 'C') && !ev.ctrlKey && !ev.metaKey) {
         ev.preventDefault();
-        this.chat.toggle();
+        if (!ev.repeat) this.chat.toggle();
       } else if ((ev.key === 'a' || ev.key === 'A') && !ev.ctrlKey && !ev.metaKey) {
         ev.preventDefault();
-        this.library.toggle();
+        if (!ev.repeat) this.library.toggle();
       } else if (ev.key === 'F2' && this.library.isOpen) {
         ev.preventDefault();
         this.library.renameSelected();
