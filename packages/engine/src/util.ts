@@ -1,4 +1,4 @@
-import { FRAME_SKEW } from './skew';
+import { FRAME_SKEW, FRAME_STEP } from './skew';
 
 // Small math / animation helpers shared by every scene. Everything must be a
 // pure function of time (or seeded), so frames render identically on export.
@@ -143,6 +143,26 @@ export function stepN(t: number, fps: number, skew = FRAME_SKEW.value): number {
 export function stepT(t: number, fps: number, skew = FRAME_SKEW.value): number {
   return stepN(t, fps, skew) / fps;
 }
+
+/**
+ * The latest start time that the output frame of `t` shows: a thing that starts at `at` (a hit, a syllable) shows from the
+ * output frame NEAREST to `at`, so `at <= dueBy(t)`. That is half a frame early or late at most. `t >= at` is up to a whole
+ * frame late, also when `at` lies on a frame but is rounded up in a file. The value is the same in every motion-blur
+ * sub-frame of a frame, so a start never shows half drawn. `t` is f.t, never a held time (stepT): decide the start on f.t
+ * and hold only the motion. For a list: `lastTime(list, dueBy(t))`.
+ */
+export function dueBy(t: number, step = FRAME_STEP.value, skew = FRAME_SKEW.value): number {
+  return t + skew + step * 0.501; // (a time exactly between two frames goes to the first)
+}
+
+/** True from the output frame nearest to `at` on (see dueBy). */
+export const started = (t: number, at: number): boolean => at <= dueBy(t);
+
+/** Seconds since `at`, for a motion that begins there: 0 or more once it has started (see dueBy), below 0 before. */
+export const sinceStart = (t: number, at: number): number => (started(t, at) ? Math.max(0, t - at) : t - at);
+
+/** The step of a motion held at `fps` that begins at `at`: 0 on the output frame that shows the start (see dueBy), below 0 before. */
+export const stepsSince = (t: number, at: number, fps: number): number => Math.floor((dueBy(t) - at) * fps);
 
 /** Backward search for the latest item satisfying pred; zero heap allocations, zero GC pressure. */
 export function lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallback?: F): T | F {

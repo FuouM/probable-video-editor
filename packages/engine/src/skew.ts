@@ -9,3 +9,9 @@
  * Kept in its own module so util.ts can import it without a circular dependency through gl.ts -> common.ts -> palette.ts.
  */
 export const FRAME_SKEW: { value: number } = { value: 0 };
+
+/**
+ * The time between two output frames (s): 1 / the frame rate of the export, 1/60 in the live view. The engine sets it before
+ * it draws a frame. `dueBy` (util.ts) reads it.
+ */
+export const FRAME_STEP: { value: number } = { value: 1 / 60 };

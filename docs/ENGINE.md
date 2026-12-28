@@ -163,12 +163,29 @@ What this asks of scenes:
 
 - Sub-frames render out of time order and in any number. Scene output must depend on `f.t` only. `stateful` scenes cannot sample adaptively (the engine refuses). Nothing may count `render()` calls.
 - Per-frame flicker and jitter keyed to 60 fps must use `frameIdx(t)` (`util.ts`), not `Math.floor(t * 60)`. `frameIdx` is constant over the frame shutter. `floor` switches at the frame time and double-exposes two states in every frame.
+- A thing that starts on a hit or a syllable starts on the output frame nearest to it: `started(t, at)` (`util.ts`), not `t >= at`. `t >= at` is up to a whole frame late, and it shows the start half drawn when the start falls inside the shutter. See "When a thing starts" below.
 - Noise that changes with continuous `t` (a hash seeded by time) is resampled in every sub-frame: it averages out, but slowly, and makes the adaptive sampler work harder. Seed it with `frameIdx(t)` unless it is meant to smooth out.
 - A spark emitter whose rate varies over time passes the rate as a function of the birth time, with its maximum (`sparkParticles(..., { rate: (tb) => ..., rateMax })`). A rate read at the current `t` re-times every particle from one sub-frame to the next.
 - Shaders that supersample internally (4 rotated-grid taps) take `ssTap: SS_TAP` and `${SS_TAP_GLSL}` and loop through `k` from `ssK0()` to `ssK1()` with `rgss(k)`, weighting by `ssWeight()`. The engine hands each sub-frame one tap, cycling them (every set is a multiple of 4). This averages to the same image for a quarter of the cost. In the preview and single-sample stills they take all four.
 - Post parameters (shake, flash, zoom, fades, the HUD mode) are read at one point of the shutter, 1/8 of it after the frame time (where the video was tuned, and a point every sample set includes). The HUD, grain and dither draw once per frame.
 - Masked tiles keep what the last sub-frame drew there. That is safe for `out` and the engine's own targets. A scene's own target keeps being drawn in full (and costs full price) unless the scene lists it in `tileMasked`: only a target with a depth buffer whose texels are read back at their own screen position or within a few px of it (`margin: 1` widens the mask by a tile), like shoggoth's half-res G-buffer, or, with `moving: true`, one read through a zoom or pan that the scene gives before each sub-frame's draws with `ctx.mapTileMask(rt, map)`, like the room at the bottom of loom's dive (`null` while it is read through the spiral). A target read through a warp or a wide blur must not be listed.
 - A draw into a masked target whose material asks for its own depth test (3D with a depth buffer) can't use the mask: the engine draws that sub-frame again unmasked and keeps drawing that scene unmasked.
+
+### When a thing starts
+
+A hit or a syllable rarely lies on a frame. The rule for every scene: the thing shows from the output frame nearest to its time. It is then half a frame early or late at most. The rule reads the frame step of the export (`FRAME_STEP`), so it holds at each frame rate. It gives one answer for all the sub-frames of a frame.
+
+| Need | Use (`util.ts`) |
+|---|---|
+| Has it started? | `started(t, at)` |
+| The last hit of a list | `lastTime(list, dueBy(t))` |
+| Seconds since the start, for a motion | `sinceStart(t, at)` |
+| The step of a motion held at 24 fps, from its start | `stepsSince(t, at, 24)` |
+
+- Give these functions `f.t`, not a held time. On a held time (`stepT(t, 24)`) a word waits for the next step and is up to two frames late. Decide the start on `f.t`, and hold only the motion.
+- Do not write a tolerance such as `at - 0.017` by hand. It is half a frame at one frame rate only.
+- To show a thing before its sound, move its time: `started(t, at - LEAD)`.
+- `AudioData.lastHit`, `AudioData.hit` and the `Lyrics` functions (`lastLine`, `sylAt`) compare exactly. Pass `dueBy(t)` for a start that must be tight.
 
 ## Effects without a GPU
 

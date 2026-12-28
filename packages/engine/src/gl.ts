@@ -32,7 +32,7 @@ int ssK0() { return ssTap < 0 ? 0 : ssTap; }
 int ssK1() { return ssTap < 0 ? 4 : ssTap + 1; }
 float ssWeight() { return ssTap < 0 ? 0.25 : 1.0; }`;
 
-export { FRAME_SKEW } from './skew';
+export { FRAME_SKEW, FRAME_STEP } from './skew';
 
 const RT_SCALE = new WeakMap<THREE.WebGLRenderTarget, number>();
 /** Physical px per logical px of a render target made by makeRT (1 for other targets; SCALE for the canvas). */

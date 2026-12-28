@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { Assets } from './assets';
 import { AudioData } from './audio';
 import { Lyrics } from './lyrics';
-import { Compositor, FSPass, W, H, PW, PH, SS_TAP, FRAME_SKEW, COPY_FRAG, collectPasses, takePasses, makeRT, clearRT, setLayerRenderer } from './gl';
+import { Compositor, FSPass, W, H, PW, PH, SS_TAP, FRAME_SKEW, FRAME_STEP, COPY_FRAG, collectPasses, takePasses, makeRT, clearRT, setLayerRenderer } from './gl';
 import { DEFAULT_POST, Post, type PostParams } from './post';
 import { Hud } from './hud';
 import type { Frame, FrameHook, Overlay, OverlayClass, Scene, SceneClass, SceneCtx, PostOverrides } from './scene';
@@ -567,6 +567,7 @@ export class Engine {
     const r = this.renderer;
     const seeked = this.lastT < 0 || t < this.lastT - 1e-6 || t - this.lastT > Math.max(0.25, dt * 4);
     this.lastT = t;
+    FRAME_STEP.value = dt;
     this.generation++;
     if (figureMode() === 'only') {
       // the figures alone (figure/show.ts): the scenes run once at t and their picture is not used, then the figures
