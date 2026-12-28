@@ -11,6 +11,6 @@
     "@pve/mocap": "workspace:*",
     "lyricsync": "link:lyricsync",
     "playwright-core": "^1.63.0",
-    "swfkit": "github:FuouM/swfkit#5b0054b3e28b0a34cb6c43f6a6b6cdb1e19a45d1"
+    "swfkit": "github:FuouM/swfkit#eab006ef6098acd07a98e009510b1f9f6055465d"
   }
 }
