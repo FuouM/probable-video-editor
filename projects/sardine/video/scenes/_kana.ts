@@ -10,6 +10,7 @@
 import type { Line } from '@pve/engine/lyrics';
 import type { Col } from '@pve/engine/lit';
 import { PixelFont, bigText, type Mask, type Pixels } from '@pve/engine/type';
+import { started, stepsSince } from '@pve/engine/util';
 import type { Rect } from './_playerTypes';
 import { FPS } from './_time';
 import { HOLD, writtenOf, type Fonts } from './_fonts';
@@ -168,7 +169,7 @@ export function drawKana(l: Ink, lay: KanaLayout, t: number, o: KanaDraw = {}) {
   const c = kanaColors(lay, o);
   // all the outlines first, so a neighbour's outline never cuts into a glyph
   const sink = l.sink({ 1: c.ink, 2: c.edge, 3: c.outer });
-  const shown = lay.glyphs.filter((g) => g.start <= t && (!o.only || o.only(g)));
+  const shown = lay.glyphs.filter((g) => started(t, g.start) && (!o.only || o.only(g)));
   const at = (g: KanaGlyph) => big(lay.face, g.ch, lay.n, lay.r1, lay.r2);
   if (!o.plain) {
     for (const g of shown) at(g).outer?.draw(sink, g.x + (o.dx ?? 0), g.y + (o.dy ?? 0), 3);
@@ -261,9 +262,9 @@ export function printKana(l: Ink, lay: KanaLayout, t: number, s: PrintStyle) {
   for (const g of lay.glyphs) {
     if (s.only && !s.only(g)) continue;
     const T = s.times?.[g.unit] ?? g.start;
-    if (T > t) continue;
+    if (!started(t, T)) continue;
     const motion = typeof s.motion === 'function' ? s.motion(g) : s.motion;
-    const f = Math.floor((t - T) * FPS + 1e-6);
+    const f = stepsSince(t, T, FPS);
     const b1 = big(lay.face, g.ch, lay.n, lay.r1, lay.r2);
     const d: Draw = { ch: g.ch, x: g.x + dx, y: g.y + dy, mul: 1, sx: 1, ink: 1, outline: true };
     const cx = g.x + dx + b1.ink.x0 + b1.ink.w / 2, cy = g.y + dy + b1.ink.y0 + b1.ink.h / 2;

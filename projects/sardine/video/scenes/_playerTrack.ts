@@ -2,7 +2,7 @@
 // cursor (a curved path that eases out, a small overshoot, a 2-frame press, an idle twitch), the windows (open with a
 // 2-frame box grow, drag, maximize, close, view cycle), the selected tool, the game speed, the tooltip, the console and
 // the carry. Every query is a pure function of t.
-import { clamp01, lerp, smooth } from '@pve/engine/util';
+import { clamp01, lerp, sinceStart, smooth, started, stepsSince } from '@pve/engine/util';
 import { LH, LW } from '@pve/engine/lit';
 import { FPS, FR } from './_time';
 import { dragEase, easeOut3 } from './_ease';
@@ -442,13 +442,13 @@ export class PlayerTrack {
   /** The tooltip at time t, or null. */
   tipAt(t: number): TipState | null {
     let rec: TipRec | undefined;
-    for (const r of this.tips) if (r.at <= t) rec = r;
+    for (const r of this.tips) if (started(t, r.at)) rec = r;
     if (!rec || rec.text === null) return null;
     const chars = [...rec.text];
     let n = 0;
-    while (n < chars.length && (rec.times?.[n] ?? rec.at) <= t) n++;
+    while (n < chars.length && started(t, rec.times?.[n] ?? rec.at)) n++;
     const c = this.cursorAt(t);
-    return { text: chars.slice(0, n).join(''), full: rec.text, anchor: [c.x, c.y], age: t - rec.at, landAge: n > 0 ? t - (rec.times?.[n - 1] ?? rec.at) : 0, away: rec.away };
+    return { text: chars.slice(0, n).join(''), full: rec.text, anchor: [c.x, c.y], age: sinceStart(t, rec.at), landStep: n > 0 ? stepsSince(t, rec.times?.[n - 1] ?? rec.at, FPS) : 0, away: rec.away };
   }
 
   // ---------------------------------------------------------------- console, commands, carry

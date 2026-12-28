@@ -19,7 +19,7 @@
 import * as THREE from 'three';
 import type { Line } from '@pve/engine/lyrics';
 import type { PixelFont } from '@pve/engine/type';
-import { stepT, hashSin, smooth } from '@pve/engine/util';
+import { stepT, hashSin, sinceStart, smooth, started } from '@pve/engine/util';
 import { col, instanced } from '@pve/engine/lit';
 import { rayOf, since, type CamAt } from './_bridgelights';
 import { T_DROP, T_WIND } from './_bridgepath';
@@ -223,7 +223,7 @@ export class FarLine extends LightRow {
   }
 
   pose(t: number) {
-    const on = t >= this.starts[0]! && t < this.end + CLEAR;
+    const on = started(t, this.starts[0]!) && t < this.end + CLEAR;
     this.mesh.visible = on;
     if (!on) return;
     const { o, c, dot: d, frame: f } = this;
@@ -236,7 +236,7 @@ export class FarLine extends LightRow {
     f.kick = kind === 'ice' ? Math.exp(-since(this.kicks, t) / 0.07) : 0;
     let n = 0;
     for (const p of this.pix) {
-      const age = t - this.starts[p.u]!;
+      const age = sinceStart(t, this.starts[p.u]!);
       if (age < 0) continue;
       d.x = p.x; d.y = p.y; d.sx = 0.9; d.sy = 0.9; d.lum = 1.9;
       if (!shape(d, p, age, gone, f, c)) continue;
@@ -666,7 +666,7 @@ export class MoonRing extends LightRow {
   }
 
   pose(t: number) {
-    const on = t >= this.starts[0]!;
+    const on = started(t, this.starts[0]!);
     this.mesh.visible = on;
     if (!on) return;
     const { o, c } = this;
@@ -677,7 +677,7 @@ export class MoonRing extends LightRow {
     for (const p of this.pix) {
       if (p.u !== u) {
         u = p.u;
-        age = t - this.starts[u]!;
+        age = sinceStart(t, this.starts[u]!);
         const at = this.spec.places[u]!;
         cx = at.x * this.spec.radius;
         cy = at.y * this.spec.radius;

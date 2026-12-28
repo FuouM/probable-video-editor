@@ -20,7 +20,7 @@
 // draws them), `draw` writes the 2D parts into the text layer, `render` draws the jellyfish over the interface.
 import * as THREE from 'three';
 import type { Line } from '@pve/engine/lyrics';
-import { smooth, hashSin } from '@pve/engine/util';
+import { smooth, hashSin, started } from '@pve/engine/util';
 import { LH, LW, LitAtlas, ambient, camera, litMaterial, sun } from '@pve/engine/lit';
 import type { LitView } from '@pve/engine/litview';
 import type { TextLayer } from '@pve/engine/textlayer';
@@ -286,7 +286,7 @@ export class Buddy {
     if (!ln || !units || t >= this.plan.kill) return null;
     const rows = units.length > 9 ? [Math.ceil(units.length / 2), Math.floor(units.length / 2)] : [units.length];
     const lay = layoutOnce(this.fonts, ln, 'buddy', { x: 0, y: 0, align: 'center', n: 1, rows, maxW: 300, ink: '#101018', edge: '#fffbd0', outer: '#fffbd0' });
-    if (t < lay.glyphs[0]!.start || t > lay.until) return null;
+    if (!started(t, lay.glyphs[0]!.start) || t > lay.until) return null;
     const offer = this.plan.offers.find((o) => this.plan.says[o.line] === ln);
     const tail = 7;
     const W = Math.max(lay.box[2] + 16, offer ? offer.buttons.length * 42 + 10 : 0), H = lay.box[3] + 10 + (offer ? 17 : 0);

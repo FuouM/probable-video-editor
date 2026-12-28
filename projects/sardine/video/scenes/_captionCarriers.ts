@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import type { Line } from '@pve/engine/lyrics';
 import { LH, LW, col, type Col } from '@pve/engine/lit';
 import { TextLayer } from '@pve/engine/textlayer';
+import { started, stepsSince } from '@pve/engine/util';
 import type { Rect, Vec2 } from './_playerTypes';
 import { chromeText, chromeWidth } from './_playerChrome';
 import { FPS } from './_time';
@@ -33,7 +34,7 @@ export function layoutOnce(fonts: Fonts, line: Line, key: string, style: KanaSty
 /** The units of `lay` that have not landed yet, dim: the full line is on its carrier before it is sung. `times`: the print time of each unit (default the unit's start). */
 function drawGhost(l: Ink, lay: KanaLayout, t: number, ink: Col, times?: readonly number[]) {
   const sink = l.sink({ 1: ink, 2: lay.colors.edge ?? '#0c0c14', 3: lay.colors.outer ?? '#0c0c14' });
-  const at = lay.glyphs.filter((g) => (times?.[g.unit] ?? g.start) > t);
+  const at = lay.glyphs.filter((g) => !started(t, times?.[g.unit] ?? g.start));
   const mask = (g: KanaGlyph) => big(lay.face, g.ch, lay.n, lay.r1, lay.r2);
   for (const g of at) mask(g).outer?.draw(sink, g.x, g.y, 3);
   for (const g of at) mask(g).edge.draw(sink, g.x, g.y, 2);
@@ -153,7 +154,7 @@ export class PaintedText {
   }
 
   update(t: number) {
-    const on = t >= this.firstOn - 1e-6 && t <= this.layout.until;
+    const on = started(t, this.firstOn) && t <= this.layout.until;
     this.mesh.visible = on;
     if (!on) return;
     const frame = Math.floor(t * FPS + 1e-6);
@@ -280,7 +281,7 @@ export class LetterGates {
 
   update(t: number) {
     for (const u of this.units) {
-      const f = Math.floor((t - u.start) * FPS + 1e-6);
+      const f = stepsSince(t, u.start, FPS);
       const on = f >= 0 && t < u.gone;
       u.mesh.visible = on;
       if (!on) continue;
@@ -317,9 +318,9 @@ export function drawNewsTicker(l: TextLayer, fonts: Fonts, line: Line, t: number
   const lay = layoutOnce(fonts, line, `ticker|${o.rect}`, {
     x: x + lw + 7, y: y + 16 + Math.floor((h - 20) / 2), align: 'left', n: 1, maxW: w - lw - 14, ink: '#f4efe2', edge: '#05070f', outer: '#05070f',
   });
-  if (t < lay.glyphs[0]!.start || t > lay.until) return;
+  if (!started(t, lay.glyphs[0]!.start) || t > lay.until) return;
   printKana(l, lay, t, { motion: 'press' });
-  const shown = lay.glyphs.filter((g) => g.start <= t);
+  const shown = lay.glyphs.filter((g) => started(t, g.start));
   const last = shown[shown.length - 1]!;
   if (Math.floor(t * 6) % 2 === 0) l.rect(last.x + lay.face.width(last.ch) + 1, y + 4, 2, h - 8, '#3ac8ff');
 }
@@ -347,7 +348,7 @@ export function drawBalloon(l: TextLayer, fonts: Fonts, line: Line, t: number, o
   const n = o.n ?? 2, rows = o.rows ?? [line.written!.units.length], maxW = o.maxW ?? 280;
   const base = `bal|${n}|${rows}|${maxW}`;
   const probe = layoutOnce(fonts, line, `${base}|probe`, { x: 0, y: 0, align: 'center', n, rows, maxW });
-  if (t < probe.glyphs[0]!.start || t > probe.until) return null;
+  if (!started(t, probe.glyphs[0]!.start) || t > probe.until) return null;
   const W = probe.box[2] + 14, H = probe.box[3] + 12, tail = 9;
   const ax = Math.round(o.anchor[0]), ay = Math.round(o.anchor[1]);
   const right = o.side === 'right';
@@ -417,12 +418,12 @@ export function drawDivaBar(l: TextLayer, fonts: Fonts, line: Line, t: number, o
     const cx = g.x + Math.floor((lay.face.width(g.ch) * n) / 2);
     const d = g.start - t;
     const hue = g.unit % 2 === 0 ? '#ff4fa3' : '#38e0ff';
-    if (d > 0 && d <= lead) {
+    if (!started(t, g.start) && d <= lead) {
       const cy = bar[1] - 8 - Math.round((d / lead) * 70);
       for (let k = 0; k < 4; k++) l.rect(cx - 3 + k, cy - k, 7 - 2 * k, 1, hue), l.rect(cx - 3 + k, cy + k, 7 - 2 * k, 1, hue);
       l.rect(cx - 1, cy - 1, 3, 3, '#ffffff');
     }
-    const f = Math.floor(-d * FPS + 1e-6);
+    const f = stepsSince(t, g.start, FPS);
     if (f >= 0 && f < 4) {
       const r = 6 + 4 * f, cy = bar[1];
       l.rect(cx - r, cy - r, 2 * r, 2, hue); l.rect(cx - r, cy + r - 2, 2 * r, 2, hue);
