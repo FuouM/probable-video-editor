@@ -430,7 +430,7 @@ addEventListener('keydown', (e) => {
   if (typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'Space' && !(e.target as HTMLElement).matches('button')) {
     e.preventDefault();
-    setPlaying(!playing);
+    if (!e.repeat) setPlaying(!playing); // once per press, also when the key is held
   } else if (e.code === 'KeyB' && !holdB) {
     holdB = dirty = true;
   } else if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !(e.target as HTMLElement).matches('input, [role=slider]')) {
