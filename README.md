@@ -10,13 +10,14 @@ The agent workflow is in [`skills/pve/SKILL.md`](skills/pve/SKILL.md).
 | `god_ish` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=god_ish) | [**Watch**](https://www.youtube.com/watch?v=J8DgUCVm_04) |
 | `sardine` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=sardine) | [**Watch**](https://www.youtube.com/watch?v=9vcmzFr_olU) |
 | `igaku` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=igaku) | [**Watch**](https://youtu.be/khbhXRDK9R4) |
+| `meltdown` | [**Play**](https://fuoum.github.io/probable-video-editor/?project=meltdown) | |
 | `pdoom_original` | | [**Watch**](https://www.youtube.com/watch?v=5EoO5413dBY) |
 
 Your browser draws every frame live to the song, so the player holds no video file. It needs WebGL2, and a desktop GPU is best. [`docs/SITE.md`](docs/SITE.md) describes the player.
 
 ## Projects
 
-This repository contains five code-rendered music videos. A sixth project, `chirumiru`, plays a Flash movie (see [`docs/SWF.md`](docs/SWF.md)).
+This repository contains six code-rendered music videos. A seventh project, `chirumiru`, plays a Flash movie (see [`docs/SWF.md`](docs/SWF.md)).
 
 ### 1. `breaked_neuro`
 - **Track**: 200 BPM Neurofunk Drum & Bass (194.261 s duration).
@@ -41,14 +42,20 @@ This repository contains five code-rendered music videos. A sixth project, `chir
 - **Architecture**: 8 clips and 2 transitions on a 2D sheet in a grungy 3-ink print, with real 3D at the breaks. Teto is data for the engine figure system (`@pve/engine/figure`, the character in `packages/characters/`): drawn in Canvas2D or on the GPU, with XPBD cloth, springs, hands and lip-sync.
 - **Making Of**: [`docs/making_of/igaku.md`](docs/making_of/igaku.md).
 
-### 5. `pdoom_original` - mexicat
+### 5. `meltdown`
+- **Track**: iroha(sasaki) feat. Kagamine Rin, "炉心融解" (Meltdown). 165 BPM (331.636 s duration).
+- **Idea**: Rin has not slept for ten nights. She falls into her own inner world and meets herself there. The two fight for a ribbon, become friends and run from a flood, and at the end they are one. The treatment is in [`projects/meltdown/video/treatment.md`](projects/meltdown/video/treatment.md).
+- **Architecture**: 14 clips and one scene, on a page of 320 x 180 dots that the CPU draws. The GPU shows the page and does the large zooms. The notes of the composer's project move the picture, and a tool checks each dot of the song without a browser.
+- **Making Of**: [`docs/making_of/meltdown.md`](docs/making_of/meltdown.md).
+
+### 6. `pdoom_original` - mexicat
 - **Track**: "I'm Upping My P(doom)" (156.650 s duration).
 - **Architecture**: 22 clips and 42 scene modules with word-synced karaoke typography, GPU line batches, raymarched rooms, and procedural Shoggoth iris shaders.
 - **Treatment**: The creative concept and plate-by-plate treatment are in [`projects/pdoom_original/video/treatment.md`](projects/pdoom_original/video/treatment.md).
 
 ## Repository Layout
 
-- `projects/<id>/` — Project workspaces (`breaked_neuro`, `god_ish`, `sardine`, `igaku`, `pdoom_original`, `chirumiru`). Each project holds timing files from Lyric-Sync, edit definitions in `video/video.json`, scene modules in `video/scenes/`, and assets in `video/assets/`.
+- `projects/<id>/` — Project workspaces (`breaked_neuro`, `god_ish`, `sardine`, `igaku`, `meltdown`, `pdoom_original`, `chirumiru`). Each project holds timing files from Lyric-Sync, edit definitions in `video/video.json`, scene modules in `video/scenes/`, and assets in `video/assets/`.
 - `packages/engine/` — `@pve/engine`: Three.js renderer core, post-processing pipeline (bloom, halation, grain, blur), typography, GPU line batches, HUD, the figure system for characters, and benchmark harness.
 - `packages/characters/` — `@pve/characters`: characters for the figure system (Kasane Teto).
 - `packages/mocap/` — `@pve/mocap`: Pose tracking of footage for `pve track`.
@@ -165,6 +172,7 @@ bun run determinism
 - **`god_ish`**: "God-ish". Lyrics are in `projects/god_ish/user_input/` (`lyrics.map.json` holds the hand-written Japanese and English).
 - **`sardine`**: "イワシがつちからはえてくるんだ" by Koronba. Original MV by Koronba. Timing from the UTAU projects and a fan MIDI. English is a fan translation.
 - **`igaku`**: "イガク" by Haraguchi Sasuke (原口沙輔), sung by Kasane Teto (重音テト). English translation by Incredibleflesh (`projects/igaku/user_input/lyrics.map.json`).
+- **`meltdown`**: "炉心融解" by iroha(sasaki), words by kuma(alfred), sung by Kagamine Rin (© Crypton Future Media, INC.). The first video is by nagimiso. The mix and the notes come from the stems and the project that the composer published. English translation: Project DIVA F 2nd, edited by bluepenguin and Mafuyu (`projects/meltdown/user_input/lyrics.map.json`). A fan work without profit.
 - **Fonts**: Archivo, IBM Plex Mono, Cormorant Garamond, UnifrakturMaguntia, Pirata One, IM Fell English, Noto Sans, Noto Sans JP, Noto Serif JP, DotGothic16, Fusion Pixel (SIL Open Font License). Single-stroke EMS and Hershey fonts (OFL and Public Domain).
 - **Browser export**: [Mediabunny](https://github.com/Vanilagy/mediabunny) and `@mediabunny/aac-encoder` (MPL-2.0). The AAC encoder holds a build of FFmpeg (LGPL-2.1 or later).
 

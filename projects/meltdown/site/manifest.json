@@ -1,0 +1,19 @@
+{
+  "project": "meltdown",
+  "sources": {
+    "generated/features.json": "3d5b19bd5113d6db09ebeb356f47ab9bcd226ab8dc280b322d15b744b0c45c7e",
+    "generated/timing.ai.json": "d91cfe51abaeba7a6950139ea55e0a3da0046cedf94b3fce9ab283aa9f1889fa",
+    "user_input/lyrics.calibrated.json": "53356a9eb4898eeaf53ebcd56ab3f88c1656230488cfab5d8260acdeaf274bec",
+    "user_input/lyrics.map.json": "de869718d601d842150441f7d4db4ee560ea3d0005677060f501d881235e3f64",
+    "video/assets/dotgothic16-ofl.txt": "335d6a81ce1afcf64c8bc36334458ba3292ca6fba5d3974895b3ed84ccee530e",
+    "video/assets/dotgothic16.woff2": "d0bb1d0bc2a14498cfdf8ec89dae5753eeb61e6a9c36e3d883eb8b3b0960eec7",
+    "video/library.json": "a350b17967a921fea652c7229428860dbfb9c7058cd7e3e5cf808492fd737209",
+    "video/video.json": "b69228eff82f8212eba6bc88cd43f258e8d3a7058f4c0b2537f2ccfa7f0fd9a1"
+  },
+  "audio": {
+    "file": "meltdown.mp3",
+    "duration": 331.636,
+    "sha256": "0732a38fd6e13905f3cb7cd72e5e475c4355f4b234ffa1ca4dac8fa3f356a06d",
+    "release": "site-audio"
+  }
+}

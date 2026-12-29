@@ -1,0 +1,99 @@
+{
+  "v": 2,
+  "title": "炉心融解",
+  "fps": 30,
+  "size": [
+    1920,
+    1080
+  ],
+  "timing": {
+    "offsets": "measured"
+  },
+  "markers": {},
+  "clips": [
+    {
+      "id": "intro",
+      "at": 0,
+      "brief": "Intro.",
+      "scene": "sleep"
+    },
+    {
+      "id": "verse_1",
+      "at": "section:Verse 1",
+      "brief": "Verse 1.",
+      "scene": "sleep"
+    },
+    {
+      "id": "pre_chorus_1",
+      "at": "section:Pre-Chorus 1",
+      "brief": "Pre-Chorus 1.",
+      "scene": "sleep"
+    },
+    {
+      "id": "chorus_1",
+      "at": "section:Chorus 1",
+      "brief": "Chorus 1.",
+      "scene": "sleep"
+    },
+    {
+      "id": "interlude_1",
+      "at": "section:Interlude 1",
+      "brief": "Interlude 1.",
+      "scene": "sleep"
+    },
+    {
+      "id": "verse_2",
+      "at": "section:Verse 2",
+      "brief": "Verse 2.",
+      "scene": "sleep"
+    },
+    {
+      "id": "pre_chorus_2",
+      "at": "section:Pre-Chorus 2",
+      "brief": "Pre-Chorus 2.",
+      "scene": "sleep"
+    },
+    {
+      "id": "chorus_2",
+      "at": "section:Chorus 2",
+      "brief": "Chorus 2.",
+      "scene": "sleep"
+    },
+    {
+      "id": "interlude_2",
+      "at": "section:Interlude 2",
+      "brief": "Interlude 2.",
+      "scene": "sleep"
+    },
+    {
+      "id": "bridge",
+      "at": "section:Bridge",
+      "brief": "Bridge.",
+      "scene": "sleep"
+    },
+    {
+      "id": "interlude_3",
+      "at": "section:Interlude 3",
+      "brief": "Interlude 3.",
+      "scene": "sleep"
+    },
+    {
+      "id": "pre_chorus_3",
+      "at": "section:Pre-Chorus 3",
+      "brief": "Pre-Chorus 3.",
+      "scene": "sleep"
+    },
+    {
+      "id": "chorus_3",
+      "at": "section:Chorus 3",
+      "brief": "Chorus 3.",
+      "scene": "sleep"
+    },
+    {
+      "id": "outro",
+      "at": "section:Outro",
+      "brief": "Outro.",
+      "scene": "sleep"
+    }
+  ]
+}

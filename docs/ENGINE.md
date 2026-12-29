@@ -234,6 +234,10 @@ Key architectural modules for procedural animation and simulations:
   - `at(u)` is a `StrandFrame` at any time near t: the `root`, the `wind` (units/s) and the `bodies` (capsules in the world, such as shoulders). It must be a pure function of u. In a figure part, `f.motion` is the recent motion: `f.body.bones(f.motion.at(u).pose).head` is the head at u. Add the place of the figure (`x / scale`, `y / scale`), or the hair does not trail when she walks.
   - A root that is still, upright and in still air gives the rest curve exactly. The wind blows in gusts that run past the strands (`gust`, `size`). `skull` keeps the strands out of the head (`latheBody(lathe)`). A root that jumps (a cut, a loop that starts again) takes its strands with it.
   - The cost goes with points × window. The benchmark is `strands.hair` (24 locks of 9 points). For a rope or a sheet with real contacts, use `soft` of `physics`.
+  - `at(s, off)` is a point of the surface: `s` units down the bones, `off` from the bone (perpendicular to a-b). Fill a grid of rings with it. The outside goes out to a point (`point`), and the inside folds flat on the plane that halves the bend, so the two halves never cross. Put the rows close together near the joint, about a fifth of the radius.
+  - `tip(s, r)` is the middle line for a limb of capsules. `fold(p, side)` keeps a point of another surface, such as a solved cuff, on its side of the fold. `crease(r)` is the line of the fold, to draw in ink.
+  - `droop(frame, amount, down)` lets a hand hang from its wrist: the full amount for a level hand, none for one that points up or down. Leave a hand that holds something as it is.
+  - The benchmark is `figure.joint`.
 - Garments (`@pve/engine/drape`): `new DrapedLathe(lathe, xf, capsules, opts)` drapes a lathe (a skirt) over the limbs for one pose. It is a `Lathe`, so `patch`, `curve` and `local` draw the draped cloth. The solve is a grid of cloth points (meridians from the waist down, rows round the ring) relaxed in rounds, without state: the same pose gives the same cloth in any order. Each round pulls each point toward its rest shape below the point above it (`stiff`), lets a ring edge shorten but stretch only to `slack` times its rest length, gives each meridian edge its rest length (the hem rides up over a raised thigh), then moves the points and the middles of the cell diagonals out of the capsules plus `margin`. The waistband row is pinned: start a thigh collider where the thigh leaves the hips, not at the hip joint. The capsules move from their rest place (`from`, bone space) into the pose over the first 60% of the rounds, so a thigh that lifts under the cloth carries it on top. When no rest point is within reach of a capsule, the cloth is the rest lathe (`rest`, no solve). The rounds stop early when no point moves more than 0.05 units. Use `cols`, `rows` and `iters` to trade detail for time (a crowd figure takes a coarse grid). A `Capsule` can taper (`r` at `a`, `rb` at `b`). `taper(a, b, ra, rb, n)` makes one or more of them along a limb.
 - Straps: `hangStrap({ a, b?, length, down, bodies, limbs, from, lift })` hangs a strap from one pin (or a loop from two) over surfaces (`latheBody(lathe, lift)`, a draped lathe gives its draped surface) and limbs (capsules that move in from `from` like the drape's). `lift` keeps the middle line of the strap half its thickness off a limb. Each round checks the points and the pieces between them, so a strap does not cut a limb between two points.
 - Deformers: `bend(p, len, angle)` curves an axis into an arc. `Lattice` is a bilinear warp of a box. `morph(keys, v)` interpolates the keyforms of a shape on one parameter.
@@ -260,6 +264,71 @@ The painters of a character take their inks and line widths from a style and an 
 - `figure/hair`, `figure/drill`: hair (a shell, bangs, side locks, an accessory, an ahoge) and drill twin-tails as a part, with the hair as data (see "Hair").
 - `figure/head`, `figure/face`: the head (a sculpted head, ears, a neck, anchors, a hull) and the face (a solve of the expression, eyes, brows, a mouth with visemes, a blush, a nose, cards) as data, the head and the face as parts (see "Head and face").
 - The benchmarks are `figure.dots`, `figure.paint2d`, `figure.capsules`, `figure.bake`, `figure.body`, `figure.volumes`, `figure.gait`, `figure.charactergl`, `figure.charactergl.held`, `figure.layer`, `figure.oncanvas`, `figure.mannequin`, `figure.garment2d`, `figure.garmentgl`, `figure.handgl`, `figure.bootgl`, `figure.topgl`, `figure.sleevegl`, `figure.legweargl`, `figure.hairgl`, `figure.drill2d`, `figure.headgl`, and `figure.facegl`. Teto (`tetoCharacter` of `@pve/characters/teto/character`, drawn by `TetoDrawer` of `@pve/characters/teto/draw`. Igaku's `CAST` and `DRAWER` in `_cast.ts`) is the first character on the kit.
+
+### A page of dots (`@pve/engine/dotpage`)
+
+Use it for a whole scene of large dots (pixel art). The page is a list of packed colours on the CPU, so a shape has hard edges from the start, and a scene can read each dot and change it. `projects/meltdown/video/scenes/_hand.ts` extends it for a full video.
+
+- **`new DotPage(w, h)`** has `dot`, `rect`, `line`, `path`, `poly` and `spr` (a drawing of letters, see `sprite`). Each shape lands on full dots.
+- **`box`** draws a box with an outline of one dot in its size, **`cross`** four dots round a place, and **`rows`** a drawing of letters from its upper left corner.
+- **`within(x, y, w, h, draw)`** draws in a box: (0, 0) is its corner, and nothing goes over its edge. Boxes can be in boxes.
+- **`each(x, y, w, h, f)`** gives each dot of a box to `f` and puts back what it returns: light, fog, a colour change.
+- **Colours:** `abgr('#rrggbb')` is a colour as a dot holds it. `mix(a, b, k)` works with colours as text, and `blend(v, w, k)` with dots (`k` is 0 to 32). `dither(x, y, k)` is true for the share `k` of the dots.
+- **Exact colours:** `toward(v, w, k)` moves one dot to another without steps, `bright(v)` says how bright a dot looks, and `inksIn(inks, to, k)` puts all colours of a drawing in a light.
+- **Turned drawings:** `turned(p, rows, inks, ax, ay, x, y, angle, size)` turns a drawing round its point (ax, ay). `spun` does the same for a figure with a face, and keeps its lines whole.
+- **To the picture:** `dotTexture(page.dots, w, h)` gives the dots to the GPU as hard squares. Set `needsUpdate` for each frame. `show(c)` draws the page on a canvas, which is slower.
+- The benchmarks are `dotpage.scene`, `dotlight.lamps`, `dotcast.crowd`, `dotdepth.crowd`, `dotsolid.place`, `dotscale.zoom` and `dotview.zoom`.
+
+**Light (`@pve/engine/dotlight`).** `haze` and `glow` put one flat colour on the page in a pattern. `veil` and `shine` are softer: they have ten steps, with dots only between two steps. `shade` moves all colours of a box toward one colour. `new DotLights(w, h)` collects all the lights of a page: `start(page)`, `add` for each lamp, `shut` for a box without light, `room` for a box with its own light, and then `fall(page)`. `give` hands the lights to the GPU instead.
+
+**Figures in a place (`@pve/engine/dotcast`).** An actor is a function that draws something with its feet at (x, y). `new DotCast(() => new MyPage())` draws it alone and takes its dots, so an actor does not know the place. The page class needs a time `t`.
+
+- A `Place` has its `lamps`, and can have `air` (a colour for the distance), a `shade` and a `wet` floor.
+- `stand(page, x, y, actor, place)` puts one actor there: light on the edges that look to a lamp, a shadow that goes away from the lamp, and a mirror image in the wet floor.
+- `troupe(page, players, place)` does this for many, from the back to the front.
+- `cut`, `lightOn`, `castShadow`, `castMirror` and `putCut` are the steps on their own. An actor must fit into the box (default 48 dots to each side, 72 up and 8 down).
+
+**Who is in front (`@pve/engine/dotdepth`).** `new DotDepth(() => new MyPage())` draws the things of a scene from the back to the front, whatever the order in which the scene gives them. Use it when things move past each other, or when something thin goes between them.
+
+- **`add({ name, z, draw })`** gives it a thing. `z` is the row of its feet on the floor, and a larger `z` is nearer to us. `draw` gets an empty page. `draw(page)` then draws all of them and makes the list empty for the next frame.
+- **`on: 'name'`** gives a thing the place of another one: a cat on a television, a cup in a hand. With `under` it is behind that thing. `rank` is the order of things in the same place.
+- **`k`** (0 to 1) is how much of a thing is there, so it can come and go without a jump.
+- **`direct`** is for a thing that reads the page or changes it in place, such as a figure with a soft shadow. It draws on the page itself, and its dots are those that it changes.
+- **`glass`** is for light, a shadow or water. It draws on the page itself too, and it has no depth of its own.
+- **`between((page, from, to) => ...)`** draws what lies between the rows of the things: a gust, the sea round some roofs. It gets each gap once, from the back to the front.
+- **`dot(page, x, y, z, color)`** draws one dot after `draw`, and only where nothing nearer is. Use it for a gust, a ribbon or sparks, which have another depth at each dot. `over(x, y, z)` only asks.
+- **`depthFaults(before, now)`** finds what an eye sees as a fault. Set `watch = true` and give it the `frame` of two frames. A `tie` is two things on one row that cover each other. A `swap` is two things that change their order while they cover each other, so one pops through the other. `least` is how many dots count.
+- **`depths = false`** saves the depth of the dots when a scene needs neither `dot` nor `over`.
+- **`inDepth(things)`** gives only the order, for a scene that draws on a page of another kind. For a view into the distance, `z` is how far a thing is, below 0.
+- `projects/meltdown/video/scenes/_sleep-raft.ts` is a full example.
+
+**Solids (`@pve/engine/dotsolid`).** `new Solid(w, h)` draws boxes on a grid, seen from a corner. The nearest box wins, in any order. `box`, `stairs`, `arches`, `tower` and `tribar` (a triangle that cannot be) build a place, and `put` builds in the axes of a `Stand`, so stairs can hang from a ceiling. `done()` gives a `Sheet`: a material and a tone for each dot, and how near it is. The scene gives the colours, so one sheet can have many lights. Draw it at load, and put its dots on the page for each frame. `flights` lists the stairs that a figure can walk on. `projects/meltdown/video/scenes/_sleep-maze.ts` is a full example.
+
+**Sizes (`@pve/engine/dotscale`).** A thing from far and the same thing from near must match, and no colour may be mixed. All functions take the dots of a page.
+
+- **`new DotShrink(w, h, w2, h2).of(dots)`** makes a whole picture smaller (1 to 3 times). Each small dot takes a colour that is there, and a line of one dot stays one dot. It makes only the changed part again.
+- **`reduced(dots, w, h, x, y, f, keep)`** gives one dot of a view that shows the picture `f` times smaller, for a zoom that goes on. A dot in `keep` is never lost: an eye, a mouth.
+- **`finer(from, w, h, to)`** makes twice as many dots, with smooth slants and square corners.
+- **`new HalfDots(w, h)`** is a page of half dots under a page of whole dots. Use it for what turns or grows slowly, because with whole dots its edges jitter. Draw on the two pages in turns: `flush` brings new whole dots to it, and `coarse` gives its picture back to the page.
+
+**A zoom on the GPU (`@pve/engine/dotview`).** `new DotView(ctx, DOT_VIEW + shader, pages, uniforms)` is one pass over the full picture, and `draw(now)` gives its texture. `pageTexture(dots, w, h)` makes a page for it, with smaller sizes, so a small dot does not flicker. In the shader, `look` and `lookAt` read a page with hard dots at each size, `focus` goes from a rough drawing to a fine one in fine grain, and `steps` puts light in steps.
+
+**Checks of a page (for tools).** `findPops` of `@pve/engine/dotpops` runs a scene and lists what vanishes, blinks or jumps in one frame, with the line of the scene that drew it. `popReport` makes the list for a console. `letters` of `@pve/engine/dottext` gives a page as letters with their colours, in the form of a drawing in a scene, and `tones` gives it as signs from dark to bright. `projects/meltdown/video/dots.ts` uses all of them.
+
+### Pixel art figures (`@pve/engine/sprite`)
+
+Use it for a figure on a coarse dot grid, where a scaled rig loses its face. The head, the clothes and the shoes stay hand-drawn. The limbs follow joints, so one pose gives every direction. `projects/meltdown/video/scenes/_pixel-rin.ts` is a full example.
+
+- **A drawing is letters.** `Rows` has one string for each row, and the scene has a table from letters to colours. A new light is a new table.
+- **`Dots` is the page.** `stamp` puts a hand-drawn part on it. `shift` moves its rows for a lean or for hair that trails. `limb` draws an arm or a leg through its joints, with one dot for each step. `skirt` draws pleats that hang between two widths. `shape` fills a curve for a large figure.
+- **`lay` makes the outline.** Draw one part on its own `Dots`, then `lay` it on the figure. Outside the figure the outline has one ink, and over the figure it has a softer one.
+- **A `Clip` is a list of drawings with a hold for each.** `momentOf(clip, t)` gives the drawing at a time. `loop` names the drawing that the clip goes back to, so a start can play once.
+- **`onBeat(clip, beat)`** gives the drawings a second that put each cel with `on: 'step'` on a beat.
+- **`travel(clip, n, step)`** adds the way between the drawings. Let `step` read the foot on the ground: then the foot stays on its dot.
+- **`trail(at)`** gives the offset of a loose part from the way of the figure. It looks back in time and keeps no state.
+- **`quarter`** turns a drawing by quarter turns with no loss, for a figure that lies down.
+
+Keep the drawings that you made in a map from the pose. Quantize the time of a scene to the drawings (`momentOf` does it).
 
 ### The figure body (`@pve/engine/figure/body`)
 

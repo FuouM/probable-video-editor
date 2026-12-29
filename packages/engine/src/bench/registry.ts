@@ -9,6 +9,13 @@ import { bench as clothpaint } from '../clothpaint.bench';
 import { bench as crt } from '../crt.bench';
 import { bench as cursor } from '../cursor.bench';
 import { bench as depthsort } from '../depthsort.bench';
+import { bench as dotcast } from '../dotcast.bench';
+import { bench as dotdepth } from '../dotdepth.bench';
+import { bench as dotlight } from '../dotlight.bench';
+import { bench as dotpage } from '../dotpage.bench';
+import { bench as dotscale } from '../dotscale.bench';
+import { bench as dotsolid } from '../dotsolid.bench';
+import { bench as dotview } from '../dotview.bench';
 import { bench as draw2d } from '../draw2d.bench';
 import { bench as dom } from '../dom.bench';
 import { bench as domnative } from '../domnative.bench';
@@ -63,6 +70,7 @@ import { bench as puppet } from '../puppet.bench';
 import { bench as radiance } from '../radiance.bench';
 import { bench as readback } from '../readback.bench';
 import { bench as storyboard } from '../storyboard.bench';
+import { bench as sprite } from '../sprite.bench';
 import { bench as strands } from '../strands.bench';
 import { bench as stroke } from '../stroke.bench';
 import { bench as textblock } from '../textblock.bench';
@@ -77,7 +85,7 @@ import { bench as type } from '../type.bench';
 import { bench as ui } from '../ui.bench';
 import type { EffectBench } from './types';
 
-export const BENCH: readonly EffectBench[] = [...post, ...cpu, ...engine, ...tiles, ...readback, ...lines, ...gl, ...stroke, ...type, ...glslCommon, ...glslPrint, ...hud, ...hbtext, ...storyboard, ...image, ...jpeg, ...physics, ...lit, ...litview, ...textblock, ...textlayer, ...track, ...ui, ...frost, ...footage, ...blendcam, ...mosh, ...textmode, ...chunks, ...crt, ...dom, ...domnative, ...dompaint, ...print, ...puppet, ...radiance, ...drape, ...cloth, ...clothpaint, ...strands, ...cursor, ...depthsort, ...figureStyle, ...figurePaint2d, ...figureGpu, ...figureBake, ...figureShow, ...figureBody, ...figureVolumes, ...figureGait, ...figureCharacter, ...figureLayer, ...figureOnCanvas, ...figureMannequin, ...figureMocap, ...figureGarment, ...figureHand, ...figureFootwear, ...figureTop, ...figureSleeve, ...figureLegwear, ...figureHair, ...figureDrill, ...figureHead, ...figureFace, ...draw2d, ...chrome2d, ...lyricline, ...figureStride, ...figureHexapod, ...figureStairs, ...swfKit, ...swfScene, ...swfShot, ...pae];
+export const BENCH: readonly EffectBench[] = [...post, ...cpu, ...engine, ...tiles, ...readback, ...lines, ...gl, ...stroke, ...type, ...glslCommon, ...glslPrint, ...hud, ...hbtext, ...storyboard, ...image, ...jpeg, ...physics, ...lit, ...litview, ...textblock, ...textlayer, ...track, ...ui, ...frost, ...footage, ...blendcam, ...mosh, ...textmode, ...chunks, ...crt, ...dom, ...domnative, ...dompaint, ...print, ...puppet, ...radiance, ...drape, ...cloth, ...clothpaint, ...sprite, ...dotpage, ...dotlight, ...dotcast, ...dotdepth, ...dotsolid, ...dotscale, ...dotview, ...strands, ...cursor, ...depthsort, ...figureStyle, ...figurePaint2d, ...figureGpu, ...figureBake, ...figureShow, ...figureBody, ...figureVolumes, ...figureGait, ...figureCharacter, ...figureLayer, ...figureOnCanvas, ...figureMannequin, ...figureMocap, ...figureGarment, ...figureHand, ...figureFootwear, ...figureTop, ...figureSleeve, ...figureLegwear, ...figureHair, ...figureDrill, ...figureHead, ...figureFace, ...draw2d, ...chrome2d, ...lyricline, ...figureStride, ...figureHexapod, ...figureStairs, ...swfKit, ...swfScene, ...swfShot, ...pae];
 
 /** Engine modules that do no GPU or draw work in a frame of a video: they need no bench file. `props` and `rig` draw
  *  only the boards of `pve props` and `pve rig` (`rigCapture` and `rigPart` are a branch each in a video frame).
@@ -87,5 +95,5 @@ export const BENCH: readonly EffectBench[] = [...post, ...cpu, ...engine, ...til
  *  `pve swf symbols`. The Flash player and its renderers are in the package swfkit: its benches (swfkit/bench) run
  *  here through `swf/kit.bench`. `footagepicture`, `footagepixels` and its worker make the pictures of footageFrames:
  *  `footage.picture1080` measures them. `bake` keeps noise on a software renderer (`glsl.print` and `print.pass` draw with it), `software` tells
- *  if there is one, and `cpu/noise` and `cpu/thread.worker` belong to `cpu/cpu`. */
-export const NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcss', 'domread', 'figure/ink', 'figure/part', 'figure/proportions', 'footagepicture', 'footagepixels', 'footagepixels.worker', 'lyrics', 'marks', 'memo', 'options', 'pae/cuts', 'pae/movies', 'palette', 'props', 'repeat', 'rig', 'scale', 'scene', 'skew', 'software', 'swf/movie', 'swf/symbols', 'typing', 'util'] as const;
+ *  if there is one, and `cpu/noise` and `cpu/thread.worker` belong to `cpu/cpu`. `dotpops` and `dottext` are checks and pictures for a tool. */
+export const NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcss', 'domread', 'dotpops', 'dottext', 'figure/ink', 'figure/part', 'figure/proportions', 'footagepicture', 'footagepixels', 'footagepixels.worker', 'lyrics', 'marks', 'memo', 'options', 'pae/cuts', 'pae/movies', 'palette', 'props', 'repeat', 'rig', 'scale', 'scene', 'skew', 'software', 'swf/movie', 'swf/symbols', 'typing', 'util'] as const;

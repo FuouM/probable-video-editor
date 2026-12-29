@@ -43,7 +43,8 @@ export interface LiveRun {
   ops?: LiveOps;
 }
 
-const READY = () => '__pvePerf' in window && /FPS/.test(document.getElementById('monitor-fps')?.textContent ?? '');
+/** The studio is there: its performance pane has set the hook. (The FPS readout has a text in the HTML, before the studio starts.) */
+const READY = () => '__pvePerf' in window;
 
 /** Loads the studio at `t`, waits until it settles, and starts playback. */
 async function load(page: Page, url: string, project: string, t: number): Promise<void> {

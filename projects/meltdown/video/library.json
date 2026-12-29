@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "bins": [],
+  "smart": [],
+  "assets": [
+    {"id":"dotgothic16","kind":"font","file":"dotgothic16.woff2","sha256":"a042e37d1a36798f5a9dee9ab81d2fc4204950ae1729b856e4d22833a61997ee","size":396312,"added":"2026-12-23","original":"dotgothic16.woff2","rights":{"use":"commercial-ok","source":"https://www.npmjs.com/package/@fontsource/dotgothic16","author":"Fontworks Inc.","licence":"OFL-1.1"}},
+    {"id":"dotgothic16-ofl","kind":"text","file":"dotgothic16-ofl.txt","sha256":"335d6a81ce1afcf64c8bc36334458ba3292ca6fba5d3974895b3ed84ccee530e","size":4399,"added":"2026-12-23","original":"dotgothic16-ofl.txt"}
+  ]
+}
