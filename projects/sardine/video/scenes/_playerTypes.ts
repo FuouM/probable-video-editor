@@ -252,8 +252,8 @@ export interface ClickState { at: number; x: number; y: number; age: number; rig
 /** A tool handle at time t. `pos`: its place in screen px. `u`: the progress of the drag (0..1, eased like the cursor). `since`: seconds since the phase began. */
 export interface HandleState { id: string; pos: Vec2; from: Vec2; u: number; phase: 'held' | 'released' | 'snapped'; since: number }
 
-/** A tooltip at time t: the part of the text that has shown, the full text (the box has its size), the anchor (the cursor at t), and `landAge`: seconds since the newest unit appeared (the unit lands inverted for 2 frames). */
-export interface TipState { text: string; full: string; anchor: Vec2; age: number; landAge: number; away: boolean }
+/** A tooltip at time t: the part of the text that has shown, the full text (the box has its size), the anchor (the cursor at t), and `landStep`: the frames since the newest unit appeared, 0 on its first (the unit lands inverted for 2 frames). */
+export interface TipState { text: string; full: string; anchor: Vec2; age: number; landStep: number; away: boolean }
 
 /** The developer console at time t. `drop`: how far it is open (0..1, in two steps). `lines`: what stands above the prompt (the banner, the commands entered before, their replies). `text`: what has been typed of the current command (all of it after Enter: the block cursor stays at its end). `reply`: the reply under the prompt, from Enter. `fired`: true from the Enter of the current command. */
 export interface ConsoleState { drop: number; text: string; caret: boolean; lines: string[]; reply: string | null; fired: boolean }

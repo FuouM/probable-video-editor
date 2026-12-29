@@ -361,7 +361,7 @@ export class PlayerRig {
     chromeText(l, fonts, head, x + 4, y + base, '#101018', null, { wide });
     if (newest !== undefined) {
       const nx = x + 4 + chromeWidth(fonts, head, 1, wide);
-      const landing = Math.floor(tip.landAge * FPS + 1e-6) < 2;
+      const landing = tip.landStep < 2;
       if (landing) l.rect(nx - 1, y + 2, chromeWidth(fonts, newest, 1, wide) + 2, h - 4, '#101018');
       chromeText(l, fonts, newest, nx, y + base, landing ? '#fff8c0' : '#101018', null, { wide });
     }

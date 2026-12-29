@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import type { Line } from '@pve/engine/lyrics';
 import { Mask, type PixelFont } from '@pve/engine/type';
 import { Builder, allFaces, at, col, instanced, litMesh, point, v3, type Face, type LitAtlas } from '@pve/engine/lit';
-import { smooth } from '@pve/engine/util';
+import { dueBy, sinceStart, smooth, stepsSince } from '@pve/engine/util';
 import type { VerseNote } from './_versefx';
 
 /** The corridor: the floor (y), the height, the middle (z), half the width, and its ends (x). */
@@ -242,17 +242,18 @@ export class Platform8 {
     // cars sees each phrase in turn, never one through the other
     this.signs.forEach((s, i) => {
       const next = this.signs[i + 1];
-      const gone = next ? t - next.starts[0]! : -1;
+      const gone = next ? sinceStart(t, next.starts[0]!) : -1;
       const shown = gone < 0 || (gone < 3 / 36 && Math.floor(t * 36) % 2 === 0);
       s.plate.visible = shown;
+      const due = dueBy(t);
       let lo = 0, hi = s.starts.length;
-      while (lo < hi) { const mid = (lo + hi) >> 1; if (s.starts[mid]! <= t) lo = mid + 1; else hi = mid; }
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (s.starts[mid]! <= due) lo = mid + 1; else hi = mid; }
       s.lamps.count = lo;
       s.lamps.visible = shown && lo > 0;
       // the glyph of the last 2 frames is white hot
       let touched = false;
       // every lamp that shows gets its colour in every frame: none keeps the white of an earlier frame
-      for (let k = 0; k < lo; k++) { s.lamps.setColorAt(k, this.c.set(t - s.starts[k]! < 2 / 36 ? '#ffffff' : '#14161c')); touched = true; }
+      for (let k = 0; k < lo; k++) { s.lamps.setColorAt(k, this.c.set(stepsSince(t, s.starts[k]!, 36) < 2 ? '#ffffff' : '#14161c')); touched = true; }
       if (touched) s.lamps.instanceColor!.needsUpdate = true;
     });
     this.poseDuet(t, first);

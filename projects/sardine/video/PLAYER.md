@@ -246,7 +246,7 @@ Each carrier shows the full line and lands each unit on its calibrated start wit
 
 | Carrier | API | Motion |
 |---|---|---|
-| Tooltip at the cursor tip | the `tip` input. `PlayerState.tip.landAge`: the newest unit is drawn inverted for 2 frames | invert |
+| Tooltip at the cursor tip | the `tip` input. `PlayerState.tip.landStep`: the newest unit is drawn inverted for 2 frames | invert |
 | Flap board | `drawFlapBoard(l, fonts, line, t, { rect, n?, rows?, head? })` | flip |
 | Surface in the world: calendar, road, slats, banners, sky dome | `new PaintedText(fonts, line, { px, size, layout?, motion?, times?, only?, ink, edge, outer, hot?, ghost?, ground?, emit?, lit?, hold?, geometry? })`. Add `.mesh` to the scene and call `update(t)` before the render | press (default) |
 | 3D letter gates | `new LetterGates(fonts, line, { place, ink?, hot?, emit?, depth?, gone? })`. Add `.root`, call `update(t)` | slam |

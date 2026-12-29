@@ -782,7 +782,8 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
 - const `SS_TAP: THREE.IUniform<number>` gl.ts:27 — Supersampling shared across motion-blur sub-frames.
 - const `SS_TAP_GLSL = '…'` gl.ts:29 — GLSL: the ssTap uniform, and loop bounds and weight for the taps this sub-frame takes.
   - GLSL: `int ssK0()` :31, `int ssK1()` :32, `float ssWeight()` :33
-- re-export `export { FRAME_SKEW } from './skew';` gl.ts:35
+- re-export `export { FRAME_SKEW, FRAME_STEP } from './skew';` gl.ts:35
+- re-export `export { FRAME_SKEW, FRAME_STEP } from './skew';` gl.ts:35
 - fn `rtScale(rt: THREE.WebGLRenderTarget | null)` gl.ts:39 — Physical px per logical px of a render target made by makeRT (1 for other targets; SCALE for the canvas).
 - fn `makeRT(w = W, h = H, opts: Partial<THREE.RenderTargetOptions> & { pxScale?: number } = {})` gl.ts:45 — HDR render target.
 - fn `warmTarget(): THREE.WebGLRenderTarget` gl.ts:77 — A target of 1 px for a draw that only makes programs ready at load (`FSPass.warm`).
@@ -1225,6 +1226,7 @@ Scene API. A scene owns a time window of the song and renders HDR linear colour 
 Motion-blur sub-frames render at times spread over the shutter, but a layer held at a lower rate (`floor(t * 12)`) must show ONE state per output frame: if a step falls inside the shutter, some sub-frames show the old state and some the ne…
 
 - const `FRAME_SKEW: { value: number }` skew.ts:11 — Motion-blur sub-frames render at times spread over the shutter, but a layer held at a lower rate (`floor(t * …
+- const `FRAME_STEP: { value: number }` skew.ts:17 — The time between two output frames (s): 1 / the frame rate of the export, 1/60 in the live view.
 
 ## @pve/engine/software
 
@@ -1422,26 +1424,30 @@ Small math / animation helpers shared by every scene. Everything must be a pure 
 - fn `frameIdx(t: number, fps = 60)` util.ts:129 — Index of the 60 fps output frame nearest t, for per-frame jitter/flicker.
 - fn `stepN(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:138 — Index of the step of a layer held at `fps` (a layer at 12 fps changes 12 times a second inside the 30 fps vid…
 - fn `stepT(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:143 — Time held at a layer frame rate: the start of the step stepN gives.
-- fn `lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallback?: F): T | F` util.ts:148 — Backward search for the latest item satisfying pred; zero heap allocations, zero GC pressure.
-- fn `lastTime(list: number[], t: number): number | null` util.ts:154 — Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations.
-- fn `r2(i: number): [number, number]` util.ts:168 — Low-discrepancy 2D point [x, y] in [0, 1) for index i (Martin Roberts' plastic-constant R2 sequence).
-- fn `hash(...xs: number[])` util.ts:176 — Stateless hash of integers/floats to [0,1).
-- fn `hashSin(a: number, b = 0)` util.ts:189 — The sine hash of one or two numbers to [0, 1): fract(sin(a * 127.1 + b * 311.7) * 43758.5453).
-- fn `noise1(x: number, seed = 0)` util.ts:196
-- fn `noise2(x: number, y: number, seed = 0)` util.ts:201
-- fn `noise3(x: number, y: number, z: number, seed = 0)` util.ts:208
-- fn `keys(t: number, ks: Key[]): number` util.ts:217 — Piecewise interpolation through keyframes; the ease on key i shapes the segment ending at key i.
-- fn `keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number]` util.ts:237 — Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between …
-- fn `dist(a: V2, b: V2)` util.ts:251
-- fn `polylineLengths(pts: V2[])` util.ts:254 — Polyline helpers: cumulative arc lengths & point-at-length (used for text on paths, reveals).
-- fn `pointAtLength(pts: V2[], L: Float32Array, s: number): { x: number; y: number; angle: number }` util.ts:259
-- fn `clipPolygonRect(pts: [number, number][], x0 = 0, y0 = 0, x1 = 1920, y1 = 1080): [number, number][]` util.ts:276 — Clip a 2D convex or concave polygon against an axis-aligned rectangle [x0, y0, x1, y1] using Sutherland-Hodgm…
-- fn `polygonArea(pts: [number, number][]): number` util.ts:306 — Area of a 2D polygon (Shoelace formula).
-- fn `hexToLinear(hex: string): [number, number, number]` util.ts:316 — Linear-space color from hex (for GL uniforms; applies sRGB->linear).
-- fn `project3D(p: [number, number, number] | { x: number; y: number; z: number }, ro: [number, number, number] | { x: number; y: number; z: number }, ta: …` util.ts:330 — Project a 3D world coordinate to 2D logical screen coordinates (default 1920x1080), given camera position ro,…
-- fn `pad0(n: number, width = 2)` util.ts:374 — Left-pad a number with leading zeros (default 2 digits).
-- fn `formatTime(s: number, precision: 0 | 1 | 2 = 1): string` util.ts:380 — Format seconds to song timestamp string: m:ss or m:ss.s.
-- fn `formatClock(t: number): string` util.ts:391 — A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss).
-- fn `cameraDistance(fovDeg: number, h = 1080)` util.ts:400 — Camera distance (or focal length in pixels) for a perspective camera with vertical FOV (in degrees) to view p…
-- fn `roundRectFill(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void` util.ts:403 — Draw and fill a rounded rectangle on a Canvas2D context.
-- types: `Key` :215, `Key2` :232, `V2` :250
+- fn `dueBy(t: number, step = FRAME_STEP.value, skew = FRAME_SKEW.value): number` util.ts:154 — The latest start time that the output frame of `t` shows: a thing that starts at `at` (a hit, a syllable) sho…
+- fn `started(t: number, at: number): boolean` util.ts:159 — True from the output frame nearest to `at` on (see dueBy).
+- fn `sinceStart(t: number, at: number): number` util.ts:162 — Seconds since `at`, for a motion that begins there: 0 or more once it has started (see dueBy), below 0 before.
+- fn `stepsSince(t: number, at: number, fps: number): number` util.ts:165 — The step of a motion held at `fps` that begins at `at`: 0 on the output frame that shows the start (see dueBy…
+- fn `lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallback?: F): T | F` util.ts:168 — Backward search for the latest item satisfying pred; zero heap allocations, zero GC pressure.
+- fn `lastTime(list: number[], t: number): number | null` util.ts:174 — Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations.
+- fn `r2(i: number): [number, number]` util.ts:188 — Low-discrepancy 2D point [x, y] in [0, 1) for index i (Martin Roberts' plastic-constant R2 sequence).
+- fn `hash(...xs: number[])` util.ts:196 — Stateless hash of integers/floats to [0,1).
+- fn `hashSin(a: number, b = 0)` util.ts:209 — The sine hash of one or two numbers to [0, 1): fract(sin(a * 127.1 + b * 311.7) * 43758.5453).
+- fn `noise1(x: number, seed = 0)` util.ts:216
+- fn `noise2(x: number, y: number, seed = 0)` util.ts:221
+- fn `noise3(x: number, y: number, z: number, seed = 0)` util.ts:228
+- fn `keys(t: number, ks: Key[]): number` util.ts:237 — Piecewise interpolation through keyframes; the ease on key i shapes the segment ending at key i.
+- fn `keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number]` util.ts:257 — Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between …
+- fn `dist(a: V2, b: V2)` util.ts:271
+- fn `polylineLengths(pts: V2[])` util.ts:274 — Polyline helpers: cumulative arc lengths & point-at-length (used for text on paths, reveals).
+- fn `pointAtLength(pts: V2[], L: Float32Array, s: number): { x: number; y: number; angle: number }` util.ts:279
+- fn `clipPolygonRect(pts: [number, number][], x0 = 0, y0 = 0, x1 = 1920, y1 = 1080): [number, number][]` util.ts:296 — Clip a 2D convex or concave polygon against an axis-aligned rectangle [x0, y0, x1, y1] using Sutherland-Hodgm…
+- fn `polygonArea(pts: [number, number][]): number` util.ts:326 — Area of a 2D polygon (Shoelace formula).
+- fn `hexToLinear(hex: string): [number, number, number]` util.ts:336 — Linear-space color from hex (for GL uniforms; applies sRGB->linear).
+- fn `project3D(p: [number, number, number] | { x: number; y: number; z: number }, ro: [number, number, number] | { x: number; y: number; z: number }, ta: …` util.ts:350 — Project a 3D world coordinate to 2D logical screen coordinates (default 1920x1080), given camera position ro,…
+- fn `pad0(n: number, width = 2)` util.ts:394 — Left-pad a number with leading zeros (default 2 digits).
+- fn `formatTime(s: number, precision: 0 | 1 | 2 = 1): string` util.ts:400 — Format seconds to song timestamp string: m:ss or m:ss.s.
+- fn `formatClock(t: number): string` util.ts:411 — A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss).
+- fn `cameraDistance(fovDeg: number, h = 1080)` util.ts:420 — Camera distance (or focal length in pixels) for a perspective camera with vertical FOV (in degrees) to view p…
+- fn `roundRectFill(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void` util.ts:423 — Draw and fill a rounded rectangle on a Canvas2D context.
+- types: `Key` :235, `Key2` :252, `V2` :270

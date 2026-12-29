@@ -5,6 +5,7 @@
 import type { AssetUrl } from '@pve/engine/assets';
 import { Lyrics, type Line, type LineWritten, type LyricsInputLine } from '@pve/engine/lyrics';
 import { PixelFont } from '@pve/engine/type';
+import { started } from '@pve/engine/util';
 import lanesFile from '../lanes.json';
 
 // The generated file is typed by what the JSON holds: it is the engine's LyricsInputLine (make-lanes.ts writes it from engineLines).
@@ -64,7 +65,7 @@ export function lineAt(lines: Line[], t: number): Line | null {
   for (let k = lines.length - 1; k >= 0; k--) {
     const ln = lines[k]!;
     const u = ln.written?.units[0];
-    if (u && u.start <= t && t <= ln.end + HOLD) return ln;
+    if (u && started(t, u.start) && t <= ln.end + HOLD) return ln;
   }
   return null;
 }

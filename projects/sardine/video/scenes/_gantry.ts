@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Line } from '@pve/engine/lyrics';
 import type { PixelFont } from '@pve/engine/type';
 import { Builder, allFaces, at, col, instanced, litMesh, type Face, type LitAtlas } from '@pve/engine/lit';
-import { smooth } from '@pve/engine/util';
+import { dueBy, smooth, stepsSince } from '@pve/engine/util';
 import type { TrackFrame } from '@pve/engine/track';
 
 export interface GantryPhrase {
@@ -126,9 +126,9 @@ export class LedGantries {
       bd.root.visible = along < -1.5 && d2 < 400 * 400;
       bd.hoop.visible = along < 4 && d2 < 400 * 400;
       this.fill(bd, FILL_NEAR + (1 - FILL_NEAR) * smooth((Math.sqrt(d2) - GAP_NEAR) / (GAP_FAR - GAP_NEAR)));
-      const st = bd.starts;
+      const st = bd.starts, due = dueBy(t);
       let lo = 0, hi = st.length;
-      while (lo < hi) { const mid = (lo + hi) >> 1; if (st[mid]! <= t) lo = mid + 1; else hi = mid; }
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (st[mid]! <= due) lo = mid + 1; else hi = mid; }
       bd.lamps.count = lo;
       bd.lamps.visible = lo > 0;
       // the lamps of the last 4 frames go from the flash to the steady light. The lamps that the call before wrote go back to steady
@@ -138,7 +138,7 @@ export class LedGantries {
       for (let k = bd.hot[0]; k < bd.hot[1]; k++) bd.lamps.setColorAt(k, steady);
       let from = lo;
       while (from > 0 && t - st[from - 1]! <= 0.25) from--;
-      for (let k = from; k < lo; k++) if (t - st[k]! < 2 / 36) { bd.lamps.setColorAt(k, this.flash); touched = true; }
+      for (let k = from; k < lo; k++) if (stepsSince(t, st[k]!, 36) < 2) { bd.lamps.setColorAt(k, this.flash); touched = true; }
       bd.hot[0] = from;
       bd.hot[1] = lo;
       if (touched) bd.lamps.instanceColor!.needsUpdate = true;
