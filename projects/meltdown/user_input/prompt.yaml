@@ -1,0 +1,31 @@
+project_code: meltdown
+song_name: "meltdown"
+timing_mode: ai
+nearest_bpm: 165
+grid: fixed
+time_signatures:
+  - bar: 48
+    beats: 2
+  - bar: 49
+    beats: 4
+  - bar: 98
+    beats: 2
+  - bar: 99
+    beats: 4
+  - bar: 190
+    beats: 2
+  - bar: 191
+    beats: 4
+files:
+  song: "meltdown.wav"
+  lyrics: lyrics.txt
+  stems:
+    folder: stems
+    vocal:
+      main_vocal: "vo_main_off.wav"
+      harmony: "vo_sabichorus_off.wav"
+      chorus_high: "vo_highchorus_off.wav"
+      chorus_low: "vo_lowchorus_off.wav"
+    drums: "drums.wav"
+    bass: "bass.wav"
+    other: ["piano.wav", "pad_01.wav", "pad_02.wav", "pad_03.wav", "belltone.wav", "hit.wav", "hit_layer.wav", "intro_se.wav", "sub_mbox.wav", "vinyl_area.wav"]

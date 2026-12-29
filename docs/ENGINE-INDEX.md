@@ -45,8 +45,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:80
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:91 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:88
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:99 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -238,6 +238,117 @@ The reader of the DOM interpreter (dom.ts): walks a laid-out DOM subtree and giv
 - fn `readDom(el: Element, env: ReadEnv, root = true): BoxNode | null` domread.ts:385 — Reads element `el` and its subtree.
 - fn `diff(a: BoxNode, b: BoxNode): Rect | null` domread.ts:482 — The part of the surface (px from its origin) that paints otherwise in display list `b` than in `a`: the union…
 - types: `Rect` :9, `Mat` :11, `TextLook` :14, `TextItem` :24, `ImgItem` :37, `Look` :40, `BoxNode` :72, `Item` :94, `ReadEnv` :111
+
+## @pve/engine/dotcast
+
+Figures in a place, on a page of dots (`dotpage`): the light of the lamps, a shadow on the floor and a mirror image in a wet one, for one figure or for a crowd. An actor is a function that draws something with its feet at (x, y). `DotCast.…
+
+- fn `lightOn(c: Cutout, x: number, y: number, { lamps, air, dark = '#14102c' }: Air, back = 0): Cutout` dotcast.ts:67 — Light on a figure as a pixel artist puts it: the row of dots next to the outline on the side of the lamp take…
+- fn `putCut(p: DotPage, { box, dots }: Cutout, x: number, y: number): void` dotcast.ts:92 — Puts a figure on the page with its feet at (x, y).
+- fn `castShadow(p: DotPage, { box, dots }: Cutout, x: number, y: number, { color = '#0c0a20', k = 0.45, lean = 0.5, long = 0.4 }: Shade = {}): void` dotcast.ts:107 — The shadow of a figure on the floor.
+- fn `castMirror(p: DotPage, { box, dots }: Cutout, x: number, y: number, t: number, { color = '#141030', k = 0.42, long = 0.5, wave = 1, where }: Wet = {}…` dotcast.ts:123 — The figure upside down in a wet floor at the time `t`: broken by small waves, and weaker with each row.
+- fn `leanOf(lamps: readonly Lamp[], x: number): number` dotcast.ts:140 — A shadow goes away from the strongest lamp near it: the `lean` of a shadow at `x`.
+- class `class DotCast<P extends DotPage &` dotcast.ts:154 — Draws actors in a place.
+  - t
+- types: `DotActor` :11, `CutBox` :14, `Cutout` :17, `Lamp` :20, `Air` :26, `Shade` :33, `Wet` :38, `Place` :48, `DotPlayer` :54
+
+## @pve/engine/dotdepth
+
+Who is in front of whom, on a page of dots (`dotpage`). A scene gives its things in any order, and says for each one where it stands: `z` is the row of its feet on the floor, and a larger `z` is nearer to us. No scene needs a sort or a hit…
+
+- class `class DotDepth<P extends DotPage &` dotdepth.ts:43
+  - t
+- fn `inDepth<T extends InDepth>(items: readonly T[]): T[]` dotdepth.ts:158 — The things from the back to the front.
+- fn `depthFaults(before: DepthFrame | null, now: DepthFrame, least = 4): DepthFault[]` dotdepth.ts:189 — The faults of the order in the frame `now`.
+- types: `InDepth` :12, `DepthItem` :24, `DepthFrame` :35, `DepthFault` :41
+
+## @pve/engine/dotlight
+
+Light on a page of dots (`dotpage`). A dot cannot be half bright on a coarse grid, so light is a pattern of dots or a step of colour. haze, glow one flat colour in a pattern: fog, sparks, a halo from far. veil, shine the same in LIGHT step…
+
+- fn `haze(p: DotPage, x: number, y: number, w: number, h: number, c: string, k: (x: number, y: number) => number): void` dotlight.ts:9 — Colour `c` over a box, as thick as `k(x, y)` says (0..1), in the 4 x 4 pattern.
+- fn `glow(p: DotPage, x: number, y: number, r: number, c: string, k = 0.7, flat = 1): void` dotlight.ts:15 — A round pattern of dots in one colour, thinner to its edge.
+- fn `shade(p: DotPage, x: number, y: number, w: number, h: number, to: string, k: number, where: (x: number, y: number) => boolean = () => true): void` dotlight.ts:20 — Moves all colours of a box toward `to` by `k` (0..1).
+- const `LIGHT = 10` dotlight.ts:31 — Light has this many steps from nothing to full.
+- fn `lighted(v: number, c: number, k: number, x: number, y: number): number` dotlight.ts:34 — The dot `v` with the light `c` on it, as strong as `k` (0..1), at the place (x, y).
+- fn `fades(d: number): number` dotlight.ts:46 — How strong a light is at the part `d` (0 to 1) of its radius.
+- fn `shine(p: DotPage, x: number, y: number, r: number, c: string, k = 0.6, flat = 1): void` dotlight.ts:49 — Soft light round a point: `glow` with the steps of `lighted`.
+- fn `veil(p: DotPage, x: number, y: number, w: number, h: number, c: string, k: (x: number, y: number) => number): void` dotlight.ts:55 — Soft colour over a box: `haze` in steps, so that dots are only between one step and the next one.
+- class `class DotLights` dotlight.ts:68 — All the lights of one page.
+  - dark, start(), shut(), room(), add()
+- types: `DotBox` :64
+
+## @pve/engine/dotpage
+
+A page of large dots (pixel art), drawn on the CPU: each dot is one packed colour, so a shape has hard edges from the start and a scene can read and change the dots itself. Nothing here is smooth: soft light is a dither or a colour step. D…
+
+- fn `abgr(c: string): number` dotpage.ts:21 — A colour `#rrggbb` as a dot of a page holds it (a uint32 of an ImageData).
+- fn `mix(a: string, b: string, k: number): string` dotpage.ts:32 — The colour `a` moved toward `b` by `k` (0..1), in 32 steps.
+- fn `blend(v: number, w: number, k: number): number` dotpage.ts:43 — The dot `v` moved toward the dot `w` by `k` of 32.
+- fn `toward(v: number, w: number, k: number): number` dotpage.ts:49 — The dot `v` moved toward the dot `w` by `k` (0..1), rounded for each channel.
+- fn `bright(v: number): number` dotpage.ts:59 — How bright a dot looks, 0 to 255.
+- fn `inksIn(inks: DotInks, to: string, k: number): DotInks` dotpage.ts:62 — The colours of a drawing in a light: each one moved toward `to` by `k` (0..1).
+- fn `bayer(x: number, y: number): number` dotpage.ts:69 — The place of a dot in the 4 x 4 pattern, 0 to 1.
+- fn `dither(x: number, y: number, k: number): boolean` dotpage.ts:71 — True for the share `k` (0..1) of the dots, in an even pattern: soft light with hard dots.
+- fn `turned(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void` dotpage.ts:74 — A drawing turned by `angle` (radians, clockwise) round its point (ax, ay), which lands on (x, y), `size` time…
+- fn `spun(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void` dotpage.ts:107 — `turned` for a figure with a face: it reads the dots from the grown drawing, so that the lines of the face st…
+- fn `dotTexture(dots: Uint32Array, w: number, h: number): THREE.DataTexture` dotpage.ts:117 — The dots as a texture of hard squares, the first row on top.
+- class `class DotPage` dotpage.ts:127 — A page of w x h dots.
+  - dots, fill(), dot(), rect(), within(), each(), line(), path(), poly(), spr(), box(), cross(), rows(), show()
+- types: `DotInks` :16, `DotPoint` :17
+
+## @pve/engine/dotpops
+
+Finds what is there in one frame of a scene of dots and not in the next one: a check of a video, not a part of it. It knows who drew each dot, because the drawing methods of the page tell it, with the line of the scene that called them. So…
+
+- fn `findPops(run: PopRun): Promise<Pops>` dotpops.ts:98 — All of them in the frames of a run.
+- fn `popReport({ pops, wanted, cuts, gpu, frames }: Pops, words?: RegExp): string` dotpops.ts:140 — The list for the console: the surest faults first, and one row for all that happens in one frame.
+- types: `Pop` :13, `PopRun` :17, `Pops` :96
+
+## @pve/engine/dotscale
+
+Pictures of dots in more than one size, for a zoom that keeps hard edges and clear colours: no colour is mixed. DotShrink a whole picture with fewer dots. Each thing keeps its place and its shape, and thin lines stay. reduced one dot of a …
+
+- fn `reduced(src: Uint32Array, w: number, h: number, x: number, y: number, f: number, keep: Uint8Array, not?: Uint32Array): number` dotscale.ts:12 — The colour of the picture `src` of w x h dots round the place (x, y), for a view that shows it `f` times smal…
+- fn `apart(a: number, b: number): number` dotscale.ts:49 — How far two dots are from each other: the sum of the three channels, 0 to 765.
+- class `class DotShrink` dotscale.ts:65 — A whole picture with fewer dots (1 to 3 times).
+  - dots, of()
+- fn `finer(from: Uint32Array, w: number, h: number, to: Uint32Array): void` dotscale.ts:129 — Twice as many dots across and down, with smooth slants.
+- class `class HalfDots` dotscale.ts:147 — A page of half dots (2 w x 2 h) under a page of w x h whole dots.
+  - dots, base, clear(), whole(), all(), flush(), rect(), coarse()
+
+## @pve/engine/dotsolid
+
+Solids on a page of dots (`dotpage`), seen from a corner. A place is a list of boxes on a grid, and each dot knows how near it is, so the order of the boxes does not matter. A step along x, one along y and one up end where they started. Th…
+
+- const `STANDS: readonly Stand[]` dotsolid.ts:14 — The three ways to stand, in every direction, and the same three upside down (from 9 on).
+- fn `cellToDot(v: Cell): readonly [number, number]` dotsolid.ts:19 — Where a cell is in the picture, in dots.
+- fn `dotToCell(x: number, y: number, near: number): Cell` dotsolid.ts:21 — The cell that is seen at the dot (x, y) and is `near` steps to us.
+- const `TONES = 9` dotsolid.ts:27 — Each material has this many tones: top, left and right, and each of them plain, light (an edge) and dark (in …
+- class `class Solid` dotsolid.ts:34
+  - ink, near, flights, probe, box(), put(), done(), stairs(), arches(), windows(), tower(), tribar()
+- types: `Cell` :9, `Stand` :11, `Sheet` :30, `Flight` :32
+
+## @pve/engine/dottext
+
+Pixel art as text, for a terminal and for an agent that reads better than it sees. Two ways: letters one letter for each colour, with the list of colours under it. It is the form of a drawing in the scenes (`Rows` and `Inks`), so it can be…
+
+- const `MOST_INKS = LETTERS.length` dottext.ts:11
+- fn `letters(p: Dots, most = 24, like: Readonly<Record<string, string>> = {}): Lettered` dottext.ts:30 — The picture as letters.
+- fn `tones(p: Dots, n = 2): Rows` dottext.ts:42 — The picture in signs from dark to bright.
+- fn `ruled(rows: Rows, x = 0, y = 0): string` dottext.ts:49 — The rows with the numbers of the dots at the left and over them.
+- fn `inkLine(inks: Readonly<Record<string, string>>)` dottext.ts:55 — The colours as they are written in a scene.
+- types: `Lettered` :26
+
+## @pve/engine/dotview
+
+A view into pages of dots on the GPU: a zoom or a flight that no page can draw, because each dot of the page gets larger than a dot. A dot stays a hard square at each size, and it is averaged when it is smaller than a sample, so nothing fl…
+
+- const `DOT_VIEW = '…'` dotview.ts:14 — Shader functions of a view into a page of dots: `lookAt` and `look` read a page at a place with hard dots, `f…
+  - GLSL: `vec4 lookAt(sampler2D page, vec3 at, vec2 size, vec2 q, float n)` :15, `vec3 look(sampler2D page, vec3 at, float wide, vec2 q, float n)` :20, `float bayer(vec2 d)` :22, `float steps(float k, vec2 d)` :24, `vec3 toPage(vec3 v)` :26, `vec3 toLight(vec3 s)` :27, `float grain(vec2 c)` :29, `vec2 loose(vec2 c, float k, float size)` :31, `bool same(vec3 a, vec3 b)` :33, `vec3 focus(vec3 rough, vec3 fine, float k, vec2 c)` :35
+- class `class DotView<P extends Record<string, THREE.Texture>>` dotview.ts:40 — One pass over the full picture: its shader, its pages (they are uniforms too), its other uniforms, and the pi…
+  - draw(), dispose()
+- fn `pageTexture(dots: Uint32Array, w: number, h: number, drawn = true): THREE.DataTexture` dotview.ts:68 — The dots of a page as a texture for a view, the first row on top.
 
 ## @pve/engine/drape
 
@@ -964,8 +1075,9 @@ Word-timed lyrics (from user_input/lyrics.calibrated.json) with queries for kara
 - fn `romajiToKana(romaji: string): string` lyrics.ts:292 — Convert Hepburn romaji syllables to Hiragana.
 - fn `kataToHira(s: string)` lyrics.ts:338 — Katakana to hiragana.
 - fn `hiraToKata(s: string)` lyrics.ts:341 — Hiragana to katakana.
-- fn `rubyOf(u: WrittenUnit, syls: Syl[]): string | null` lyrics.ts:349 — The ruby (furigana reading in hiragana) of a unit from its sung syllables.
-- types: `Word` :4, `WrittenUnit` :18, `WrittenPhrase` :27, `LineWritten` :36, `Line` :46, `LyricsInputLine` :57, `Syl` :190
+- fn `kanaOf(line: Line, loan: ReadonlySet<string> = new Set()): Kana[]` lyrics.ts:352 — A sung line in kana, each letter with the time of its syllable.
+- fn `rubyOf(u: WrittenUnit, syls: Syl[]): string | null` lyrics.ts:373 — The ruby (furigana reading in hiragana) of a unit from its sung syllables.
+- types: `Word` :4, `WrittenUnit` :18, `WrittenPhrase` :27, `LineWritten` :36, `Line` :46, `LyricsInputLine` :57, `Syl` :190, `Kana` :348
 
 ## @pve/engine/marks
 
@@ -1235,6 +1347,22 @@ Is WebGL drawn by the CPU here (no graphics card, or its driver is blocked)? Som
 - fn `softwareGl()` software.ts:22 — True when the passes made from now on are for a CPU.
 - fn `cpuAllowed()` software.ts:24 — True when effects written for the CPU may draw (cpu/cpu.ts).
 - fn `slowSoftwareGl()` software.ts:29 — True for SwiftShader, the renderer inside Chrome.
+
+## @pve/engine/sprite
+
+Pixel art figures from hand-drawn parts and jointed limbs. A drawing is a grid of letters, and each letter is an ink that the scene picks. `Dots` is such a grid while it is made: it takes hand-drawn parts (`stamp`), limbs along joints (`li…
+
+- class `class Dots` sprite.ts:14 — A grid of letters that a figure is made on.
+  - a, clear(), has(), set(), stamp(), limb(), shape(), skirt(), lay(), rows()
+- fn `quarter(rows: Rows, turns: number): Rows` sprite.ts:78 — The drawing turned by quarter turns to the right.
+- fn `trim(rows: Rows): Rows` sprite.ts:84 — The drawing without its empty rows and columns.
+- fn `drawings(clip: Clip<unknown>, from = 0): number` sprite.ts:106 — The length of the cels from `from` on, in drawings.
+- fn `celAt<P>(clip: Clip<P>, n: number): Cel<P>` sprite.ts:109 — The cel number `n` of a clip, where `n` goes on through the loops.
+- fn `momentOf<P>(clip: Clip<P>, t: number, fps = clip.fps ?? 12): Moment<P>` sprite.ts:114 — What a clip shows `t` seconds after its start.
+- fn `onBeat(clip: Clip<unknown>, beat: number, on = 'step'): number` sprite.ts:126 — The drawings a second that make the cels marked `on` fall one on each beat of `beat` seconds: feet that walk …
+- fn `travel<P>(clip: Clip<P>, n: number, step: (from: P, to: P) => number): number` sprite.ts:132 — How far the figure went by cel `n`, when `step(from, to)` is the way between two cels.
+- fn `trail(at: (ago: number) => Dot, late = 1, give = 1, max = 2): Dot` sprite.ts:140 — Something loose on a figure, such as a ribbon: where it hangs now, in whole dots from its rest.
+- types: `Rows` :7, `Dot` :8, `Cel` :92, `Clip` :93, `Moment` :102
 
 ## @pve/engine/storyboard
 

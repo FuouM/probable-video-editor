@@ -1,6 +1,6 @@
 # The web player (GitHub Pages)
 
-The site plays the videos of this repository in real time: `breaked_neuro`, `god_ish`, `sardine` and `igaku`. The visitor's browser runs the engine and draws every frame to the song. The site holds no video file. The page looks like the studio: both use the SoulWindow design system (see "Look" below). The page has no timeline or editor.
+The site plays the videos of this repository in real time: `breaked_neuro`, `god_ish`, `sardine`, `igaku` and `meltdown`. The visitor's browser runs the engine and draws every frame to the song. The site holds no video file. The page looks like the studio: both use the SoulWindow design system (see "Look" below). The page has no timeline or editor.
 
 ## Look
 
@@ -79,7 +79,7 @@ The PVE PLAYER mark at the top left is a link to that page, so a visitor can cho
 
 ## Motion blur
 
-The offline render blurs by drawing sub-frames and averaging them. The player draws one sample by default. The BLUR list asks for 4 or 12 sub-frames (`Engine.render` in adaptive mode, shutter 0.5 of a frame of the film, so the blur is as wide as in the render). The caps in `video.json` still apply: a clip with `samples.max` 1 stays sharp and costs one sample. In god_ish that is every clip, so only the transitions blur (`feed`, `forme`). The choice stays in the browser. A project whose `video/player.ts` exports `motionBlur = false` has no blur in the player and no BLUR list: `sardine` (pixel art, which a sub-frame average smears).
+The offline render blurs by drawing sub-frames and averaging them. The player draws one sample by default. The BLUR list asks for 4 or 12 sub-frames (`Engine.render` in adaptive mode, shutter 0.5 of a frame of the film, so the blur is as wide as in the render). The caps in `video.json` still apply: a clip with `samples.max` 1 stays sharp and costs one sample. In god_ish that is every clip, so only the transitions blur (`feed`, `forme`). The choice stays in the browser. A project whose `video/player.ts` exports `motionBlur = false` has no blur in the player and no BLUR list: `sardine` and `meltdown` (pixel art, which a sub-frame average smears).
 
 Cost: each blurred frame draws once per sub-frame. In a transition of god_ish on headless software GL the CPU time of one frame went from 3.5 ms (no blur) to 7 to 9 ms (4 or 12 samples). A clip that is capped at 1 sample costs the same as without blur. Adaptive sampling needs scenes without state between frames (`Scene.stateful`). No scene of the two videos has state.
 

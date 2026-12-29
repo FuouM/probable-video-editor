@@ -340,6 +340,30 @@ export const kataToHira = (s: string) => s.replace(/[\u30a1-\u30f6]/g, (c) => St
 /** Hiragana to katakana. */
 export const hiraToKata = (s: string) => s.replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
+/** The long vowel that a katakana letter ends with: `ー` stands for it. */
+const LONG: Record<string, string> = Object.fromEntries(['アカサタナハマヤラワガザダバパャ', 'イキシチニヒミリギジヂビピ', 'ウクスツヌフムユルグズヅブプュ', 'エケセテネヘメレゲゼデベペ', 'オコソトノホモヨロヲゴゾドボポョ'].flatMap((row, i) => [...row].map((c) => [c, 'アイウエオ'[i]!])));
+/** Particles that are not written as they sound. */
+const PARTICLE: Readonly<Record<string, string>> = { wa: 'は', o: 'を', e: 'へ' };
+/** One letter of a sung line: when it is sung, and the index of its word. */
+export interface Kana { ch: string; at: number; word: number }
+
+/** A sung line in kana, each letter with the time of its syllable. The words in `loan` (romaji) are written in katakana, and their long vowels become
+ *  a bar. For the written line with kanji use `units`. */
+export function kanaOf(line: Line, loan: ReadonlySet<string> = new Set()): Kana[] {
+  const out: Kana[] = [];
+  line.words.forEach((w, word) => {
+    const key = w.w.toLowerCase(), particle = PARTICLE[key];
+    if (particle) {
+      out.push({ ch: particle, at: w.start, word });
+      return;
+    }
+    const syls = syllables(line).filter((s) => s.start >= w.start - 1e-3 && s.start < w.end - 1e-3), kana = romajiToKana(key);
+    const chars = loan.has(key) ? [...hiraToKata(kana)].map((c, i, a) => (i && 'アイウエオ'.includes(c) && LONG[a[i - 1]!] === c ? 'ー' : c)) : [...kana];
+    chars.forEach((ch, i) => out.push({ ch, at: syls.length ? syls[Math.min(syls.length - 1, Math.floor((i / chars.length) * syls.length))]!.start : w.start, word }));
+  });
+  return out;
+}
+
 const KANJI_RE = /[\u4e00-\u9fff]/;
 
 /**
