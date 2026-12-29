@@ -2,7 +2,7 @@
 // loose end goes from her knot to the hands of the inner self, both taken from the drawings of that moment (`anchorsOf`). With each pull a
 // piece of the bow comes out of its loops, so the bow gets smaller and the ribbon between the two gets longer. On the last pull it is open.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import type { Rows } from './_hand';
 import { anchorsOf, type PixelPose } from './_pixel-rin';
 import { ACTS } from './_pixel-rin-acts';
@@ -80,14 +80,14 @@ const LINKS = 24, FPS = 60, FRAMES = Math.ceil((GUST[2] - OFF) * FPS) + 2;
 let flown: Float32Array | null = null;
 /** It hangs from her hands and then from her bow, and the wind of the curtain takes it. It is worked out once, in equal steps. */
 export function flight(): Float32Array {
-  if (flown) return flown; const out = new Float32Array(FRAMES * LINKS * 2), q = new Float32Array(LINKS * 2), old = new Float32Array(LINKS * 2), dt = 1 / FPS / 3, a = hold(OFF), b = knotOf(OFF - 0.001), all = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (flown) return flown; const out = new Float32Array(FRAMES * LINKS * 2), q = new Float32Array(LINKS * 2), old = new Float32Array(LINKS * 2), dt = 1 / FPS / 3, a = hold(OFF), b = knotOf(OFF - 0.001), all = hypot(a[0] - b[0], a[1] - b[1]);
   for (let i = 0; i < LINKS; i++) { const u = i / (LINKS - 1); q[i * 2] = lerp(a[0], b[0], u); q[i * 2 + 1] = lerp(a[1], b[1], u); old[i * 2] = q[i * 2]! - 190 * u * dt; old[i * 2 + 1] = q[i * 2 + 1]! + 150 * u * dt; }
   for (let f = 0; f < FRAMES; f++) {
     out.set(q, f * LINKS * 2);
     for (let s = 0; s < 3; s++) {
       const t = OFF + (f * 3 + s + 1) * dt, w = windAt(t), far = lerp(lerp(all, 38, soft(ramp(t, 133.85, PUTS_ON + 0.1))), 42, soft(ramp(t, GUST[0], GUST[1]))) / (LINKS - 1), pin = t < PUTS_ON ? hold(t) : hersKnot(t); q[0] = pin[0]; q[1] = pin[1]; old[0] = q[0]; old[1] = q[1];
       for (let i = 1; i < LINKS; i++) { const x = q[i * 2]!, y = q[i * 2 + 1]!, vx = (x - old[i * 2]!) / dt, vy = (y - old[i * 2 + 1]!) / dt, gust = 0.75 + 0.35 * Math.sin(t * 7 - i * 0.55), ax = (w * gust - vx) * 2.6, ay = 250 - vy * 2.6 + Math.abs(w) * 0.9 * Math.sin(t * 9 - i * 0.7); old[i * 2] = x; old[i * 2 + 1] = y; q[i * 2] = x + (vx + ax * dt) * dt; q[i * 2 + 1] = Math.min(FLOOR, y + (vy + ay * dt) * dt); }
-      for (let pass = 0; pass < 14; pass++) for (let i = 1; i < LINKS; i++) { const n = i * 2, x = q[n]! - q[n - 2]!, y = q[n + 1]! - q[n - 1]!, d = Math.hypot(x, y) || 1e-6; if (d <= far) continue; const c = (d - far) / d, own = i === 1 ? 1 : 0.5; q[n] = q[n]! - x * c * own; q[n + 1] = q[n + 1]! - y * c * own; if (i > 1) { q[n - 2] = q[n - 2]! + x * c * 0.5; q[n - 1] = q[n - 1]! + y * c * 0.5; } }
+      for (let pass = 0; pass < 14; pass++) for (let i = 1; i < LINKS; i++) { const n = i * 2, x = q[n]! - q[n - 2]!, y = q[n + 1]! - q[n - 1]!, d = hypot(x, y) || 1e-6; if (d <= far) continue; const c = (d - far) / d, own = i === 1 ? 1 : 0.5; q[n] = q[n]! - x * c * own; q[n + 1] = q[n + 1]! - y * c * own; if (i > 1) { q[n - 2] = q[n - 2]! + x * c * 0.5; q[n - 1] = q[n - 1]! + y * c * 0.5; } }
     }
   }
   return (flown = out);
@@ -99,7 +99,7 @@ const space = depthSpace();
 /** The two of them with the ribbon, in front of the curtain. */
 export function pair(k: Kit, p: Hand, t: number) {
   const x = Math.round(rinX(t)), X = Math.round(herX(t)), dark = abgr('#3c3068'), mine = rinPose(k, t);
-  for (const a of [x, X]) p.each(a - 13, FLOOR - 1, 26, 4, (v, i, j) => (Math.hypot((i - a) / 13, (j - FLOOR - 0.5) / 2.4) < 1 ? blend(v, dark, 12) : v));
+  for (const a of [x, X]) p.each(a - 13, FLOOR - 1, 26, 4, (v, i, j) => (hypot((i - a) / 13, (j - FLOOR - 0.5) / 2.4) < 1 ? blend(v, dark, 12) : v));
   const tails = () => { if (t < OFF) return; const l = flight(), f = Math.min(FRAMES - 1, Math.floor((t - OFF) * FPS + 1e-4)) * LINKS * 2; band(p, Array.from({ length: LINKS }, (_, i): P2 => [l[f + i * 2]!, l[f + i * 2 + 1]!]), t * 2); };
   // the window is behind them: their shadows come toward us on the floor, and their edges are bright
   const lay = (actor: Actor, a: number): Cutout => { const c = lightOn(cut(t, actor), a, FLOOR, { lamps: [{ at: [a < 160 ? a + 60 : a - 60, 40], color: '#f4f8e0', k: 0.4 }], dark: '#40346c' }); castShadow(p, c, a, FLOOR + 1, { color: '#3c3068', k: 0.55, lean: 0.42, long: 0.62 }); return c; };
@@ -110,7 +110,7 @@ export function pair(k: Kit, p: Hand, t: number) {
   else space.add({ name: 'ribbon', z: FLOOR, rank: 2, direct: true, draw: () => {
   if (t < OFF) {
     // tight on a pull: a straight line. Between two pulls it is longer than the way from the knot to the hands, so it hangs
-    const a = grip(t), b = hold(t), tight = grip(t, 1), top = knotOf(t), far = hold(t, 1), long = Math.hypot(tight[0] - far[0], tight[1] - far[1]), near = grip(t, 0), rest = hold(t, 0), d = Math.min(long, Math.hypot(near[0] - rest[0], near[1] - rest[1])), sag = Math.sqrt(0.375 * d * (long - d)) * (1 - tense(t)), last = ALL.findLast((q) => t >= q) ?? 0, ring = jolt(t, last, 1);
+    const a = grip(t), b = hold(t), tight = grip(t, 1), top = knotOf(t), far = hold(t, 1), long = hypot(tight[0] - far[0], tight[1] - far[1]), near = grip(t, 0), rest = hold(t, 0), d = Math.min(long, hypot(near[0] - rest[0], near[1] - rest[1])), sag = Math.sqrt(0.375 * d * (long - d)) * (1 - tense(t)), last = ALL.findLast((q) => t >= q) ?? 0, ring = jolt(t, last, 1);
     band(p, Array.from({ length: 17 }, (_, i): P2 => { const u = i / 16; return [lerp(a[0], b[0], u), lerp(a[1], b[1], u) + sag * 4 * u * (1 - u) + ring * Math.sin(u * Math.PI * 2)]; }), 0); band(p, [[top[0] + 1, top[1] - 1], [lerp(top[0], a[0], 0.5), lerp(top[1], a[1], 0.5) - (tense(t) > 0.5 ? 0 : 1)], a], 1.4); p.box(a[0] - 2, a[1] - 2, 4, 5, DAY.o!, DAY.s!);
     // what she has already hangs from her hands
     const n = pulled(t), tail = 3 + n * 2.2, sway = windAt(held(t, 20)) * 0.02; band(p, Array.from({ length: 6 }, (_, i): P2 => { const u = i / 5; return [b[0] + 2 + u * u * (sway + Math.sin(t * 5 - u * 3) * 1.5), b[1] + 1 + tail * u]; }), 2); p.rect(b[0] - 1, b[1] - 1, 4, 3, HERS.s!); p.rect(b[0] - 1, b[1] + 2, 4, 1, HERS.o!);

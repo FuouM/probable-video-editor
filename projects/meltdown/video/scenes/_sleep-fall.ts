@@ -7,7 +7,7 @@
 //   161.45  the ribbon slips out of her hand. One photo stays: a festival (_sleep-drift.ts)
 // What plays what: the piano presses tiles and houses, the kick and the snare run down the spiral (_sleep-penrose-music.ts), their steps are on the half beats, a corner is on every bar line, and a photo comes loose on every bar, and in the dive more and more of them come.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { anchorsOf, type PixelPose } from './_pixel-rin';
 import { BEAT, H, Hand, W, clamp01, hash, held, lit, mix, ramp, rin, ring, soft, type Inks, type Kit, type P2 } from './_sleep-kit';
 import { OTHER_INKS, other, otherPose, ribbon, type HairMove } from './_sleep-other';
@@ -39,15 +39,31 @@ let own: Hand | null = null; const FEET: P2 = [160, 120], SMALL = 0.86, AIR = (t
 const DOWN = (t: number): HairMove => ({ t, at: () => FEET, wind: (s) => -150 + 40 * Math.sin(s * 2.3) });
 /** Where somebody is on the page: her feet, the angle of her body and her size. `on` gives the place on the page for a dot of her own page. */
 interface Seat { x: number; y: number; a: number; size: number }
+/** The corners of the box round all that is drawn on a page, or null for an empty one. */
+function drawnOn({ dots }: Hand): P2[] | null {
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) {
+    const row = y * W; let a = 0; while (a < W && !dots[row + a]) a++;
+    if (a === W) continue;
+    let b = W - 1; while (!dots[row + b]) b--;
+    if (y < y0) y0 = y;
+    y1 = y;
+    if (a < x0) x0 = a;
+    if (b > x1) x1 = b;
+  }
+  return y1 < 0 ? null : [[x0 - 0.5, y0 - 0.5], [x1 + 0.5, y0 - 0.5], [x0 - 0.5, y1 + 0.5], [x1 + 0.5, y1 + 0.5]];
+}
 function seat({ x: X, y: Y, a, size }: Seat) {
   const C = Math.cos(a), S = Math.sin(a), r = Math.ceil(62 * size), on = ([x, y]: P2): P2 => [X + ((x - FEET[0]) * C - (y - FEET[1]) * S) * size, Y + ((x - FEET[0]) * S + (y - FEET[1]) * C) * size];
   /** Puts her on the page. In the chase she has whole dots (`whole`). From her jump on she has half dots, so that she turns smoothly and her edges stay clean (the director). */
   const X2 = Math.round(X * 2) / 2, Y2 = Math.round(Y * 2) / 2, put = (half: HalfDots, page: Hand, whole: boolean) => {
+    // only the part where her page can come out, from the box round her dots
+    const box = drawnOn(page); if (!box) return; const xs = box.map(([e, f]) => ((e - FEET[0]) * C - (f - FEET[1]) * S) * size), ys = box.map(([e, f]) => ((e - FEET[0]) * S + (f - FEET[1]) * C) * size), l = Math.max(-r, Math.floor(Math.min(...xs)) - 1), m = Math.min(r, Math.ceil(Math.max(...xs)) + 1), u = Math.max(-r, Math.floor(Math.min(...ys)) - 1), v = Math.min(r, Math.ceil(Math.max(...ys)) + 1);
     if (whole) {
-      const X1 = Math.round(X), Y1 = Math.round(Y); for (let h = Math.max(0, Y1 - r); h <= Math.min(H - 1, Y1 + r); h++) for (let g = Math.max(0, X1 - r); g <= Math.min(W - 1, X1 + r); g++) { const i = g - X1, j = h - Y1, e = Math.round(FEET[0] + (i * C + j * S) / size), f = Math.round(FEET[1] + (j * C - i * S) / size); if (e < 0 || f < 0 || e >= W || f >= H) continue; const c = page.dots[f * W + e]!, q = h * 2 * W2 + g * 2; if (c) half.whole(q, c); }
+      const X1 = Math.round(X), Y1 = Math.round(Y); for (let h = Math.max(0, Y1 + u); h <= Math.min(H - 1, Y1 + v); h++) for (let g = Math.max(0, X1 + l); g <= Math.min(W - 1, X1 + m); g++) { const i = g - X1, j = h - Y1, e = Math.round(FEET[0] + (i * C + j * S) / size), f = Math.round(FEET[1] + (j * C - i * S) / size); if (e < 0 || f < 0 || e >= W || f >= H) continue; const c = page.dots[f * W + e]!, q = h * 2 * W2 + g * 2; if (c) half.whole(q, c); }
       return;
     }
-    for (let h = Math.max(0, Math.floor((Y2 - r) * 2)); h < Math.min(H2, (Y2 + r) * 2); h++) for (let g = Math.max(0, Math.floor((X2 - r) * 2)); g < Math.min(W2, (X2 + r) * 2); g++) { const i = g / 2 - 0.25 - X2, j = h / 2 - 0.25 - Y2, e = Math.round(FEET[0] + (i * C + j * S) / size), f = Math.round(FEET[1] + (j * C - i * S) / size); if (e < 0 || f < 0 || e >= W || f >= H) continue; const c = page.dots[f * W + e]!; if (c) half.dots[h * W2 + g] = c; }
+    for (let h = Math.max(0, Math.floor((Y2 + u) * 2)); h < Math.min(H2, (Y2 + v) * 2); h++) for (let g = Math.max(0, Math.floor((X2 + l) * 2)); g < Math.min(W2, (X2 + m) * 2); g++) { const i = g / 2 - 0.25 - X2, j = h / 2 - 0.25 - Y2, e = Math.round(FEET[0] + (i * C + j * S) / size), f = Math.round(FEET[1] + (j * C - i * S) / size); if (e < 0 || f < 0 || e >= W || f >= H) continue; const c = page.dots[f * W + e]!; if (c) half.dots[h * W2 + g] = c; }
   };
   return { on, put };
 }
@@ -63,7 +79,7 @@ function running(v: View, b: number, who: Who): Seat {
 }
 function launch(who: Who): Launch {
   const old = launches[who]; if (old) return old; const at = (b: number): Seat => { const t = timeOf(b), v = viewAt(t), s = running(v, b, who), way = who === 'she' ? herWay : wayOf, up = runAt(b, viewOf(way(b), v.zoom, FEET), way, who === 'she' ? 1 : 0, t).down * s.size; return { ...s, x: s.x - Math.sin(s.a) * up, y: s.y + Math.cos(s.a) * up }; };
-  const b = LEAPS[who], e = at(b), w0 = running(viewAt(timeOf(b)), b, who), w1 = running(viewAt(timeOf(b - 0.1)), b - 0.1, who), dt = 0.1 * BEAT, [mx, my] = eyeAt(0), long = Math.hypot(mx - e.x, my - e.y);
+  const b = LEAPS[who], e = at(b), w0 = running(viewAt(timeOf(b)), b, who), w1 = running(viewAt(timeOf(b - 0.1)), b - 0.1, who), dt = 0.1 * BEAT, [mx, my] = eyeAt(0), long = hypot(mx - e.x, my - e.y);
   return (launches[who] = { ...e, vx: (w0.x - w1.x) / dt + ((mx - e.x) / long) * PUSH, vy: (w0.y - w1.y) / dt + ((my - e.y) / long) * PUSH, w: Math.atan2((e.y - my) / 0.84, (e.x - mx) / 1.3) });
 }
 function seatOf(v: View, b: number, who: Who, into?: Into): Seat {

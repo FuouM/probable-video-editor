@@ -5,6 +5,7 @@ import { aerial } from './_sleep-city';
 import { H, W, bayer, clamp01, dither, hash, held, mix, pickOf, ramp, soft, type Hand, type Kit } from './_sleep-kit';
 import { CRASH, DOOR_X, GALLERY, HITS, KEYS, PACE, RISEN, SINKS, ROAD, ROOF_B, ROOF_C, TANK, camOf, drowned, toeOf, keyRow, lastHit, swell, timeOf } from './_sleep-run-way';
 import { sine } from './_sleep-water';
+import { hypot } from '@pve/engine/util';
 
 /** A wide page that starts at the world place `left`. 0 is empty. */
 class Strip extends DotPage {
@@ -61,7 +62,7 @@ function buildGallery() {
 /** The light of a lamp round its middle, in 32nds. */
 const RX = 34, RY = 62; let pool: Uint8Array | null = null;
 function lampLight(p: Hand, X: number, k: number) {
-  if (!pool) { pool = new Uint8Array(RX * 2 * RY); for (let y = 0; y < RY; y++) for (let x = 0; x < RX * 2; x++) { const v = 13 * (1 - Math.hypot((x - RX + 0.5) / RX, (y - 14) / 50)); pool[y * RX * 2 + x] = Math.max(0, Math.floor(v / 2 + bayer(x, y)) * 2); } }
+  if (!pool) { pool = new Uint8Array(RX * 2 * RY); for (let y = 0; y < RY; y++) for (let x = 0; x < RX * 2; x++) { const v = 13 * (1 - hypot((x - RX + 0.5) / RX, (y - 14) / 50)); pool[y * RX * 2 + x] = Math.max(0, Math.floor(v / 2 + bayer(x, y)) * 2); } }
   const c = abgr('#ffc07c'), light = pool; p.each(X - RX, TOP + 2, RX * 2, RY + 10, (v, x, y) => { const j = y - TOP - 2; if (j >= RY) return v; const n = light[j * RX * 2 + x - (X - RX)]!; return n ? blend(v, c, Math.round(n * k)) : v; });
 }
 /** The gallery with its lamps. Each lamp of the last nine shows its kana when it is sung, and it goes out when the water gets it (the director). */
@@ -110,7 +111,7 @@ function buildRoofs() {
 export function drawRoofs(p: Hand, t: number) {
   const cam = camOf(t); if (cam + W < ROOFS0 || cam > ROAD) return; roofs!.over(p, cam); const T = held(t, 12);
   // two lamps shine
-  for (const [x, y, r] of [[ROOF_B.from + 22, ROOF_B.y - 28, 30], [ROOF_C.from + 15, ROOF_C.y - 44, 34]] as const) { const X = x - cam, c = abgr('#ffcc88'); p.each(X - r, y - r, r * 2, r * 2, (v, a, b) => { const n = Math.floor(5 * (1 - Math.hypot(a - X, b - y) / r) + bayer(a, b)); return n > 0 ? blend(v, c, n * 3) : v; }); }
+  for (const [x, y, r] of [[ROOF_B.from + 22, ROOF_B.y - 28, 30], [ROOF_C.from + 15, ROOF_C.y - 44, 34]] as const) { const X = x - cam, c = abgr('#ffcc88'); p.each(X - r, y - r, r * 2, r * 2, (v, a, b) => { const n = Math.floor(5 * (1 - hypot(a - X, b - y) / r) + bayer(a, b)); return n > 0 ? blend(v, c, n * 3) : v; }); }
   // the fan turns, and the cat looks at them, runs away over the roofs, before the water comes
   { const x = ROOF_B.to - 21 - cam, y = ROOF_B.y - 7; for (let q = 0; q < 3; q++) p.line(x, y, x + Math.cos(T * 11 + q * 2.1) * 4, y + Math.sin(T * 11 + q * 2.1) * 4, '#c4d0f8'); }
   const s = t - 278.6, X = ROOF_B.from + 104 + Math.max(0, s) * 330, leap = ramp(X, ROOF_B.to - 8, ROOF_C.from + 6), off = ramp(X, ROOF_C.to - 6, ROOF_C.to + 60), y = X < ROOF_B.to - 8 ? ROOF_B.y : ROOF_B.y + (ROOF_C.y - ROOF_B.y) * leap - 48 * leap * (1 - leap) - 48 * off * (1 - off); if (off < 1) p.spr(s < 0 ? CAT_SITS[Math.floor(t * 3) % 2]! : (leap > 0 && leap < 1) || off > 0 || Math.floor(s * 14) % 2 ? CAT_LEAPS : CAT_RUNS, { o: '#10143c', b: '#fff0dc', c: '#f0a868', e: '#8cf0c0' }, X - cam, y);

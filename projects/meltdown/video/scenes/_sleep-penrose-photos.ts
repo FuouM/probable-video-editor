@@ -3,7 +3,7 @@
 // of "breaked_neuro" (`CeilingFall`), so it melts into the lens and never touches it.
 import { abgr, blend } from '@pve/engine/dotpage';
 import { cross3, dot3, type V3 } from '@pve/engine/puppet';
-import { hash } from '@pve/engine/util';
+import { hash, hypot } from '@pve/engine/util';
 import { perform, resident, type ActName } from './_people';
 import { disc } from './_sleep-city';
 import { Hand, W, clamp01, ramp, type P2 } from './_sleep-kit';
@@ -52,6 +52,8 @@ const LENS = 150, VX = 160, VY = 90, LENS2 = LENS * 2;
 const THICK = 0.011, SIDE = abgr('#aab0dc'), SIDE_LOW = abgr('#6c74b8'), BACK = abgr('#4c4a72'), BACK_RIM = abgr('#f4f0ec'), WHITE = abgr('#ffffff'), DIM = abgr('#39408c'), LINE = abgr('#4c5898');
 /** From where the light comes: over the left shoulder of the eye. */
 const LIGHT: V3 = [-0.42, -0.62, -0.66];
+/** For each column of half dots, where a quarter of a half dot to its left and to its right is for the eye. */
+const EYE_L = Float64Array.from({ length: W2 }, (_, x) => (x + 0.25 - VX * 2) / LENS2), EYE_R = Float64Array.from({ length: W2 }, (_, x) => (x + 0.75 - VX * 2) / LENS2);
 const table = new Uint32Array(W2 * H2), seen = new Uint32Array(PW * PH), QUARTERS: readonly P2[] = [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]];
 /** A card with its middle at `c` (depth in c[2]), turned by `yaw`, `pitch` and `roll`. It has a picture, a back and a thickness, and it takes the light as
  *  it turns: a real thing in the space of the triangle (the director). It is drawn in half dots on a table of its own, and then it
@@ -78,13 +80,13 @@ function card(p: Hand, half: HalfDots, n: number, c: V3, yaw: number, pitch: num
   // how far a quarter of a half dot goes on the picture at most. A half dot that is further than this from the edge of its dot of the picture has one colour, so it needs no more points
   let slackA = 0, slackB = 0; if (fine) for (let q = 0; q < 4; q++) { const [x, y] = pts[q]!, [a, b] = spot(x, y); for (const [g, h] of QUARTERS) { const [c, d] = spot(x + g, y + h); slackA = Math.max(slackA, Math.abs(c - a) * 1.3); slackB = Math.max(slackB, Math.abs(d - b) * 1.3); } }
   for (let y = y0; y < y1; y++) {
-    const Y = (y + 0.5 - VY * 2) / LENS2, Yn = Y * n2;
+    const Y = (y + 0.5 - VY * 2) / LENS2, Yn = Y * n2, Yt = (y + 0.25 - VY * 2) / LENS2, Yb = (y + 0.75 - VY * 2) / LENS2;
     for (let x = x0, o = y * W2 + x0; x < x1; x++, o++) {
       const X = (x + 0.5 - VX * 2) / LENS2, m = k / (X * n1 + Yn + n3); if (m <= 0) continue; const q0 = X * m - c1, q1 = Y * m - c2, q2 = m - c3, sa = (q0 * u1 + q1 * u2 + q2 * u3) * fx + pw / 2; if (!(sa >= 0 && sa < pw)) continue; const sb = (q0 * v1 + q1 * v2 + q2 * v3) * fy + ph / 2; if (!(sb >= 0 && sb < ph)) continue;
       const a = Math.floor(sa), b = Math.floor(sb), ga = sa - a, gb = sb - b; let v = seen[b * pw + a]!;
       if (fine && (ga <= slackA || ga >= 1 - slackA || gb <= slackB || gb >= 1 - slackB)) {
         let R = 0, G = 0, B = 0; for (let i = 0; i < 4; i++) {
-          const X4 = (x + (i & 1 ? 0.75 : 0.25) - VX * 2) / LENS2, Y4 = (y + (i & 2 ? 0.75 : 0.25) - VY * 2) / LENS2, m4 = k / (X4 * n1 + Y4 * n2 + n3), p0 = X4 * m4 - c1, p1 = Y4 * m4 - c2, p2 = m4 - c3, a4 = Math.floor((p0 * u1 + p1 * u2 + p2 * u3) * fx + pw / 2), b4 = Math.floor((p0 * v1 + p1 * v2 + p2 * v3) * fy + ph / 2), e = m4 > 0 && a4 >= 0 && a4 < pw && b4 >= 0 && b4 < ph ? seen[b4 * pw + a4]! : v;
+          const X4 = i & 1 ? EYE_R[x]! : EYE_L[x]!, Y4 = i & 2 ? Yb : Yt, m4 = k / (X4 * n1 + Y4 * n2 + n3), p0 = X4 * m4 - c1, p1 = Y4 * m4 - c2, p2 = m4 - c3, a4 = Math.floor((p0 * u1 + p1 * u2 + p2 * u3) * fx + pw / 2), b4 = Math.floor((p0 * v1 + p1 * v2 + p2 * v3) * fy + ph / 2), e = m4 > 0 && a4 >= 0 && a4 < pw && b4 >= 0 && b4 < ph ? seen[b4 * pw + a4]! : v;
           R += e & 255; G += (e >> 8) & 255; B += (e >> 16) & 255;
         } v = (0xff000000 | ((B >> 2) << 16) | ((G >> 2) << 8) | (R >> 2)) >>> 0;
       }
@@ -130,7 +132,7 @@ function moved(i: number, t: number): { x: number; y: number; spin: number } { c
 export type Body = readonly P2[];
 /** How far a body is from the paper of a photo, in dots of the page: 0 or less is a touch. A photo starts to move EARLY seconds before that, as the air in front of her pushes it. The photo is `1 / z` as large as it was drawn. */
 const THICKNESS = 9, EARLY = 0.08;
-function gap(body: Body, x: number, y: number, z: number, roll: number): number { const c = Math.cos(roll), s = Math.sin(roll); let least = 1e9; for (const [a, b] of body) { const u = Math.abs((a - x) * c + (b - y) * s) - PW / 2 / z, v = Math.abs((b - y) * c - (a - x) * s) - PH / 2 / z, d = Math.hypot(Math.max(0, u), Math.max(0, v)) + Math.min(0, Math.max(u, v)); if (d < least) least = d; } return least - THICKNESS; }
+function gap(body: Body, x: number, y: number, z: number, roll: number): number { const c = Math.cos(roll), s = Math.sin(roll); let least = 1e9; for (const [a, b] of body) { const u = Math.abs((a - x) * c + (b - y) * s) - PW / 2 / z, v = Math.abs((b - y) * c - (a - x) * s) - PH / 2 / z, d = hypot(Math.max(0, u), Math.max(0, v)) + Math.min(0, Math.max(u, v)); if (d < least) least = d; } return least - THICKNESS; }
 /** How a photo turns on its way (the director: not all in the same way). Each has one of five ways, and none has the way of the one before it: a leaf that rocks, a
  *  somersault, a turntable that shows its back, a wheel, and a twirl over one corner. `u` is how far away it is (0 where it is as large as it was drawn), and
  *  there each of them slows down and looks to us, so that we see the picture. */
@@ -153,9 +155,9 @@ export function settle(from: number, to: number, bodies: (t: number) => { both: 
   for (let t = from; t < to; t += 1 / 60) { const { both, mid, zoom } = bodies(t); PHOTOS.forEach((_f, i) => {
     const q = placed(i, t, mid, zoom); if (q.z > reach(t) || q.z < 0.8) return;
     both.forEach((body, who) => {
-      const last = knocks[i]!.at(-1); if ((last && t - last.t < 0.1) || gap(body, q.x, q.y, q.z, q.roll) > 0) return; const [a, c] = body[body.length >> 1]!, far = Math.hypot(q.x - a, q.y - c) || 1;
+      const last = knocks[i]!.at(-1); if ((last && t - last.t < 0.1) || gap(body, q.x, q.y, q.z, q.roll) > 0) return; const [a, c] = body[body.length >> 1]!, far = hypot(q.x - a, q.y - c) || 1;
       // away from her, and a bit outward: there it has room, and it is clear of her when it comes past
-      let dx = (q.x - a) / far + (0.5 * (q.x - mid[0])) / 60, dy = (q.y - c) / far + (0.5 * (q.y - mid[1])) / 60; const long = Math.hypot(dx, dy) || 1; dx /= long; dy /= long; const push = Math.max(16, 50 + 34 * q.z - far * q.z);
+      let dx = (q.x - a) / far + (0.5 * (q.x - mid[0])) / 60, dy = (q.y - c) / far + (0.5 * (q.y - mid[1])) / 60; const long = hypot(dx, dy) || 1; dx /= long; dy /= long; const push = Math.max(16, 50 + 34 * q.z - far * q.z);
       knocks[i]!.push({ t: t - EARLY, x: dx * push, y: dy * push, spin: (dx * (who ? 1 : -1) > 0 ? 1 : -1) * (last ? 0.2 : 0.5 + 0.4 * hash(i, 93)), at: [a + dx * 14, c + dy * 14] });
     });
   }); }

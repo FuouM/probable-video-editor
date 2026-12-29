@@ -3,6 +3,7 @@
 import { clock } from './_sleep-drift-things';
 import { END, HORIZON, RISE, WATER, deck } from './_sleep-drift-way';
 import { H, Hand, LAMPS, W, clamp01, dither, hash, mix, ramp, soft, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 interface Strip { w: number; h: number; /** The place of its upper left dot. */ x: number; y: number; d: Uint32Array }
 /** A page that looks at another place. (`within` cuts all that is left of its zero point and over it, and the boardwalk goes there.) */
@@ -60,7 +61,7 @@ export const X0 = -70, X1 = END + 190, Y0 = -110;
 export const cloudAt = (x: number) => soft(ramp(x, RISE.from - 70, RISE.from + 90));
 function puff(p: Hand, x: number, y: number, r: number, near: boolean, low = 0) {
   const [edge, body, light, top] = near ? ['#5c509c', '#8074bc', '#a898d8', '#d8c8f0'] as const : ['#443c84', '#6058a4', '#7c74c0', '#b0a4e0'].map((c) => mix(c, '#241c54', low * 0.24)) as [string, string, string, string], R = Math.ceil(r);
-  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = Math.hypot(i, j); if (d > r) continue; const l = (-i * 0.45 - j * 0.9) / r + (1 - d / r) * 0.3; p.dot(x + i, y + j, d > r - 1.1 && l > 0.55 ? top : dither(x + i, y + j, (l - 0.18) * 2.2) ? light : dither(x + i, y + j, (l + 0.62) * 1.7) ? body : edge); }
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const d = hypot(i, j); if (d > r) continue; const l = (-i * 0.45 - j * 0.9) / r + (1 - d / r) * 0.3; p.dot(x + i, y + j, d > r - 1.1 && l > 0.55 ? top : dither(x + i, y + j, (l - 0.18) * 2.2) ? light : dither(x + i, y + j, (l + 0.62) * 1.7) ? body : edge); }
 }
 /** Weed under the water. Some reeds come out of it, and none is as high as the boardwalk. */
 function growth(p: Hand) {

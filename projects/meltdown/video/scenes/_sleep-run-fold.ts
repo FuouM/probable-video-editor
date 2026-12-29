@@ -9,6 +9,7 @@ import { abgr, blend } from '@pve/engine/dotpage';
 import { BEAT, H, W, clamp01, hash, mix, ramp, soft, type Hand } from './_sleep-kit';
 import { breaksAt, stageAt, type Hat, type Voice } from './_sleep-run-play';
 import { CRASH, camOf } from './_sleep-run-way';
+import { hypot } from '@pve/engine/util';
 
 /** The eye is EYE over the street, and its horizon is the row of the sea of _sleep-one-place.ts. A thing at the distance FOCUS has the size of the page. */
 const EYE = 100, FOCUS = 190, ROW = 108, MID = W / 2;
@@ -20,7 +21,7 @@ const STEP = 135, DEEP = 92, BLOCK = 456, ROAD = 108, LOT = (BLOCK - ROAD) / 3;
 /** A place on the street in the picture from the side: how far away (z) and how high (y). `h` is over the street. */
 function bent(s: number, h: number): readonly [z: number, y: number] { if (s <= BEND) return [s, h]; if (s >= ROOFED) return [2 * BEND + HALF - s, 2 * TURN - h]; const a = (s - BEND) / TURN; return [BEND + (TURN - h) * Math.sin(a), TURN - (TURN - h) * Math.cos(a)]; }
 /** The way back: the place on the street and the height over it. */
-function flat(z: number, y: number): readonly [s: number, h: number] { if (z <= BEND) return y < TURN ? [z, y] : [2 * BEND + HALF - z, 2 * TURN - y]; const dz = z - BEND, dy = TURN - y; return [BEND + TURN * Math.atan2(dz, dy), TURN - Math.hypot(dz, dy)]; }
+function flat(z: number, y: number): readonly [s: number, h: number] { if (z <= BEND) return y < TURN ? [z, y] : [2 * BEND + HALF - z, 2 * TURN - y]; const dz = z - BEND, dy = TURN - y; return [BEND + TURN * Math.atan2(dz, dy), TURN - hypot(dz, dy)]; }
 /** How far the belt has rolled: an even pace of one row of houses in each bar (the director). When the two get slower it does too, and it comes to rest
  *  when the arch breaks down, so that no piece moves into another one. */
 const PACE = STEP / (BEAT * 4), SLOWS = 284.2, SLOW = 286.4;

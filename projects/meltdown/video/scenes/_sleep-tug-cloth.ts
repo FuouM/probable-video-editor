@@ -2,7 +2,7 @@
 // points hangs from the rings, with weight and with the wind on it. The net is worked out once for all of the part, in equal steps from its
 // start, so the picture at a time is always the same. The pleats are drawn on it, and they get narrow where the rings are near each other.
 import { abgr } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { fillNear } from './_sleep-fill';
 import { H, W, clamp01, hash, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { VEIL, step } from './_sleep-white-cloth';
@@ -55,7 +55,7 @@ export function weave(): Float32Array {
   for (let f = 0; f < FRAMES; f++) {
     out.set(q, f * N * 3);
     for (let s = 0; s < PARTS; s++) {
-      const t = CLOSED + (f * PARTS + s + 1) * dt, w = windAt(t) * (t < OPEN ? 0.9 : 0.8), up = longAt(t) / (NY - 1), blow = Math.abs(w), cross = Math.hypot(apart, up); acc.fill(0);
+      const t = CLOSED + (f * PARTS + s + 1) * dt, w = windAt(t) * (t < OPEN ? 0.9 : 0.8), up = longAt(t) / (NY - 1), blow = Math.abs(w), cross = hypot(apart, up); acc.fill(0);
       for (let j = 1; j < NY; j++) for (let i = 0; i < NX; i++) {
         // the wind presses on the face of the cloth and takes it along a little. It comes into the room in soft waves
         const n = (j * NX + i) * 3, l = (j * NX + Math.max(0, i - 1)) * 3, r = (j * NX + Math.min(NX - 1, i + 1)) * 3, a = n - NX * 3, b = j < NY - 1 ? n + NX * 3 : n, wave = 0.72 + 0.28 * Math.sin(i * 0.16 - Math.sign(w) * t * 4.6 + j * 0.2);
@@ -108,11 +108,13 @@ export function drawCloth(p: Hand, t: number, tones: Tones, lit: (x: number, y: 
     const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(W - 1, Math.ceil(Math.max(ax, bx, cx))), y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(H - 1, Math.ceil(Math.max(ay, by, cy))), e = -1e-4;
     // the light comes from the upper left. The back of the cloth is in the shade
     const back = area < 0 ? -0.2 : 0;
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const w1 = ((x - ax) * (cy - ay) - (y - ay) * (cx - ax)) / area, w2 = ((bx - ax) * (y - ay) - (by - ay) * (x - ax)) / area, w0 = 1 - w1 - w2; if (w0 < e || w1 < e || w2 < e) continue;
+    const cya = cy - ay, bya = by - ay;
+    for (let y = y0; y <= y1; y++) { const w1y = (y - ay) * (cx - ax), w2y = (bx - ax) * (y - ay); let inside = false; for (let x = x0; x <= x1; x++) {
+      // (`w1` and `w2` only rise or only fall along a row, so after the triangle there is no more of it)
+      const w1 = ((x - ax) * cya - w1y) / area, w2 = (w2y - bya * (x - ax)) / area; if (w1 < e || w2 < e) { if (inside) break; continue; } inside = true; const w0 = 1 - w1 - w2; if (w0 < e) continue;
       const i = y * W + x, z = w0 * az + w1 * bz + w2 * cz; if (z < depth[i]!) continue; depth[i] = z; const u = w0 * ua + w1 * ub + w2 * uc, v = w0 * va + w1 * vb + w2 * vc, bent = bend(u, v) * loose;
       d[i] = tones[step(pleat(u, v, loose, t) + bent + back + lit(x, y) - (v > 0.965 ? 0.22 : 0), 6, x, y)]!;
-    }
+    } }
   };
   slopes();
   for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = (j * NX + i) * 3, u = i / (NX - 1), v = j / (NY - 1), U = (i + 1) / (NX - 1), V = (j + 1) / (NY - 1); face(a, a + 3, a + n3, u, v, U, v, u, V); face(a + 3, a + n3 + 3, a + n3, U, v, U, V, u, V); }

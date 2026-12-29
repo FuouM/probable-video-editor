@@ -8,7 +8,7 @@
 //   86.55  the water (_sleep-baptism.ts)
 // All kana of the chorus are in bubbles.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot, modWhole } from '@pve/engine/util';
 import { chords, since, struck } from './_midi';
 import { pixelRin, type PixelPose } from './_pixel-rin';
 import { aerial, disc } from './_sleep-city';
@@ -80,7 +80,7 @@ function beams(p: Hand, t: number, on = 1) { const k = 0.42 * on * Math.exp(-(t 
 /** A bubble with its light rim. `r` is its radius. */
 export function bubbleAt(p: Hand, x: number, y: number, r: number) {
   if (r < 1.5) { p.dot(x, y, '#d8f6ff'); return; } if (x < -r || x > W + r || y < -r || y > H + r) return; const R = Math.ceil(r) + 1, white = abgr('#f8feff'), rim = abgr('#c4ecff'), low = abgr('#8cc8f4');
-  p.each(Math.round(x) - R, Math.round(y) - R, R * 2 + 1, R * 2 + 1, (v, i, j) => { const a = i - Math.round(x), b = j - Math.round(y), d = Math.hypot(a, b); if (d > r + 0.3) return v; if (d > r - 0.8) return a + b < 0 ? white : rim; if (d > r - 2.2 && r > 5) return a + b > r * 0.5 ? low : blend(v, rim, 8); return blend(v, rim, 4); });
+  p.each(Math.round(x) - R, Math.round(y) - R, R * 2 + 1, R * 2 + 1, (v, i, j) => { const a = i - Math.round(x), b = j - Math.round(y), d = hypot(a, b); if (d > r + 0.3) return v; if (d > r - 0.8) return a + b < 0 ? white : rim; if (d > r - 2.2 && r > 5) return a + b > r * 0.5 ? low : blend(v, rim, 8); return blend(v, rim, 4); });
   if (r > 3) { p.rect(x - r * 0.5, y - r * 0.55, r > 7 ? 3 : 2, 1, '#ffffff'); p.dot(x - r * 0.6, y - r * 0.3, '#ffffff'); }
 }
 /** Bubbles and foam of the way in, and later only a few. They go up faster than the city. */
@@ -131,6 +131,8 @@ function behind(p: Hand, v: Down) { fine.clear(p.dots); view = v; }
 
 // ---- the tunnel ------------------------------------------------------------------------------------------------------------------------
 const CX = 160, CY = 90; let radius: Float32Array | null = null, angleOf: Float32Array | null = null;
+/** For each dot of the page `Math.exp(radius)` and `ROUND * radius`, for the tunnel round the middle of the page. */
+let farOf: Float64Array | null = null, rowOf: Float64Array | null = null;
 const HOT = ['#1c50a8', '#3c84dc', '#7cc8fc', '#d4f4ff'].map(abgr);
 /** The tunnel is its wall in dots by the logarithm of the distance from the light, so a dot has the same shape near and far. */
 const ROUND = TW / 6.283185, LEVEL = Math.log(ROUND);
@@ -161,15 +163,15 @@ export function toLight(c: number, q: number, beat: number, x: number, y: number
 const beatAt = (t: number) => Math.exp(-since('kick', t) * 7);
 /** The tunnel over the whole page. `zoom` goes to the light. */
 function tunnel(p: Hand, t: number, zoom: number, x0 = CX, y0 = CY) {
-  if (!radius) { radius = new Float32Array(W * H); angleOf = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { radius[y * W + x] = Math.log(Math.hypot(x + 0.5 - CX, y + 0.5 - CY)); angleOf[y * W + x] = (Math.atan2(y + 0.5 - CY, x + 0.5 - CX) / 6.283185 + 0.5) * TW; } }
+  if (!radius) { radius = new Float32Array(W * H); angleOf = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { radius[y * W + x] = Math.log(hypot(x + 0.5 - CX, y + 0.5 - CY)); angleOf[y * W + x] = (Math.atan2(y + 0.5 - CY, x + 0.5 - CX) / 6.283185 + 0.5) * TW; } farOf = Float64Array.from(radius, Math.exp); rowOf = Float64Array.from(radius, (v) => ROUND * v); }
   const go = goAt(t, zoom), spin = spinAt(t), beat = beatAt(t), moved = x0 !== CX || y0 !== CY;
   // the last houses that hang go past in front of the wall, near ones first
   const closer = Math.log(zoom) * ROUND, hang = [2, 1, 0].filter((s) => wayAt(t, s) + closer < tailsOf()[s]!).map((s) => ({ ...sheets[s]!, last: lastRow(sheets[s]!), o: Math.floor(wayAt(t, s) + closer + 40) }));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; let lr = radius[i]!, u = angleOf![i]!; if (moved) { const dx = x + 0.5 - x0, dy = y + 0.5 - y0; lr = Math.log(Math.hypot(dx, dy) + 0.01); u = (Math.atan2(dy, dx) / 6.283185 + 0.5) * TW; }
-    const v = (((ROUND * lr - go) % TH) + TH) % TH, w = (u + spin + TW) % TW; let c = 0;
+    const i = y * W + x; let lr = radius[i]!, u = angleOf![i]!, row = rowOf![i]!, far = farOf![i]!; if (moved) { const dx = x + 0.5 - x0, dy = y + 0.5 - y0; lr = Math.log(hypot(dx, dy) + 0.01); u = (Math.atan2(dy, dx) / 6.283185 + 0.5) * TW; row = ROUND * lr; far = Math.exp(lr); }
+    const v = modWhole(row - go, TH), w = (u + spin + TW) % TW; let c = 0;
     if (hang.length) { const Y = CY - ROUND * (lr - LEVEL), X = (Math.floor(u - TW / 4 + CX) + TW) % TW; for (const { dots, below, high, last, o } of hang) { const R = Math.floor(Y + o), n = (((R % high) + high) % high) * TW + X; if (dots[n] && R - below[n]! <= last) { c = dots[n]!; break; } } }
-    p.dots[i] = toLight(c || tube![(v | 0) * TW + (w | 0)]!, Math.exp(lr) / zoom, beat, x, y);
+    p.dots[i] = toLight(c || tube![(v | 0) * TW + (w | 0)]!, far / zoom, beat, x, y);
   }
   behind(p, { flat: false, deep: 0, wide: ROUND, ways: [0, 1, 2].map((s) => wayAt(t, s) + closer + 40), last: [0, 1, 2].map((s) => (wayAt(t, s) + closer < tailsOf()[s]! ? lastRow(sheets[s]!) : -1)), go: go % TH, spin: spin % TW, front: 1e6, beat, zoom });
 }
@@ -186,7 +188,7 @@ function turning(p: Hand, t: number) {
     if (!c) {
       // the wall of the tunnel comes out of the water, first where it is deep
       c = p.dots[y * W + x]!; const k = clamp01((front - up) / 80) * 8, m = Math.floor(k) + (dither(x, y, k % 1) ? 1 : 0);
-      if (m > 0) { const v = (((up + ROUND * Math.log(ROUND) - go) % TH) + TH) % TH, w = (((a + TW / 4 + spin) % TW) + TW) % TW; c = blend(c, tube![(v | 0) * TW + (w | 0)]!, Math.min(32, m * 4)); }
+      if (m > 0) { const v = modWhole(up + ROUND * LEVEL - go, TH), w = modWhole(a + TW / 4 + spin, TW); c = blend(c, tube![(v | 0) * TW + (w | 0)]!, Math.min(32, m * 4)); }
     }
     p.dots[y * W + x] = toLight(c, r, beat, x, y);
   }
@@ -195,9 +197,9 @@ function turning(p: Hand, t: number) {
   fizz(p, t, 60, CRASH, (x, y) => { const r = wide * Math.exp((CY - y + (wayAt(t, 1) - wayAt(TURNS, 1)) * 0.4) / wide), a = (x - CX) / wide; return [CX + r * Math.sin(a), y0 - r * Math.cos(a), (r / wide) * (1 - e * e)]; });
   if (deep < 160) { heart(p, CX, y0, 9, t); ahead(p, t, CX, y0); }
 }
-/** The light at the end of the tunnel is a heart, in clean steps. It beats with the kick. */
+/** The light at the end of the tunnel is a heart, in clean steps. It beats with the kick. (A power is slow, and it only says something else than the product right at the edge.) */
 export function heart(p: Hand, x: number, y: number, size: number, t: number) {
-  const s = since('kick', t), beat = s < 0.08 ? 1.22 : s < 0.16 ? 1.08 : 1; for (const [g, c] of [[1.5, '#a8e4ff'], [1.2, '#d8f6ff'], [0.9, '#ffffff']] as const) { const r = size * g * beat, ink = abgr(c); p.each(Math.floor(x - r * 1.3), Math.floor(y - r * 1.3), Math.ceil(r * 2.6), Math.ceil(r * 2.6), (v, i, j) => { const a = (i + 0.5 - x) / r, b = -(j + 0.5 - y) / r + 0.12, f = (a * a + b * b - 0.6) ** 3 - a * a * b * b * b * 1.2; return f < 0 ? ink : v; }); }
+  const s = since('kick', t), beat = s < 0.08 ? 1.22 : s < 0.16 ? 1.08 : 1; for (const [g, c] of [[1.5, '#a8e4ff'], [1.2, '#d8f6ff'], [0.9, '#ffffff']] as const) { const r = size * g * beat, ink = abgr(c); p.each(Math.floor(x - r * 1.3), Math.floor(y - r * 1.3), Math.ceil(r * 2.6), Math.ceil(r * 2.6), (v, i, j) => { const a = (i + 0.5 - x) / r, b = -(j + 0.5 - y) / r + 0.12, q = a * a + b * b - 0.6, tail = a * a * b * b * b * 1.2, near = q * q * q - tail, f = Math.abs(near) > 1e-6 * (1 + Math.abs(tail)) ? near : q ** 3 - tail; return f < 0 ? ink : v; }); }
 }
 /** Where she is in the tunnel, and the ones in front of her (`n`): her middle and how far she is turned. */
 const inTunnel = (t: number, n: number, size: number) => { const a = 2.78 + (t - OPEN) * 0.13 - n * 0.72, r = 62 * size * lerp(0.55, 1, soft(ramp(t, OPEN, OPEN + 0.8))); return { x: Math.cos(a) * r * 1.25, y: -Math.sin(a) * r * 0.86, turn: -0.5 - n * 0.72 + Math.sin(t * 0.6) * 0.1 }; };
@@ -218,7 +220,7 @@ export function sink(k: Kit, p: Hand, t: number) {
     lane(k, p, t); KNOCKS.forEach((at, i) => { const s = t - at; if (s < 0) return; for (const q of [1, 0.6]) ring(p, [160, 90, 214, 150, 232][i % 5]!, [92, 60, 116, 130, 48][i % 5]!, (8 + s * 95) * q, q === 1 ? '#c4ecff' : '#8cc8f8', 0.8, s, i); }); foam(p, ramp(t, CRASH - 0.3, CRASH) ** 1.6, 0); return;
   }
   if (t >= SLIDE) {
-    race(p, t); const s = t - SLIDE; if (s < 0.5) { const r = 20 + 260 * (s / 0.5) ** 0.8; haze(p, 0, 0, W, H, '#ecfaff', (x, y) => clamp01((Math.hypot(x - CX, y - CY) - r) / 40)); }
+    race(p, t); const s = t - SLIDE; if (s < 0.5) { const r = 20 + 260 * (s / 0.5) ** 0.8; haze(p, 0, 0, W, H, '#ecfaff', (x, y) => clamp01((hypot(x - CX, y - CY) - r) / 40)); }
     const end = ramp(t, TO - 0.2, TO); if (end > 0) haze(p, 0, 0, W, H, '#f4fdff', () => end ** 2); words(k, p, t); return;
   }
   if (t < DOWN) {

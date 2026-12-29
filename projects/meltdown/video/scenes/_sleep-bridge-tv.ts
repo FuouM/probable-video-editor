@@ -4,6 +4,7 @@
 import { hash, mix, type Inks, type P2, type Rows } from './_sleep-kit';
 import { ALLEGRO, CUT, blow } from './_sleep-bridge-view';
 import { Pen } from './_sleep-noise-things';
+import { hypot } from '@pve/engine/util';
 
 /** A television: its corner and its size in dots of the beach. `kind`: 0 has a panel with two wheels, 1 is small and has a handle, 2 has round corners
  *  and legs, 3 is a ball on a foot. `ch` is its programme. `tilt` is how many dots it goes down for each dot to the right. `chain`: the one wave goes through its middle. */
@@ -133,4 +134,4 @@ export function wheel(q: Pen, by: number) {
   lined(q, (f) => { for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.3 + turn, p = (r: number, b: number): P2 => [Math.sin(a + b) * r, -Math.cos(a + b) * r]; f.poly([[0, 0], p(5.8, 0), p(4.6, 0.8)], ['#ff7c94', '#ffd45c', '#7cdcc0', '#a898f4'][i]!); f.poly([[0, 0], p(4.6, 0.8), p(2.4, 1.2)], ['#d85478', '#e0a838', '#4cb098', '#7c68d0'][i]!); } f.disc(0, 0, 0.9, '#ffffff'); });
 }
 /** True where a blade is at (x, y) from the middle of the wheel: the wind goes behind it. */
-export function onBlade(x: number, y: number, by: number): boolean { const turn = STEPS(by), r = Math.hypot(x, y); if (r > BLADE) return false; const a = ((((Math.atan2(x, -y) - 0.3 - turn) % 1.5708) + 1.5708) % 1.5708); return r < 1.6 || (a < 1.3 && r < 0.8 + (a < 0.8 ? 5.8 - 1.5 * a : 4.6 - 5.5 * (a - 0.8))); }
+export function onBlade(x: number, y: number, by: number): boolean { const turn = STEPS(by), r = hypot(x, y); if (r > BLADE) return false; const a = ((((Math.atan2(x, -y) - 0.3 - turn) % 1.5708) + 1.5708) % 1.5708); return r < 1.6 || (a < 1.3 && r < 0.8 + (a < 0.8 ? 5.8 - 1.5 * a : 4.6 - 5.5 * (a - 0.8))); }

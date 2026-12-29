@@ -6,6 +6,7 @@ import { W2 } from './_hand';
 import { H, W, hash, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { COS, DIVE, FRONT, MID, OUT, STEP, THIRD, WIDE, beatOf, type View } from './_sleep-penrose';
 import { keysAt, kickAt, snareAt } from './_sleep-penrose-music';
+import { hypot } from '@pve/engine/util';
 
 // ---- the colours --------------------------------------------------------------------------------------------------------------------------------
 /** The three ways that a face can look: up (the floor), to the side, and to us (under the floor). The light does not turn with the place. The last
@@ -24,6 +25,8 @@ const ORDER = Array.from({ length: 19 }, (_, i) => i - 5), LOW = 6, NONE = -9;
 const faces = new Int16Array(W * H);
 /** For each dot, a dot to the right of it (or itself) that no beam has yet, or one on the way there: so a beam goes over the dots of nearer beams in one step. */
 const open = new Int32Array(W * H + 1);
+/** `open` with no dot open: each one points to the dot after it. */
+const SHUT = Int32Array.from({ length: W * H + 1 }, (_, i) => Math.min(i + 1, W * H));
 const nextOpen = (i: number) => { let j = i; while (open[j] !== j) j = open[j]!; while (open[i] !== j) { const k = open[i]!; open[i] = j; i = k; } return j; };
 /** From this beam on there are houses, and `GROWN` beams later the city is full. */
 const TOWN = 8, GROWN = 6, DUSK = '#6a5cb4';
@@ -122,30 +125,33 @@ function beams(dot: Uint32Array, look: Look, v: View, t: number, bare?: Readonly
   }
 }
 /** The light in the middle, on the dots that no beam has. */
-function ground(dot: Uint32Array, look: Look, v: View, only?: Uint8Array, hidden?: Uint8Array) {
+function ground(dot: Uint32Array, look: Look, v: View, again: boolean, hidden?: Uint8Array) {
   const { c0, s0 } = turnOf(v), my = v.mid[1], back = GROUND.map((c) => abgr(look.tint(c, 0.4)));
-  for (let y = 0, i = 0; y < H; y++) { const Y = y + 0.5 - my, Ys = Y * s0, Yc = Y * c0; for (let x = 0; x < W; x++, i++) if (faces[i] === NONE && (!only || only[i])) { if (hidden?.[i]) { dot[i] = back[0]!; continue; } const qx = colC[x]! + Ys, qy = Yc - colS[x]!, k = Math.max(qy, -qx * COS - qy * 0.5, qx * COS - qy * 0.5) * v.unit; dot[i] = back[Math.min(5, Math.floor(Math.max(0, k) / 17))]!; } }
+  for (let y = 0; y < H; y++) { const Y = y + 0.5 - my, Ys = Y * s0, Yc = Y * c0, left = y * W, last = again ? nearRow[y + 1]! : left + W; for (let j = again ? nearRow[y]! : left; j < last; j++) { const i = again ? nearAt[j]! : j, x = i - left; if (faces[i] !== NONE) continue; if (hidden?.[i]) { dot[i] = back[0]!; continue; } const qx = colC[x]! + Ys, qy = Yc - colS[x]!, k = Math.max(qy, -qx * COS - qy * 0.5, qx * COS - qy * 0.5) * v.unit; dot[i] = back[Math.min(5, Math.floor(Math.max(0, k) / 17))]!; } }
 }
 /** A line where one face ends: dark round the beams and the houses, and light between two faces of one beam. It is one dot thick, and it is on only one of the two sides:
  *  on a house, or on the nearer beam. So the line of an edge does not step where the thing behind it changes (the director). */
-function outline(dot: Uint32Array, look: Look, v: View, only?: Uint8Array) {
+function outline(dot: Uint32Array, look: Look, v: View, again: boolean) {
   const { edge, wall, inner } = (look.lines ??= linesOf(look, v)), whose = (f: number) => Math.floor(f / 100) - 1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (only && !only[i]) continue; const f = faces[i]!; if (f === NONE) continue;
+  for (let y = 0; y < H; y++) for (let left = y * W, last = again ? nearRow[y + 1]! : left + W, j = again ? nearRow[y]! : left; j < last; j++) {
+    const i = again ? nearAt[j]! : j, x = i - left, f = faces[i]!; if (f === NONE) continue;
     const a = x < W - 1 ? faces[i + 1]! : f, b = x ? faces[i - 1]! : f, c = y < H - 1 ? faces[i + W]! : f, e = y ? faces[i - W]! : f; if (a === f && b === f && c === f && e === f) continue; const g = Math.min(a, b, c, e);
     if (f >= 100) { if (g < f) dot[i] = wall[g >= 100 ? Math.min(whose(f), whose(g)) : whose(f)]!; } else if (g === NONE) dot[i] = edge[f + LOW]!; else if ((a > f && a < 100) || (b > f && b < 100) || (c > f && c < 100) || (e > f && e < 100)) dot[i] = inner[f + LOW]!;
   }
 }
 /** One drawing of the spiral on the page of whole dots, from the near beams to the far ones. At `t` the piano and the drums play on it (_sleep-penrose-music.ts). `moved` is where
- *  the view of this drawing is, and with `only` it draws only the dots that are 1 in it. */
-function once(p: Hand, v: View, t: number, moved: P2, bare?: ReadonlySet<number>, only?: Uint8Array, hidden?: Uint8Array) {
+ *  the view of this drawing is, and `again` draws only the dots near an edge of the first drawing (`nearAt`). */
+function once(p: Hand, v: View, t: number, moved: P2, again: boolean, bare?: ReadonlySet<number>, hidden?: Uint8Array) {
   const look = lookOf(v, t), { c0, s0 } = turnOf(v);
   for (let x = 0; x < W; x++) { const X = (x + 0.5 - v.mid[0]) / WIDE; colC[x] = X * c0; colS[x] = X * s0; }
-  if (only) { for (let i = 0; i < faces.length; i++) if (only[i]) faces[i] = NONE; } else faces.fill(NONE);
-  for (let i = 0; i < faces.length; i++) open[i] = faces[i] === NONE && (!only || only[i]) && !hidden?.[i] ? i : i + 1; open[faces.length] = faces.length;
-  beams(p.dots, look, v, t, bare); ground(p.dots, look, v, only, hidden); outline(p.dots, look, v, only); lamps(p, look, v, t, moved);
+  open.set(SHUT);
+  if (again) for (let j = 0; j < nearRow[H]!; j++) { const i = nearAt[j]!; faces[i] = NONE; if (!hidden?.[i]) open[i] = i; }
+  else { faces.fill(NONE); for (let i = 0; i < faces.length; i++) if (!hidden?.[i]) open[i] = i; }
+  beams(p.dots, look, v, t, bare); ground(p.dots, look, v, again, hidden); outline(p.dots, look, v, again); lamps(p, look, v, t, moved);
 }
 const fine = new HalfDots(W, H), near = new Uint8Array(W * H);
+/** The dots that are 1 in `near`, row after row. Those of the row y are from `nearRow[y]` to `nearRow[y + 1]`. */
+const nearAt = new Int32Array(W * H), nearRow = new Int32Array(H + 1);
 /** Where the view is moved to for each drawing of `penrose`, in dots: a quarter to each side while they run, and only up and down in the fast fall. */
 const FOUR: readonly P2[] = [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.25], [-0.25, -0.25]], TWO: readonly P2[] = [[0, 0.25], [0, -0.25]];
 /** The spiral at `t`, with `also` on it (the words on the beams). The view moves by less than a dot in a frame. A hard edge can only jump by a whole dot, and each edge jumps
@@ -155,7 +161,7 @@ const FOUR: readonly P2[] = [[0.25, 0.25], [-0.25, 0.25], [0.25, -0.25], [-0.25,
 export function penrose(p: Hand, v: View, t: number, bare?: ReadonlySet<number>, also?: (v: View) => void, hidden?: Uint8Array): HalfDots {
   const all = beatOf(t) < DIVE + 2.5 ? FOUR : TWO, d = p.dots;
   all.forEach((at, k) => {
-    const w = { ...v, mid: [v.mid[0] + at[0], v.mid[1] + at[1]] as P2 }; once(p, w, t, at, bare, k ? near : undefined, hidden); also?.(w);
+    const w = { ...v, mid: [v.mid[0] + at[0], v.mid[1] + at[1]] as P2 }; once(p, w, t, at, k > 0, bare, hidden); also?.(w);
     if (k) share(d, all === TWO, k); else { edges(d); fine.all(d); }
   });
   fine.base.set(d); return fine;
@@ -164,10 +170,11 @@ export function penrose(p: Hand, v: View, t: number, bare?: ReadonlySet<number>,
 function edges(d: Uint32Array) {
   near.fill(0); for (let i = W; i < d.length - 2 * W; i++) { const c = d[i]!; if (c !== d[i + 1]) near[i - 1] = near[i] = near[i + 1] = near[i + 2] = near[i - W] = near[i + 1 - W] = near[i + W] = near[i + 1 + W] = 1; if (c !== d[i + W]) near[i - W] = near[i] = near[i + W] = near[i + 2 * W] = 1; }
   near.fill(1, 0, W); near.fill(1, d.length - 2 * W);
+  let n = 0; for (let y = 0, i = 0; y < H; y++) { nearRow[y] = n; for (let x = 0; x < W; x++, i++) { nearAt[n] = i; n += near[i]!; } } nearRow[H] = n;
 }
 /** The drawing `k` gives its own half dots near an edge: the lower two of each dot when there are only `two` drawings, and else one of the four. */
 function share(d: Uint32Array, two: boolean, k: number) {
-  const f = fine.dots; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { if (!near[i]) continue; const c = d[i]!, q = y * 2 * W2 + x * 2; if (two) f[q + W2] = f[q + W2 + 1] = c; else f[q + (k & 1) + (k >> 1) * W2] = c; }
+  const f = fine.dots; for (let y = 0; y < H; y++) for (let j = nearRow[y]!; j < nearRow[y + 1]!; j++) { const i = nearAt[j]!, c = d[i]!, q = y * 2 * W2 + (i - y * W) * 2; if (two) f[q + W2] = f[q + W2 + 1] = c; else f[q + (k & 1) + (k >> 1) * W2] = c; }
 }
 /** Small lamps on the two edges of the beams that have no houses: a pair for each key of the piano on the upper edge, and the kick runs along the lower one. They are squares
  *  in one straight row, also on the steep beams. All numbers here are half dots, and `moved` says which of them this drawing has. */
@@ -192,9 +199,13 @@ export interface Paint { glyph: { at: readonly P2[]; w: number; h: number }; bea
 export function paint(p: Hand, v: View, { glyph: { at, w, h }, beam, strip, along, high }: Paint, ink: string, gone = 0) {
   const o = beam - v.side, size = v.unit * v.rho ** o, angle = Math.PI / 2 - o * THIRD, floor = ((beam % 3) + 3) % 3 === 0, way = floor ? 1 : -1, face = strip === 'inner' ? o : o - 1, off = strip === 'inner' ? 1 + STEP / 2 : MID + FRONT / 2;
   // across the strip, and along it, for one unit on the page
-  const bx = WIDE * Math.cos(angle) * size, by = Math.sin(angle) * size, ax = WIDE * Math.sin(angle) * size, ay = -Math.cos(angle) * size, one = high / 16, long = Math.hypot(ax, ay), thick = Math.abs(bx * ay - by * ax) / long, slim = (one * thick) / long, side = Math.sign(-bx * ay + by * ax);
+  const bx = WIDE * Math.cos(angle) * size, by = Math.sin(angle) * size, ax = WIDE * Math.sin(angle) * size, ay = -Math.cos(angle) * size, one = high / 16, long = hypot(ax, ay), thick = Math.abs(bx * ay - by * ax) / long, slim = (one * thick) / long, side = Math.sign(-bx * ay + by * ax);
   const X = v.mid[0] + bx * off + ax * along, Y = v.mid[1] + by * off + ay * along, rx = ax * slim * way, ry = ay * slim * way, dx = ((-ay * side) / long) * thick * one * way, dy = ((ax * side) / long) * thick * one * way, det = rx * dy - ry * dx, reach = Math.ceil((Math.abs(rx) + Math.abs(ry) + Math.abs(dx) + Math.abs(dy)) * 9);
-  if (X < -reach || Y < -reach || X > W + reach || Y > H + reach || Math.hypot(dx, dy) < 0.4) return; const on = new Uint8Array(w * h), c = abgr(ink); for (const [a, b] of at) if (hash(a, b, beam, w) >= gone) on[b * w + a] = 1;
+  if (X < -reach || Y < -reach || X > W + reach || Y > H + reach || hypot(dx, dy) < 0.4) return; const on = new Uint8Array(w * h), c = abgr(ink); for (const [a, b] of at) if (hash(a, b, beam, w) >= gone) on[b * w + a] = 1;
+  // a corner of a dot is this far from its middle on the letter at most, so a dot with its middle farther out has no paint
+  const farA = (0.3 * (Math.abs(dx) + Math.abs(dy))) / Math.abs(det) + 0.001, farB = (0.3 * (Math.abs(rx) + Math.abs(ry))) / Math.abs(det) + 0.001;
   const hit = (x: number, y: number) => { const a = Math.floor((x * dy - y * dx) / det + w / 2), b = Math.floor((y * rx - x * ry) / det + h / 2); return a >= 0 && b >= 0 && a < w && b < h && on[b * w + a] === 1; };
-  for (let y = Math.max(0, Math.floor(Y - reach)); y <= Math.min(H - 1, Y + reach); y++) for (let x = Math.max(0, Math.floor(X - reach)); x <= Math.min(W - 1, X + reach); x++) { if (faces[y * W + x] !== face) continue; const q = x + 0.5 - X, e = y + 0.5 - Y; if (hit(q - 0.3, e - 0.3) || hit(q + 0.3, e + 0.3) || hit(q + 0.3, e - 0.3) || hit(q - 0.3, e + 0.3)) p.dots[y * W + x] = c; }
+  // (the box round the letter, with a dot of room)
+  const wide = (Math.abs(rx) * w + Math.abs(dx) * h) / 2 + 1, tall = (Math.abs(ry) * w + Math.abs(dy) * h) / 2 + 1;
+  for (let y = Math.max(0, Math.floor(Y - tall)); y <= Math.min(H - 1, Y + tall); y++) for (let x = Math.max(0, Math.floor(X - wide)); x <= Math.min(W - 1, X + wide); x++) { if (faces[y * W + x] !== face) continue; const q = x + 0.5 - X, e = y + 0.5 - Y, a = (q * dy - e * dx) / det + w / 2, b = (e * rx - q * ry) / det + h / 2; if (a < -farA || b < -farB || a > w + farA || b > h + farB) continue; if (hit(q - 0.3, e - 0.3) || hit(q + 0.3, e + 0.3) || hit(q + 0.3, e - 0.3) || hit(q - 0.3, e + 0.3)) p.dots[y * W + x] = c; }
 }

@@ -7,6 +7,7 @@ import { floats } from './_sleep-friends';
 import { keyboard, tilted } from './_sleep-keys';
 import { Hand, W, bayer, clamp01, hash, held, jolt, lerp, ramp, soft, type P2 } from './_sleep-kit';
 import { CRASH, DOOR_X, camOf, timeOf } from './_sleep-run-way';
+import { hypot } from '@pve/engine/util';
 
 /** The step on which she takes it, the one on which it leaves the place over her head, and the one on which it is on her back. */
 export const TAKES = 31, LEAVES = 35, HAS = 36;
@@ -69,7 +70,7 @@ function over(t: number, x: number): P2 { const u = ramp(t, AT, AT + 0.13), far 
 /** The star of light behind it. Draw it before the two of them. */
 export function shines(p: Hand, t: number, x: number) {
   if (t < AT || t > OFF + 0.05) return; const [a, b] = over(t, x), big = 46 * soft(ramp(t, AT, AT + 0.16)) * (1 - ramp(t, OFF - 0.08, OFF + 0.05)), spin = held(t, 12) * 1.1, gold = abgr('#ffe49c');
-  p.each(a - 48, b - 48, 96, 96, (v, i, j) => { const dx = i + 0.5 - a, dy = j + 0.5 - b, d = Math.hypot(dx, dy); if (d > big) return v; const ray = Math.cos((Math.atan2(dy, dx) + spin) * 8), k = (1 - d / big) * (ray > 0 ? 10 : 3.4), n = Math.floor(k + bayer(i, j)); return n > 0 ? blend(v, gold, Math.min(18, n * 2)) : v; });
+  p.each(a - 48, b - 48, 96, 96, (v, i, j) => { const dx = i + 0.5 - a, dy = j + 0.5 - b, d = hypot(dx, dy); if (d > big) return v; const ray = Math.cos((Math.atan2(dy, dx) + spin) * 8), k = (1 - d / big) * (ray > 0 ? 10 : 3.4), n = Math.floor(k + bayer(i, j)); return n > 0 ? blend(v, gold, Math.min(18, n * 2)) : v; });
 }
 /** What is in front of them: the keyboard over her head, the stars, and the sparks that go to her back. `x` is where she is, and `back` is the place on her back. */
 export function taken(p: Hand, t: number, x: number, back: P2) {

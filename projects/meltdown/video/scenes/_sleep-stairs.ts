@@ -23,6 +23,7 @@ import { bank, faraway, farClouds, flowAt, frontClouds, kumo, landing, midClouds
 import { CLOSED } from './_sleep-tug-cloth';
 import type { Part } from './_sleep-stage';
 import { english } from './_sleep-type';
+import { hypot } from '@pve/engine/util';
 
 const FROM = 102.54545, CRASH = 104, CLOUDS = CRASH + 4 * BAR, SUN = CRASH + 8 * BAR, MELT = CRASH + 12 * BAR, TO = 125.81818;
 
@@ -60,7 +61,7 @@ const space = depthSpace();
  *  loop is now: the melting steps take the two down with them. `front` draws pots and posts once more, over who is behind them. */
 function figures(k: Kit, p: Hand, t: number, at: (q: P2) => P2, front: (list: readonly Prop[]) => void) {
   const stands = (n: number) => { const q = placeOf(n), [x, y] = at([q.x, q.y]); return { x, y, f: q.f }; }, a = otherOn(t), A1 = stands(a.n), b = rinOn(t), B = stands(b.n), meets = t > 123.7, breath = Math.floor(t * 1.2) % 2;
-  const list: Thing[] = [{ name: 'other', y: A1.y, draw: () => { const hot = clamp01(1 - (t - (STEPS[a.count - 1] ?? 0)) / 0.3); if (hot > 0 && t < CLOUDS) glow(p, A1.x, A1.y, 17, '#a8b8ff', 0.6 * hot, 0.5); p.each(A1.x - 9, A1.y - 2, 18, 5, (v, x, y) => (Math.hypot((x - A1.x) / 9, (y - A1.y) / 2.4) < 1 ? blend(v, abgr('#3c2458'), 15) : v)); other(p, { bare: true, ...stride(a), way: meets ? 1 : FACE[A1.f]!, eyes: meets ? 'open' : 'half', sink: a.u ? 0 : breath }, A1.x, A1.y, { fade: 0, inks: OTHER_INKS }); } }, { name: 'rin', y: B.y, draw: () => { if (t < 109.9) return; const up = ramp(t, 109.9, 110.5); if (up < 1) old.set(p.dots); p.each(B.x - 9, B.y - 2, 18, 5, (v, x, y) => (Math.hypot((x - B.x) / 9, (y - B.y) / 2.4) < 1 ? blend(v, abgr('#3c2458'), 15) : v)); rin(p, { ...stride(b), way: meets && !b.u ? 5 : FACE[B.f]!, eyes: 'open', mouth: k.mouth(t), sink: b.u ? 0 : breath, look: t > 110.6 && t < 112 ? 1 : 0 }, B.x, B.y, lit('#f0a088', 0.14)); if (up < 1) p.each(B.x - 24, B.y - 60, 48, 66, (v, x, y) => (dither(x, y, up) ? v : old[y * W + x]!)); } }];
+  const list: Thing[] = [{ name: 'other', y: A1.y, draw: () => { const hot = clamp01(1 - (t - (STEPS[a.count - 1] ?? 0)) / 0.3); if (hot > 0 && t < CLOUDS) glow(p, A1.x, A1.y, 17, '#a8b8ff', 0.6 * hot, 0.5); p.each(A1.x - 9, A1.y - 2, 18, 5, (v, x, y) => (hypot((x - A1.x) / 9, (y - A1.y) / 2.4) < 1 ? blend(v, abgr('#3c2458'), 15) : v)); other(p, { bare: true, ...stride(a), way: meets ? 1 : FACE[A1.f]!, eyes: meets ? 'open' : 'half', sink: a.u ? 0 : breath }, A1.x, A1.y, { fade: 0, inks: OTHER_INKS }); } }, { name: 'rin', y: B.y, draw: () => { if (t < 109.9) return; const up = ramp(t, 109.9, 110.5); if (up < 1) old.set(p.dots); p.each(B.x - 9, B.y - 2, 18, 5, (v, x, y) => (hypot((x - B.x) / 9, (y - B.y) / 2.4) < 1 ? blend(v, abgr('#3c2458'), 15) : v)); rin(p, { ...stride(b), way: meets && !b.u ? 5 : FACE[B.f]!, eyes: 'open', mouth: k.mouth(t), sink: b.u ? 0 : breath, look: t > 110.6 && t < 112 ? 1 : 0 }, B.x, B.y, lit('#f0a088', 0.14)); if (up < 1) p.each(B.x - 24, B.y - 60, 48, 66, (v, x, y) => (dither(x, y, up) ? v : old[y * W + x]!)); } }];
   // each pot or post is on the page already, so it is drawn again only over somebody who is behind it
   const near = standing().map((q) => ({ q, y: at([q.x, q.y])[1] })).filter(({ y }) => y > Math.min(A1.y, t < 109.9 ? 999 : B.y));
   for (const { name, y, draw } of [...list, ...kanaOn(k, p, t)]) space.add({ name, z: y, direct: true, draw });

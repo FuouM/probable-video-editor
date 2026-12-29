@@ -2,7 +2,7 @@
 // clothes, colours), `person` draws them in a pose, and `ACTS` has poses that need no furniture. A pose says where the
 // hands are, and the elbows follow. `napping` and `inBed` are the same people when they sleep. The board is `people.ts`.
 import { Dots, momentOf, onBeat, quarter, type Clip, type Dot, type Rows } from '@pve/engine/sprite';
-import { hash } from '@pve/engine/util';
+import { hash, hypot } from '@pve/engine/util';
 import type { Hand, Inks, P2 } from './_hand';
 import { mix } from './_sleep-kit';
 
@@ -132,14 +132,14 @@ function build(l: Look, view: View, q: { hands: readonly [Dot | null, Dot | null
   else if (q.sit !== null && side) { leg([at(-1, hip), at(5, hip), at(5, 0)], true, 1); leg([at(-1, hip), at(4, hip), at(4, 0)], false, 1); }
   else if (side && q.feet) {
     // two bones as long as each other: the knee goes forward when the shoe is near the hip
-    for (const k of [1, 0] as const) { const [fx, fy] = q.feet[k], hx = k ? 0 : -1, dx = fx - hx, dy = fy - hip, far = Math.hypot(dx, dy) || 1, bend = Math.sqrt(Math.max(0, ((legs + 1) / 2) ** 2 - (far * far) / 4)); leg([at(hx, hip), at((hx + fx) / 2 + (dy / far) * bend, (hip + fy) / 2 - (dx / far) * bend), at(fx, fy)], k === 1, 1); }
+    for (const k of [1, 0] as const) { const [fx, fy] = q.feet[k], hx = k ? 0 : -1, dx = fx - hx, dy = fy - hip, far = hypot(dx, dy) || 1, bend = Math.sqrt(Math.max(0, ((legs + 1) / 2) ** 2 - (far * far) / 4)); leg([at(hx, hip), at((hx + fx) / 2 + (dy / far) * bend, (hip + fy) / 2 - (dx / far) * bend), at(fx, fy)], k === 1, 1); }
   } else if (side) { const s = q.step * 3; leg([at(0, hip), at(0.5 - s * 0.4, hip / 2), at(-s, s > 0 ? -1 : 0)], true, 1); leg([at(-1, hip), at(s * 0.6, hip / 2), at(s - 1, s < 0 ? -1 : 0)], false, 1); }
   else { leg([at(-3, hip), at(-3, q.step > 0.3 ? -1 : 0)], false, -1); leg([at(2, hip), at(2, q.step < -0.3 ? -1 : 0)], false, 1); }
 
   const ARM = l.tall < -3 ? 4 : LIMB;
   // arms: the hand goes where the pose says, as far as it can, and the elbow hangs down and out
   const arm = (k: 0 | 1, on: Dots) => {
-    const out = k ? 1 : -1, sx = side ? lean(1) - 1 + (k ? 1 : 0) : k ? 4 : -5, sy = top + 1, to = q.hands[k] ?? [sx + (side ? 1 : 0), sy + ARM * 2], dx = to[0] - sx, dy = to[1] - sy, far = Math.hypot(dx, dy) || 1, r = Math.min(far, ARM * 2), hx = sx + (dx / far) * r, hy = sy + (dy / far) * r;
+    const out = k ? 1 : -1, sx = side ? lean(1) - 1 + (k ? 1 : 0) : k ? 4 : -5, sy = top + 1, to = q.hands[k] ?? [sx + (side ? 1 : 0), sy + ARM * 2], dx = to[0] - sx, dy = to[1] - sy, far = hypot(dx, dy) || 1, r = Math.min(far, ARM * 2), hx = sx + (dx / far) * r, hy = sy + (dy / far) * r;
     // (from the front a short way is an arm that points at us, so the elbow stays near the line)
     let nx = -dy / far, ny = dx / far; if (side ? ny < 0 || (Math.abs(ny) < 0.35 && nx > 0) : nx * out < 0) { nx = -nx; ny = -ny; }
     const b = Math.min(side ? 3.2 : 2, Math.sqrt(Math.max(0, ARM * ARM - (r * r) / 4))), pts = [at(sx, sy), at((sx + hx) / 2 + nx * b, (sy + hy) / 2 + ny * b), at(hx, hy)] as const, steps = (i: 0 | 1) => Math.max(Math.abs(pts[i + 1]![0] - pts[i]![0]), Math.abs(pts[i + 1]![1] - pts[i]![1])), all = steps(0) + steps(1), dark = side && k === 1;

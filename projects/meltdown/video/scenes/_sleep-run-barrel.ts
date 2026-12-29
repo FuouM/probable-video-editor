@@ -6,6 +6,7 @@ import { abgr, blend } from '@pve/engine/dotpage';
 import { H, W, clamp01, dither, held, ramp, soft, type Hand } from './_sleep-kit';
 import { BREAKS, FALLEN, camOf, crestOf, toeOf } from './_sleep-run-way';
 import { foamAt, sine } from './_sleep-water';
+import { hypot } from '@pve/engine/util';
 
 /** The row of the horizon, the row of the water where the two are, and the distance to them. There the size is 1. */
 export const HORIZON = 108, BASE = 172; const FOCUS = 190, MID = W / 2;
@@ -26,7 +27,7 @@ const smooth = (side: Side, axis: 0 | 1) => Float32Array.from({ length: STEPS + 
 });
 const HILL_X = smooth(HILL, 0), HILL_Y = smooth(HILL, 1), CURL_X = smooth(CURL, 0), CURL_Y = smooth(CURL, 1), SLAM_X = smooth(SLAM, 0), SLAM_Y = smooth(SLAM, 1), HEAP_X = smooth(HEAP, 0), HEAP_Y = smooth(HEAP, 1);
 /** How far it is along the curl to each step, as a part of the height. */
-const ALONG = (() => { const out = new Float32Array(STEPS + 2); for (let n = 1; n <= STEPS; n++) out[n] = out[n - 1]! + Math.hypot(CURL_X[n]! - CURL_X[n - 1]!, CURL_Y[n]! - CURL_Y[n - 1]!); out[STEPS + 1] = out[STEPS]!; return out; })();
+const ALONG = (() => { const out = new Float32Array(STEPS + 2); for (let n = 1; n <= STEPS; n++) out[n] = out[n - 1]! + hypot(CURL_X[n]! - CURL_X[n - 1]!, CURL_Y[n]! - CURL_Y[n - 1]!); out[STEPS + 1] = out[STEPS]!; return out; })();
 
 // ---- the wave in the world -------------------------------------------------------------------------------------------------------------------
 /** `big` is how far the lip hangs over, `torn` how much of it is white water after the fall, `heap` how far it has sunk into a heap then, and `foam` how much foam it makes at its foot. */
@@ -54,26 +55,29 @@ const painted = new Uint32Array(W * H);
 export const dry = () => { painted.fill(0); };
 export const isWave = (d: Uint32Array, i: number) => painted[i] !== 0 && painted[i] === d[i];
 const before = new Uint32Array(W * H);
-/** What `draw` paints is a part of the wave: its foam and its drops. */
-export function asWave(p: Hand, draw: () => void) { const d = p.dots; before.set(d); draw(); for (let i = 0; i < d.length; i++) if (d[i] !== before[i]) painted[i] = d[i]!; }
+/** What `draw` paints is a part of the wave: its foam and its drops. It gives the first row that it paints on, and the row after the last one. */
+export function asWave(p: Hand, draw: () => readonly [from: number, to: number]) { const d = p.dots; before.set(d); const [from, to] = draw(), end = Math.min(H, to) * W; for (let i = Math.max(0, from) * W; i < end; i++) { const c = d[i]!; if (c !== before[i]) painted[i] = c; } }
 /** What `draw` paints does not cover the wave: the wave has gone over it. */
 export function underWave(p: Hand, draw: () => void) { const d = p.dots; before.set(d); draw(); for (let i = 0; i < d.length; i++) if (painted[i] && painted[i] === before[i]) d[i] = before[i]!; }
-let top = H, low = -1;
+let top = H, low = -1, left = W, right = -1;
 /** One triangle. Each corner has its place, its step, and its size. */
 function face(ax: number, ay: number, an: number, am: number, bx: number, by: number, bn: number, bm: number, cx: number, cy: number, cn: number, cm: number) {
   const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), x1 = Math.min(W - 1, Math.floor(Math.max(ax, bx, cx) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), y1 = Math.min(H - 1, Math.floor(Math.max(ay, by, cy) - 0.5)); if (x0 > x1 || y0 > y1) return;
-  if (y0 < top) top = y0; if (y1 > low) low = y1; const all = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (!all) return;
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-    const X = x + 0.5, Y = y + 0.5, v = ((X - ax) * (cy - ay) - (Y - ay) * (cx - ax)) / all, q = ((bx - ax) * (Y - ay) - (by - ay) * (X - ax)) / all; if (v < 0 || q < 0 || v + q > 1) continue;
+  if (y0 < top) top = y0; if (y1 > low) low = y1; if (x0 < left) left = x0; if (x1 > right) right = x1; const all = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax); if (!all) return;
+  const cxa = cx - ax, cya = cy - ay, bxa = bx - ax, bya = by - ay;
+  for (let y = y0; y <= y1; y++) { const Y = y + 0.5 - ay, vy = Y * cxa, qy = bxa * Y; let inside = false; for (let x = x0; x <= x1; x++) {
+    // (`v` and `q` only rise or only fall along a row, so after the triangle there is no more of it)
+    const X = x + 0.5 - ax, v = (X * cya - vy) / all, q = (qy - bya * X) / all; if (v < 0 || q < 0) { if (inside) break; continue; } inside = true; if (v + q > 1) continue;
     const i = y * W + x, m = am + (bm - am) * v + (cm - am) * q; if (m <= size[i]!) continue; size[i] = m; step[i] = an + (bn - an) * v + (cn - an) * q;
-  }
+  } }
 }
 const INKS = ['#0b1748', '#10235e', '#163679', '#1d4f98', '#2870b8', '#3c98d4', '#68c0e8', '#a4e2f6', '#dcf8ff'].map(abgr), HAZE = abgr('#54509c'), WHITE = abgr('#ffffff'), EDGE = abgr('#cfeefc');
 /** How light the water is at each point of the side: it is dark in the hollow, and the light comes through the thin lip. */
 const LIGHT = [2.6, 2.1, 1.1, 1.5, 3.9, 5.9, 5.2, 4.1, 3.3, 2.6, 2];
 /** The part of the wave with a size from `from` to `to`. */
 export function drawBarrel(p: Hand, w: Wave, from: number, to: number) {
-  size.fill(0); top = H; low = -1; const cuts = Math.ceil(Math.log(to / from) * 22), put = (row: Float32Array, m: number) => { for (let n = 0; n <= STEPS; n++) { const q = waveSpot(w, n, m); row[n * 2] = q.x; row[n * 2 + 1] = q.y; } };
+  // (the part before this one has left its sizes in its own box)
+  for (let y = top; y <= low; y++) size.fill(0, y * W + left, y * W + right + 1); top = H; low = -1; left = W; right = -1; const cuts = Math.ceil(Math.log(to / from) * 22), put = (row: Float32Array, m: number) => { for (let n = 0; n <= STEPS; n++) { const q = waveSpot(w, n, m); row[n * 2] = q.x; row[n * 2 + 1] = q.y; } };
   let a = rowA, b = rowB, am = from; put(a, am);
   for (let c = 1; c <= cuts; c++) {
     const bm = from * (to / from) ** (c / cuts); put(b, bm);
@@ -81,7 +85,7 @@ export function drawBarrel(p: Hand, w: Wave, from: number, to: number) {
     [a, b] = [b, a]; am = bm;
   }
   const d = p.dots, T = held(w.t, 15), flow = w.t * 150, cam = camOf(w.t) * 0.12;
-  for (let y = top; y <= low; y++) for (let x = 0; x < W; x++) {
+  for (let y = top; y <= low; y++) for (let x = left; x <= right; x++) {
     const i = y * W + x, m = size[i]!; if (!m) continue; const n = step[i]!, k = Math.floor(n), way = ALONG[k]! + (ALONG[k + 1]! - ALONG[k]!) * (n - k), long = way * w.high, z = FOCUS / m + cam, u = n / PARTS, c = Math.min(LIGHT.length - 2, Math.floor(u)), near = clamp01((m - 0.3) / 0.5);
     // the edge of the lip and the crest are white
     if (w.heap < 0.6 && Math.abs(u - TIP - 0.1) < 0.2 + 0.16 * sine(z * 0.19 + T * 3) + 0.12 * sine(z * 0.47 - T * 5)) { painted[i] = d[i] = m < 0.6 ? EDGE : WHITE; continue; }

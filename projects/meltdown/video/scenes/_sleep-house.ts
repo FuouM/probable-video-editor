@@ -7,6 +7,7 @@ import { inBed, napping, person, resident, shadowOf, type Look } from './_people
 import { shine, veil } from '@pve/engine/dotlight';
 import type { Shot } from './_show';
 import { BAR, H, LAMPS, NIGHT, bar, W, clamp01, hash, haze, held, jolt, lit, mix, pickOf, ramp, shade, slam, soft, type Hand, type Inks, type Kit } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 /** What a room knows of the song: the time, the seconds since the drum that is for this room (Infinity without one), and
  *  the seconds since its own lamp went off (below 0 while it is on). */
@@ -88,7 +89,7 @@ const torch: Room['draw'] = (p, q) => {
   walls(p, '#34407c', '#2c2c58', 'dots'); const b = swap(9, 3, q.t) === 0 ? 1 : 0;
   frame(p, 7, 5, 12, 9, '#6c7cb4', 3); frame(p, 22, 8, 8, 8, '#8c6c94', 7); { p.rect(62, 4, 14, 30, '#1c2048'); p.rect(63, 5, 12, 29, '#26306a'); p.rect(65, 19, 1, 2, '#c8b078'); p.rect(62, 33, 14, 1, '#f0c060'); }
   // under the cloth it is warm
-  p.rect(12, 20, 45, 21, '#a8603c'); veil(p, 12, 20, 45, 21, '#f0c060', (x, y) => 1.25 - Math.hypot(x - 33, (y - 32) * 1.3) / 19); shine(p, 34, 36, 26, '#f0a850', 0.35, 0.4); const me = person(p, 28, 40, WHO.reads, { way: 'right', sit: 1, nod: 1, eyes: 'down', on: [[36, 36], [38, 36]], late: true });
+  p.rect(12, 20, 45, 21, '#a8603c'); veil(p, 12, 20, 45, 21, '#f0c060', (x, y) => 1.25 - hypot(x - 33, (y - 32) * 1.3) / 19); shine(p, 34, 36, 26, '#f0a850', 0.35, 0.4); const me = person(p, 28, 40, WHO.reads, { way: 'right', sit: 1, nod: 1, eyes: 'down', on: [[36, 36], [38, 36]], late: true });
   p.poly([[36, 36], [44, 31 + b], [45, 35 + b], [37, 40]], '#fff4d0'); p.rect(39, 35, 5, 1, '#c8a878'); me.arms(); p.rect(48, 37, 6, 3, INK); p.rect(47, 36, 2, 5, '#fff8d8'); p.poly([[47, 36], [47, 41], [40, 39], [40, 34]], '#fff0b0');
   p.rect(16, 38, 6, 3, '#c89860'); p.dot(17, 37, INK); p.dot(20, 37, INK); p.rect(17, 34, 4, 4, '#c89860'); p.dot(18, 35, INK); p.dot(20, 35, INK);
   // the table, its cloth, and what is on it
@@ -515,10 +516,10 @@ const KIND_OF: readonly number[] = (() => {
   const out: number[] = [], there: { x: number; y: number; kind: number }[] = [], homes: [number, number][] = [];
   LAYOUT.forEach((rooms, f) => rooms.forEach((r, c) => there.push({ x: c, y: 4 - f, kind: KINDS.indexOf(r) })));
   for (let g = -5; g <= 5; g++) for (let r = -9; r <= 12; r++) if (g || r < -2 || r > 4) homes.push([g, r]);
-  homes.sort((a, b) => Math.hypot(a[0] * 3, a[1] - 1.5) - Math.hypot(b[0] * 3, b[1] - 1.5));
+  homes.sort((a, b) => hypot(a[0] * 3, a[1] - 1.5) - hypot(b[0] * 3, b[1] - 1.5));
   for (const [g, r] of homes) for (let c = 0; c < 3; c++) {
     const n = stripAt(g, r) * 3 + c, x = g * 3 + c; let best = -1;
-    if (out[n] === undefined) KINDS.forEach((_k, kind) => { let far = 9 + hash(n, kind, 207); for (const o of there) if (o.kind === kind) far = Math.min(far, Math.hypot(o.x - x, (o.y - r) * 1.2) + hash(n, kind, 207) * 0.5); if (far > best) { best = far; out[n] = kind; } });
+    if (out[n] === undefined) KINDS.forEach((_k, kind) => { let far = 9 + hash(n, kind, 207); for (const o of there) if (o.kind === kind) far = Math.min(far, hypot(o.x - x, (o.y - r) * 1.2) + hash(n, kind, 207) * 0.5); if (far > best) { best = far; out[n] = kind; } });
     there.push({ x, y: r, kind: out[n]! });
   }
   return Array.from({ length: STRIPS * 3 }, (_, n) => out[n] ?? (n * 7) % KINDS.length);

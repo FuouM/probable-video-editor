@@ -9,7 +9,7 @@
 // stars, the snare also moves the hands of the clocks and the oars, `air` is the mist, and `pad` is the light of the sky.
 import { lighted, shine, veil } from '@pve/engine/dotlight';
 import { abgr, blend, bright } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { far } from './_hand-life';
 import { disc } from './_sleep-city';
 import { alarm, angler, bedBoat, bench, booth, clock, cuckoo, cupBoat, farPane, guest, koi, lantern, lonelyDoor, napCat, paneWalk, phoneBox, plop, raft, seaTrain, skyDoor, skyPane, stall, stroller, sweeper, tub, umbrellaSheep, whale, winder } from './_sleep-drift-things';
@@ -166,9 +166,9 @@ function double(p: Hand, t: number, cx: number, cy: number) {
 function lead(p: Hand, t: number, cx: number, cy: number) {
   if (t < COME.me[0]) return; const r = rinAt(t), y = deck(r.x) - cy, high = highOf('me', t), end = r.there, X = r.x - cx, w = WALK[r.cel]!;
   const eyes = t < 165.2 ? 'half' : (t * 0.37) % 1 < 0.05 ? 'shut' : 'open', pose: PixelPose = end ? { way: 2, nod: -1, eyes: 'open', mouth: 'small', arms: [[-14, 8, 6], t > 185.86 ? [62, 14] : [0, 6, 4]], sink: Math.floor(held(t, 2)) % 2 } : r.still > 0.12 ? { ...w, way: 2, eyes, bow: [0, 0] } : { ...w, way: 2, air: r.air, eyes, hair: r.air ? -2 : -1, bow: [r.air ? -2 : -1, r.air > 1 ? -1 : 0], hem: r.air ? -1 : 0 };
-  const comes = arrives('me', t); if (comes) { p.each(X - 9, y - 1, 19, 3, (v, a, b) => (Math.hypot((a - X) / 9, (b - y) / 2) < 1 - high / 100 ? blend(v, abgr('#1c1c58'), 18) : v)); rin(p, comes, X, y - high, GLOW); dust(p, 'me', t, X, y); return; }
+  const comes = arrives('me', t); if (comes) { p.each(X - 9, y - 1, 19, 3, (v, a, b) => (hypot((a - X) / 9, (b - y) / 2) < 1 - high / 100 ? blend(v, abgr('#1c1c58'), 18) : v)); rin(p, comes, X, y - high, GLOW); dust(p, 'me', t, X, y); return; }
   pose.bare = true; if (t > 167.2 && t < 168.4 || t > 179.8 && t < 180.7) pose.look = -1;
-  p.each(X - 9, y - 1, 19, 3, (v, a, b) => (Math.hypot((a - X) / 9, (b - y) / 2) < 1 ? blend(v, abgr('#1c1c58'), 18) : v)); stand(p, X, y, (q, a, b) => rin(q, pose, a, b, GLOW), lanternLight(t, cx, cy));
+  p.each(X - 9, y - 1, 19, 3, (v, a, b) => (hypot((a - X) / 9, (b - y) / 2) < 1 ? blend(v, abgr('#1c1c58'), 18) : v)); stand(p, X, y, (q, a, b) => rin(q, pose, a, b, GLOW), lanternLight(t, cx, cy));
 }
 
 // ---- the end of the boardwalk ----------------------------------------------------------------------------------------------------------------------

@@ -13,6 +13,7 @@ import { Pen } from './_sleep-noise-things';
 import { HalfDots } from '@pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { H, Hand, W, dither, hash, held, jolt, lerp, mix, ramp, soft, type Kit, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 /** The radius of the moon in the sky, and what this is as a size of the clock. */
 const SMALL = 15, FAR = SMALL / R;
@@ -47,7 +48,7 @@ const lens = new HalfDots(W, H);
 export function scope(k: Kit, p: Hand, t: number) {
   const { x, y, n } = moonAt(t), day = paperAt(t), sky = { paper: day, grown: (i: number) => 0.06 + 0.94 * soft(ramp(t, 184.9 + hash(i, 91) * 1.5, 186 + hash(i, 91) * 1.5)) }, d = p.dots, open = GLASS.r + 125 * ramp(t, 186.2, LANDS - 0.04) ** 2.2; p.t = t;
   // the night: it is lighter near the moon. Each star goes with the moon and away from it
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = Math.max(0, 3 - Math.hypot(i - x, j - y) / (62 * (n / SEEN))), q = Math.floor(v); d[j * W + i] = NIGHT[Math.min(3, q + (dither(i, j, v - q) ? 1 : 0))]!; }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = Math.max(0, 3 - hypot(i - x, j - y) / (62 * (n / SEEN))), q = Math.floor(v); d[j * W + i] = NIGHT[Math.min(3, q + (dither(i, j, v - q) ? 1 : 0))]!; }
   for (let i = 0; i < 170; i++) { if (hash(i, 7) < day * 1.4) continue; const a = x + (hash(i, 1) - 0.5) * 300 * (n / SEEN), b = y + (hash(i, 2) - 0.5) * 230 * (n / SEEN); p.dot(a, b, ['#5c70b8', '#8c9cdc', '#c8c0f0', '#e8d8c0'][i % 4]!); }
   paper(p, x, y, n, sky);
   moonLight(p, t); lens.all(d); k.fine = lens; const half = lens.dots;
@@ -60,7 +61,7 @@ export function scope(k: Kit, p: Hand, t: number) {
     const y1 = (j + 0.5) / 2 - GLASS.y, reach = (R1: number) => Math.sqrt(Math.max(0, R1 * R1 - y1 * y1)) * 2, clear = reach(open - 9), all = reach(open + 1.5), mid = GLASS.x * 2, from = Math.floor(mid - clear) + 1, to = Math.ceil(mid + clear) - 1, x0 = Math.max(0, Math.floor(mid - all) - 1), x2 = Math.min(W2, Math.ceil(mid + all) + 1);
     // the dark outside of the tube, and then only the dots near its edge
     half.fill(dark, j * W2, j * W2 + x0); half.fill(dark, j * W2 + x2, (j + 1) * W2);
-    for (let i = x0; i < x2; i++) { if (i === from && to > from) i = to; const x1 = (i + 0.5) / 2 - GLASS.x, r = Math.hypot(x1, y1); if (r < open - 9) continue; const o = j * W2 + i, a = r < open + 1.5 ? Math.atan2(y1, x1) : 0; half[o] = r >= open + 1.5 ? dark : r >= open ? (Math.abs(a + 2.3) < 0.42 || Math.abs(a - 0.85) < 0.2 ? glint : rim) : blend(half[o]!, dark, Math.floor(((r - open + 9) / 9) * 5) * 4); }
+    for (let i = x0; i < x2; i++) { if (i === from && to > from) i = to; const x1 = (i + 0.5) / 2 - GLASS.x, r = hypot(x1, y1); if (r < open - 9) continue; const o = j * W2 + i, a = r < open + 1.5 ? Math.atan2(y1, x1) : 0; half[o] = r >= open + 1.5 ? dark : r >= open ? (Math.abs(a + 2.3) < 0.42 || Math.abs(a - 0.85) < 0.2 ? glint : rim) : blend(half[o]!, dark, Math.floor(((r - open + 9) / 9) * 5) * 4); }
   }
 }
 
@@ -109,10 +110,10 @@ function crumbs(p: Hand, t: number, x: number, y: number, z: number) {
 const side = new Hand();
 /** The moon while the ripple goes over it: behind the ripple it is the clock. */
 function rippled(k: Kit, p: Hand, t: number, x: number, y: number, n: number, arm: readonly [number, number], z: number) {
-  const r = R * n, hx = x + EYE[0] * (n / FAR), hy = y + EYE[1] * (n / FAR), far = (r + Math.hypot(hx - x, hy - y) + 10 * z) * ramp(t, ...RIPPLE) ** 0.85, light = abgr('#ffffff'), gold = abgr('#e8b058'), low = abgr('#d8b88c');
+  const r = R * n, hx = x + EYE[0] * (n / FAR), hy = y + EYE[1] * (n / FAR), far = (r + hypot(hx - x, hy - y) + 10 * z) * ramp(t, ...RIPPLE) ** 0.85, light = abgr('#ffffff'), gold = abgr('#e8b058'), low = abgr('#d8b88c');
   side.t = t; side.dots.fill(0); dial(k, new Pen(side, x, y, n), t, true, arm);
   for (let j = Math.max(0, Math.floor(y - r - 3 * z)); j < Math.min(H, y + r + 6 * z); j++) for (let i = Math.max(0, Math.floor(x - r - 3 * z)); i < Math.min(W, x + r + 5 * z); i++) {
-    const a = Math.atan2(j - hy, i - hx), q = (far - Math.hypot(i - hx, j - hy)) / z + 0.8 * Math.sin(a * 5 + t * 9), o = j * W + i; if (q > 0) { const v = side.dots[o]!; if (v) p.dots[o] = v; } if (q > -3 && q < 4 && Math.hypot(i - x, j - y) < r) p.dots[o] = q > 2 ? low : q > 0 ? gold : q > -2 ? light : blend(p.dots[o]!, low, 16);
+    const a = Math.atan2(j - hy, i - hx), q = (far - hypot(i - hx, j - hy)) / z + 0.8 * Math.sin(a * 5 + t * 9), o = j * W + i; if (q > 0) { const v = side.dots[o]!; if (v) p.dots[o] = v; } if (q > -3 && q < 4 && hypot(i - x, j - y) < r) p.dots[o] = q > 2 ? low : q > 0 ? gold : q > -2 ? light : blend(p.dots[o]!, low, 16);
   }
 }
 /** The light of the moon on the sky. */

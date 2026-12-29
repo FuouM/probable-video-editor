@@ -1,6 +1,6 @@
 // What the shots of "Sleep" (treatment.md) share: the page of 320 x 180 dots, the kana of the sung lines, light and
 // shade as dots, and Rin. All of it is a function of the song time.
-import { clamp01, hash, lerp, smoothstep } from '@pve/engine/util';
+import { clamp01, hash, lerp, smoothstep, hypot } from '@pve/engine/util';
 import type * as THREE from 'three';
 import { DotDepth } from '@pve/engine/dotdepth';
 import type { PixelFont } from '@pve/engine/type';
@@ -46,7 +46,7 @@ export const mixed = (inks: Inks, to: string, k: number): Inks => Object.fromEnt
 export function through(pts: readonly P2[]): P2[] {
   const out: P2[] = [];
   for (let i = 0; i + 1 < pts.length; i++) {
-    const a = pts[Math.max(0, i - 1)]!, b = pts[i]!, c = pts[i + 1]!, d = pts[Math.min(pts.length - 1, i + 2)]!, n = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) * 1.3));
+    const a = pts[Math.max(0, i - 1)]!, b = pts[i]!, c = pts[i + 1]!, d = pts[Math.min(pts.length - 1, i + 2)]!, n = Math.max(1, Math.ceil(hypot(c[0] - b[0], c[1] - b[1]) * 1.3));
     for (let j = i ? 1 : 0; j <= n; j++) { const u = j / n, go = (q: 0 | 1) => 0.5 * (2 * b[q] + (c[q] - a[q]) * u + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * u * u + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * u ** 3); out.push([go(0), go(1)]); }
   }
   return out;

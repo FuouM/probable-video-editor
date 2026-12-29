@@ -5,7 +5,7 @@
 //   86.55  the core is water. She dives into it on the crash (_sleep-baptism.ts)
 // One thing of size 1 is as large as its drawing at the depth 1. `far` is the depth: a thing at `far` 2 is half as large.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { since, struck } from './_midi';
 import type { PixelPose } from './_pixel-rin';
 import { H, W, clamp01, depthSpace, dither, glow, hash, held, lit, mix, ramp, rin, soft, type Hand } from './_sleep-kit';
@@ -133,10 +133,10 @@ function jumping(p: Hand, q: Way, houses: readonly Thing[]) {
 export function race(p: Hand, t: number) {
   warmRace(); p.t = t; const q = wayAt(t), s = t - LEAP, open = ramp(t, LEAP + 0.25, HIT), away = toCore(t), core = 140 / away, beat = Math.exp(-since('kick', t) * 7), shines = 1.15 + 0.5 * ramp(t, RACE, LEAP) + 1.6 * open;
   // the water, and the light of the core in it
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = Math.hypot(x + 0.5 - 160, (y + 0.5 - q.cy) * 1.1), l = Math.min(6.6, 2.4 + r / 48), n = Math.floor(l); p.dots[y * W + x] = toLight(SEA[Math.min(7, n + (dither(x, y, l - n) ? 1 : 0))]!, r / shines, beat, x, y); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = hypot(x + 0.5 - 160, (y + 0.5 - q.cy) * 1.1), l = Math.min(6.6, 2.4 + r / 48), n = Math.floor(l); p.dots[y * W + x] = toLight(SEA[Math.min(7, n + (dither(x, y, l - n) ? 1 : 0))]!, r / shines, beat, x, y); }
   deep.fill(1e9); const hang: Thing[] = []; for (let i = 19; i >= 0; i--) { const first = i * 1.15 + hash(i, 91) * 0.5, far = ((((first - q.s) % 23) + 23) % 23) + 0.55, side = i & 1 ? 1 : -1, x = 160 + ((bend(q.s + far) - q.here) * (1 - soft(ramp(s, 0, 0.8))) + side * (190 + 130 * hash(i, 92))) / far; hang.push({ name: `house ${i}, time ${Math.floor((first - q.s) / 23)}`, far, draw: () => house(p, i, x, q.cy - (170 + 60 * hash(i, 93)) / far, far) }); }
   // the core: a heart of light. When she jumps it opens, and it is a round water that we see from above
-  if (s > 0) { const R = core * soft(ramp(s, 0, 0.4)); p.each(Math.floor(160 - R - 3), Math.floor(q.cy - R - 3), Math.ceil(R * 2 + 6), Math.ceil(R * 2 + 6), (v, x, y) => { const dx = x + 0.5 - 160, dy = y + 0.5 - q.cy, r = Math.hypot(dx, dy); if (r > R + 2) return v; deep[y * W + x] = away; return r > R - 1 ? RIM : waterAt((dx / R) * 150, (dy / R) * 150, t, 1.1 - 0.35 * (r / R), x, y); }); }
+  if (s > 0) { const R = core * soft(ramp(s, 0, 0.4)); p.each(Math.floor(160 - R - 3), Math.floor(q.cy - R - 3), Math.ceil(R * 2 + 6), Math.ceil(R * 2 + 6), (v, x, y) => { const dx = x + 0.5 - 160, dy = y + 0.5 - q.cy, r = hypot(dx, dy); if (r > R + 2) return v; deep[y * W + x] = away; return r > R - 1 ? RIM : waterAt((dx / R) * 150, (dy / R) * 150, t, 1.1 - 0.35 * (r / R), x, y); }); }
   plain.set(p.dots); heart(p, 160, q.cy, s < 0 ? 10 + 2.5 * ramp(t, RACE, LEAP) : core * lerp(0.625, 0.18, soft(ramp(s, 0.2, 1.7))), t); for (let i = 0; i < plain.length; i++) if (p.dots[i] !== plain[i]) deep[i] = away;
   lanes(p, q); if (s < 0) racing(p, q, hang);
   for (let i = 0; i < 26; i++) { const v = (t * (s > 0 ? 0.55 : 1.1) + hash(i, 95)) % 1, a = hash(i, 96) * 6.283, r = 24 + 230 * v * v; if (Math.sin(a) < 0.5 || s > 0) bubbleAt(p, 160 + Math.cos(a) * r, q.cy + Math.sin(a) * r, 0.6 + v * v * (3 + 4 * hash(i, 97))); }

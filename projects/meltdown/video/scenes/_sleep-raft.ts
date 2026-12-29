@@ -2,9 +2,9 @@
 // the boards and on the water, and the sky gets warm at its lower edge when they share the blanket. The low bells ring for the visitors: small things that
 // the noise has left on the beach. Each one comes out of the dark over the water, and its candle lights on its first bell. They stay round the light, and
 // they go when the stars go. Who is in front of whom is worked out by `@pve/engine/dotdepth`: `z` is the row where a thing stands.
-import { shine } from '@pve/engine/dotlight';
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { Falloff, shine } from '@pve/engine/dotlight';
+import { abgr, bayer, blend } from '@pve/engine/dotpage';
+import { lerp, hypot } from '@pve/engine/util';
 import { chords } from './_midi';
 import { THINGS } from './_sleep-bridge-tv';
 import { H, Hand, W, clamp01, depthSpace, dither, hash, held, mix, ramp, ring, soft, type Inks, type P2, type Rows } from './_sleep-kit';
@@ -50,15 +50,28 @@ const TOP = 133, FRONT = 170, SEAMS = [138, 143, 149, 156, 163] as const;
 const shades = (c: string) => [0.05, 0.17, 0.31, 0.47, 0.64, 0.82, 1].map((u) => abgr(mix('#0c0a1a', mix(c, '#ffb060', 0.14), u)));
 const BOARD = shades('#c88450'), GRAIN = shades('#b07044'), SEAM = shades('#6c3c38'), END = shades('#8c5440'), CREAM = shades('#fce4bc'), ROSE = shades('#c47470'), WINE = shades('#8c4c60'), CORAL = shades('#dc9c78');
 const halfAt = (y: number) => lerp(57, 77, (y - TOP) / (FRONT - TOP));
+/** The seven colours of each dot of the raft and its rug, one row of the page after the other from TOP. They never change: only the light on them does. */
+let wood: (readonly number[] | null)[] | null = null;
+function woodOf(): readonly (readonly number[] | null)[] {
+  if (wood) return wood;
+  wood = new Array<readonly number[] | null>((FRONT + 5 - TOP) * W).fill(null);
+  for (let y = TOP; y <= FRONT + 4; y++) {
+    const half = Math.round(halfAt(Math.min(y, FRONT))), side = y > FRONT, row = SEAMS.filter((a) => a <= y).length, joint = Math.floor(hash(row, 51) * 46), seam = y === TOP || (SEAMS as readonly number[]).includes(y);
+    for (let x = 161 - half; x <= 161 + half; x++) {
+      const r = hypot((x - 161) / 60, (y - 157.5) / 11.8);
+      const ink = side ? (y === FRONT + 4 || (x - 161 + half) % 24 === 0 ? SEAM : END) : r < 1 ? (r > 0.93 ? ((x + y) & 1 ? CREAM : null) : r > 0.78 ? ROSE : r > 0.71 ? CREAM : r > 0.4 ? ((Math.floor(Math.atan2((y - 157.5) * 5, x - 161) * 3.82) & 1) === 0 && r > 0.5 && r < 0.62 ? CORAL : WINE) : r > 0.33 ? CREAM : CORAL) : null;
+      wood[(y - TOP) * W + x] = ink ?? (seam || (x + joint) % 46 === 0 ? SEAM : hash(x >> 3, y, 52) < 0.16 ? GRAIN : BOARD);
+    }
+  }
+  return wood;
+}
 /** The raft with the rug. `lamp` is where the light stands, `size` how far it goes, and `sit` are the two, who throw a shadow away from it. */
 export function raft(p: Hand, lamp: P2, size: number, sit: readonly P2[]) {
-  const lx = lamp[0], ly = lerp(160, lamp[1], 0.1);
+  const lx = lamp[0], ly = lerp(160, lamp[1], 0.1), inks = woodOf();
   for (let y = TOP; y <= FRONT + 4; y++) { const half = Math.round(halfAt(Math.min(y, FRONT))), side = y > FRONT; for (let x = 161 - half; x <= 161 + half; x++) {
-    const q = (6.7 - 6.2 * Math.hypot((x - lx) / 116, (y - ly) / 46)) * size - (side ? 2.2 : 0), n = Math.floor(q); let s = n + (dither(x, y, (q - n - 0.5) * 2.6 + 0.5) ? 1 : 0);
+    const q = (6.7 - 6.2 * hypot((x - lx) / 116, (y - ly) / 46)) * size - (side ? 2.2 : 0), n = Math.floor(q); let s = n + (dither(x, y, (q - n - 0.5) * 2.6 + 0.5) ? 1 : 0);
     if (!side) for (const [fx, fy] of sit) { const f = fx < lx ? -1 : 1, d = (x - fx) * f; if (d > 5 && d < 40 && Math.abs(y - (fy - 1 - d * 0.18)) < 4.6 - d * 0.07) s = Math.max(1, s - 1); }
-    const r = Math.hypot((x - 161) / 60, (y - 157.5) / 11.8), row = SEAMS.filter((a) => a <= y).length, end = (x + Math.floor(hash(row, 51) * 46)) % 46 === 0;
-    const ink = side ? (y === FRONT + 4 || (x - 161 + half) % 24 === 0 ? SEAM : END) : r < 1 ? (r > 0.93 ? ((x + y) & 1 ? CREAM : null) : r > 0.78 ? ROSE : r > 0.71 ? CREAM : r > 0.4 ? ((Math.floor(Math.atan2((y - 157.5) * 5, x - 161) * 3.82) & 1) === 0 && r > 0.5 && r < 0.62 ? CORAL : WINE) : r > 0.33 ? CREAM : CORAL) : null;
-    p.dots[y * W + x] = (ink ?? (y === TOP || (SEAMS as readonly number[]).includes(y) || end ? SEAM : hash(x >> 3, y, 52) < 0.16 ? GRAIN : BOARD))[Math.max(0, Math.min(6, s))]!;
+    p.dots[y * W + x] = inks[(y - TOP) * W + x]![Math.max(0, Math.min(6, s))]!;
   } }
 }
 
@@ -103,11 +116,21 @@ export function visitors(p: Hand, t: number) {
   // the first bells, and the last ones, ring in the dark of the sea
   BELLS.forEach((at, i) => { if (i >= 6 && i < 21) return; const u = (t - at) / 2.4, x = 160 + (i % 2 ? 1 : -1) * (84 + hash(i, 21) * 50), y = 138 + hash(i, 22) * 32; for (const late of [0, 0.22]) if (u > late && u < 1) ring(p, x, y, 3 + (1 - (1 - u + late) ** 2) * 46, mix('#0c1030', '#8ca4e8', 0.6 * (1 - u) ** 1.5 * (late ? 0.6 : 1)), 0.24, 0.2 + u * 0.5, Math.round(at * 10)); });
 }
+const GLOW = new Falloff(1.6);
 /** The light of the lamp in the air and on the water. `flame` is where it burns, and `k` how strong it is. */
 export function lampOn(p: Hand, t: number, flame: P2, k: number) {
   if (k <= 0.02) return; const R = 104 * (0.6 + 0.4 * k), ember = abgr('#e07848'), [fx, fy] = flame;
   // (many small steps: with the ten steps of `shine` its edge was a grid of dots on the dark sky)
-  p.each(fx - Math.ceil(R), fy - Math.ceil(R), Math.ceil(R) * 2, Math.ceil(R) * 2, (v, x, y) => { const d = Math.hypot(x - fx, y - fy) / R; if (d >= 1) return v; const q = 13 * Math.min(1, k) * (1 - d) ** 1.6, n = Math.floor(q); return blend(v, ember, n + (dither(x, y, q - n) ? 1 : 0)); });
+  const { dots } = p, bright = 13 * Math.min(1, k);
+  p.bands(fx - Math.ceil(R), fy - Math.ceil(R), Math.ceil(R) * 2, Math.ceil(R) * 2, (o, a, b, y) => {
+    for (let x = a; x < b; x++) {
+      const d = hypot(x - fx, y - fy) / R;
+      if (d >= 1) continue;
+      // (one step more where the rest of the light is over the pattern)
+      const n = -GLOW.floor(-bright, d, bayer(x, y));
+      dots[o + x] = blend(dots[o + x]!, ember, n);
+    }
+  });
   glints(p, t, [161, 154], 150, 34, 190, clamp01(k), 9);
 }
 /** A few sparks go up from the flame, one after the other. */

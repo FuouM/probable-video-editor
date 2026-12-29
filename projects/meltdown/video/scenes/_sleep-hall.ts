@@ -146,7 +146,17 @@ export function hall(k: Kit, p: Hand, t: number, view: number, over: number) {
   // the floor has wax on it: it shows the cloth over it, weakly
   for (let y = FLOOR + 2; y < FLOOR + 40; y++) { const from = (2 * FLOOR - y) * W, k = Math.round(9 * (1 - (y - FLOOR) / 40)); if (k) for (let x = 0; x < W; x++) p.dots[y * W + x] = blend(p.dots[y * W + x]!, p.dots[from + x]!, k); }
   // the air in the light: flat beams from each window to the floor
-  const warm = abgr('#ffc468'); p.each(0, 30, W, H - 30, (c, x, y) => { const a = (((x + v + (y - 60) * 0.6 - MID) % BAY) + BAY * 1.5) % BAY - BAY / 2; return lighted(c, warm, (0.13 + 0.16 * over) * clamp01(1.5 - Math.abs(a) / 26), x, y); });
+  const warm = abgr('#ffc468'); {
+    const { dots } = p, bright = 0.13 + 0.16 * over;
+    p.bands(0, 30, W, H - 30, (o, x0, x1, y) => {
+      for (let x = x0; x < x1; x++) {
+        // how far it is from the middle of its window. (This is the rest of a division, and `%` is slow for a number like this)
+        const at = x + v + (y - 60) * 0.6 - MID, r = at - Math.trunc(at / BAY) * BAY + BAY * 1.5, a = (r >= BAY * 2 ? r - BAY * 2 : r >= BAY ? r - BAY : r) - BAY / 2;
+        const k = bright * clamp01(1.5 - Math.abs(a) / 26);
+        if (k > 0.003) dots[o + x] = lighted(dots[o + x]!, warm, k, x, y);
+      }
+    });
+  }
   if (over > 0) veil(p, 0, FLOOR + 4, W, 52, '#fff8dc', (x, y) => 0.5 * over * sunOn((((x + v) % BAY) + BAY) % BAY, y - FLOOR));
 }
 

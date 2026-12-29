@@ -6,7 +6,7 @@
 //   291.27  the hands come and turn fast, and the case goes round. They stand on the time that her watch has in the next part
 //   292.00  the snare: the dial closes, and on the kick of 292.36 it is the watch on her wrist
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { chords } from './_midi';
 import { H, W, clamp01, hash, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { round } from './_sleep-noise-things';
@@ -47,7 +47,7 @@ export function dial(p: Hand, t: number, board: P2, wrist: P2) {
   if (t < LOOSE || t >= WORN) return; const shut = ramp(t, CLOSES, WORN) ** 1.7, x = lerp(MID[0], wrist[0], shut), y = lerp(MID[1], wrist[1], shut), n = 1 - 0.93 * shut, beat = Math.max(0, ...SETS.map((at) => (t >= at ? Math.exp((at - t) * 12) : 0))), r = (FAR + 2 * beat) * n;
   // the case goes round once, and the face is behind it
   const done = soft(ramp(t, TURNS, CASE)), edge = (FAR + 8) * n, face = abgr('#fff0d0'), rim = abgr(GOLD), low = abgr(BROWN); if (done > 0) for (let j = -Math.ceil(edge) - 1; j <= edge + 1; j++) for (let i = -Math.ceil(edge) - 1; i <= edge + 1; i++) {
-    const q = Math.hypot(i, j), X = Math.round(x) + i, Y = Math.round(y) + j; if (q > edge + 1 || X < 0 || X >= W || Y < 0 || Y >= H || (((Math.atan2(i, -j) / Math.PI / 2) % 1) + 1) % 1 > done) continue; const at = Y * W + X; p.dots[at] = q > edge ? low : q > edge - 2.4 ? rim : q > edge - 3.4 ? low : blend(p.dots[at]!, face, 18);
+    const q = hypot(i, j), X = Math.round(x) + i, Y = Math.round(y) + j; if (q > edge + 1 || X < 0 || X >= W || Y < 0 || Y >= H || (((Math.atan2(i, -j) / Math.PI / 2) % 1) + 1) % 1 > done) continue; const at = Y * W + X; p.dots[at] = q > edge ? low : q > edge - 2.4 ? rim : q > edge - 3.4 ? low : blend(p.dots[at]!, face, 18);
   }
   for (let h = 0; h < 12; h++) {
     const at = setAt(h), out = round(h * 30, r), b = onBoard(h, board), up = soft(ramp(t, LOOSE, LOOSE + 0.14)), from: P2 = [b[0] + up * (hash(h, 701) - 0.5) * 18, b[1] - up * (7 + 12 * hash(h, 702)) + up * Math.sin(t * 9 + h) * 1.2], u = ramp(t, at - FLY, at), go = u * u * (2.2 - 1.2 * u);

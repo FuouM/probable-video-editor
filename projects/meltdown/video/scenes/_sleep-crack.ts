@@ -2,7 +2,7 @@
 // from the hit, and rings join them. So each pane is a set of real pieces, and the cracks are the edges of the pieces. Water shoots through the holes in bows. On the crash the same
 // pieces fly out of the frame. The cry grows on each drum, and on the crash it goes to pieces too.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { H, W, clamp01, hash, held, jolt, ramp, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { CRASH, FLEES } from './_sleep-run-way';
 
@@ -22,12 +22,12 @@ interface Piece { cx: number; cy: number; r: number; pane: number; ring: number;
 const { MAP, PIECES } = (() => {
   const MAP = new Int16Array(W * H), sums = new Map<number, { n: number; x: number; y: number; dots: P2[]; edge: boolean }>(), ids = new Map<number, number>(), PIECES: (Piece | null)[] = [null];
   PANES.forEach((q, i) => { for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) {
-    const dx = x + 0.5 - q.at[0], dy = y + 0.5 - q.at[1], a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) * (1 + 0.13 * Math.sin(a * 3 + i * 2) + 0.07 * Math.sin(a * 7 + i)), ring = RINGS.findIndex((r) => d < r), n = PARTS[ring]!;
+    const dx = x + 0.5 - q.at[0], dy = y + 0.5 - q.at[1], a = Math.atan2(dy, dx), d = hypot(dx, dy) * (1 + 0.13 * Math.sin(a * 3 + i * 2) + 0.07 * Math.sin(a * 7 + i)), ring = RINGS.findIndex((r) => d < r), n = PARTS[ring]!;
     let k = 0; if (n > 1) { const u = (a / (Math.PI * 2) + 1) * n; k = Math.floor(u); if (u - k < 0.42 * hash(k % n, i, ring > 1 ? 1 : 0) + 0.05 * hash(k % n, ring, i)) k--; k = (k + n) % n; }
     const key = i * 1000 + ring * 40 + k; let id = ids.get(key); if (!id) { id = PIECES.length; ids.set(key, id); PIECES.push({ cx: 0, cy: 0, r: 0, pane: i, ring, edge: false }); sums.set(id, { n: 0, x: 0, y: 0, dots: [], edge: false }); }
     MAP[y * W + x] = id; const s = sums.get(id)!; s.n++; s.x += x; s.y += y; s.dots.push([x, y]); if (x === q.x0 || x === q.x1 || y === q.y0 || y === q.y1) s.edge = true;
   } });
-  for (const [id, s] of sums) { const p = PIECES[id]!; p.cx = s.x / s.n; p.cy = s.y / s.n; p.edge = s.edge; p.r = Math.max(...s.dots.map(([x, y]) => Math.hypot(x - p.cx, y - p.cy))); } return { MAP, PIECES: PIECES as Piece[] };
+  for (const [id, s] of sums) { const p = PIECES[id]!; p.cx = s.x / s.n; p.cy = s.y / s.n; p.edge = s.edge; p.r = Math.max(...s.dots.map(([x, y]) => hypot(x - p.cx, y - p.cy))); } return { MAP, PIECES: PIECES as Piece[] };
 })();
 const LINE = abgr('#f2fcff'), SHADE = abgr('#10246c'), WHITE = abgr('#ffffff'), SPRAY = abgr('#a8e0ff'), BODY = abgr('#4c9ce4');
 /** How far the cracks of pane `i` go from its hit: they jump out on the hit, and a bit more on each hit after it. */
@@ -39,7 +39,7 @@ export function cracks(p: Hand, t: number) {
   PANES.forEach((q, i) => {
     const s = t - HITS[i]!; if (s < 0) return; const far = reach(i, t), hits = HITS.filter((at) => t >= at).length;
     p.each(q.x0, q.y0, q.x1 - q.x0 + 1, q.y1 - q.y0 + 1, (v, x, y) => {
-      const at = y * W + x, id = MAP[at]!, d = Math.hypot(x - q.at[0], y - q.at[1]); if (d > far) return v; if (fallen(id, t)) return Math.sin(d * 1.9 - t * 60 + Math.atan2(y - q.at[1], x - q.at[0]) * 5) > 0.2 ? WHITE : SPRAY;
+      const at = y * W + x, id = MAP[at]!, d = hypot(x - q.at[0], y - q.at[1]); if (d > far) return v; if (fallen(id, t)) return Math.sin(d * 1.9 - t * 60 + Math.atan2(y - q.at[1], x - q.at[0]) * 5) > 0.2 ? WHITE : SPRAY;
       const other = [MAP[at + 1]!, MAP[at + W]!].find((n) => n && n !== id); if (other) { const ringed = PIECES[other]!.ring !== PIECES[id]!.ring; if (!ringed || hash(Math.min(id, other), Math.max(id, other)) < 0.3 + 0.2 * (hits - i)) return LINE; }
       // each piece leans a little, so it has a light of its own, and there is a dark line next to a crack
       if (MAP[at - 1]! && MAP[at - 1] !== id) return blend(v, SHADE, 14); const lean = hash(id, 72); return lean > 0.62 ? blend(v, SPRAY, Math.round((lean - 0.6) * 22)) : lean < 0.25 ? blend(v, SHADE, 9) : v;
@@ -67,7 +67,7 @@ function lumps(x: number, y: number, seed: number): number { const i = Math.floo
 /** From the crash on there is no glass: water comes through the frame at us. A few pieces stay in it. (ox, oy) is where the room is on the page. */
 export function gush(p: Hand, t: number, ox: number, oy: number) {
   const s = Math.max(0, t - CRASH), T = held(t, 24); p.each(ox + 117, oy + 19, 87, 88, (v, X, Y) => {
-    const x = X - ox, y = Y - oy, id = MAP[y * W + x]!, dx = x - 160, dy = (y - 62) * 1.05, d = Math.hypot(dx, dy); if (id) { const q = PIECES[id]!; if (q.edge && q.ring > 1 && hash(id, 86) < 0.24) return MAP[y * W + x + 1] !== id || MAP[y * W + x - W] !== id ? LINE : blend(v, SPRAY, 7); }
+    const x = X - ox, y = Y - oy, id = MAP[y * W + x]!, dx = x - 160, dy = (y - 62) * 1.05, d = hypot(dx, dy); if (id) { const q = PIECES[id]!; if (q.edge && q.ring > 1 && hash(id, 86) < 0.24) return MAP[y * W + x + 1] !== id || MAP[y * W + x - W] !== id ? LINE : blend(v, SPRAY, 7); }
     // the cross of the frame breaks too: only its ends stay
     if (!id && (d > 34 + 9 * hash(x >> 2, y >> 2, 87) || s < 0.02)) return v;
     // it boils: lumps of foam that come at us, so they go out from the middle and get larger
@@ -77,7 +77,7 @@ export function gush(p: Hand, t: number, ox: number, oy: number) {
 /** The pieces fly out of the frame, each one turns, gets nearer to us, and falls out of the picture (the director: they were gone all at once in the air). Draw it over the wave. */
 export function pieces(p: Hand, t: number, ox: number, oy: number) {
   for (let id = 1; id < PIECES.length; id++) {
-    const q = PIECES[id]!, s = t - CRASH - 0.0006 * Math.hypot(q.cx - 160, q.cy - 62); if (s < 0 || (q.edge && q.ring > 1 && hash(id, 86) < 0.24)) continue;
+    const q = PIECES[id]!, s = t - CRASH - 0.0006 * hypot(q.cx - 160, q.cy - 62); if (s < 0 || (q.edge && q.ring > 1 && hash(id, 86) < 0.24)) continue;
     const h = (n: number) => hash(id, n, 88), k = 1 + (0.6 + 1.5 * h(1)) * Math.min(s, 0.95), r = Math.ceil(q.r * k) + 1, x = ox + q.cx + ((q.cx - 160) * 3.4 + 190 * h(2) - 10) * s, y = oy + q.cy + ((q.cy - 70) * 2.6 - 110 * h(3)) * s + (G * s * s) / 2; if (y - r > H || y + r < 0 || x + r < 0 || x - r > W) continue;
     const a = (h(4) - 0.5) * 15 * s, c = Math.cos(a), n = Math.sin(a), turn = Math.cos((h(5) * 9 + 3) * s), thin = Math.max(0.3, Math.abs(turn)), X = Math.round(x), Y = Math.round(y), shine = Math.abs(turn) > 0.9 && s > 0.05 ? 15 : 7;
     const on = (i: number, j: number) => MAP[Math.round(q.cy + (-i * n + j * c) / k) * W + Math.round(q.cx + (i * c + j * n) / (k * thin))] === id;

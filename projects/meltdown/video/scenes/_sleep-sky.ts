@@ -5,6 +5,7 @@ import { played, struck } from './_midi';
 import type { Cue, Shot } from './_show';
 import { CLIMB, climbPage } from './_sleep-house';
 import { CREAM, H, LAMPS, NIGHT, W, bar, clamp01, dither, glow, hash, held, jolt, mix, pickOf, ramp, ring, slam, soft, turn, type Hand, type Kit } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 const AMBER = '#f0b04c';
 
@@ -31,7 +32,7 @@ const STARS: readonly Star[] = (() => {
   played('piano', 0, 7.2).forEach((n, i) => {
     const c = pickOf(tint, hash(i, 51)), mag = hash(i, 52) ** 1.6; if (n.midi < 45) { const [x, y] = WINDOWS[window++]!; out.push({ at: n.at, x, y, c: '#ffe8c0', low: true, mag: 0.8 }); return; }
     let x = 0, y = 0, best = -1;
-    for (let k = 0; k < 4; k++) { const a = Math.round(12 + hash(i, k, 53) * 296), b = Math.round(8 + hash(i, k, 54) * 92), room = Math.min(60, ...out.filter((s) => !s.low).map((s) => Math.hypot(s.x - a, s.y - b))); if (room > best) { best = room; x = a; y = b; } }
+    for (let k = 0; k < 4; k++) { const a = Math.round(12 + hash(i, k, 53) * 296), b = Math.round(8 + hash(i, k, 54) * 92), room = Math.min(60, ...out.filter((s) => !s.low).map((s) => hypot(s.x - a, s.y - b))); if (room > best) { best = room; x = a; y = b; } }
     out.push({ at: n.at, x, y, c, low: false, mag });
   });
   return out;
@@ -68,7 +69,7 @@ function star(p: Hand, t: number, s: Star, gone: number) {
   if (s.low) for (const [late, k] of [[0, 1], [0.6, 0.55]] as const) { const u = (age - late) / 2.6; if (u >= 0 && u < 1) ring(p, s.x, s.y, Math.round(spread(age - late)), mix('#1c2458', s.c, k * (1 - u) ** 1.7), 0.4, u * 0.5 + (1 - k) * 0.2, Math.round(s.at * 100) + late * 10); }
   if (gone >= 1) return;
   // a ring of a later note lifts it by one dot
-  const y = s.y - (STARS.some((o) => o.low && o.at > s.at && t - o.at < 1.4 && Math.abs(Math.hypot(s.x - o.x, (s.y - o.y) / 0.4) - spread(t - o.at)) < 6) ? 1 : 0);
+  const y = s.y - (STARS.some((o) => o.low && o.at > s.at && t - o.at < 1.4 && Math.abs(hypot(s.x - o.x, (s.y - o.y) / 0.4) - spread(t - o.at)) < 6) ? 1 : 0);
   // (a weak star ends as one dot, and a bright one as a cross of three or five)
   const open = 5 + Math.round(6 * s.mag), rest = s.mag < 0.3 ? 0 : s.mag < 0.75 ? 1 : 2, big = age < 0.3 ? 1 + Math.round((open - 1) * soft(age / 0.3)) : age < 1.5 ? Math.round(open - (open - rest) * soft((age - 0.3) / 1.2)) : turn(t, 5, 2, s.x) ? rest : Math.max(0, rest - 1), mid = mix('#1c2458', s.c, 0.62), low = mix('#1c2458', s.c, 0.3);
   if (age < 1.6 && !s.low) glow(p, s.x, y, open + 4, mix('#1c2458', s.c, 0.3), 0.5 * soft(age / 0.3) * (1 - soft(age / 1.6)));

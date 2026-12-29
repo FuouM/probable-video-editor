@@ -12,6 +12,7 @@ import { perform as acted, type ActName as RinAct } from './_pixel-rin-acts';
 import { anchorsOf, PIXEL_INKS, type PixelPose } from './_pixel-rin';
 import { other, otherPose, type OtherLook } from './_sleep-other';
 import { Hand, hash, mix, pickOf, rin, type Inks, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 /** Draws a figure or a thing with its feet at (x, y), at the time of the page. */
 export type Actor = DotActor<Hand>;
@@ -73,7 +74,7 @@ const crowds = new Map<string, readonly { x: number; y: number; l: Look; name: A
 /** `n` different people who stand on a floor, and nobody stands in another one. The same seed gives the same crowd at any time. */
 export function crowd({ seed = 1, n, on: [x, y, w, h], acts = IDLE, gap = 15, beat, free = () => true, look }: Crowd): Player[] {
   const key = JSON.stringify([seed, n, x, y, w, h, acts, gap, look]); let list = crowds.get(key);
-  if (!list) { const out: { x: number; y: number; l: Look; name: ActName; way: 'left' | 'right' }[] = []; for (let i = 0; i < n * 14 && out.length < n; i++) { const a = Math.round(x + hash(seed, i, 1) * w), b = Math.round(y + hash(seed, i, 2) * h); if (!free(a, b) || out.some((q) => Math.hypot(q.x - a, (q.y - b) * 1.6) < gap)) continue; out.push({ x: a, y: b, l: passer(seed * 100 + i, look), name: pickOf(acts, hash(seed, i, 3)), way: a > x + w / 2 ? 'left' : 'right' }); } crowds.set(key, (list = out)); }
+  if (!list) { const out: { x: number; y: number; l: Look; name: ActName; way: 'left' | 'right' }[] = []; for (let i = 0; i < n * 14 && out.length < n; i++) { const a = Math.round(x + hash(seed, i, 1) * w), b = Math.round(y + hash(seed, i, 2) * h); if (!free(a, b) || out.some((q) => hypot(q.x - a, (q.y - b) * 1.6) < gap)) continue; out.push({ x: a, y: b, l: passer(seed * 100 + i, look), name: pickOf(acts, hash(seed, i, 3)), way: a > x + w / 2 ? 'left' : 'right' }); } crowds.set(key, (list = out)); }
   return list.map((q) => ({ x: q.x, y: q.y, actor: one(q.l, q.name, { ...(beat && { beat }), ...(!['stand', 'hum', 'phone', 'fan', 'wave', 'gaze', 'cheer', 'clap', 'dance', 'sit', 'picnic'].includes(q.name) && { way: q.way }) }) }));
 }
 /** People in a line, such as at a stall. The first one stands at (x, y), and `dx` goes to the next one. */

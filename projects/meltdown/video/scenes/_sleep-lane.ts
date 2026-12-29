@@ -11,7 +11,7 @@
 //   63.45  on the next kick the page is pulled out while the envelope drops away, and its lower half folds down. Line 11 is the ink. The choir is ink that comes through from the back
 //   65.27  nothing plays. The ink runs, until the letter is water
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { struck } from './_midi';
 import { anchorsOf, strideOf, type PixelPose } from './_pixel-rin';
 import { BEAT, H, W, clamp01, dither, hash, held, lit, mix, ramp, rin, slam, soft, type Hand, type Kit } from './_sleep-kit';
@@ -150,7 +150,7 @@ const wet = new Float32Array(W * H), WASH = ['#e4ecf0', '#c0dcf0', '#8cc0ec', '#
 const rough = (x: number, y: number) => Math.sin(x * 0.13 + y * 0.07) * 1.6 + Math.sin(y * 0.19 - x * 0.05) * 1.6 + Math.sin(x * 0.41 + y * 0.33) * 0.8;
 /** How far each dot is from the middle of each drop, with the rough edge of wet paper. It is made once. */
 let away: Float32Array[] = [];
-const awayFrom = () => DROPS.map(([, x, y]) => Float32Array.from({ length: W * H }, (_, n) => { const i = n % W, j = (n / W) | 0; return Math.hypot(i - x, j - y) - rough(i, j); }));
+const awayFrom = () => DROPS.map(([, x, y]) => Float32Array.from({ length: W * H }, (_, n) => { const i = n % W, j = (n / W) | 0; return hypot(i - x, j - y) - rough(i, j); }));
 /** Line 11 in two rows, twice as large. All that was sung is ink, and where the page is wet the ink runs. */
 function letter(k: Kit, p: Hand, t: number) {
   p.dots.set(paper!); const flood = soft(ramp(t, 66.1, TO + 0.2));

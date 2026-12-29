@@ -2,7 +2,7 @@
 // and the view has turned from above to this place. She sits on the sand in front of the sea. The waves come, break, run up the sand and go back, each in its own time (the director: not with the chords). Each bell is a light on the water.
 // Houses stand in the sea, and one window is on. Then it rains, and the rain is on a window.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { castShadow } from '@pve/engine/dotcast';
 import { cut } from './_cast';
 import { chords } from './_midi';
@@ -30,7 +30,7 @@ function sunken(p: Hand, x: number, w: number, h: number, lean: number, seed: nu
 }
 export function warmShore(p: Hand) {
   if (still) return; const sky = SKY.map(abgr), dune = DUNE.map(abgr);
-  p.each(0, 0, W, H, (_v, x, y) => (y < HORIZON ? step(sky, (y / HORIZON) ** 1.3 * 5.2 + 1.5 * Math.max(0, 1 - Math.hypot(x - 160, (y - HORIZON) * 1.2) / 120), x, y) : step(dune, 0.4 + (y - SAND) / 22 + Math.sin(x * 0.05 + y * 0.3) * 0.35, x, y)));
+  p.each(0, 0, W, H, (_v, x, y) => (y < HORIZON ? step(sky, (y / HORIZON) ** 1.3 * 5.2 + 1.5 * Math.max(0, 1 - hypot(x - 160, (y - HORIZON) * 1.2) / 120), x, y) : step(dune, 0.4 + (y - SAND) / 22 + Math.sin(x * 0.05 + y * 0.3) * 0.35, x, y)));
   for (let i = 0; i < 120; i++) { const y = hash(i, 11) ** 1.4 * 44; p.dot(hash(i, 12) * W, y, i % 5 ? '#6c8cc8' : '#e8f4ff'); }
   // the moon of the chorus, and it goes down
   disc(p, 160, HORIZON, 46, '#4c78b4'); disc(p, 160, HORIZON, 40, '#d0e8f8'); disc(p, 158, HORIZON - 2, 37, '#f0f8fc'); for (const [a, b, r] of [[-16, -20, 5], [14, -26, 4], [20, -10, 4], [-26, -8, 3]] as const) disc(p, 160 + a, HORIZON + b, r, '#b8d8ec');
@@ -132,7 +132,7 @@ export function surf(xf: number, yf: number, e: number, t: number): number {
 }
 /** The bells: lights that fall on the water and stay there for a time. `to` gives the place on the page. */
 export function bells(p: Hand, t: number, to: (x: number, y: number) => { x: number; y: number } = (x, y) => ({ x, y })) {
-  for (const [i, b0] of BELLS.entries()) { const s = t - b0.at; if (s < -0.35 || s > 5) continue; const b = to(b0.x, b0.y); if (b.y < 0 || b.y > H) continue; if (s < 0) { const y = b.y * (1 - (s / 0.35) ** 2); p.rect(b.x, y - 6, 1, 6, '#8cc8f8'); p.dot(b.x, y, '#ffffff'); continue; } const c = i % 3 === 1 ? '#ffe4a0' : '#c4f0ff', k1 = 1 - s / 5; if (s < 1.5) for (const q of [0, 0.3]) if (s > q) ring(p, b.x, b.y, 3 + (s - q) * 22, mix('#3c68ac', c, 1 - s / 1.5), 0.24, 0.1 + s * 0.35, i); haze(p, b.x - 12, b.y - 6, 24, 12, c, (x, y) => k1 * 0.7 * (1 - Math.hypot((x - b.x) / 12, (y - b.y) / 5))); if (s < 0.25) { p.rect(b.x - 6, b.y, 13, 1, '#ffffff'); p.rect(b.x, b.y - 5, 1, 9, '#ffffff'); } p.rect(b.x - 1, b.y, 3, 1, '#ffffff'); }
+  for (const [i, b0] of BELLS.entries()) { const s = t - b0.at; if (s < -0.35 || s > 5) continue; const b = to(b0.x, b0.y); if (b.y < 0 || b.y > H) continue; if (s < 0) { const y = b.y * (1 - (s / 0.35) ** 2); p.rect(b.x, y - 6, 1, 6, '#8cc8f8'); p.dot(b.x, y, '#ffffff'); continue; } const c = i % 3 === 1 ? '#ffe4a0' : '#c4f0ff', k1 = 1 - s / 5; if (s < 1.5) for (const q of [0, 0.3]) if (s > q) ring(p, b.x, b.y, 3 + (s - q) * 22, mix('#3c68ac', c, 1 - s / 1.5), 0.24, 0.1 + s * 0.35, i); haze(p, b.x - 12, b.y - 6, 24, 12, c, (x, y) => k1 * 0.7 * (1 - hypot((x - b.x) / 12, (y - b.y) / 5))); if (s < 0.25) { p.rect(b.x - 6, b.y, 13, 1, '#ffffff'); p.rect(b.x, b.y - 5, 1, 9, '#ffffff'); } p.rect(b.x - 1, b.y, 3, 1, '#ffffff'); }
 }
 /** She in the light of the moon, with its edge round her. */
 export function moonlit(p: Hand, pose: PixelPose, x: number, y: number) { for (const [i, j] of [[-1, 0], [1, 0], [0, -1]] as const) rin(p, pose, x + i, y + j, EDGE); rin(p, pose, x, y, MOONLIT); }
@@ -140,7 +140,7 @@ export const MOONLIT = lit('#a8ccf4', 0.12);
 /** She sits and looks at the sea: from behind. */
 export const sits = (t: number): PixelPose => ({ way: 4, seat: 0, sink: Math.floor(t * 0.9) % 2, look: t > 96.4 && t < 97.6 ? -1 : 0, nod: t > 98.6 ? -1 : 0, bow: [Math.round(Math.sin(held(t, 12) * 1.3)), 0] });
 /** Her shadow on the sand. It is darker than wet sand, so that it does not go when a wave has been there (the director). `rx` and `ry` are its size, and `k` how dark it is. */
-export function shadowAt(p: Hand, x: number, y: number, rx = 13, ry = 2.4, k = 0.45) { const c = abgr(DARK); p.each(x - 28, y - 10, 56, 20, (v, a, b) => (Math.hypot((a - x) / rx, (b - y - 0.5) / ry) < 1 ? blend(v, c, Math.round(32 * k)) : v)); }
+export function shadowAt(p: Hand, x: number, y: number, rx = 13, ry = 2.4, k = 0.45) { const c = abgr(DARK); p.each(x - 28, y - 10, 56, 20, (v, a, b) => (hypot((a - x) / rx, (b - y - 0.5) / ry) < 1 ? blend(v, c, Math.round(32 * k)) : v)); }
 const DARK = '#141a40';
 /** The moon is behind her, so her shadow is she herself and comes toward us on the sand, away from the moon (the director: as in the pull at the ribbon). `low` (0 to 1) is how far the view is down. */
 export function moonShadow(p: Hand, t: number, pose: PixelPose, x: number, y: number, low = 1) { if (low > 0.05) castShadow(p, cut(t, (q, a, b) => rin(q, pose, a, b)), x, y + 1, { color: DARK, k: 0.45, lean: -0.42 * low, long: 0.62 * low }); }

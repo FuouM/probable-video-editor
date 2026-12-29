@@ -1,7 +1,7 @@
 // The light of the oil lamp in "Sleep", 0:43.6 to 0:55: the steady light round the flame, and the radiance that goes with the
 // chords of the pad. The lamp room and the shelf from near use the same light, so one goes over into the other.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { chords } from './_midi';
 import { H, W, dither, ramp, soft, type Hand } from './_sleep-kit';
 
@@ -28,7 +28,7 @@ export function lamplight(p: Hand, x0: number, y0: number, lv: number, { n = 1, 
 const steps = new Map<string, Uint8Array>();
 export function lamplightStill(p: Hand, x0: number, y0: number, lv: number, k: number, n: number) {
   const key = `${x0} ${y0} ${lv} ${n}`; let m = steps.get(key);
-  if (!m) { m = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = Math.hypot(x - x0, y - y0); let near = 0, wide = 0; RINGS.forEach((r, i) => { const R = ringOf(r, lv, n); if (d < R + 14 * n && dither(x, y, 0.5 + (R - d) / (22 * n))) { if (i < 2) near++; else wide++; } }); m[y * W + x] = near * 5 + wide; } steps.set(key, m); }
+  if (!m) { m = new Uint8Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = hypot(x - x0, y - y0); let near = 0, wide = 0; RINGS.forEach((r, i) => { const R = ringOf(r, lv, n); if (d < R + 14 * n && dither(x, y, 0.5 + (R - d) / (22 * n))) { if (i < 2) near++; else wide++; } }); m[y * W + x] = near * 5 + wide; } steps.set(key, m); }
   const part = stepsOf(k); for (let i = 0; i < m.length; i++) if (m[i]) p.dots[i] = stepped(p.dots[i]!, part[m[i]!]!);
 }
 
@@ -50,6 +50,6 @@ export function radiance(p: Hand, t: number, x0: number, y0: number, { n = 1, k 
   const light = Array.from({ length: STEPS + 2 }, (_, i) => 1 - (1 - 0.058 * swell * k) ** i);
   for (let y = 0; y < Math.min(H, end); y++) { const dy = (y + 0.5 - y0) ** 2; for (let x = 0; x < W; x++) {
     const d = (x + 0.5 - x0) ** 2 + dy; if (d >= far * far) continue; const v = STEPS * (1 - Math.sqrt(d) / far), a = Math.floor(v), q = a + (dither(x, y - pin, (v - a) * 1.5 - 0.25) ? 1 : 0); if (!q) continue;
-    const l = light[q]!, m = y * W + x, c = p.dots[m]!, r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255; p.dots[m] = (0xff000000 | (Math.round(b + (I[2] - b) * l) << 16) | (Math.round(g + (I[1] - g) * l) << 8) | Math.round(r + (I[0] - r) * l)) >>> 0;
+    const l = light[q]!, m = y * W + x, c = p.dots[m]!, r = c & 255, g = (c >> 8) & 255, b = (c >> 16) & 255; p.dots[m] = (0xff000000 | (((b + (I[2] - b) * l + 0.5) | 0) << 16) | (((g + (I[1] - g) * l + 0.5) | 0) << 8) | ((r + (I[0] - r) * l + 0.5) | 0)) >>> 0;
   } }
 }
