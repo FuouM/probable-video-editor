@@ -52,7 +52,7 @@ test('lighted rounds as Math.round does', () => {
 test('bands, each, put and rect keep to the same dots', () => {
   const boxes = [[-5, -3, 20, 12], [4.4, 5.6, 9, 7], [30, 10, 20, 40], [2, 2, 0, 5], [50, 50, 3, 3]] as const, clips = [null, [6, 4, 20.5, 11.5], [-4, -4, 12, 30]] as const;
   for (const clip of clips) for (const [x, y, w, h] of boxes) {
-    const pages = Array.from({ length: 3 }, () => new DotPage(40, 24)), ink = abgr('#ff8040'), into = (p: DotPage, draw: () => void) => { if (clip) p.within(...clip, draw); else draw(); };
+    const pages = Array.from({ length: 3 }, () => new DotPage(40, 24)), ink = abgr('#ff8040'), into = (p: DotPage, draw: () => void) => { if (clip) p.within(clip[0], clip[1], clip[2], clip[3], draw); else draw(); };
     const [a, b, c] = pages as [DotPage, DotPage, DotPage];
     into(a, () => a.each(x, y, w, h, () => ink));
     into(b, () => b.bands(x, y, w, h, (o, from, to) => { for (let i = from; i < to; i++) b.dots[o + i] = ink; }));
