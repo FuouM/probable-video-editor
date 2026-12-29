@@ -74,7 +74,7 @@ const ground = (x: number, y: number, X: number, Y: number) => (y < SEA ? tone(N
 /** Where the beach grass grows (and how many blades it has), and shells (0 and 1) and wood from the sea (2). */
 const GRASS = [[51, 95, 7], [291, 96, 6], [191, 95, 5], [-14, 106, 7], [330, 101, 6], [116, 188, 8], [24, 150, 7], [274, 178, 8], [-60, 160, 7], [388, 150, 7]] as const, LEFT = [[153, 101, 0], [214, 101, 1], [262, 146, 1], [38, 148, 0], [126, 172, 2], [256, 190, 0], [36, 206, 1], [-30, 128, 2], [342, 130, 0], [318, 116, 1], [176, 203, 0], [100, 196, 1]] as const;
 /** One size of the beach: `n` dots for one, and its corner. `own` says what is on each dot of `base`: 0 the ground, 1 to 200 the glass of a television, HEAP the sand before
- *  a television, where no water comes, and 255 a thing. */
+ *  a television and the beach grass, where no water comes, and 255 a thing. */
 const HEAP = 254;
 interface Level { n: number; x: number; y: number; w: number; h: number; base: Uint32Array; own: Uint8Array; /** Where the television on a dot stands (`footOf`), and 0 where there is none. Only `sets` has it. */ foot: Uint8Array; sea: { key: string; dots: Uint32Array }; /** Two dots of the beach over the first heap of sand in each column. No water comes in front of it. */ dry: Int32Array; /** How the light of each glass falls off on the ground round it. */ light: Map<number, Float32Array> }
 type Name = 'near' | 'beach' | 'sets';
@@ -97,7 +97,7 @@ function build(k: Kit, name: Name): Level {
   let L = levels.get(name); if (L) return L; const sets = name === 'sets', n = name === 'beach' ? 1 : NEAR.n, at = name === 'near' ? NEAR : BEACH, w = at.w * n, h = at.h * n; L = { n, x: at.x, y: at.y, w, h, base: new Uint32Array(w * h), own: new Uint8Array(w * h), foot: new Uint8Array(sets ? w * h : 0), sea: { key: '', dots: new Uint32Array(sets ? 0 : w * h) }, dry: new Int32Array(w).fill(h), light: new Map() };
   const { base, own } = L; if (!sets) for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) base[Y * w + X] = ground(L.x + (X + 0.5) / n, L.y + (Y + 0.5) / n, X, Y);
   // a few stars, and shells on the sand
-  const spot = (x: number, y: number, c: string, a = 1, thing = false) => { const X = Math.round((x - at.x) * n), Y = Math.round((y - at.y) * n); for (let j = 0; j < n; j++) for (let i = 0; i < Math.round(a * n); i++) if (X + i >= 0 && X + i < w && Y + j >= 0 && Y + j < h) { base[(Y + j) * w + X + i] = abgr(c); if (thing) own[(Y + j) * w + X + i] = 255; } };
+  const spot = (x: number, y: number, c: string, a = 1, dry = false) => { const X = Math.round((x - at.x) * n), Y = Math.round((y - at.y) * n); for (let j = 0; j < n; j++) for (let i = 0; i < Math.round(a * n); i++) if (X + i >= 0 && X + i < w && Y + j >= 0 && Y + j < h) { base[(Y + j) * w + X + i] = abgr(c); if (dry) own[(Y + j) * w + X + i] = HEAP; } };
   if (!sets) for (let i = 0; i < 130; i++) spot(-100 + hash(i, 151) * 520, -60 + hash(i, 152) ** 1.1 * 98, i % 4 ? '#5c68b0' : '#d8e0ff'); if (!sets) for (let i = 0; i < 130; i++) { const x = -100 + hash(i, 153) * 520, y = 98 + hash(i, 154) * 116; spot(x, y, i % 5 ? '#332c5c' : '#a094c8', 1 + (i & 1)); }
   /** The sand of a heap, `q` dots under its top: a light edge, the side in the light, and a soft shade at its foot. `full` is 0 where the heap goes into the flat sand. */
   const heaped = (q: number, full: number, x: number, y: number, X: number, Y: number) => (q < 1 && full > 0.8 ? abgr('#a094cc') : tone(SANDS, sandAt(x, y) - (1.9 * Math.exp(-q / 2.8) - 0.7 * Math.exp(-(((q - 8) / 3) ** 2))) * full + (q > 2 && full > 0.5 && Math.sin(q * 2.2 + 1.3 * Math.sin(x * 0.16)) > 0.8 ? 0.6 : 0), X, Y));
@@ -124,12 +124,12 @@ function build(k: Kit, name: Name): Level {
       if (sets) for (let X = Math.max(0, Math.round((v.x - 5 - at.x) * n)); X < Math.min(w, (v.x + v.w + 6 - at.x) * n); X++) { const Y0 = snap((pile(at.x + (Math.floor(X / DOT) * DOT + DOT / 2) / n) - at.y) * n); for (let j = 1; j <= DOT; j++) { const m = (Y0 - j) * w + X; if (m >= 0 && m < base.length && own[m] === 255 && base[m]) base[m] = blend(base[m]!, 0xff301020, 12); } }
     }
   }
-  // beach grass on the dunes, and what the sea has left: all of it away from the words and from the way of the two
+  for (let X = 0; X < w; X++) for (let Y = 0; Y < h; Y++) if (own[Y * w + X] === HEAP) { L.dry[X] = Y - 2 * n; break; }
+  // beach grass on the dunes (the water comes in behind it), and what the sea has left: all of it away from the words and from the way of the two
   if (!sets) {
-    for (const [x, y, many] of GRASS) { for (let i = 0; i < 9; i++) spot(x - 6 + i, y + (i & 1), '#3c3264', 1); for (let i = 0; i < many; i++) { const a = (i - (many - 1) / 2) * 1.2, long = 5 + hash(i, x, 171) * 6; for (let j = 0; j < long; j++) spot(x + a + (a * 0.09 - 0.16) * j * (1 + j * 0.12), y - j, j > long - 2 ? '#a8b8d8' : i % 3 ? '#4c6c8c' : '#345070'); } }
+    for (const [x, y, many] of GRASS) { for (let i = 0; i < 9; i++) spot(x - 6 + i, y + (i & 1), '#3c3264', 1, true); for (let i = 0; i < many; i++) { const a = (i - (many - 1) / 2) * 1.2, long = 5 + hash(i, x, 171) * 6; for (let j = 0; j < long; j++) spot(x + a + (a * 0.09 - 0.16) * j * (1 + j * 0.12), y - j, j > long - 2 ? '#a8b8d8' : i % 3 ? '#4c6c8c' : '#345070', 1, true); } }
     for (const [x, y, kind] of LEFT) (kind === 0 ? [[0, 0, '#f4d8e4'], [1, 0, '#f4d8e4'], [2, 0, '#d8a8c8'], [0, -1, '#fff0f4'], [1, -1, '#f4d8e4'], [1, -2, '#fff0f4'], [0, 1, '#332c5c'], [1, 1, '#332c5c'], [2, 1, '#332c5c']] as const : kind === 1 ? [[0, 0, '#e8c8a0'], [1, 0, '#c89c84'], [2, 0, '#e8c8a0'], [3, 0, '#c89c84'], [1, -1, '#fff0d0'], [2, -1, '#e8c8a0'], [0, 1, '#332c5c'], [1, 1, '#332c5c'], [2, 1, '#332c5c'], [3, 1, '#332c5c']] as const : Array.from({ length: 13 }, (_, i) => [[i, Math.round(-i * 0.16), i % 4 === 1 ? '#6c5470' : '#9c7c8c'], [i, Math.round(-i * 0.16) + 1, '#5c4464'], [i, Math.round(-i * 0.16) + 2, '#332c5c']] as const).flat().concat([[8, -2, '#9c7c8c'], [9, -3, '#9c7c8c'], [9, -4, '#6c5470']])).forEach(([a, b, c]) => spot(x + a, y + b, c));
   }
-  for (let X = 0; X < w; X++) for (let Y = 0; Y < h; Y++) if (own[Y * w + X] === HEAP) { L.dry[X] = Y - 2 * n; break; }
   levels.set(name, L); return L;
 }
 
