@@ -14,13 +14,13 @@ export function waterAt(X: number, Z: number, t: number, light: number, x: numbe
 }
 
 /** Foam is a net of white with round holes. This is how far each dot of a tile is from the middle of its hole, 0 to 1. */
-const TILE = 128, CELL = 16; let net: Float32Array | null = null;
-function foamNet(): Float32Array {
-  if (net) return net; const n = TILE / CELL; net = new Float32Array(TILE * TILE); for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
-    let a = 99, b = 99; const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = (((cx + i) % n) + n) % n, w = (((cy + j) % n) + n) % n, d = hypot((cx + i + 0.15 + 0.7 * hash(q, w, 61)) * CELL - x, (cy + j + 0.15 + 0.7 * hash(q, w, 62)) * CELL - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+const TILE = 128, CELL = 16;
+const NET = (() => {
+  const n = TILE / CELL, net = new Float32Array(TILE * TILE), at = Array.from({ length: n * n }, (_, i) => [0.15 + 0.7 * hash(i % n, Math.floor(i / n), 61), 0.15 + 0.7 * hash(i % n, Math.floor(i / n), 62)] as const); for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+    let a = 99, b = 99; const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = (((cx + i) % n) + n) % n, w = (((cy + j) % n) + n) % n, [ex, ey] = at[w * n + q]!, d = hypot((cx + i + ex) * CELL - x, (cy + j + ey) * CELL - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
     net[y * TILE + x] = clamp01(a / b); } return net;
-}
-export const lace = (x: number, y: number) => foamNet()[(Math.floor(y) & (TILE - 1)) * TILE + (Math.floor(x) & (TILE - 1))]!;
+})();
+export const lace = (x: number, y: number) => NET[(Math.floor(y) & (TILE - 1)) * TILE + (Math.floor(x) & (TILE - 1))]!;
 
 const FOAM = ['#ffffff', '#e8f6ff', '#bce2f8'].map(abgr);
 /** Foam that lies on the water at the place (X, Z), and 0 where there is a hole in it. `flow` is how far the water has taken it, and `thin` (0 to 1) how much of it

@@ -49,7 +49,10 @@ export function weave(): Float32Array {
   old.set(q);
   // a pull between two points: they are never more than `far` apart, and never less than `near` from side to side
   const pull = (a: number, b: number, far: number, near: number) => {
-    const x = q[b]! - q[a]!, y = q[b + 1]! - q[a + 1]!, z = q[b + 2]! - q[a + 2]!, d = Math.sqrt(x * x + y * y + z * z) || 1e-6, to = d > far ? far : d < near ? near : d; if (to === d) return; const pin = a < NX * 3, k = ((d - to) / d) * (d < near ? 0.25 : 1), ka = pin ? 0 : b < NX * 3 ? 0 : 0.5, kb = b < NX * 3 ? 0 : pin ? 1 : 0.5;
+    const x = q[b]! - q[a]!, y = q[b + 1]! - q[a + 1]!, z = q[b + 2]! - q[a + 2]!, s = x * x + y * y + z * z;
+    // (most threads have a good length, and that is seen without the root)
+    if (s < far * far * 0.999999 && s > near * near * 1.000001) return;
+    const d = Math.sqrt(s) || 1e-6, to = d > far ? far : d < near ? near : d; if (to === d) return; const pin = a < NX * 3, k = ((d - to) / d) * (d < near ? 0.25 : 1), ka = pin ? 0 : b < NX * 3 ? 0 : 0.5, kb = b < NX * 3 ? 0 : pin ? 1 : 0.5;
     q[a] = q[a]! + x * k * ka; q[a + 1] = q[a + 1]! + y * k * ka; q[a + 2] = q[a + 2]! + z * k * ka; q[b] = q[b]! - x * k * kb; q[b + 1] = q[b + 1]! - y * k * kb; q[b + 2] = q[b + 2]! - z * k * kb;
   };
   for (let f = 0; f < FRAMES; f++) {

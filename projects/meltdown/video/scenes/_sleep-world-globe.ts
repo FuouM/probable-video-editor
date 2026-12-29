@@ -35,13 +35,15 @@ const riverAt = (x: number) => 1230 + 150 * Math.sin(x / 1700 + 0.6);
 const LEFT = -0.45, RIGHT = 0.47;
 
 // ---- the ground ---------------------------------------------------------------------------------------------------------------------
-const value = (x: number, y: number, seed: number) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(hash(i, j, seed), hash(i + 1, j, seed), a), lerp(hash(i, j + 1, seed), hash(i + 1, j + 1, seed), a), b) * 2 - 1; };
+/** The last square of the net of each `seed` (0 to 255), with its four corners: the next dot is nearly always in the same one. */
+const netI = new Float64Array(256).fill(NaN), netJ = new Float64Array(256), net = new Float64Array(1024);
+const value = (x: number, y: number, seed: number) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), n = seed * 4; if (netI[seed] !== i || netJ[seed] !== j) { netI[seed] = i; netJ[seed] = j; net[n] = hash(i, j, seed); net[n + 1] = hash(i + 1, j, seed); net[n + 2] = hash(i, j + 1, seed); net[n + 3] = hash(i + 1, j + 1, seed); } return lerp(lerp(net[n]!, net[n + 1]!, a), lerp(net[n + 2]!, net[n + 3]!, a), b) * 2 - 1; };
 const rough = (a: number, b: number, seed: number) => value(a * 5, b * 5, seed) * 0.6 + value(a * 13, b * 13, seed + 1) * 0.28 + value(a * 37, b * 37, seed + 2) * 0.12;
 /** The lands: middle and size, in parts of the radius, the first one with her city. */
 const LANDS = [[0.2, 0.86, 0.69, 0.42], [0.46, -0.36, 0.36, 0.27], [-0.56, -0.02, 0.17, 0.1], [-0.26, -0.58, 0.24, 0.12], [-0.04, 0.16, 0.09, 0.05], [0.78, 0.2, 0.09, 0.07]] as const;
 /** How far in the land a place is: over 0 is land. And which land it is. */
 function landAt(a: number, b: number): { in: number; which: number } {
-  let best = -9, which = 0; LANDS.forEach(([x, y, w, h], i) => { const q = 1 - hypot((a - x) / w, (b - y) / h); if (q > best) { best = q; which = i; } }); return { in: best > -0.5 ? best + rough(a, b, 71) * 0.24 : best, which };
+  let best = -9, which = 0; for (let i = 0; i < LANDS.length; i++) { const [x, y, w, h] = LANDS[i]!, q = 1 - hypot((a - x) / w, (b - y) / h); if (q > best) { best = q; which = i; } } return { in: best > -0.5 ? best + rough(a, b, 71) * 0.24 : best, which };
 }
 const INK = Object.fromEntries(Object.entries({ deep: '#3f7cc8', sea: '#4c94d8', shallow: '#68b4e4', lagoon: '#94d8ec', foam: '#e8f8ff', sand: '#f6dfae', sand2: '#e8c890', grass: '#98cc78', grass2: '#84bc6c', wood: '#5fa066', wood2: '#4c8a5c', field: '#d8d880', field2: '#b8d078', field3: '#eccb7c', street: '#cfc4bc', street2: '#beb2b4', green: '#8cc078', desert: '#f0cc90', desert2: '#e0b078', ice: '#f4faff', ice2: '#d4e4f8', river: '#64acdc', river2: '#a0d8f0' }).map(([n, c]) => [n, abgr(c)])) as Record<string, number>;
 /** The colour of the ground at the place (a, b) of the disc, -1 to 1 with b up. (i, j) is the dot, and `x` and `d` are the units to the right of her house and to the front. */

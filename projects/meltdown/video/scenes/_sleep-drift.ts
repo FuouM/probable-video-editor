@@ -270,4 +270,4 @@ let photo: Hand | null = null, /** The time of the picture on it. */ shown = NaN
 
 /** The part at the time `t`. The bridge starts while we look through the telescope, so it is drawn here up to the crash. */
 export function drift(k: Kit, p: Hand, t: number) { if (t < BREAK.there) { wayIn(k, p, t); return; } if (t >= GOES) { scope(k, p, t); return; } draw(k, p, t, 5); if (t < WASHED + 0.6) lastWords(k, p, t, WASHED, true); }
-export const DRIFT: Part = { from: INTO_PHOTO, to: 186, shots: [{ at: INTO_PHOTO, name: 'drift', draw: (k, q) => drift(k, k.page, q.t) }], /** The way in is drawn a few times, so that its first frame is not a slow one. */ warm(k, ctx) { world(); for (let t = Math.max(INTO_PHOTO, ctx.start); t < BREAK.there; t += 0.3) wayIn(k, k.page, t); } };
+export const DRIFT: Part = { from: INTO_PHOTO, to: 186, shots: [{ at: INTO_PHOTO, name: 'drift', draw: (k, q) => drift(k, k.page, q.t) }], /** The way in is drawn a few times, so that its first frame is not a slow one. */ warm(k, ctx) { world(); for (let t = Math.max(INTO_PHOTO, ctx.start); t < BREAK.there; t += 0.6) wayIn(k, k.page, t); } };

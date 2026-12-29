@@ -16,6 +16,7 @@ import { AGAIN, BEACH, CRASH, CUT, FROM, FUZZ, HOST, LAUGHS, Nest, OFF, TO_BEACH
 import { ember, forks, lampAt, wind, words } from './_sleep-bridge-wind';
 import { H, W, held, type Hand, type Kit } from './_sleep-kit';
 import type { Part } from './_sleep-stage';
+import type { SceneCtx } from '@pve/engine/scene';
 
 /** Two clips can have this part at the same time: the last one that goes takes the pages with it. */
 let nest: Nest | null = null, users = 0;
@@ -35,7 +36,10 @@ export function noise(k: Kit, p: Hand, t: number) {
   if (t < CRASH) drift(k, p, t); else levels(k, p, t, nest!);
 }
 
+/** The first frames of the places are slow ones, so they are drawn once at load. They have pages of their own, because the pages of the video keep what is not in the view. */
+function rehearse(k: Kit, ctx: SceneCtx) { const spare = new Nest(ctx); for (const t of [193.23, 197.07, 201]) if (t >= ctx.start && t < ctx.end) levels(k, k.page, t, spare); spare.dispose(); }
+
 export const NOISE: Part = {
   from: FROM, to: CUT, shots: [{ at: FROM, name: 'noise', draw: (k, q) => noise(k, k.page, q.t) }],
-  warm: (k, ctx) => { warmBeach(k); nest ??= new Nest(ctx); users++; }, dispose: () => { if (--users) return; nest?.dispose(); nest = null; },
+  warm: (k, ctx) => { warmBeach(k); rehearse(k, ctx); nest ??= new Nest(ctx); users++; }, dispose: () => { if (--users) return; nest?.dispose(); nest = null; },
 };
