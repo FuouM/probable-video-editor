@@ -6,6 +6,7 @@
 //   DotCast      cut, stand (one actor in a place) and troupe (many, from the back to the front).
 //   lightOn, putCut, castShadow, castMirror   the steps on their own, for a scene that has its own order of drawing.
 import { DotPage, abgr, toward, type DotPoint } from './dotpage';
+import { hypot } from './util';
 
 /** Draws a figure or a thing with its feet at (x, y), and can say where its hands are. */
 export type DotActor<P extends DotPage = DotPage> = (p: P, x: number, y: number) => { hands: readonly [DotPoint, DotPoint] } | void;
@@ -61,28 +62,51 @@ export interface DotPlayer<P extends DotPage = DotPage> {
   air?: number;
 }
 
+/** The empty dots round a drawing in `lightOn`: it looks 3 dots far. */
+const EDGE = 3;
+let around = new Uint8Array(0);
+
 /** Light on a figure as a pixel artist puts it: the row of dots next to the outline on the side of the lamp takes its colour, the next row
  *  takes a little of it, and the row on the other side gets dark. The outline itself warms up toward the lamp. `back` (0..1) is how far
  *  at the back of the place it stands. */
 export function lightOn(c: Cutout, x: number, y: number, { lamps, air, dark = '#14102c' }: Air, back = 0): Cutout {
   const { dots, box } = c, cw = box.x * 2, ch = box.up + box.down, out = new Uint32Array(dots), night = abgr(dark);
-  const full = (i: number, j: number) => i >= 0 && j >= 0 && i < cw && j < ch && dots[j * cw + i] !== 0;
+  // the drawing with an empty edge of EDGE dots, so that a look past its side needs no test
+  const W = cw + EDGE * 2;
+  if (around.length < W * (ch + EDGE * 2)) around = new Uint8Array(W * (ch + EDGE * 2));
+  const full = around;
+  let top = ch, end = 0, left = cw, right = 0;
+  for (let j = 0; j < ch; j++) for (let i = 0, n = j * cw, q = (j + EDGE) * W + EDGE; i < cw; i++, n++, q++) {
+    if (!dots[n]) {
+      full[q] = 0;
+      continue;
+    }
+    full[q] = 1;
+    if (j < top) top = j;
+    end = j + 1;
+    if (i < left) left = i;
+    if (i >= right) right = i + 1;
+  }
+  full.fill(0, 0, EDGE * W);
+  full.fill(0, (ch + EDGE) * W, (ch + EDGE * 2) * W);
+  for (let j = EDGE; j < ch + EDGE; j++) for (let i = 0; i < EDGE; i++) full[j * W + i] = full[(j + 1) * W - 1 - i] = 0;
   if (air) {
     const to = abgr(air.color), k = air.k + (air.back ?? 0) * back;
     for (let n = 0; n < out.length; n++) if (out[n]) out[n] = toward(out[n]!, to, k);
   }
   for (const l of lamps) {
-    const dx = l.at[0] - x, dy = l.at[1] - (y - 18), far = Math.hypot(dx, dy) || 1;
+    const dx = l.at[0] - x, dy = l.at[1] - (y - 18), far = hypot(dx, dy) || 1;
     const k = (l.k ?? 0.6) * (l.r === undefined ? 1 : Math.max(0, 1 - far / l.r) ** 0.8);
     if (k < 0.04) continue;
     const sx = Math.abs(dx) > far * 0.38 ? Math.sign(dx) : 0, sy = Math.abs(dy) > far * 0.5 ? Math.sign(dy) : 0, ink = abgr(l.color);
-    const edge = (i: number, j: number, n: number) => (sx !== 0 && !full(i + sx * n, j)) || (sy !== 0 && !full(i, j + sy * n));
-    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-      const n = j * cw + i;
-      if (!dots[n]) continue;
-      const u = edge(i, j, 1) ? 0.2 : edge(i, j, 2) ? 1 : edge(i, j, 3) ? 0.28 : 0;
+    if (!sx && !sy) continue;
+    // one dot toward the lamp, on the row and down the column. Without a side to look at, a dot looks at itself, and it is there
+    const a = sx, b = sy * W;
+    for (let j = top; j < end; j++) for (let i = left, n = j * cw + left, q = (j + EDGE) * W + EDGE + left; i < right; i++, n++, q++) {
+      if (!full[q]) continue;
+      const u = !full[q + a] || !full[q + b] ? 0.2 : !full[q + a * 2] || !full[q + b * 2] ? 1 : !full[q + a * 3] || !full[q + b * 3] ? 0.28 : 0;
       if (u) out[n] = toward(out[n]!, ink, u * k);
-      else if (sx && !full(i - sx * 2, j) && full(i - sx, j)) out[n] = toward(out[n]!, night, 0.3 * k);
+      else if (sx && !full[q - a * 2] && full[q - a]) out[n] = toward(out[n]!, night, 0.3 * k);
     }
   }
   return { ...c, dots: out };

@@ -64,14 +64,23 @@ export class Dots {
   /** Puts `part` on this grid with an outline of one dot. Where the outline falls on dots that are here already, it takes
    *  the letter `inner`, so an arm in front of a coat gets a soft edge and the outside of the figure gets the hard one. */
   lay(part: Dots, edge?: string, inner = edge): void {
-    const { w, h } = this, p = part.a;
-    if (edge) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (part.has(x, y) || !(part.has(x - 1, y) || part.has(x + 1, y) || part.has(x, y - 1) || part.has(x, y + 1))) continue;
-      this.set(x, y, this.has(x, y) ? inner! : edge);
+    const { w, h, a } = this, p = part.a;
+    // the outline first, and then the part: the outline never falls on a dot of the part
+    if (edge) {
+      const outer = code(edge), over = code(inner);
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+        if (p[i] !== EMPTY || !((x > 0 && p[i - 1] !== EMPTY) || (x < w - 1 && p[i + 1] !== EMPTY) || (y > 0 && p[i - w] !== EMPTY) || (y < h - 1 && p[i + w] !== EMPTY))) continue;
+        a[i] = a[i] !== EMPTY ? over : outer;
+      }
     }
-    for (let i = 0; i < p.length; i++) if (p[i] !== EMPTY) this.a[i] = p[i]!;
+    for (let i = 0; i < p.length; i++) if (p[i] !== EMPTY) a[i] = p[i]!;
   }
-  rows(): Rows { return Array.from({ length: this.h }, (_, y) => String.fromCharCode(...this.a.subarray(y * this.w, (y + 1) * this.w))); }
+  rows(): Rows {
+    const out: string[] = [];
+    // (a spread of the codes is several times slower)
+    for (let y = 0; y < this.h; y++) out.push(String.fromCharCode.apply(null, this.a.subarray(y * this.w, (y + 1) * this.w) as unknown as number[]));
+    return out;
+  }
 }
 
 /** The drawing turned by quarter turns to the right. No dot is lost, so a figure that stands can lie down. */
