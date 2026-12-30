@@ -33,7 +33,7 @@ export interface PopRun {
 }
 /** What one line of a scene drew in one frame: the place and the colour of each dot. Of a background only the number is kept. */
 interface Mark { n: number; at: number[]; ink: number[] }
-const MOST = 9000, SHAPES = ['box', 'cross', 'rows', 'line', 'path', 'poly', 'spr', 'dot', 'rect', 'each'];
+const MOST = 9000, SHAPES = ['box', 'cross', 'rows', 'line', 'path', 'poly', 'spr', 'dot', 'put', 'rect', 'each', 'bands'];
 let W = 0, H = 0, page: DotPage | null = null, scenes = /[\\/]scenes[\\/]/, helpers: RegExp | null = null, marks = new Map<string, Mark>(), mark: Mark | null = null, deep = 0;
 const names = new Map<string, string>();
 /** The innermost line of a scene in a stack. The page itself and the cast are not it. */
@@ -52,15 +52,18 @@ const old: [object, string, unknown][] = [];
 function on(own: PopRun['page']) {
   for (const name of [...SHAPES, ...(own?.methods ?? [])]) {
     const proto = (own && Object.hasOwn(own.prototype, name) ? own.prototype : DotPage.prototype) as unknown as Record<string, (...a: never[]) => unknown>, f = proto[name]!; old.push([proto, name, f]);
-    const raw = name === 'dot' || name === 'rect';
+    const raw = name === 'put' || name === 'rect'; // (`dot` calls `put`, and `each` calls `bands`)
     proto[name] = function (this: Page, ...a: never[]) {
       if (this as unknown !== page) return f.apply(this, a);
       if (!deep) { const by = siteOf(new Error().stack!); mark = marks.get(by) ?? null; if (!mark) marks.set(by, mark = { n: 0, at: [], ink: [] }); }
       deep++;
       try {
-        if (name === 'each') { const g = a[4] as (v: number, x: number, y: number) => number; return f.apply(this, [a[0], a[1], a[2], a[3], (v: number, x: number, y: number) => { const c = g(v, x, y); if (c !== v) put(this, x + this.ox, y + this.oy, c); return c; }] as never[]); }
+        if (name === 'bands') {
+          const g = a[4] as (o: number, a: number, b: number, y: number) => void;
+          return f.apply(this, [a[0], a[1], a[2], a[3], (o: number, x0: number, x1: number, y: number) => { const was = this.dots.slice(o + x0, o + x1); g(o, x0, x1, y); for (let x = x0; x < x1; x++) { const c = this.dots[o + x]!; if (c !== was[x - x0]) put(this, x + this.ox, y + this.oy, c); } }] as never[]);
+        }
         const out = f.apply(this, a); if (!raw) return out;
-        const X = Math.round(a[0]!) + this.ox, Y = Math.round(a[1]!) + this.oy, w = name === 'dot' ? 1 : Math.ceil(a[2]!), h = name === 'dot' ? 1 : Math.ceil(a[3]!);
+        const X = Math.round(a[0]!) + this.ox, Y = Math.round(a[1]!) + this.oy, w = name === 'put' ? 1 : Math.ceil(a[2]!), h = name === 'put' ? 1 : Math.ceil(a[3]!);
         for (let y = Math.max(this.y0, Y); y < Math.min(this.y1, Y + h); y++) for (let x = Math.max(this.x0, X); x < Math.min(this.x1, X + w); x++) put(this, x, y, this.dots[y * this.w + x]!);
         return out;
       } finally { deep--; }

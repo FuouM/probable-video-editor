@@ -10,31 +10,54 @@
 import * as THREE from 'three';
 import type { Rows } from './sprite';
 import { H, W } from './gl';
-import { clamp01 } from './util';
+import { clamp01, hypot } from './util';
 
 /** A letter of a drawing and its colour. A letter that is not here is empty. */
 export type DotInks = Readonly<Record<string, string>>;
 export type DotPoint = readonly [number, number];
 
 const packed = new Map<string, number>();
+// (a shape asks for one colour many times)
+let lastText = '', lastDot = 0;
 /** A colour `#rrggbb` as a dot of a page holds it (a uint32 of an ImageData). */
 export const abgr = (c: string): number => {
+  if (c === lastText) return lastDot;
   let v = packed.get(c);
   if (v === undefined) {
     const n = parseInt(c.slice(1), 16);
     packed.set(c, (v = (0xff000000 | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0));
   }
-  return v;
+  lastText = c;
+  return (lastDot = v);
 };
 
-const mixed = new Map<string, string>();
+// the inks of one drawing by the code of their letter. A drawing asks for an ink on each dot, and this asks the table of the scene once for each letter
+const INK = new Uint32Array(256), KNOWN = new Uint32Array(256);
+let drawing = 0;
+/** The ink of the letter `code` as a dot, or 0 for a letter without one. Count `drawing` up before each drawing. */
+function inkOf(inks: DotInks, code: number): number {
+  if (code < 256 && KNOWN[code] === drawing) return INK[code]!;
+  const c = inks[String.fromCharCode(code)], v = c ? abgr(c) : 0;
+  if (code < 256) {
+    KNOWN[code] = drawing;
+    INK[code] = v;
+  }
+  return v;
+}
+
+/** The results of `mix`: by the first colour, by the second one, and by the step. */
+const mixed = new Map<string, Map<string, string[]>>();
 /** The colour `a` moved toward `b` by `k` (0..1), in 32 steps. Colours are `#rrggbb`, and each result is worked out once. */
 export function mix(a: string, b: string, k: number): string {
-  const s = Math.round(clamp01(k) * 32), key = a + b + s;
-  let c = mixed.get(key);
+  const s = Math.round(clamp01(k) * 32);
+  let from = mixed.get(a);
+  if (!from) mixed.set(a, (from = new Map()));
+  let steps = from.get(b);
+  if (!steps) from.set(b, (steps = new Array<string>(33).fill('')));
+  let c = steps[s]!;
   if (!c) {
     const at = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
-    mixed.set(key, (c = '#' + [1, 3, 5].map((i) => Math.round((at(a, i) * (32 - s) + at(b, i) * s) / 32).toString(16).padStart(2, '0')).join('')));
+    c = steps[s] = '#' + [1, 3, 5].map((i) => Math.round((at(a, i) * (32 - s) + at(b, i) * s) / 32).toString(16).padStart(2, '0')).join('');
   }
   return c;
 }
@@ -47,12 +70,8 @@ export const blend = (v: number, w: number, k: number): number => {
 
 /** The dot `v` moved toward the dot `w` by `k` (0..1), rounded for each channel. `blend` is faster and has 32 steps. */
 export function toward(v: number, w: number, k: number): number {
-  let out = 0xff000000;
-  for (let s = 0; s < 24; s += 8) {
-    const a = (v >> s) & 255;
-    out |= Math.round(a + (((w >> s) & 255) - a) * k) << s;
-  }
-  return out >>> 0;
+  const r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255;
+  return (0xff000000 | (Math.round(b + (((w >> 16) & 255) - b) * k) << 16) | (Math.round(g + (((w >> 8) & 255) - g) * k) << 8) | Math.round(r + ((w & 255) - r) * k)) >>> 0;
 }
 
 /** How bright a dot looks, 0 to 255. */
@@ -72,10 +91,13 @@ export const dither = (x: number, y: number, k: number): boolean => k > bayer(x,
 
 /** A drawing turned by `angle` (radians, clockwise) round its point (ax, ay), which lands on (x, y), `size` times as large. */
 export function turned(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void {
-  const c = Math.cos(angle) / size, s = Math.sin(angle) / size, r = Math.ceil(Math.hypot(rows[0]!.length, rows.length) * size);
+  const c = Math.cos(angle) / size, s = Math.sin(angle) / size, r = Math.ceil(hypot(rows[0]!.length, rows.length) * size);
+  drawing++;
   for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
-    const ink = rows[Math.round(ay - i * s + j * c)]?.[Math.round(ax + i * c + j * s)], col = ink && inks[ink];
-    if (col) p.dot(x + i, y + j, col);
+    const row = rows[Math.round(ay - i * s + j * c)], at = Math.round(ax + i * c + j * s);
+    if (row === undefined || !(at >= 0 && at < row.length)) continue;
+    const v = inkOf(inks, row.charCodeAt(at));
+    if (v) p.put(x + i, y + j, v);
   }
 }
 
@@ -106,10 +128,13 @@ function grow(rows: Rows): Rows {
  *  is grown once. */
 export function spun(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void {
   const big = grow(rows), c = Math.cos(angle) / size, s = Math.sin(angle) / size;
-  const r = Math.ceil(Math.hypot(Math.max(ax, rows[0]!.length - ax), Math.max(ay, rows.length - ay)) * size);
+  const r = Math.ceil(hypot(Math.max(ax, rows[0]!.length - ax), Math.max(ay, rows.length - ay)) * size);
+  drawing++;
   for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
-    const ink = big[Math.floor((ay + 0.5 - i * s + j * c) * 4)]?.[Math.floor((ax + 0.5 + i * c + j * s) * 4)], col = ink && inks[ink];
-    if (col) p.dot(x + i, y + j, col);
+    const row = big[Math.floor((ay + 0.5 - i * s + j * c) * 4)], at = Math.floor((ax + 0.5 + i * c + j * s) * 4);
+    if (row === undefined || !(at >= 0 && at < row.length)) continue;
+    const v = inkOf(inks, row.charCodeAt(at));
+    if (v) p.put(x + i, y + j, v);
   }
 }
 
@@ -146,19 +171,28 @@ export class DotPage {
   }
 
   dot(x: number, y: number, c: string) {
+    this.put(x, y, abgr(c));
+  }
+  /** `dot` with a packed colour (`abgr`). */
+  put(x: number, y: number, v: number) {
     x = Math.round(x) + this.ox;
     y = Math.round(y) + this.oy;
-    if (x >= this.x0 && x < this.x1 && y >= this.y0 && y < this.y1) this.dots[y * this.w + x] = abgr(c);
+    if (x >= this.x0 && x < this.x1 && y >= this.y0 && y < this.y1) this.dots[y * this.w + x] = v;
   }
 
   rect(x: number, y: number, w: number, h: number, c: string) {
     const ax = Math.round(x) + this.ox, ay = Math.round(y) + this.oy, a = Math.max(this.x0, ax), b = Math.min(this.x1, ax + Math.ceil(w)), end = Math.min(this.y1, ay + Math.ceil(h)), v = abgr(c);
-    if (a < b) for (let j = Math.max(this.y0, ay); j < end; j++) this.dots.fill(v, j * this.w + a, j * this.w + b);
+    if (a >= b) return;
+    // (the edge of `within` can lie in a dot, and `fill` leaves that dot out)
+    const { dots } = this, W = this.w, wide = Math.floor(b) - a;
+    // (the call of `fill` costs more than a short row)
+    if (wide > 24) for (let j = Math.max(this.y0, ay); j < end; j++) dots.fill(v, j * W + a, j * W + a + wide);
+    else for (let j = Math.max(this.y0, ay); j < end; j++) for (let k = j * W + a, last = k + wide; k < last; k++) dots[k] = v;
   }
 
   /** Draws in a box of the page: (0, 0) is its corner, and nothing goes over its edge. */
   within(x: number, y: number, w: number, h: number, draw: () => void) {
-    const old = [this.ox, this.oy, this.x0, this.y0, this.x1, this.y1] as const, ax = this.ox + Math.round(x), ay = this.oy + Math.round(y);
+    const { ox, oy, x0, y0, x1, y1 } = this, ax = ox + Math.round(x), ay = oy + Math.round(y);
     this.ox = ax;
     this.oy = ay;
     this.x0 = Math.max(this.x0, ax);
@@ -166,16 +200,26 @@ export class DotPage {
     this.x1 = Math.min(this.x1, ax + w);
     this.y1 = Math.min(this.y1, ay + h);
     if (this.x0 < this.x1 && this.y0 < this.y1) draw();
-    [this.ox, this.oy, this.x0, this.y0, this.x1, this.y1] = old;
+    this.ox = ox;
+    this.oy = oy;
+    this.x0 = x0;
+    this.y0 = y0;
+    this.x1 = x1;
+    this.y1 = y1;
   }
 
   /** Changes the dots of the box by `f`, which gets the packed colour of each dot and its place. */
   each(x: number, y: number, w: number, h: number, f: (v: number, x: number, y: number) => number) {
-    const ax = Math.round(x) + this.ox, ay = Math.round(y) + this.oy, b = Math.min(this.x1, ax + w), end = Math.min(this.y1, ay + h);
-    for (let j = Math.max(this.y0, ay); j < end; j++) for (let i = Math.max(this.x0, ax); i < b; i++) {
-      const k = j * this.w + i;
-      this.dots[k] = f(this.dots[k]!, i - this.ox, j - this.oy);
-    }
+    const { dots } = this;
+    this.bands(x, y, w, h, (o, a, b, j) => {
+      for (let i = a; i < b; i++) dots[o + i] = f(dots[o + i]!, i, j);
+    });
+  }
+  /** The rows of the box that can change, for a loop of your own: `f` gets each row `y` once, and its dots are `dots[o + x]` for `x` from `a` up to `b`
+   *  (not in it). A loop over a large box is faster with this than with `each`, which calls its function for each dot. */
+  bands(x: number, y: number, w: number, h: number, f: (o: number, a: number, b: number, y: number) => void) {
+    const { ox, oy } = this, ax = Math.round(x) + ox, ay = Math.round(y) + oy, a = Math.max(this.x0, ax), b = Math.ceil(Math.min(this.x1, ax + w)), end = Math.min(this.y1, ay + h);
+    if (a < b) for (let j = Math.max(this.y0, ay); j < end; j++) f(j * this.w + ox, a - ox, b - ox, j - oy);
   }
 
   /** A line of a square brush of `w` dots. */
@@ -205,12 +249,14 @@ export class DotPage {
   /** A drawing of letters (`sprite`) with the middle of its last row at (x, y). */
   spr(rows: Rows, inks: DotInks, x: number, y: number, flip = false) {
     const w = rows[0]!.length, x0 = Math.round(x - w / 2), y0 = Math.round(y) - rows.length + 1;
-    rows.forEach((row, j) => {
+    drawing++;
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j]!;
       for (let i = 0; i < row.length; i++) {
-        const c = inks[row[i]!];
-        if (c) this.dot(x0 + (flip ? w - 1 - i : i), y0 + j, c);
+        const v = inkOf(inks, row.charCodeAt(i));
+        if (v) this.put(x0 + (flip ? w - 1 - i : i), y0 + j, v);
       }
-    });
+    }
   }
 
   /** A box of w x h dots, its outline of one dot included. With `top` the upper row inside the outline has a colour of its own. */
@@ -228,12 +274,14 @@ export class DotPage {
   }
   /** A drawing of letters with its upper left corner at (x, y). `spr` puts one on its feet. */
   rows(rows: Rows, inks: DotInks, x: number, y: number, flip = false) {
-    rows.forEach((row, j) => {
+    drawing++;
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j]!;
       for (let i = 0; i < row.length; i++) {
-        const c = inks[row[flip ? row.length - 1 - i : i]!];
-        if (c) this.dot(x + i, y + j, c);
+        const v = inkOf(inks, row.charCodeAt(flip ? row.length - 1 - i : i));
+        if (v) this.put(x + i, y + j, v);
       }
-    });
+    }
   }
 
   /** Draws the page over the full frame of a canvas, with hard dots. A scene that shows only the page uses `dotTexture`. */

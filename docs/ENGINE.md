@@ -273,13 +273,16 @@ Use it for a whole scene of large dots (pixel art). The page is a list of packed
 - **`box`** draws a box with an outline of one dot in its size, **`cross`** four dots round a place, and **`rows`** a drawing of letters from its upper left corner.
 - **`within(x, y, w, h, draw)`** draws in a box: (0, 0) is its corner, and nothing goes over its edge. Boxes can be in boxes.
 - **`each(x, y, w, h, f)`** gives each dot of a box to `f` and puts back what it returns: light, fog, a colour change.
+- **`bands(x, y, w, h, f)`** is for a loop of your own over a large box, and it is faster than `each`. `f(o, a, b, y)` gets each row of the box that is on the page. Its dots are `dots[o + x]` for `x` from `a` up to `b`. **`put(x, y, v)`** is `dot` with a colour from `abgr`.
 - **Colours:** `abgr('#rrggbb')` is a colour as a dot holds it. `mix(a, b, k)` works with colours as text, and `blend(v, w, k)` with dots (`k` is 0 to 32). `dither(x, y, k)` is true for the share `k` of the dots.
 - **Exact colours:** `toward(v, w, k)` moves one dot to another without steps, `bright(v)` says how bright a dot looks, and `inksIn(inks, to, k)` puts all colours of a drawing in a light.
 - **Turned drawings:** `turned(p, rows, inks, ax, ay, x, y, angle, size)` turns a drawing round its point (ax, ay). `spun` does the same for a figure with a face, and keeps its lines whole.
 - **To the picture:** `dotTexture(page.dots, w, h)` gives the dots to the GPU as hard squares. Set `needsUpdate` for each frame. `show(c)` draws the page on a canvas, which is slower.
 - The benchmarks are `dotpage.scene`, `dotlight.lamps`, `dotcast.crowd`, `dotdepth.crowd`, `dotsolid.place`, `dotscale.zoom` and `dotview.zoom`.
 
-**Light (`@pve/engine/dotlight`).** `haze` and `glow` put one flat colour on the page in a pattern. `veil` and `shine` are softer: they have ten steps, with dots only between two steps. `shade` moves all colours of a box toward one colour. `new DotLights(w, h)` collects all the lights of a page: `start(page)`, `add` for each lamp, `shut` for a box without light, `room` for a box with its own light, and then `fall(page)`. `give` hands the lights to the GPU instead.
+**Light (`@pve/engine/dotlight`).** `haze` and `glow` put one flat colour on the page in a pattern. `veil` and `shine` are softer: they have ten steps, with dots only between two steps. `shade` moves all colours of a box toward one colour. `new DotLights(w, h)` collects all the lights of a page: `start(page)`, `add` for each lamp, `shut` for a box without light, `room` for a box with its own light, and then `fall(page)`. `give` hands the lights to the GPU instead. `new Falloff(power)` is for a light in a loop of your own: `floor(k, d, add)` gives the step of the light without the slow power.
+
+**Slow functions in a loop over dots.** In Chrome, `Math.hypot`, `%` on numbers with a part after the point, and `**` with a part after the point take 5 to 20 times as long as a multiplication. Use `hypot` and `modWhole` of `util`, and `Falloff`. They give the same bits, so no dot changes.
 
 **Figures in a place (`@pve/engine/dotcast`).** An actor is a function that draws something with its feet at (x, y). `new DotCast(() => new MyPage())` draws it alone and takes its dots, so an actor does not know the place. The page class needs a time `t`.
 

@@ -243,14 +243,14 @@ The reader of the DOM interpreter (dom.ts): walks a laid-out DOM subtree and giv
 
 Figures in a place, on a page of dots (`dotpage`): the light of the lamps, a shadow on the floor and a mirror image in a wet one, for one figure or for a crowd. An actor is a function that draws something with its feet at (x, y). `DotCast.…
 
-- fn `lightOn(c: Cutout, x: number, y: number, { lamps, air, dark = '#14102c' }: Air, back = 0): Cutout` dotcast.ts:67 — Light on a figure as a pixel artist puts it: the row of dots next to the outline on the side of the lamp take…
-- fn `putCut(p: DotPage, { box, dots }: Cutout, x: number, y: number): void` dotcast.ts:92 — Puts a figure on the page with its feet at (x, y).
-- fn `castShadow(p: DotPage, { box, dots }: Cutout, x: number, y: number, { color = '#0c0a20', k = 0.45, lean = 0.5, long = 0.4 }: Shade = {}): void` dotcast.ts:107 — The shadow of a figure on the floor.
-- fn `castMirror(p: DotPage, { box, dots }: Cutout, x: number, y: number, t: number, { color = '#141030', k = 0.42, long = 0.5, wave = 1, where }: Wet = {}…` dotcast.ts:123 — The figure upside down in a wet floor at the time `t`: broken by small waves, and weaker with each row.
-- fn `leanOf(lamps: readonly Lamp[], x: number): number` dotcast.ts:140 — A shadow goes away from the strongest lamp near it: the `lean` of a shadow at `x`.
-- class `class DotCast<P extends DotPage &` dotcast.ts:154 — Draws actors in a place.
+- fn `lightOn(c: Cutout, x: number, y: number, { lamps, air, dark = '#14102c' }: Air, back = 0): Cutout` dotcast.ts:72 — Light on a figure as a pixel artist puts it: the row of dots next to the outline on the side of the lamp take…
+- fn `putCut(p: DotPage, { box, dots }: Cutout, x: number, y: number): void` dotcast.ts:116 — Puts a figure on the page with its feet at (x, y).
+- fn `castShadow(p: DotPage, { box, dots }: Cutout, x: number, y: number, { color = '#0c0a20', k = 0.45, lean = 0.5, long = 0.4 }: Shade = {}): void` dotcast.ts:131 — The shadow of a figure on the floor.
+- fn `castMirror(p: DotPage, { box, dots }: Cutout, x: number, y: number, t: number, { color = '#141030', k = 0.42, long = 0.5, wave = 1, where }: Wet = {}…` dotcast.ts:147 — The figure upside down in a wet floor at the time `t`: broken by small waves, and weaker with each row.
+- fn `leanOf(lamps: readonly Lamp[], x: number): number` dotcast.ts:164 — A shadow goes away from the strongest lamp near it: the `lean` of a shadow at `x`.
+- class `class DotCast<P extends DotPage &` dotcast.ts:178 — Draws actors in a place.
   - t
-- types: `DotActor` :11, `CutBox` :14, `Cutout` :17, `Lamp` :20, `Air` :26, `Shade` :33, `Wet` :38, `Place` :48, `DotPlayer` :54
+- types: `DotActor` :12, `CutBox` :15, `Cutout` :18, `Lamp` :21, `Air` :27, `Shade` :34, `Wet` :39, `Place` :49, `DotPlayer` :55
 
 ## @pve/engine/dotdepth
 
@@ -266,44 +266,46 @@ Who is in front of whom, on a page of dots (`dotpage`). A scene gives its things
 
 Light on a page of dots (`dotpage`). A dot cannot be half bright on a coarse grid, so light is a pattern of dots or a step of colour. haze, glow one flat colour in a pattern: fog, sparks, a halo from far. veil, shine the same in LIGHT step…
 
-- fn `haze(p: DotPage, x: number, y: number, w: number, h: number, c: string, k: (x: number, y: number) => number): void` dotlight.ts:9 — Colour `c` over a box, as thick as `k(x, y)` says (0..1), in the 4 x 4 pattern.
-- fn `glow(p: DotPage, x: number, y: number, r: number, c: string, k = 0.7, flat = 1): void` dotlight.ts:15 — A round pattern of dots in one colour, thinner to its edge.
-- fn `shade(p: DotPage, x: number, y: number, w: number, h: number, to: string, k: number, where: (x: number, y: number) => boolean = () => true): void` dotlight.ts:20 — Moves all colours of a box toward `to` by `k` (0..1).
-- const `LIGHT = 10` dotlight.ts:31 — Light has this many steps from nothing to full.
-- fn `lighted(v: number, c: number, k: number, x: number, y: number): number` dotlight.ts:34 — The dot `v` with the light `c` on it, as strong as `k` (0..1), at the place (x, y).
-- fn `fades(d: number): number` dotlight.ts:46 — How strong a light is at the part `d` (0 to 1) of its radius.
-- fn `shine(p: DotPage, x: number, y: number, r: number, c: string, k = 0.6, flat = 1): void` dotlight.ts:49 — Soft light round a point: `glow` with the steps of `lighted`.
-- fn `veil(p: DotPage, x: number, y: number, w: number, h: number, c: string, k: (x: number, y: number) => number): void` dotlight.ts:55 — Soft colour over a box: `haze` in steps, so that dots are only between one step and the next one.
-- class `class DotLights` dotlight.ts:68 — All the lights of one page.
+- fn `haze(p: DotPage, x: number, y: number, w: number, h: number, c: string, k: (x: number, y: number) => number): void` dotlight.ts:10 — Colour `c` over a box, as thick as `k(x, y)` says (0..1), in the 4 x 4 pattern.
+- fn `glow(p: DotPage, x: number, y: number, r: number, c: string, k = 0.7, flat = 1): void` dotlight.ts:18 — A round pattern of dots in one colour, thinner to its edge.
+- fn `shade(p: DotPage, x: number, y: number, w: number, h: number, to: string, k: number, where?: (x: number, y: number) => boolean): void` dotlight.ts:27 — Moves all colours of a box toward `to` by `k` (0..1).
+- const `LIGHT = 10` dotlight.ts:47 — Light has this many steps from nothing to full.
+- fn `lighted(v: number, c: number, k: number, x: number, y: number): number` dotlight.ts:50 — The dot `v` with the light `c` on it, as strong as `k` (0..1), at the place (x, y).
+- fn `fades(d: number): number` dotlight.ts:62 — How strong a light is at the part `d` (0 to 1) of its radius.
+- class `class Falloff` dotlight.ts:66 — A light that gets weaker as `(1 - d) ** power` from its middle (`d` is 0) to its edge (1), for a loop over do…
+  - floor()
+- fn `shine(p: DotPage, x: number, y: number, r: number, c: string, k = 0.6, flat = 1): void` dotlight.ts:86 — Soft light round a point: `glow` with the steps of `lighted`.
+- fn `veil(p: DotPage, x: number, y: number, w: number, h: number, c: string, k: (x: number, y: number) => number): void` dotlight.ts:103 — Soft colour over a box: `haze` in steps, so that dots are only between one step and the next one.
+- class `class DotLights` dotlight.ts:122 — All the lights of one page.
   - dark, start(), shut(), room(), add()
-- types: `DotBox` :64
+- types: `DotBox` :118
 
 ## @pve/engine/dotpage
 
 A page of large dots (pixel art), drawn on the CPU: each dot is one packed colour, so a shape has hard edges from the start and a scene can read and change the dots itself. Nothing here is smooth: soft light is a dither or a colour step. D…
 
-- fn `abgr(c: string): number` dotpage.ts:21 — A colour `#rrggbb` as a dot of a page holds it (a uint32 of an ImageData).
-- fn `mix(a: string, b: string, k: number): string` dotpage.ts:32 — The colour `a` moved toward `b` by `k` (0..1), in 32 steps.
-- fn `blend(v: number, w: number, k: number): number` dotpage.ts:43 — The dot `v` moved toward the dot `w` by `k` of 32.
-- fn `toward(v: number, w: number, k: number): number` dotpage.ts:49 — The dot `v` moved toward the dot `w` by `k` (0..1), rounded for each channel.
-- fn `bright(v: number): number` dotpage.ts:59 — How bright a dot looks, 0 to 255.
-- fn `inksIn(inks: DotInks, to: string, k: number): DotInks` dotpage.ts:62 — The colours of a drawing in a light: each one moved toward `to` by `k` (0..1).
-- fn `bayer(x: number, y: number): number` dotpage.ts:69 — The place of a dot in the 4 x 4 pattern, 0 to 1.
-- fn `dither(x: number, y: number, k: number): boolean` dotpage.ts:71 — True for the share `k` (0..1) of the dots, in an even pattern: soft light with hard dots.
-- fn `turned(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void` dotpage.ts:74 — A drawing turned by `angle` (radians, clockwise) round its point (ax, ay), which lands on (x, y), `size` time…
-- fn `spun(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void` dotpage.ts:107 — `turned` for a figure with a face: it reads the dots from the grown drawing, so that the lines of the face st…
-- fn `dotTexture(dots: Uint32Array, w: number, h: number): THREE.DataTexture` dotpage.ts:117 — The dots as a texture of hard squares, the first row on top.
-- class `class DotPage` dotpage.ts:127 — A page of w x h dots.
-  - dots, fill(), dot(), rect(), within(), each(), line(), path(), poly(), spr(), box(), cross(), rows(), show()
+- fn `abgr(c: string): number` dotpage.ts:23 — A colour `#rrggbb` as a dot of a page holds it (a uint32 of an ImageData).
+- fn `mix(a: string, b: string, k: number): string` dotpage.ts:51 — The colour `a` moved toward `b` by `k` (0..1), in 32 steps.
+- fn `blend(v: number, w: number, k: number): number` dotpage.ts:66 — The dot `v` moved toward the dot `w` by `k` of 32.
+- fn `toward(v: number, w: number, k: number): number` dotpage.ts:72 — The dot `v` moved toward the dot `w` by `k` (0..1), rounded for each channel.
+- fn `bright(v: number): number` dotpage.ts:78 — How bright a dot looks, 0 to 255.
+- fn `inksIn(inks: DotInks, to: string, k: number): DotInks` dotpage.ts:81 — The colours of a drawing in a light: each one moved toward `to` by `k` (0..1).
+- fn `bayer(x: number, y: number): number` dotpage.ts:88 — The place of a dot in the 4 x 4 pattern, 0 to 1.
+- fn `dither(x: number, y: number, k: number): boolean` dotpage.ts:90 — True for the share `k` (0..1) of the dots, in an even pattern: soft light with hard dots.
+- fn `turned(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void` dotpage.ts:93 — A drawing turned by `angle` (radians, clockwise) round its point (ax, ay), which lands on (x, y), `size` time…
+- fn `spun(p: DotPage, rows: Rows, inks: DotInks, ax: number, ay: number, x: number, y: number, angle: number, size = 1): void` dotpage.ts:129 — `turned` for a figure with a face: it reads the dots from the grown drawing, so that the lines of the face st…
+- fn `dotTexture(dots: Uint32Array, w: number, h: number): THREE.DataTexture` dotpage.ts:142 — The dots as a texture of hard squares, the first row on top.
+- class `class DotPage` dotpage.ts:152 — A page of w x h dots.
+  - dots, fill(), dot(), put(), rect(), within(), each(), bands(), line(), path(), poly(), spr(), box(), cross(), rows(), show()
 - types: `DotInks` :16, `DotPoint` :17
 
 ## @pve/engine/dotpops
 
 Finds what is there in one frame of a scene of dots and not in the next one: a check of a video, not a part of it. It knows who drew each dot, because the drawing methods of the page tell it, with the line of the scene that called them. So…
 
-- fn `findPops(run: PopRun): Promise<Pops>` dotpops.ts:98 — All of them in the frames of a run.
-- fn `popReport({ pops, wanted, cuts, gpu, frames }: Pops, words?: RegExp): string` dotpops.ts:140 — The list for the console: the surest faults first, and one row for all that happens in one frame.
-- types: `Pop` :13, `PopRun` :17, `Pops` :96
+- fn `findPops(run: PopRun): Promise<Pops>` dotpops.ts:101 — All of them in the frames of a run.
+- fn `popReport({ pops, wanted, cuts, gpu, frames }: Pops, words?: RegExp): string` dotpops.ts:143 — The list for the console: the surest faults first, and one row for all that happens in one frame.
+- types: `Pop` :13, `PopRun` :17, `Pops` :99
 
 ## @pve/engine/dotscale
 
@@ -1354,15 +1356,15 @@ Pixel art figures from hand-drawn parts and jointed limbs. A drawing is a grid o
 
 - class `class Dots` sprite.ts:14 — A grid of letters that a figure is made on.
   - a, clear(), has(), set(), stamp(), limb(), shape(), skirt(), lay(), rows()
-- fn `quarter(rows: Rows, turns: number): Rows` sprite.ts:78 — The drawing turned by quarter turns to the right.
-- fn `trim(rows: Rows): Rows` sprite.ts:84 — The drawing without its empty rows and columns.
-- fn `drawings(clip: Clip<unknown>, from = 0): number` sprite.ts:106 — The length of the cels from `from` on, in drawings.
-- fn `celAt<P>(clip: Clip<P>, n: number): Cel<P>` sprite.ts:109 — The cel number `n` of a clip, where `n` goes on through the loops.
-- fn `momentOf<P>(clip: Clip<P>, t: number, fps = clip.fps ?? 12): Moment<P>` sprite.ts:114 — What a clip shows `t` seconds after its start.
-- fn `onBeat(clip: Clip<unknown>, beat: number, on = 'step'): number` sprite.ts:126 — The drawings a second that make the cels marked `on` fall one on each beat of `beat` seconds: feet that walk …
-- fn `travel<P>(clip: Clip<P>, n: number, step: (from: P, to: P) => number): number` sprite.ts:132 — How far the figure went by cel `n`, when `step(from, to)` is the way between two cels.
-- fn `trail(at: (ago: number) => Dot, late = 1, give = 1, max = 2): Dot` sprite.ts:140 — Something loose on a figure, such as a ribbon: where it hangs now, in whole dots from its rest.
-- types: `Rows` :7, `Dot` :8, `Cel` :92, `Clip` :93, `Moment` :102
+- fn `quarter(rows: Rows, turns: number): Rows` sprite.ts:87 — The drawing turned by quarter turns to the right.
+- fn `trim(rows: Rows): Rows` sprite.ts:93 — The drawing without its empty rows and columns.
+- fn `drawings(clip: Clip<unknown>, from = 0): number` sprite.ts:115 — The length of the cels from `from` on, in drawings.
+- fn `celAt<P>(clip: Clip<P>, n: number): Cel<P>` sprite.ts:118 — The cel number `n` of a clip, where `n` goes on through the loops.
+- fn `momentOf<P>(clip: Clip<P>, t: number, fps = clip.fps ?? 12): Moment<P>` sprite.ts:123 — What a clip shows `t` seconds after its start.
+- fn `onBeat(clip: Clip<unknown>, beat: number, on = 'step'): number` sprite.ts:135 — The drawings a second that make the cels marked `on` fall one on each beat of `beat` seconds: feet that walk …
+- fn `travel<P>(clip: Clip<P>, n: number, step: (from: P, to: P) => number): number` sprite.ts:141 — How far the figure went by cel `n`, when `step(from, to)` is the way between two cels.
+- fn `trail(at: (ago: number) => Dot, late = 1, give = 1, max = 2): Dot` sprite.ts:149 — Something loose on a figure, such as a ribbon: where it hangs now, in whole dots from its rest.
+- types: `Rows` :7, `Dot` :8, `Cel` :101, `Clip` :102, `Moment` :111
 
 ## @pve/engine/storyboard
 
@@ -1535,41 +1537,43 @@ Small math / animation helpers shared by every scene. Everything must be a pure 
 - fn `smoother(x: number)` util.ts:24 — Smootherstep of x clamped to 0..1 (Perlin's quintic): an ease in and out with no speed and no acceleration at…
 - fn `fract(x: number)` util.ts:28
 - fn `mod(x: number, m: number)` util.ts:29
-- const `TAU = Math.PI * 2` util.ts:30
-- const `DEG = Math.PI / 180` util.ts:32 — Radians per degree.
-- fn `projectToRect(q: { x: number; y: number }, rect: readonly [number, number, number, number]): [number, number]` util.ts:38 — A point in normalized device coordinates (x, y in -1..1, y up; e.g. Vector3.project) as whole pixels of the r…
-- const `ease = { linear, inQuad, outQuad, inOutQuad, inCubic, outCubic, inOutCubic, inQuart, outQuart, inOutQuart, outQuint, inExpo, outExpo, inOutExpo, outB…` util.ts:42
-- fn `prog(x: number, a: number, b: number, fn: (t: number) => number = ease.linear)` util.ts:65 — Clamped eased progress of x through [a, b].
-- fn `springStep(t: number, freq = 4, damping = 0.35)` util.ts:69 — Damped spring response to a step at time 0 (value goes 0 -> 1 with overshoot).
-- fn `springImpulse(t: number, freq = 4, damping = 0.35)` util.ts:79 — Damped spring response to a knock at time 0: 0 before it, then a swing that starts at 0, peaks at about 1 and…
-- fn `pulse(t: number, t0: number, hl = 0.12)` util.ts:86 — Exponential decay pulse after an event at time `t0` (1 at t0, fades with half-life `hl`).
-- fn `freeFall(u: number, g: number, v0 = 0)` util.ts:90 — How far a thrown body has fallen `u` s after its start, down positive: 0.5 * g * u * u - v0 * u (`g` the grav…
-- fn `mulberry32(seed: number)` util.ts:93
-- fn `rnd(seed: number): (() => number)` util.ts:106 — A deterministic random stream from a seed: mulberry32 of the seed scaled and scrambled, so near seeds (1, 2, …
-- fn `cutSpan(entries: readonly { start: number; end: number }[], t: number): [number, number]` util.ts:114 — The span [lo, hi) around t where the set of timeline entries on screen does not change: the nearest entry sta…
-- fn `frameIdx(t: number, fps = 60)` util.ts:129 — Index of the 60 fps output frame nearest t, for per-frame jitter/flicker.
-- fn `stepN(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:138 — Index of the step of a layer held at `fps` (a layer at 12 fps changes 12 times a second inside the 30 fps vid…
-- fn `stepT(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:143 — Time held at a layer frame rate: the start of the step stepN gives.
-- fn `lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallback?: F): T | F` util.ts:148 — Backward search for the latest item satisfying pred; zero heap allocations, zero GC pressure.
-- fn `lastTime(list: number[], t: number): number | null` util.ts:154 — Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations.
-- fn `r2(i: number): [number, number]` util.ts:168 — Low-discrepancy 2D point [x, y] in [0, 1) for index i (Martin Roberts' plastic-constant R2 sequence).
-- fn `hash(...xs: number[])` util.ts:176 — Stateless hash of integers/floats to [0,1).
-- fn `hashSin(a: number, b = 0)` util.ts:189 — The sine hash of one or two numbers to [0, 1): fract(sin(a * 127.1 + b * 311.7) * 43758.5453).
-- fn `noise1(x: number, seed = 0)` util.ts:196
-- fn `noise2(x: number, y: number, seed = 0)` util.ts:201
-- fn `noise3(x: number, y: number, z: number, seed = 0)` util.ts:208
-- fn `keys(t: number, ks: Key[]): number` util.ts:217 — Piecewise interpolation through keyframes; the ease on key i shapes the segment ending at key i.
-- fn `keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number]` util.ts:237 — Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between …
-- fn `dist(a: V2, b: V2)` util.ts:251
-- fn `polylineLengths(pts: V2[])` util.ts:254 — Polyline helpers: cumulative arc lengths & point-at-length (used for text on paths, reveals).
-- fn `pointAtLength(pts: V2[], L: Float32Array, s: number): { x: number; y: number; angle: number }` util.ts:259
-- fn `clipPolygonRect(pts: [number, number][], x0 = 0, y0 = 0, x1 = 1920, y1 = 1080): [number, number][]` util.ts:276 — Clip a 2D convex or concave polygon against an axis-aligned rectangle [x0, y0, x1, y1] using Sutherland-Hodgm…
-- fn `polygonArea(pts: [number, number][]): number` util.ts:306 — Area of a 2D polygon (Shoelace formula).
-- fn `hexToLinear(hex: string): [number, number, number]` util.ts:316 — Linear-space color from hex (for GL uniforms; applies sRGB->linear).
-- fn `project3D(p: [number, number, number] | { x: number; y: number; z: number }, ro: [number, number, number] | { x: number; y: number; z: number }, ta: …` util.ts:330 — Project a 3D world coordinate to 2D logical screen coordinates (default 1920x1080), given camera position ro,…
-- fn `pad0(n: number, width = 2)` util.ts:374 — Left-pad a number with leading zeros (default 2 digits).
-- fn `formatTime(s: number, precision: 0 | 1 | 2 = 1): string` util.ts:380 — Format seconds to song timestamp string: m:ss or m:ss.s.
-- fn `formatClock(t: number): string` util.ts:391 — A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss).
-- fn `cameraDistance(fovDeg: number, h = 1080)` util.ts:400 — Camera distance (or focal length in pixels) for a perspective camera with vertical FOV (in degrees) to view p…
-- fn `roundRectFill(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void` util.ts:403 — Draw and fill a rounded rectangle on a Canvas2D context.
-- types: `Key` :215, `Key2` :232, `V2` :250
+- fn `modWhole(x: number, m: number): number` util.ts:31 — `mod` for a whole number `m`, with the same bits and 3 times as fast: `%` is slow for numbers with a part aft…
+- const `TAU = Math.PI * 2` util.ts:38
+- const `DEG = Math.PI / 180` util.ts:40 — Radians per degree.
+- fn `projectToRect(q: { x: number; y: number }, rect: readonly [number, number, number, number]): [number, number]` util.ts:46 — A point in normalized device coordinates (x, y in -1..1, y up; e.g. Vector3.project) as whole pixels of the r…
+- const `ease = { linear, inQuad, outQuad, inOutQuad, inCubic, outCubic, inOutCubic, inQuart, outQuart, inOutQuart, outQuint, inExpo, outExpo, inOutExpo, outB…` util.ts:50
+- fn `prog(x: number, a: number, b: number, fn: (t: number) => number = ease.linear)` util.ts:73 — Clamped eased progress of x through [a, b].
+- fn `springStep(t: number, freq = 4, damping = 0.35)` util.ts:77 — Damped spring response to a step at time 0 (value goes 0 -> 1 with overshoot).
+- fn `springImpulse(t: number, freq = 4, damping = 0.35)` util.ts:87 — Damped spring response to a knock at time 0: 0 before it, then a swing that starts at 0, peaks at about 1 and…
+- fn `pulse(t: number, t0: number, hl = 0.12)` util.ts:94 — Exponential decay pulse after an event at time `t0` (1 at t0, fades with half-life `hl`).
+- fn `freeFall(u: number, g: number, v0 = 0)` util.ts:98 — How far a thrown body has fallen `u` s after its start, down positive: 0.5 * g * u * u - v0 * u (`g` the grav…
+- fn `mulberry32(seed: number)` util.ts:101
+- fn `rnd(seed: number): (() => number)` util.ts:114 — A deterministic random stream from a seed: mulberry32 of the seed scaled and scrambled, so near seeds (1, 2, …
+- fn `cutSpan(entries: readonly { start: number; end: number }[], t: number): [number, number]` util.ts:122 — The span [lo, hi) around t where the set of timeline entries on screen does not change: the nearest entry sta…
+- fn `frameIdx(t: number, fps = 60)` util.ts:137 — Index of the 60 fps output frame nearest t, for per-frame jitter/flicker.
+- fn `stepN(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:146 — Index of the step of a layer held at `fps` (a layer at 12 fps changes 12 times a second inside the 30 fps vid…
+- fn `stepT(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:151 — Time held at a layer frame rate: the start of the step stepN gives.
+- fn `lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallback?: F): T | F` util.ts:156 — Backward search for the latest item satisfying pred; zero heap allocations, zero GC pressure.
+- fn `lastTime(list: number[], t: number): number | null` util.ts:162 — Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations.
+- fn `r2(i: number): [number, number]` util.ts:176 — Low-discrepancy 2D point [x, y] in [0, 1) for index i (Martin Roberts' plastic-constant R2 sequence).
+- fn `hash(...xs: number[])` util.ts:184 — Stateless hash of integers/floats to [0,1).
+- fn `hashSin(a: number, b = 0)` util.ts:197 — The sine hash of one or two numbers to [0, 1): fract(sin(a * 127.1 + b * 311.7) * 43758.5453).
+- fn `noise1(x: number, seed = 0)` util.ts:204
+- fn `noise2(x: number, y: number, seed = 0)` util.ts:209
+- fn `noise3(x: number, y: number, z: number, seed = 0)` util.ts:216
+- fn `keys(t: number, ks: Key[]): number` util.ts:225 — Piecewise interpolation through keyframes; the ease on key i shapes the segment ending at key i.
+- fn `keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number]` util.ts:245 — Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between …
+- fn `hypot(x: number, y: number): number` util.ts:260 — `Math.hypot(x, y)`, with the same bits as in V8 (Chrome) and about 5 times as fast.
+- fn `dist(a: V2, b: V2)` util.ts:267
+- fn `polylineLengths(pts: V2[])` util.ts:270 — Polyline helpers: cumulative arc lengths & point-at-length (used for text on paths, reveals).
+- fn `pointAtLength(pts: V2[], L: Float32Array, s: number): { x: number; y: number; angle: number }` util.ts:275
+- fn `clipPolygonRect(pts: [number, number][], x0 = 0, y0 = 0, x1 = 1920, y1 = 1080): [number, number][]` util.ts:292 — Clip a 2D convex or concave polygon against an axis-aligned rectangle [x0, y0, x1, y1] using Sutherland-Hodgm…
+- fn `polygonArea(pts: [number, number][]): number` util.ts:322 — Area of a 2D polygon (Shoelace formula).
+- fn `hexToLinear(hex: string): [number, number, number]` util.ts:332 — Linear-space color from hex (for GL uniforms; applies sRGB->linear).
+- fn `project3D(p: [number, number, number] | { x: number; y: number; z: number }, ro: [number, number, number] | { x: number; y: number; z: number }, ta: …` util.ts:346 — Project a 3D world coordinate to 2D logical screen coordinates (default 1920x1080), given camera position ro,…
+- fn `pad0(n: number, width = 2)` util.ts:390 — Left-pad a number with leading zeros (default 2 digits).
+- fn `formatTime(s: number, precision: 0 | 1 | 2 = 1): string` util.ts:396 — Format seconds to song timestamp string: m:ss or m:ss.s.
+- fn `formatClock(t: number): string` util.ts:407 — A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss).
+- fn `cameraDistance(fovDeg: number, h = 1080)` util.ts:416 — Camera distance (or focal length in pixels) for a perspective camera with vertical FOV (in degrees) to view p…
+- fn `roundRectFill(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void` util.ts:419 — Draw and fill a rounded rectangle on a Canvas2D context.
+- types: `Key` :223, `Key2` :240, `V2` :258
