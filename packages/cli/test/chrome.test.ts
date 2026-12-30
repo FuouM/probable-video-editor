@@ -101,6 +101,13 @@ describe('launch sites', () => {
     }
   });
 
+  test('Playwright loads at the first launch, not when the CLI starts', () => {
+    for (const f of readdirSync(SRC).filter((n) => n.endsWith('.ts'))) {
+      const src = readFileSync(path.join(SRC, f), 'utf8');
+      expect({ f, eager: /^import (?!type )[^\n]*'playwright-core'/m.test(src) }).toEqual({ f, eager: false });
+    }
+  });
+
   test('no other file of the CLI launches Chrome or names the channel', () => {
     for (const f of readdirSync(SRC).filter((n) => n.endsWith('.ts'))) {
       const src = readFileSync(path.join(SRC, f), 'utf8');

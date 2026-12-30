@@ -7,13 +7,13 @@
 // Each page step has a deadline (PVE_READY_TIMEOUT, PVE_FRAME_TIMEOUT): a stuck scene fails the command.
 import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type ConsoleMessage, type Page } from 'playwright-core';
+import type { Browser, BrowserContext, ConsoleMessage, Page } from 'playwright-core';
 import type { BenchOptions, BenchPageResult } from '@pve/engine/bench/types';
 import type { AdaptiveSampling } from '@pve/engine/engine';
 import type { CamRecord, Mark, Metric } from '@pve/engine/marks';
 import type { Lyrics } from '@pve/engine/lyrics';
 import { PROJECTS } from '@pve/core/projects';
-import { chromeId, chromeLaunch } from './chrome';
+import { chromeId, chromeLaunch, loadChromium } from './chrome';
 
 export const ROOT = path.resolve(import.meta.dir, '../../..');
 export const APP = path.join(ROOT, 'app');
@@ -312,6 +312,7 @@ export async function openPage(url: string, project: string, o: OpenOptions = {}
   const { dir: profile, release } = acquireProfile();
   let browser: BrowserContext;
   try {
+    const chromium = await loadChromium();
     browser = await chromium.launchPersistentContext(profile, {
       ...chromeLaunch(),
       headless: !o.headed,
@@ -526,6 +527,7 @@ export async function withPages<T>(project: string, o: OpenOptions & { url?: str
   const serve = o.url || o.headed || o.gpuCanvas || process.env.PVE_NO_SERVE || process.env.PVE_CHROME_FLAGS ? null : readServe();
   let ctx: BrowserContext | null = null, cdp: Browser | null = null;
   if (serve && serveMatches(serve)) {
+    const chromium = await loadChromium();
     cdp = await deadline(chromium.connectOverCDP(serve.cdp), 10_000, 'connecting to the render server');
     ctx = cdp.contexts()[0] ?? null;
     if (!ctx) throw new Error(`the render server (pid ${serve.pid}) has no browser context: stop it with pve serve stop`);

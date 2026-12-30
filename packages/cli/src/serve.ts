@@ -6,9 +6,9 @@
 // closes it and boots a new one. The server stops after it is idle for --idle minutes.
 import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { chromium, type BrowserContext } from 'playwright-core';
+import type { BrowserContext } from 'playwright-core';
 import { acquireProfile, alive, angleOf, chromeArgs, deadline, ensureServer, killTree, readServe, SERVE_FILE, SERVE_USED, type ServeState } from './browser';
-import { chromeId, chromeLaunch } from './chrome';
+import { chromeId, chromeLaunch, loadChromium } from './chrome';
 import { startJob } from './jobs';
 
 /** Each warm page holds a whole engine in GPU memory: the server closes a warm page that no command used for this long. */
@@ -57,6 +57,7 @@ export async function runServe(idleMin: number, owner?: number): Promise<void> {
   try {
     rmSync(path.join(dir, 'DevToolsActivePort'), { force: true });
     // port 0: Chrome picks a free port and writes it to DevToolsActivePort in the profile
+    const chromium = await loadChromium();
     ctx = await chromium.launchPersistentContext(dir, { ...launch, headless: true, viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, args: [...chromeArgs(), '--remote-debugging-port=0'] });
     let port = 0;
     for (let i = 0; i < 100 && !port; i++) {
@@ -110,6 +111,7 @@ export interface ServePage { url: string; project: string; only: string; leased:
 
 /** The pages of the running server. */
 export async function servePages(s: ServeState): Promise<ServePage[]> {
+  const chromium = await loadChromium();
   const cdp = await deadline(chromium.connectOverCDP(s.cdp), 10_000, 'connecting to the render server');
   try {
     const out: ServePage[] = [];
