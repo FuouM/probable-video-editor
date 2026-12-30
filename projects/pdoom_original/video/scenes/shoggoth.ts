@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
 import { FSPass, Layer2D, SCALE, W, H } from '@pve/engine/gl';
+import { v3 } from '@pve/engine/lit';
 import { rgba } from '@pve/engine/palette';
 import { F, font, layout, measure } from '@pve/engine/type';
 import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
@@ -32,7 +33,6 @@ const TANF = Math.tan((FOV / 2) * Math.PI / 180);
 const FPX = (H / 2) / TANF; // focal length in px
 
 type V3 = THREE.Vector3;
-const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 interface KnotDef { p: number; q: number; R: number; r: number; a: number; euler: [number, number, number]; pos: [number, number, number]; speed: number; ph: number }
 interface TentDef { base: [number, number, number]; dir: [number, number, number]; L: number; r0: number; r1: number; roll: number; bend: number; bendA: number; b2A: number; seed: number; wave?: number; curl?: number }

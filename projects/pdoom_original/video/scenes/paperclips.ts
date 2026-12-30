@@ -13,6 +13,7 @@ import { LIN, rgba } from '@pve/engine/palette';
 import { F, font, layout, plain } from '@pve/engine/type';
 import { Lyrics, type Line } from '@pve/engine/lyrics';
 import { clamp, ease, lerp, prog, keys, hash, noise1, smoothstep, type Key } from '@pve/engine/util';
+import { cross3, dot3, sub3, type V3 } from '@pve/engine/puppet';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { S_END, clipPath, CLIP } from './paperclips-geo';
@@ -21,19 +22,15 @@ import { FRAG_TOP, FRAG_MARCH, MAX_ITEMS } from './paperclips-glsl';
 const FOV = 32; // vertical, degrees
 const FOCAL = H / 2 / Math.tan((FOV * Math.PI) / 360);
 
-type V3 = [number, number, number];
-const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const nrm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 interface Cam { pos: V3; R: V3; U: V3; F: V3 }
 function lookCam(pos: V3, fwd: V3, roll = 0): Cam {
   const Fw = nrm(fwd);
-  let R = cross(Fw, [0, 0, 1]);
+  let R = cross3(Fw, [0, 0, 1]);
   if (Math.hypot(...R) < 1e-4) R = [1, 0, 0];
   R = nrm(R);
-  let U = cross(R, Fw);
+  let U = cross3(R, Fw);
   const c = Math.cos(roll), s = Math.sin(roll);
   const R2: V3 = [R[0] * c + U[0] * s, R[1] * c + U[1] * s, R[2] * c + U[2] * s];
   const U2: V3 = [U[0] * c - R[0] * s, U[1] * c - R[1] * s, U[2] * c - R[2] * s];
@@ -41,9 +38,9 @@ function lookCam(pos: V3, fwd: V3, roll = 0): Cam {
 }
 /** World → canvas pixels (y down). */
 function project(c: Cam, p: V3): { x: number; y: number; z: number } {
-  const d = sub(p, c.pos);
-  const z = dot(d, c.F);
-  return { x: W / 2 + (FOCAL * dot(d, c.R)) / z, y: H / 2 - (FOCAL * dot(d, c.U)) / z, z };
+  const d = sub3(p, c.pos);
+  const z = dot3(d, c.F);
+  return { x: W / 2 + (FOCAL * dot3(d, c.R)) / z, y: H / 2 - (FOCAL * dot3(d, c.U)) / z, z };
 }
 
 // ------------------------------------------------------------------ scene
@@ -176,7 +173,7 @@ export default class Paperclips extends Scene {
       top.pos[1] * (1 - k) + glide + 40 * k, 0,
     ];
     let pos: V3 = [target[0], target[1] - dist * Math.cos(el), dist * Math.sin(el)];
-    let fwd = nrm(sub(target, pos));
+    let fwd = nrm(sub3(target, pos));
     // after the swing: ease the gaze up toward the horizon
     const lift = prog(t, T.tilt1 - 0.2, T.d0, ease.inOutQuad) * 0.05;
     fwd = nrm([fwd[0], fwd[1], fwd[2] + lift]);

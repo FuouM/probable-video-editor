@@ -17,7 +17,7 @@ import { DEFAULT_POST, type PostParams } from '@pve/engine/post';
 import LeftTurn from './leftturn';
 import { type Line, type Word, norm } from '@pve/engine/lyrics';
 import { F, font, measure, layout, glyphX } from '@pve/engine/type';
-import { strokeText, drawStrokeText, type StrokeText } from '@pve/engine/stroke';
+import { strokeText, drawStrokeText, writtenLength, type StrokeText } from '@pve/engine/stroke';
 import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, frameIdx } from '@pve/engine/util';
 import { PDoom, formatPDoom } from './pdoom';
 
@@ -1102,7 +1102,7 @@ export default class Bureau extends Scene {
       c.translate(x + 6, hy + 12);
       c.rotate(-0.07);
       c.strokeStyle = ORANGE(1); c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
-      drawStrokeText(c, this.obsHand, writtenLen(this.obsHand, this.obsCharTimes, t));
+      drawStrokeText(c, this.obsHand, writtenLength(this.obsHand, this.obsCharTimes, t));
       c.restore();
     }
     c.restore();
@@ -1190,17 +1190,4 @@ function mixPost(a: PostOverrides, b: PostOverrides, k: number): PostOverrides {
   }
   out.shake ??= [0, 0];
   return out as PostOverrides;
-}
-
-/** Written length of a StrokeText with explicit per-char [start, end] times. */
-function writtenLen(st: StrokeText, charTimes: [number, number][], t: number) {
-  let len = 0;
-  for (let i = 0; i < st.charRange.length; i++) {
-    const [a, b] = st.charRange[i]!;
-    const [t0, t1] = charTimes[i] ?? [Infinity, Infinity];
-    if (t >= t1) len = b;
-    else if (t > t0) { len = a + (b - a) * ((t - t0) / Math.max(1e-3, t1 - t0)); break; }
-    else break;
-  }
-  return len;
 }

@@ -8,18 +8,12 @@
 import * as THREE from 'three';
 import { Scene, type Frame } from '@pve/engine/scene';
 import { FSPass } from '@pve/engine/gl';
-import { clamp, stepN } from '@pve/engine/util';
+import { smoother, stepN } from '@pve/engine/util';
 import { POST } from './_page';
 
 /** Steps of the switch (24 fps, the step of the page), half of them before the cut and half after it. */
 const FPS = 24;
 const STEPS = 6;
-
-/** The S curve: slow at both ends, fast on the cut (smootherstep). */
-const curve = (x: number) => {
-  const t = clamp(x);
-  return t * t * t * (t * (6 * t - 15) + 10);
-};
 
 const FRAG = /* glsl */ `
 uniform sampler2D under;   // bored before the cut, tiny after it
@@ -47,9 +41,7 @@ export default class Theme extends Scene {
     this.cut = pr.at;
     this.pass = new FSPass(FRAG, { under: { value: null }, uTheme: { value: 0 }, uAfter: { value: 0 } });
     // compile the pass now: on the first frame of the transition it would stall it
-    const tiny = new THREE.WebGLRenderTarget(1, 1);
-    this.pass.render(this.ctx.renderer, tiny);
-    tiny.dispose();
+    this.pass.warm(this.ctx.renderer);
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
@@ -59,7 +51,7 @@ export default class Theme extends Scene {
     // in steps: the last step of bored and the first of tiny are both at p = 0.5
     const j = stepN(f.t, FPS) - stepN(this.cut, FPS);
     const before = f.t < this.cut;
-    u.uTheme!.value = curve(0.5 + (before ? Math.min(j, -1) + 1 : j) / STEPS);
+    u.uTheme!.value = smoother(0.5 + (before ? Math.min(j, -1) + 1 : j) / STEPS);
     u.uAfter!.value = before ? 0 : 1;
     this.pass.render(this.ctx.renderer, out);
     return POST;

@@ -97,11 +97,9 @@ export default class Voice extends PageScene {
       uDebris: { value: this.debrisLayer.texture },
       uSortMask: { value: this.layer.texture },
     });
-    const tiny = new THREE.WebGLRenderTarget(1, 1);
     this.maskLayer.upload();
     this.debrisLayer.upload();
-    this.compPass.render(this.ctx.renderer, tiny);
-    tiny.dispose();
+    this.compPass.warm(this.ctx.renderer);
     keepOnce(this.ctx, () => this.ctx.renderClip(this.nextId, this.ctx.start, this.nextRT));
     this.lastNextStep = Math.floor(this.ctx.start * 24);
     this.copies = copyTimes(this.ctx.lyrics);

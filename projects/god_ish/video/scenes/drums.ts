@@ -98,9 +98,7 @@ export default class Drums extends Scene {
     this.bands = new Bands({ ...this.ctx, id: 'drums-bands', params: {}, start: this.ctx.start, end: this.ctx.end });
     await Promise.all([this.ctx.ensureClip('riso'), this.bands.init()]);
     // compile the pass now: on the first frame of the transition it would stall it
-    const tiny = new THREE.WebGLRenderTarget(1, 1);
-    this.pass.render(this.ctx.renderer, tiny);
-    tiny.dispose();
+    this.pass.warm(this.ctx.renderer);
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
