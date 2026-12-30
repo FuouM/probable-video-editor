@@ -361,33 +361,26 @@ export class NotesEditor {
     this.editorView.focus();
   }
 
-  /** Inserts a timestamp codeblock without region. */
-  insertTimecodeBlock() {
+  /** The codeblock of a note at the playback position. `region`: the part of the frame that the note is about. */
+  private noteBlock(region: { rect?: number[]; pct?: number[] } = {}): string {
     const t = this.ctx.getTime();
-    const clipId = this.ctx.getClip();
-    const bb = this.ctx.getBarBeat();
-    const activeHash = this.activeNoteId ?? generateSmallHash();
-
     const m = Math.floor(t / 60);
     const s = t % 60;
-    const timeStr = `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`;
-    const barStr = fmtBarBeatText(bb);
+    const note = {
+      note: this.activeNoteId ?? generateSmallHash(),
+      time: `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`,
+      seconds: Number(t.toFixed(3)),
+      frame: frameAt(t, this.ctx.getFps()),
+      bar: fmtBarBeatText(this.ctx.getBarBeat()),
+      clip: this.ctx.getClip(),
+      ...region,
+    };
+    return ['```pvemd', JSON.stringify(note, null, 2), '```', '- '].join('\n');
+  }
 
-    const block = [
-      '```pvemd',
-      '{',
-      `  "note": "${activeHash}",`,
-      `  "time": "${timeStr}",`,
-      `  "seconds": ${Number(t.toFixed(3))},`,
-      `  "frame": ${frameAt(t, this.ctx.getFps())},`,
-      `  "bar": "${barStr}",`,
-      `  "clip": "${clipId}"`,
-      '}',
-      '```',
-      '- ',
-    ].join('\n');
-
-    this.insertText(block);
+  /** Inserts a timestamp codeblock without region. */
+  insertTimecodeBlock() {
+    this.insertText(this.noteBlock());
   }
 
   // ── Screen Snippet Tool ─────────────────────────────────────────────────────
@@ -479,29 +472,7 @@ export class NotesEditor {
     const pctW = Number(((frameW / 1920) * 100).toFixed(1));
     const pctH = Number(((frameH / 1080) * 100).toFixed(1));
 
-    // Current playback context
-    const t = this.ctx.getTime();
-    const clipId = this.ctx.getClip();
-    const bb = this.ctx.getBarBeat();
-    const activeHash = this.activeNoteId ?? generateSmallHash();
-
-    const m = Math.floor(t / 60);
-    const s = t % 60;
-    const timeStr = `${String(m).padStart(2, '0')}:${s.toFixed(2).padStart(5, '0')}`;
-    const barStr = fmtBarBeatText(bb);
-
-    const pvemdJson = {
-      note: activeHash,
-      time: timeStr,
-      seconds: Number(t.toFixed(3)),
-      frame: frameAt(t, this.ctx.getFps()),
-      bar: barStr,
-      clip: clipId,
-      rect: [frameX, frameY, frameW, frameH],
-      pct: [pctX, pctY, pctW, pctH],
-    };
-
-    const block = ['```pvemd', JSON.stringify(pvemdJson, null, 2), '```', '- '].join('\n');
+    const block = this.noteBlock({ rect: [frameX, frameY, frameW, frameH], pct: [pctX, pctY, pctW, pctH] });
 
     // Deactivate snippet overlay
     this.setSnippetMode(false);
