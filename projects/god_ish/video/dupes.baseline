@@ -6,5 +6,4 @@ scenes/feed.ts:smooth  # @pve/engine/util smooth
 scenes/forme.ts:clamp01  # @pve/engine/util clamp01
 scenes/forme.ts:easeInOut  # @pve/engine/util ease.inOutCubic
 scenes/forme.ts:easeOut  # @pve/engine/util ease.outQuad
-scenes/theme.ts:curve  # @pve/engine/util smoother
 scenes/voice.ts:toLin  # @pve/engine/glsl/common GLSL_COMMON › toLinear

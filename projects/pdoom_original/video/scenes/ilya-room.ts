@@ -9,35 +9,30 @@ import { LIN, rgba } from '@pve/engine/palette';
 import { F, font } from '@pve/engine/type';
 import { clamp, ease, hash, keys, lerp, noise1, prog, smoothstep, TAU } from '@pve/engine/util';
 import type { LineBatch } from '@pve/engine/lines';
+import { add3, cross3, dot3, lerp3, mul3, sub3, type V3 } from '@pve/engine/puppet';
 import { FRAG_ILYA, ILYA } from './ilya-glsl';
 import { unicorn } from './open-geo';
 
-export type V3 = [number, number, number];
+export type { V3 };
 export interface Cam { pos: V3; R: V3; U: V3; F: V3; focal: number }
 
-const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
-const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a: V3): V3 => mul(a, 1 / Math.hypot(a[0], a[1], a[2]));
-const mix3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const norm = (a: V3): V3 => mul3(a, 1 / Math.hypot(a[0], a[1], a[2]));
 
 export function lookAt(pos: V3, target: V3, fovDeg: number, roll = 0): Cam {
-  const Fw = norm(sub(target, pos));
-  let R = norm(cross(Fw, [0, 1, 0]));
-  let U = cross(R, Fw);
+  const Fw = norm(sub3(target, pos));
+  let R = norm(cross3(Fw, [0, 1, 0]));
+  let U = cross3(R, Fw);
   if (roll) {
     const c = Math.cos(roll), s = Math.sin(roll);
-    [R, U] = [add(mul(R, c), mul(U, s)), add(mul(U, c), mul(R, -s))];
+    [R, U] = [add3(mul3(R, c), mul3(U, s)), add3(mul3(U, c), mul3(R, -s))];
   }
   return { pos, R, U, F: Fw, focal: (H / 2) / Math.tan((fovDeg * Math.PI) / 360) };
 }
 /** World point -> screen px (y down); z = depth along the view axis. */
 export function project(c: Cam, p: V3) {
-  const q = sub(p, c.pos);
-  const z = dot(q, c.F);
-  return { x: W / 2 + (dot(q, c.R) / z) * c.focal, y: H / 2 - (dot(q, c.U) / z) * c.focal, z };
+  const q = sub3(p, c.pos);
+  const z = dot3(q, c.F);
+  return { x: W / 2 + (dot3(q, c.R) / z) * c.focal, y: H / 2 - (dot3(q, c.U) / z) * c.focal, z };
 }
 
 const HINGE = ILYA.hinge;
@@ -45,7 +40,7 @@ const lidDir = (a: number): V3 => [0, Math.sin(a), Math.cos(a)];
 const lidNrm = (a: number): V3 => [0, -Math.cos(a), Math.sin(a)];
 /** World position of a point on the lid's inner face: x across, u along the lid from the hinge. */
 export function lidPoint(a: number, x: number, u: number): V3 {
-  return add(add(HINGE, [x, 0, 0]), mul(lidDir(a), u));
+  return add3(add3(HINGE, [x, 0, 0]), mul3(lidDir(a), u));
 }
 const LID_OPEN = (112 * Math.PI) / 180;
 /** Screen centre with the lid open: the thing the camera circles. */
@@ -269,15 +264,15 @@ export class IlyaRoom {
     const led: V3 = ILYA.led;
     const gap: V3 = [0, 0.7728, 0.1085];
     const tgtK = prog(t, T.well.start, T.slit, ease.inOutCubic);
-    let tgt = mix3(add(S0, [0, -0.02, 0]), gap, tgtK);
-    tgt = mix3(tgt, led, prog(t, T.slit + 0.05, T.dark, ease.inOutCubic));
-    const pos = add(tgt, [r * Math.sin(phi), hgt, r * Math.cos(phi)]);
+    let tgt = lerp3(add3(S0, [0, -0.02, 0]), gap, tgtK);
+    tgt = lerp3(tgt, led, prog(t, T.slit + 0.05, T.dark, ease.inOutCubic));
+    const pos = add3(tgt, [r * Math.sin(phi), hgt, r * Math.cos(phi)]);
     const fov = lerp(36, 30, tgtK), roll = 0.015 * Math.sin(phi) * (1 - tgtK);
     // compose the laptop right of centre while the lyric sits in the dark at top left; centred again
     // by the time the slit collapses to the sleep light (the point the theatre and the outro inherit)
     const side = prog(t, T.start, T.what.start + 0.3, ease.inOutCubic) * (1 - prog(t, T.slit - 0.4, T.slit + 0.1, ease.inOutCubic));
     const c0 = lookAt(pos, tgt, fov, roll);
-    const roomCam = side > 0 ? lookAt(pos, add(tgt, mul(c0.R, -0.14 * r * side)), fov, roll) : c0;
+    const roomCam = side > 0 ? lookAt(pos, add3(tgt, mul3(c0.R, -0.14 * r * side)), fov, roll) : c0;
     // the lid: pushed down word by word, to a slit on the downbeat, then shut
     const lidA = keys(t, [[T.well.start - 0.02, LID_OPEN], [T.never.start, 1.42, ease.outCubic], [T.know.start, 0.8, ease.outCubic],
       [T.slit, 0.07, ease.inOutCubic], [T.dark, 0.035, ease.linear], [T.dark + 0.25, 0.0, ease.inCubic]]);
@@ -323,7 +318,7 @@ export class IlyaRoom {
     const nS = lidNrm(st.lidA);
     const C = lidPoint(st.lidA, 0, (ILYA.scrU[0] + ILYA.scrU[1]) / 2);
     const area = 2 * ILYA.scrX * (ILYA.scrU[1] - ILYA.scrU[0]) * (st.emitRect[2] - st.emitRect[0]);
-    const sp: V3 = [0, 8.6, -2.4], aim = norm(sub([0, 0, 0.1], sp));
+    const sp: V3 = [0, 8.6, -2.4], aim = norm(sub3([0, 0, 0.1], sp));
     for (let i = 0; i < N; i++) {
       let p: V3;
       if (!st.theatre) {
@@ -342,24 +337,24 @@ export class IlyaRoom {
       }
       let I = 0;
       if (!st.theatre) {
-        const d = sub(p, C), dl = Math.hypot(d[0], d[1], d[2]);
-        const ct = dot(d, nS) / dl;
+        const d = sub3(p, C), dl = Math.hypot(d[0], d[1], d[2]);
+        const ct = dot3(d, nS) / dl;
         if (ct > 0 && st.screenI > 0) {
           I = st.screenI * area * ct / (Math.PI * dl * dl) * 14;
           I = I * I / (I + 0.4);
           // hidden behind the lid? (camera behind the screen plane, mote in front of it)
-          const cr = sub(cam.pos, HINGE);
-          if (dot(cr, nS) < 0) {
-            const dir = sub(p, cam.pos);
-            const sI = dot(sub(HINGE, cam.pos), nS) / dot(dir, nS);
-            const X = add(cam.pos, mul(dir, sI));
-            const lu = dot(sub(X, HINGE), lidDir(st.lidA));
+          const cr = sub3(cam.pos, HINGE);
+          if (dot3(cr, nS) < 0) {
+            const dir = sub3(p, cam.pos);
+            const sI = dot3(sub3(HINGE, cam.pos), nS) / dot3(dir, nS);
+            const X = add3(cam.pos, mul3(dir, sI));
+            const lu = dot3(sub3(X, HINGE), lidDir(st.lidA));
             if (Math.abs(X[0]) < 0.16 && lu > -0.005 && lu < ILYA.lidL + 0.005) continue;
           }
         }
       } else if (st.spotI > 0) {
-        const d = sub(p, sp), dl = Math.hypot(d[0], d[1], d[2]);
-        const c = dot(d, aim) / dl;
+        const d = sub3(p, sp), dl = Math.hypot(d[0], d[1], d[2]);
+        const c = dot3(d, aim) / dl;
         const cone = clamp((c - Math.cos(0.118)) / (Math.cos(0.1) - Math.cos(0.118)));
         I = st.spotI * cone * 30 / (dl * dl) * 0.9 * (1 - st.curtainK);
       }
@@ -391,7 +386,7 @@ export class IlyaRoom {
     u.hazeK!.value = st.hazeK; u.bounceI!.value = st.bounceI; u.gain!.value = st.gain;
     const sp: V3 = [0, 8.6, -2.4], aim: V3 = [0, 0, 0.1];
     (u.spotPos!.value as THREE.Vector3).set(...sp);
-    (u.spotDir!.value as THREE.Vector3).set(...norm(sub(aim, sp)));
+    (u.spotDir!.value as THREE.Vector3).set(...norm(sub3(aim, sp)));
     (u.spotCos!.value as THREE.Vector2).set(Math.cos(0.118), Math.cos(0.108));
     const barQ = Math.round(st.bar * 40) / 40;
     if (barQ !== this.lastBar) { this.drawScreen(barQ); this.lastBar = barQ; }

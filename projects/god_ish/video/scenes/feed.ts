@@ -161,14 +161,12 @@ export default class Feed extends Scene {
     // the page under the manuscript: plate 1 itself on its first frame (nothing is struck yet), rendered once
     await this.ctx.ensureClip('carbons');
     keepOnce(this.ctx, () => this.ctx.renderClip('carbons', this.cut, this.below));
-    const tiny = new THREE.WebGLRenderTarget(1, 1);
     this.pass.u.under!.value = this.strip.upload();
     this.layer.upload();
     for (const cut of [0, 1]) {
       this.pass.u.uCut!.value = cut;
-      this.pass.render(this.ctx.renderer, tiny);
+      this.pass.warm(this.ctx.renderer);
     }
-    tiny.dispose();
   }
 
   /** The brush glyph as it lay on the page (ink), and its shadow (black), at 2 px per page px (1.2 for 愛). */

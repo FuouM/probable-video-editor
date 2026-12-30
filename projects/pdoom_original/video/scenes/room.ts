@@ -24,28 +24,20 @@ import { LIN, rgba } from '@pve/engine/palette';
 import { F, font, layout, ot } from '@pve/engine/type';
 import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
 import { clamp, lerp, ease, prog, mulberry32, springStep, pulse, TAU, smoothstep, hash, noise1 } from '@pve/engine/util';
+import { add3, cross3, dot3, lerp3, mul3, sub3, type V3 } from '@pve/engine/puppet';
 import { sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { RW, RH, RD, ZF, DESK, SLOT, BOARD, DOOR, KIND, buildRoom, buildMycelium, type Segs, type Book, type Shroom } from './room-geo';
 import { SHROOMS_FAM, shroomsAffine } from './room-shrooms';
 
 type RGB = [number, number, number];
-type V3 = [number, number, number];
-const mul = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
-const mix3 = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const WHITE: RGB = [1, 0.93, 0.85];
 const CJK = '"Songti SC", "STSong", "Hiragino Sans GB", "PingFang SC", serif';
 
-const vadd = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-const vsub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const vsc = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
-const vdot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const vcross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const vnorm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const vlerp = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 /** Rodrigues rotation of v about unit axis k by angle a. */
 const vrot = (v: V3, k: V3, a: number): V3 => {
-  const c = Math.cos(a), s = Math.sin(a), kv = vdot(k, v), x = vcross(k, v);
+  const c = Math.cos(a), s = Math.sin(a), kv = dot3(k, v), x = cross3(k, v);
   return [v[0] * c + x[0] * s + k[0] * kv * (1 - c), v[1] * c + x[1] * s + k[1] * kv * (1 - c), v[2] * c + x[2] * s + k[2] * kv * (1 - c)];
 };
 
@@ -63,7 +55,7 @@ interface BoardPose { O: V3; th: number; uyA: V3; nA: V3 }
 type BK = 'i' | 'g' | 'iF' | 'gF';
 
 const K = (p: V3, tg: V3, roll: number, f: number): Key => ({ p, tg, roll, f });
-const lerpKey = (a: Key, b: Key, k: number): Key => ({ p: vlerp(a.p, b.p, k), tg: vlerp(a.tg, b.tg, k), roll: lerp(a.roll, b.roll, k), f: lerp(a.f, b.f, k) });
+const lerpKey = (a: Key, b: Key, k: number): Key => ({ p: lerp3(a.p, b.p, k), tg: lerp3(a.tg, b.tg, k), roll: lerp(a.roll, b.roll, k), f: lerp(a.f, b.f, k) });
 const S_PX = 100; // canvas px per em for board glyphs (drawn under a projective-ish affine)
 
 export default class Room extends Scene {
@@ -344,7 +336,7 @@ export default class Room extends Scene {
     if (dt0 < 0) {
       // the hook's word, held as a hairline outline until "'cause"
       const fl = 0.75 + 0.25 * Math.sin(t * 60) * Math.sin(t * 37);
-      for (const d of this.debris) ink.seg2(d.x0, d.y0, d.x1, d.y1, 1.6, mul(LIN.bone, 0.85 * fl), 1);
+      for (const d of this.debris) ink.seg2(d.x0, d.y0, d.x1, d.y1, 1.6, mul3(LIN.bone, 0.85 * fl), 1);
     } else if (dt0 < 0.75) {
       for (const d of this.debris) {
         const life = 0.3 + 0.4 * d.d;
@@ -357,9 +349,9 @@ export default class Room extends Scene {
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const ex = hx * ca - hy * sa, ey = hx * sa + hy * ca;
         const hot = Math.exp(-dt0 / 0.05);
-        const col = mix3(mix3(LIN.signal, mul(LIN.bone, 0.8), 0.35 + 0.5 * k), WHITE, hot);
+        const col = lerp3(lerp3(LIN.signal, mul3(LIN.bone, 0.8), 0.35 + 0.5 * k), WHITE, hot);
         ink.seg2(mx - ex, my - ey, mx + ex, my + ey, 1.8 * (0.5 + k), col, Math.min(1, k * 1.5));
-        if (dt0 < 0.03) glow.seg2(mx - ex, my - ey, mx + ex, my + ey, 2.5, mul(LIN.ember, 0.5 * hot), 1);
+        if (dt0 < 0.03) glow.seg2(mx - ex, my - ey, mx + ex, my + ey, 2.5, mul3(LIN.ember, 0.5 * hot), 1);
       }
     }
 
@@ -385,10 +377,10 @@ export default class Room extends Scene {
         const age = Math.max(0, t - tw);
         const hot = Math.exp(-age / 0.07);
         const warm = Math.exp(-age / 0.35);
-        const coolCol = mix3(mul(LIN.bone, 0.82), mul(LIN.ash, 0.62), smoothstep(0.3, 1.4, age));
-        const c = mix3(coolCol, mix3(LIN.signal, WHITE, hot), Math.max(hot, warm * 0.7));
+        const coolCol = lerp3(mul3(LIN.bone, 0.82), mul3(LIN.ash, 0.62), smoothstep(0.3, 1.4, age));
+        const c = lerp3(coolCol, lerp3(LIN.signal, WHITE, hot), Math.max(hot, warm * 0.7));
         ink.seg2(prev[0], prev[1], cur[0], cur[1], w, c, 1);
-        if (hot > 0.2) glow.seg2(prev[0], prev[1], cur[0], cur[1], w * 1.6, mul(LIN.ember, 1.3 * hot), 1);
+        if (hot > 0.2) glow.seg2(prev[0], prev[1], cur[0], cur[1], w * 1.6, mul3(LIN.ember, 1.3 * hot), 1);
         prev = cur;
       }
       // node marks: tiny circles at the split points of the first generations (a diagram)
@@ -396,7 +388,7 @@ export default class Room extends Scene {
         const rr = 5.5 - bch.g * 0.6;
         for (let k = 0; k < 10; k++) {
           const a0 = (k / 10) * TAU, a1 = ((k + 1) / 10) * TAU;
-          ink.seg2(start[0] + Math.cos(a0) * rr, start[1] + Math.sin(a0) * rr, start[0] + Math.cos(a1) * rr, start[1] + Math.sin(a1) * rr, 1, mul(LIN.bone, 0.7), 1);
+          ink.seg2(start[0] + Math.cos(a0) * rr, start[1] + Math.sin(a0) * rr, start[0] + Math.cos(a1) * rr, start[1] + Math.sin(a1) * rr, 1, mul3(LIN.bone, 0.7), 1);
         }
       }
       if (u < 1) {
@@ -404,8 +396,8 @@ export default class Room extends Scene {
         // tip: a small hot point (the spark, multiplied)
         const I = Math.max(0.4, 1.5 * Math.pow(0.8, bch.g));
         const s = Math.max(2.4, 10 * Math.pow(0.8, bch.g));
-        glow.seg2(prev[0], prev[1], prev[0] + 0.01, prev[1], s * 2.6, mul(LIN.signal, 0.7 * I), 0.5);
-        glow.seg2(prev[0], prev[1], prev[0] + 0.01, prev[1], s, mul(WHITE, 3 * I), 1);
+        glow.seg2(prev[0], prev[1], prev[0] + 0.01, prev[1], s * 2.6, mul3(LIN.signal, 0.7 * I), 0.5);
+        glow.seg2(prev[0], prev[1], prev[0] + 0.01, prev[1], s, mul3(WHITE, 3 * I), 1);
       }
     }
     // the root spark sputters for the first generations
@@ -437,7 +429,7 @@ export default class Room extends Scene {
         const kk = 1 - age / life;
         const x1 = o[0] + Math.cos(a) * sp * age, y1 = o[1] + Math.sin(a) * sp * age + 300 * age * age;
         const x0 = o[0] + Math.cos(a) * sp * Math.max(0, age - 0.025), y0 = o[1] + Math.sin(a) * sp * Math.max(0, age - 0.025);
-        glow.seg2(x0, y0, x1, y1, 1.4 * (0.5 + kk), mul(mix3(LIN.signal, WHITE, kk * kk), 2.2 * kk), 1);
+        glow.seg2(x0, y0, x1, y1, 1.4 * (0.5 + kk), mul3(lerp3(LIN.signal, WHITE, kk * kk), 2.2 * kk), 1);
       }
     }
 
@@ -672,7 +664,7 @@ export default class Room extends Scene {
     // the bag lands: punch in on the desk
     const land = t >= this.tLand ? pulse(t, this.tLand, 0.16) : 0;
     const kick = pulse(t, au.timeOfBeat(Math.floor(au.beatAt(t))), 0.07);
-    return { p, tg: vlerp(tg, [0.25, 0.9, -5.9], 0.25 * land), roll, f: 700 * (1 + 0.14 * trip * breath + 0.12 * land + 0.035 * kick) };
+    return { p, tg: lerp3(tg, [0.25, 0.9, -5.9], 0.25 * land), roll, f: 700 * (1 + 0.14 * trip * breath + 0.12 * land + 0.035 * kick) };
   }
 
   private buildBoard() {
@@ -720,9 +712,9 @@ export default class Room extends Scene {
       const cam = this.camAt(th);
       const cand: number[] = [];
       this.books.forEach((bk, i) => {
-        const rel = vsub([bk.x, bk.y0 + bk.h / 2, (bk.z0 + bk.z1) / 2], cam.p);
-        const z = vdot(rel, cam.F);
-        if (z > 0.8 && z < 6.5 && Math.abs(vdot(rel, cam.R)) / z < 1.0 && Math.abs(vdot(rel, cam.U)) / z < 0.6) cand.push(i);
+        const rel = sub3([bk.x, bk.y0 + bk.h / 2, (bk.z0 + bk.z1) / 2], cam.p);
+        const z = dot3(rel, cam.F);
+        if (z > 0.8 && z < 6.5 && Math.abs(dot3(rel, cam.R)) / z < 1.0 && Math.abs(dot3(rel, cam.U)) / z < 0.6) cand.push(i);
       });
       if (!cand.length) return;
       for (let k = 0; k < 9; k++) this.slides.push({ t: th, b: cand[Math.floor(hash(j, k, 71) * cand.length)]!, d: 0.22 + 0.3 * hash(j, k, 72) });
@@ -751,14 +743,14 @@ export default class Room extends Scene {
     const k = this.keyAt(t);
     const h = this.hitK(t);
     if (h > 0.001) {
-      k.p = vadd(k.p, [noise1(t * 37, 11) * 0.05 * h, noise1(t * 41, 12) * 0.05 * h, 0]);
+      k.p = add3(k.p, [noise1(t * 37, 11) * 0.05 * h, noise1(t * 41, 12) * 0.05 * h, 0]);
       k.roll += noise1(t * 29, 13) * 0.012 * h;
     }
-    const Fw = vnorm(vsub(k.tg, k.p));
+    const Fw = vnorm(sub3(k.tg, k.p));
     const R0 = vnorm([-Fw[2], 0, Fw[0]]);
-    const U0 = vcross(R0, Fw);
+    const U0 = cross3(R0, Fw);
     const c = Math.cos(k.roll), s = Math.sin(k.roll);
-    return { p: k.p, F: Fw, R: vadd(vsc(R0, c), vsc(U0, s)), U: vsub(vsc(U0, c), vsc(R0, s)), f: k.f, cx: W / 2, cy: H / 2 };
+    return { p: k.p, F: Fw, R: add3(mul3(R0, c), mul3(U0, s)), U: sub3(mul3(U0, c), mul3(R0, s)), f: k.f, cx: W / 2, cy: H / 2 };
   }
 
   /** Stamps, the cut and the bag landing: 0..1 impact envelope. */
@@ -858,7 +850,7 @@ export default class Room extends Scene {
     {
       const bp = this.boardPose(t);
       this.bO = bp.O;
-      this.bN = vdot(bp.nA, vsub(cam.p, bp.O)) > 0 ? bp.nA : vsc(bp.nA, -1);
+      this.bN = dot3(bp.nA, sub3(cam.p, bp.O)) > 0 ? bp.nA : mul3(bp.nA, -1);
     }
     const trip = this.tripK(t);
     const warpA = this.warpAmp(t);
@@ -870,16 +862,16 @@ export default class Room extends Scene {
     const nS = smear > 0.04 ? 4 : 0;
     for (let e = nS; e >= 1; e--) {
       const te = t - (e / nS) * (1 / 24) * smear;
-      this.drawStatic('i', this.camAt(te), te, this.warpAmp(te), mul(LIN.bone, 0.78), 0.3 * (1 - (e - 1) / nS), false);
+      this.drawStatic('i', this.camAt(te), te, this.warpAmp(te), mul3(LIN.bone, 0.78), 0.3 * (1 - (e - 1) / nS), false);
     }
     // the trip: echoes of the architecture (acid, then signal) trailing behind
     if (trip > 0.01) {
       for (let e = 3; e >= 1; e--) {
         const te = t - e * 0.055;
-        this.drawStatic('g', this.camAt(te), te, this.warpAmp(te), e === 1 ? mul(LIN.acid, 0.5) : mul(LIN.signal, 0.55), 0.75 * Math.pow(0.6, e - 1) * trip, true);
+        this.drawStatic('g', this.camAt(te), te, this.warpAmp(te), e === 1 ? mul3(LIN.acid, 0.5) : mul3(LIN.signal, 0.55), 0.75 * Math.pow(0.6, e - 1) * trip, true);
       }
     }
-    this.drawStatic('i', cam, t, warpA, mul(LIN.bone, 0.78), 1, false);
+    this.drawStatic('i', cam, t, warpA, mul3(LIN.bone, 0.78), 1, false);
     this.drawDoor(cam, t, warpA);
     this.drawRulebook(cam, t, warpA);
     this.drawMycelium(cam, t, warpA);
@@ -999,14 +991,14 @@ export default class Room extends Scene {
       const a = -fall;
       p = [p[0], p[1] * Math.cos(a) - p[2] * Math.sin(a), p[1] * Math.sin(a) + p[2] * Math.cos(a)];
       p = [p[0] * Math.cos(spin) + p[2] * Math.sin(spin), p[1], -p[0] * Math.sin(spin) + p[2] * Math.cos(spin)];
-      return vadd(C, p);
+      return add3(C, p);
     };
     const hot = Math.exp(-tau / 0.08);
-    const col = mix3(mul(LIN.bone, 0.85), WHITE, hot);
+    const col = lerp3(mul3(LIN.bone, 0.85), WHITE, hot);
     const hw = (DOOR.x1 - DOOR.x0) / 2 - 0.02, hh = DOOR.h / 2 - 0.01;
     const L = (a: V3, b: V3, w = 1.5, al = 1) => {
       this.seg3('i', cam, a, b, w, col, al, t, warpA);
-      if (hot > 0.1) this.seg3('g', cam, a, b, w * 2, mul(LIN.ember, 1.4 * hot), 1, t, warpA);
+      if (hot > 0.1) this.seg3('g', cam, a, b, w * 2, mul3(LIN.ember, 1.4 * hot), 1, t, warpA);
     };
     const rect = (u0: number, v0: number, u1: number, v1: number, w: number, al: number, zz = 0) => {
       const n = 3;
@@ -1044,7 +1036,7 @@ export default class Room extends Scene {
       const n = 120;
       for (let i = 0; i < n; i++) {
         const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU;
-        this.glowF.seg2(c0[0] + Math.cos(a0) * r, c0[1] + Math.sin(a0) * r, c0[0] + Math.cos(a1) * r, c0[1] + Math.sin(a1) * r, 3 + 5 * (1 - k), mul(mix3(LIN.signal, WHITE, (1 - k) ** 3), 1.6 * a), 1);
+        this.glowF.seg2(c0[0] + Math.cos(a0) * r, c0[1] + Math.sin(a0) * r, c0[0] + Math.cos(a1) * r, c0[1] + Math.sin(a1) * r, 3 + 5 * (1 - k), mul3(lerp3(LIN.signal, WHITE, (1 - k) ** 3), 1.6 * a), 1);
       }
     }
   }
@@ -1054,7 +1046,7 @@ export default class Room extends Scene {
     const au = this.ctx.audio;
     const d = DESK;
     const xs = -0.3, y = d.h + 0.012, zF = d.z1 - 0.12, zB = d.z1 - 0.5, pw = 0.3;
-    const col = mul(LIN.bone, 0.85);
+    const col = mul3(LIN.bone, 0.85);
     const page = (ang: number, curl: number, al: number) => {
       const n = 8;
       const pt = (r: number, z: number): V3 => {
@@ -1106,8 +1098,8 @@ export default class Room extends Scene {
       const [bx, by] = this.warp(P[2]!, P[3]!, t, warpA);
       const tip = Math.exp(-(front - bd) / 0.3);
       const fr = this.front(ms[o]!, ms[o + 1]!, ms[o + 2]!);
-      (fr ? this.inkF : this.ink).seg2(ax, ay, bx, by, 0.9, mix3(mul(LIN.bone, 0.62), mul(LIN.acid, 0.95), 0.15 + 0.85 * tip), 0.8);
-      if (tip > 0.25) (fr ? this.glowF : this.glow).seg2(ax, ay, bx, by, 1.8, mul(LIN.acid, 0.7 * tip), 0.8);
+      (fr ? this.inkF : this.ink).seg2(ax, ay, bx, by, 0.9, lerp3(mul3(LIN.bone, 0.62), mul3(LIN.acid, 0.95), 0.15 + 0.85 * tip), 0.8);
+      if (tip > 0.25) (fr ? this.glowF : this.glow).seg2(ax, ay, bx, by, 1.8, mul3(LIN.acid, 0.7 * tip), 0.8);
     }
   }
 
@@ -1131,7 +1123,7 @@ export default class Room extends Scene {
       const dirx = upx * Math.cos(wob) - upy * Math.sin(wob), diry = upx * Math.sin(wob) + upy * Math.cos(wob);
       const topX = x + dirx * s * 0.9, topY = y + diry * s * 0.9;
       const nx = -diry, ny = dirx; // across
-      const col = mul(LIN.bone, 0.85), acid = mul(LIN.acid, 0.95);
+      const col = mul3(LIN.bone, 0.85), acid = mul3(LIN.acid, 0.95);
       const ink = this.batch('i', m.x, 0, m.z), glow = this.batch('g', m.x, 0, m.z);
       ink.seg2(x - nx * s * 0.08, y - ny * s * 0.08, topX - nx * s * 0.07, topY - ny * s * 0.07, 1.1, col, 1);
       ink.seg2(x + nx * s * 0.08, y + ny * s * 0.08, topX + nx * s * 0.07, topY + ny * s * 0.07, 1.1, col, 1);
@@ -1150,7 +1142,7 @@ export default class Room extends Scene {
         ink.seg2(topX + nx * o, topY + ny * o, topX + nx * o * 0.3 - dirx * s * 0.08, topY + ny * o * 0.3 - diry * s * 0.08, 1, col, 0.5);
       }
       const sx = topX - nx * cw * 0.3 + dirx * chh * 0.55, sy = topY - ny * cw * 0.3 + diry * chh * 0.55;
-      glow.seg2(sx, sy, sx + 0.01, sy, Math.max(1.5, s * 0.07), mul(LIN.acid, 0.6), 0.8);
+      glow.seg2(sx, sy, sx + 0.01, sy, Math.max(1.5, s * 0.07), mul3(LIN.acid, 0.6), 0.8);
     });
   }
 
@@ -1163,7 +1155,7 @@ export default class Room extends Scene {
     const squash = t >= this.tLand ? 1 - 0.18 * pulse(t, this.tLand, 0.06) : 1.06;
     const bx = 0.25, bz = (d.z0 + d.z1) / 2;
     const w = 0.46, dp = 0.3, h = 0.58 * squash;
-    const col = mul(LIN.bone, 0.9);
+    const col = mul3(LIN.bone, 0.9);
     const L = (a: V3, b: V3, wd = 1.4) => this.seg3('i', cam, a, b, wd, col, 1, t, warpA);
     const x0 = bx - w / 2, x1 = bx + w / 2, z0 = bz - dp / 2, z1 = bz + dp / 2;
     const fl = 0.025;
@@ -1199,7 +1191,7 @@ export default class Room extends Scene {
         if (!pp) continue;
         const [px, py] = this.warp(pp[0], pp[1], t, warpA);
         const k = 1 - age / 1.1;
-        this.batch('g', sx, sy, sz).seg2(px, py, px + 0.01, py, 3.5 * k + 1, mul(LIN.acid, 0.9 * k), 0.9);
+        this.batch('g', sx, sy, sz).seg2(px, py, px + 0.01, py, 3.5 * k + 1, mul3(LIN.acid, 0.9 * k), 0.9);
       }
     }
     const tp = this.proj(cam, x1 + fl, y + h * 0.75, z1);
@@ -1218,8 +1210,8 @@ export default class Room extends Scene {
         if (!gl.length) return;
         const u0 = r.x0 + gl[0]!.x * r.m, u1 = r.x0 + (gl[gl.length - 1]!.x + gl[gl.length - 1]!.w) * r.m;
         const v0 = r.base - r.cap, v1 = r.base;
-        const uy = vsc(bp.uyA, side);
-        const at = (uu: number, vv: number): V3 => vadd(vadd(bp.O, [uu, 0, 0]), vsc(uy, vv));
+        const uy = mul3(bp.uyA, side);
+        const at = (uu: number, vv: number): V3 => add3(add3(bp.O, [uu, 0, 0]), mul3(uy, vv));
         const acid = r.fam === SHROOMS_FAM() && wi === r.words.length - 1 && r === this.rowsB[1];
         for (let k = 0; k < 22; k++) {
           const h1 = hash(w.start * 100, k), h2 = hash(k, w.start * 100 + 1);
@@ -1230,7 +1222,7 @@ export default class Room extends Scene {
           const s0 = 0.05 + len * 0.4;
           const a = at(uu + (h1 - 0.5) * 0.3 * len, vv + dir * s0), b = at(uu + (h1 - 0.5) * 0.5 * len, vv + dir * (s0 + len));
           const kk = 1 - age / 0.28;
-          this.seg3('gF', cam, a, b, 1.6, mul(acid ? LIN.acid : mix3(LIN.signal, WHITE, kk * kk), 1.6 * kk), 1, t, warpA);
+          this.seg3('gF', cam, a, b, 1.6, mul3(acid ? LIN.acid : lerp3(LIN.signal, WHITE, kk * kk), 1.6 * kk), 1, t, warpA);
         }
       });
     }
@@ -1300,7 +1292,7 @@ export default class Room extends Scene {
     lx = vrot(vrot(lx, cd.axis, ang), [0, 1, 0], yaw);
     ly = vrot(vrot(ly, cd.axis, ang), [0, 1, 0], yaw);
     // emerging from the slot: the first 60 ms it slides out flat
-    if (tau < 0.06) p = vadd(p, [0, 0, -0.18 * (1 - tau / 0.06)]);
+    if (tau < 0.06) p = add3(p, [0, 0, -0.18 * (1 - tau / 0.06)]);
     return { p, lx, ly };
   }
 
@@ -1308,8 +1300,8 @@ export default class Room extends Scene {
     const m = 0.0026; // card: 100 x 138 canvas px = 0.26 x 0.36 m
     const A = this.planeAffine(cam, pose.p, pose.lx, pose.ly, m, 0, 0, 1, t, warpA);
     if (!A) return;
-    const n = vcross(pose.ly, pose.lx);
-    const front = vdot(n, vsub(cam.p, pose.p)) > 0;
+    const n = cross3(pose.ly, pose.lx);
+    const front = dot3(n, sub3(cam.p, pose.p)) > 0;
     // never let a card swallow the lens
     const near = smoothstep(0.45, 1.2, this.depth(cam, pose.p[0], pose.p[1], pose.p[2]));
     if (near <= 0) return;
@@ -1338,12 +1330,12 @@ export default class Room extends Scene {
   }
 
   private drawBoard(c: CanvasRenderingContext2D, cam: Cam, t: number, warpA: number, bp: BoardPose) {
-    const toCam = vsub(cam.p, bp.O);
-    const sideA = vdot(bp.nA, toCam) > 0;
-    const uy = sideA ? bp.uyA : vsc(bp.uyA, -1);
-    const n = sideA ? bp.nA : vsc(bp.nA, -1);
+    const toCam = sub3(cam.p, bp.O);
+    const sideA = dot3(bp.nA, toCam) > 0;
+    const uy = sideA ? bp.uyA : mul3(bp.uyA, -1);
+    const n = sideA ? bp.nA : mul3(bp.nA, -1);
     const ux: V3 = [1, 0, 0];
-    const at = (u: number, v: number): V3 => vadd(vadd(bp.O, [u, 0, 0]), vsc(uy, v));
+    const at = (u: number, v: number): V3 => add3(add3(bp.O, [u, 0, 0]), mul3(uy, v));
     // panel
     const corners = [at(BOARD.x0, -BOARD.hh), at(BOARD.x1, -BOARD.hh), at(BOARD.x1, BOARD.hh), at(BOARD.x0, BOARD.hh)];
     const pc = corners.map((p) => { const q = this.proj(cam, p[0], p[1], p[2]); return q ? this.warp(q[0], q[1], t, warpA) : null; });
@@ -1388,7 +1380,7 @@ export default class Room extends Scene {
         const e = ease.outExpo(clamp(age / 0.12));
         const lift = 0.45 * (1 - e);
         const gu = r.x0 + (g.x + g.w / 2) * r.m, gv = r.base - r.cap / 2;
-        const P = vadd(at(gu, gv), vsc(n, lift));
+        const P = add3(at(gu, gv), mul3(n, lift));
         const A = this.planeAffine(cam, P, ux, uy, r.m, g.w / 2, -capPx / 2, 1 + 0.7 * (1 - e), t, warpA);
         if (!A) continue;
         c.setTransform(A.a, A.b, A.c, A.d, A.e, A.f);
@@ -1414,12 +1406,12 @@ export default class Room extends Scene {
       const cam = this.camAt(te);
       const warpA = this.warpAmp(te);
       const bp = this.boardPose(te);
-      const sideA = vdot(bp.nA, vsub(cam.p, bp.O)) > 0;
-      const uy = sideA ? bp.uyA : vsc(bp.uyA, -1);
+      const sideA = dot3(bp.nA, sub3(cam.p, bp.O)) > 0;
+      const uy = sideA ? bp.uyA : mul3(bp.uyA, -1);
       const k = ease.inOutCubic(prog(te, this.tEsc, this.tEnd));
       r.glyphs.forEach((g, i) => {
         const gu = r.x0 + (g.x + g.w / 2) * r.m, gv = r.base - r.cap / 2;
-        const P = vadd(vadd(bp.O, [gu, 0, 0]), vsc(uy, gv));
+        const P = add3(add3(bp.O, [gu, 0, 0]), mul3(uy, gv));
         const A0 = this.planeAffine(cam, P, [1, 0, 0], uy, r.m, g.w / 2, -capPx / 2, 1, te, warpA);
         const A1: Affine = shroomsAffine(te, i, 1, g.w, capPx, 0.35 + 0.65 * k);
         const A = A0 ? lerpAff(A0, A1, k) : A1;

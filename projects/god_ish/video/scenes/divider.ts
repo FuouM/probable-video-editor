@@ -333,9 +333,7 @@ export default class Divider extends Scene {
     keepOnce(this.ctx, () => this.ctx.renderClip('bored', CALL.end, this.next));
     this.lastBoredStep = stepN(CALL.end, FPS);
     // compile the pass now: on the first frame of the transition it would stall it
-    const tiny = new THREE.WebGLRenderTarget(1, 1);
-    this.pass.render(this.ctx.renderer, tiny);
-    tiny.dispose();
+    this.pass.warm(this.ctx.renderer);
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
