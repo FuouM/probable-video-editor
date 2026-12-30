@@ -1,5 +1,6 @@
-// A scene frees what it owns (scene.ts `own`), once, the last thing first.
+// A scene frees what it owns (`own`), once, the last thing first, and keeps a picture of another clip (`clipStill`).
 import { expect, test } from 'bun:test';
+import type * as THREE from 'three';
 import { Scene, type SceneCtx } from '../src/scene';
 
 test('dispose frees the owned things once, the last one first', () => {
@@ -17,4 +18,22 @@ test('dispose frees the owned things once, the last one first', () => {
   s.dispose();
   s.dispose();
   expect(freed).toEqual(['b', 'a']);
+});
+
+test('clipStill loads the clip, and draws it once, before the first frame', async () => {
+  const log: string[] = [], hooks: (() => unknown)[] = [];
+  class Cut extends Scene {
+    into = { dispose() {} } as unknown as THREE.WebGLRenderTarget;
+    override async init() { expect(await this.clipStill('next', 12, this.into)).toBe(this.into); }
+    render() {}
+  }
+  const s = new Cut({
+    ensureClip: async (id: string) => { log.push(`load ${id}`); },
+    renderClip: (id: string, t: number) => { log.push(`draw ${id} at ${t}`); return null; },
+    beforeFrame: (h: () => unknown) => { hooks.push(h); },
+  } as unknown as SceneCtx);
+  await s.init();
+  expect(log).toEqual(['load next']);
+  for (const h of [...hooks, ...hooks]) expect(h()).toBeNull();
+  expect(log).toEqual(['load next', 'draw next at 12']);
 });

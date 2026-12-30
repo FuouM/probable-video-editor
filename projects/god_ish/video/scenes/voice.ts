@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Frame, PostOverrides } from '@pve/engine/scene';
 import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
 import { hash } from '@pve/engine/util';
-import { copyTimes, FRAKTUR, fnt, genAt, INK, keepOnce, PageScene, PAPER, POST, rebate, SANS, SERIF, statusLine, tone, VOICE, type EraDef, type SurfaceOpts } from './_page';
+import { copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, POST, rebate, SANS, SERIF, statusLine, tone, VOICE, type EraDef, type SurfaceOpts } from './_page';
 import { MODERN } from './_era_modern';
 import { TEXTISH } from './_era_textish';
 import { closeAt, fitCall, type CallSet } from './voice-call';
@@ -81,7 +81,7 @@ export default class Voice extends PageScene {
     this.nextId = String(p.next ?? 'entries');
     this.era = this.nextId === 'epigone' ? TEXTISH : MODERN;
     await this.warm([this.era], this.era === TEXTISH);
-    await this.ctx.ensureClip(this.nextId);
+    await this.clipStill(this.nextId, this.ctx.start, this.nextRT);
     // (only the screen era has debris here: 33 MB of clear pixels are slow to upload, and 2 of them read the same)
     this.debrisLayer = this.own(new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960, { gpu: false }));
 
@@ -100,7 +100,6 @@ export default class Voice extends PageScene {
     this.maskLayer.upload();
     this.debrisLayer.upload();
     this.compPass.warm(this.ctx.renderer);
-    keepOnce(this.ctx, () => this.ctx.renderClip(this.nextId, this.ctx.start, this.nextRT));
     this.lastNextStep = Math.floor(this.ctx.start * 24);
     this.copies = copyTimes(this.ctx.lyrics);
     // full width, set low: the red holds the upper half, the call runs margin to margin above the rebates

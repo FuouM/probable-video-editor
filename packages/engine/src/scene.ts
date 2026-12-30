@@ -5,7 +5,7 @@ import type * as THREE from 'three';
 import type { AssetInfo, AssetUrl } from './assets';
 import type { AudioData, AudioSample } from './audio';
 import type { Lyrics } from './lyrics';
-import type { Compositor } from './gl';
+import { makeRT, type Compositor } from './gl';
 import type { PostParams } from './post';
 
 export interface SceneCtx {
@@ -148,6 +148,22 @@ export abstract class Scene {
   protected own<T extends { dispose(): void }>(thing: T): T {
     this.owned.push(thing);
     return thing;
+  }
+
+  /**
+   * The picture of clip `id` at song time `t`, in a target that the scene owns or in `into`: for a scene that opens on
+   * another clip or uncovers it. Call it in `init()`. The clip loads now, and its picture is drawn before the first frame
+   * of this scene, so the load stays short.
+   */
+  protected async clipStill(id: string, t: number, into: THREE.WebGLRenderTarget = this.own(makeRT())): Promise<THREE.WebGLRenderTarget> {
+    await this.ctx.ensureClip(id);
+    let done = false;
+    this.ctx.beforeFrame(() => {
+      if (!done) this.ctx.renderClip(id, t, into);
+      done = true;
+      return null;
+    });
+    return into;
   }
 
   /** Load/create resources. Called once before first render. */

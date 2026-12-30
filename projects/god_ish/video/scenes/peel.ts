@@ -21,7 +21,7 @@ import { Scene, type Frame } from '@pve/engine/scene';
 import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
 import { lineNo } from '@pve/engine/lyrics';
 import { clamp, hash, stepN } from '@pve/engine/util';
-import { INK, keepOnce, POST } from './_page';
+import { INK, POST } from './_page';
 import { chimera, drawSplit, type Chimera, type HalfPose } from './epigone-ish';
 /** Steps of the type layer (24 fps). */
 const FPS = 24;
@@ -273,12 +273,8 @@ export default class Peel extends Scene {
     this.cards = mk(this.tileMat, this.lifts, 1);
 
     // epigone on the cut and last's first page, rendered once from the engine's loaded clips
-    await Promise.all([this.ctx.ensureClip('epigone'), this.ctx.ensureClip('last')]);
+    await Promise.all([this.clipStill('epigone', this.cut - 1 / 60, this.shot), this.clipStill('last', this.cut, this.next)]);
     this.frozen = this.chimeras(this.cut - 1 / 60, this.ctx.audio.sample(this.cut - 1 / 60).bass ?? 0).flatMap((c) => c.boxes);
-    keepOnce(this.ctx, () => {
-      this.ctx.renderClip('epigone', this.cut - 1 / 60, this.shot);
-      this.ctx.renderClip('last', this.cut, this.next);
-    });
     // compile the passes now: on the first frame of the transition they would stall it (in parallel and off the main
     // thread where the browser can, then a render links them)
     const r = this.ctx.renderer;

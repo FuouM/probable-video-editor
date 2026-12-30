@@ -20,7 +20,6 @@ import { clamp, hash, lerp, stepN } from '@pve/engine/util';
 import {
   copyTimes, FRAKTUR, fnt, genAt, INK, MONO, PageScene, PAPER, POST, SERIF, VOICE,
   type SurfaceOpts,
-  keepOnce,
 } from './_page';
 import { PARROT } from './_era_parrot';
 import { Bigram, clean } from './parrot-ngram';
@@ -329,8 +328,7 @@ export default class Divider extends Scene {
       room: { value: this.roomRT.texture }, next: { value: this.next.texture }, under: { value: null },
       uRows: { value: new THREE.Vector2(0, H) }, uWall: { value: 0 }, uAfter: { value: 0 },
     }));
-    await Promise.all([this.room.init(), this.ctx.ensureClip('bored')]);
-    keepOnce(this.ctx, () => this.ctx.renderClip('bored', CALL.end, this.next));
+    await Promise.all([this.room.init(), this.clipStill('bored', CALL.end, this.next)]);
     this.lastBoredStep = stepN(CALL.end, FPS);
     // compile the pass now: on the first frame of the transition it would stall it
     this.pass.warm(this.ctx.renderer);
