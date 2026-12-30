@@ -200,4 +200,6 @@ export function strike(k: Kit, p: Hand, t: number) {
   p.t = t; const v = viewAt(FROM), [x, y] = cameraAt(t), [X, Y] = cameraAt(FROM); v.mid = [v.mid[0] + X - x, v.mid[1] + Y - y];
   k.fine = penrose(p, v, t, BARE); flights(p, k.fine, t, false, v.mid, v.zoom); roomDown(k, p, t); pairOff(k, p, t);
 }
-export const FALL: Part = { from: FROM, to: INTO_PHOTO, /** Some frames of all its places are drawn once, so that the first houses do not cost a slow frame. */ warm: (k) => { develop(new Hand()); settle(FROM, INTO_PHOTO + 0.6, bodies); for (let t = FROM; t < INTO_PHOTO; t += 1.5) fall(k, k.page, t); }, shots: [{ at: FROM, name: 'fall', draw: (k, q) => fall(k, k.page, q.t) }] };
+/** Draws the photos and finds where they knock. The way into the next part shows the photos too, so a scene that starts there needs this. */
+export function memories() { develop(new Hand()); settle(FROM, INTO_PHOTO + 0.6, bodies); }
+export const FALL: Part = { from: FROM, to: INTO_PHOTO, /** Some frames of all its places are drawn once, so that the first houses do not cost a slow frame. */ warm: (k) => { memories(); for (let t = FROM; t < INTO_PHOTO; t += 1.5) fall(k, k.page, t); }, shots: [{ at: FROM, name: 'fall', draw: (k, q) => fall(k, k.page, q.t) }] };
