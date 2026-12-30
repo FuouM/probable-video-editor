@@ -131,17 +131,19 @@ function chase(p: Hand, half: HalfDots, t: number, v: View, into?: Into) {
 /** A light line, one dot thick, round all that was drawn on the half dots since `was`, so that the two are clear of the beams behind them. `box` is the part of the page to look at, in dots. With `whole` the line has whole dots. */
 type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 const was = new Uint32Array(W2 * H2), HALO = abgr('#ffffff'), rim = new Int32Array(W2 * H2), marked = new Uint8Array(W2 * H2);
-/** The dots that are less than one dot away, in half dots. */
-const ROUND: readonly P2[] = [[-1, 0], [1, 0], [0, -1], [0, 1], [-2, 0], [2, 0], [0, -2], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+/** The half dots that are less than one dot away from a half dot: how far each of them is, in the list of all half dots. */
+const ROUND = Int32Array.of(-1, 1, -W2, W2, -2, 2, -2 * W2, 2 * W2, -1 - W2, 1 - W2, W2 - 1, W2 + 1);
 function halo(half: HalfDots, [a, b, c, e]: Box, whole: boolean) {
-  let n = 0; const d = half.dots, x0 = Math.max(2, Math.floor(a * 2)), x1 = Math.min(W2 - 2, Math.ceil(c * 2)), y0 = Math.max(2, Math.floor(b * 2)), y1 = Math.min(H2 - 2, Math.ceil(e * 2)), is = (i: number) => d[i] !== was[i];
+  let n = 0; const d = half.dots, old = was, edge = rim, seen = marked, x0 = Math.max(2, Math.floor(a * 2)), x1 = Math.min(W2 - 2, Math.ceil(c * 2)), y0 = Math.max(2, Math.floor(b * 2)), y1 = Math.min(H2 - 2, Math.ceil(e * 2));
   if (whole) {
-    for (let y = y0 & ~1; y < y1; y += 2) for (let x = x0 & ~1; x < x1; x += 2) { const i = y * W2 + x; if (!is(i) && (is(i - 2) || is(i + 2) || is(i - 2 * W2) || is(i + 2 * W2))) rim[n++] = i; }
-    for (let q = 0; q < n; q++) half.whole(rim[q]!, HALO); return;
+    for (let y = y0 & ~1; y < y1; y += 2) for (let x = x0 & ~1, i = y * W2 + x; x < x1; x += 2, i += 2) if (d[i] === old[i] && (d[i - 2] !== old[i - 2] || d[i + 2] !== old[i + 2] || d[i - 2 * W2] !== old[i - 2 * W2] || d[i + 2 * W2] !== old[i + 2 * W2])) edge[n++] = i;
+    for (let q = 0; q < n; q++) half.whole(edge[q]!, HALO); return;
   }
-  // few dots are new, so it goes from them to the dots round them
-  for (let y = y0 - 2; y < y1 + 2; y++) for (let x = x0 - 2, i = y * W2 + x; x < x1 + 2; x++, i++) if (d[i] !== was[i]) for (const [g, h] of ROUND) { const X = x + g, Y = y + h, j = i + h * W2 + g; if (X >= x0 && X < x1 && Y >= y0 && Y < y1 && !is(j) && !marked[j]) { marked[j] = 1; rim[n++] = j; } }
-  for (let q = 0; q < n; q++) { d[rim[q]!] = HALO; marked[rim[q]!] = 0; }
+  // few dots are new, so it goes from them to the dots round them. (The loop has no list of pairs and no small function in it: Firefox is slow with them)
+  for (let y = y0 - 2; y < y1 + 2; y++) for (let x = x0 - 2, i = y * W2 + x; x < x1 + 2; x++, i++) if (d[i] !== old[i]) for (let k = 0; k < 12; k++) {
+    const j = i + ROUND[k]!; if (d[j] !== old[j] || seen[j]) continue; const Y = Math.floor(j / W2), X = j - Y * W2; if (X >= x0 && X < x1 && Y >= y0 && Y < y1) { seen[j] = 1; edge[n++] = j; }
+  }
+  for (let q = 0; q < n; q++) { d[edge[q]!] = HALO; seen[edge[q]!] = 0; }
 }
 
 // ---- the words ----------------------------------------------------------------------------------------------------------------------

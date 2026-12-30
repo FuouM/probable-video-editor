@@ -27,6 +27,8 @@ const faces = new Int16Array(W * H);
 const open = new Int32Array(W * H + 1);
 /** `open` with no dot open: each one points to the dot after it. */
 const SHUT = Int32Array.from({ length: W * H + 1 }, (_, i) => Math.min(i + 1, W * H));
+/** `open` with all dots open: each one points to itself. */
+const CLEAR = Int32Array.from({ length: W * H + 1 }, (_, i) => Math.min(i, W * H));
 const nextOpen = (i: number) => { let j = i; while (open[j] !== j) j = open[j]!; while (open[i] !== j) { const k = open[i]!; open[i] = j; i = k; } return j; };
 /** From this beam on there are houses, and `GROWN` beams later the city is full. */
 const TOWN = 8, GROWN = 6, DUSK = '#6a5cb4';
@@ -87,7 +89,8 @@ function build(c: Colours, { o, dotted, height, rise, there }: Plot, row: number
 const turnOf = (v: View) => ({ c0: Math.cos(v.turn * THIRD) / v.unit, s0: Math.sin(v.turn * THIRD) / v.unit });
 /** Each beam is painted from the outside inward, only where it can be on a row, and only on the dots that are `open`. The beams in `bare` have words on their outer strip, so they have no windows. */
 function beams(dot: Uint32Array, look: Look, v: View, t: number, bare?: ReadonlySet<number>) {
-  const { c0, s0 } = turnOf(v), r = v.rho, [mx, my] = v.mid, inner = 1 / r, middle = MID / r, outer = OUT * r, lowest = -MID - OUT * r, sideways = 2 * COS;
+  // (a loop that asks for a list of the module again on each dot is slower in Firefox, so it has names of its own)
+  const whose = faces, next = open, across = colC, down = colS, { c0, s0 } = turnOf(v), r = v.rho, [mx, my] = v.mid, inner = 1 / r, middle = MID / r, outer = OUT * r, lowest = -MID - OUT * r, sideways = 2 * COS;
   for (const o of ORDER) {
     // `n` points out of the beam, and `l` out of the beam before it
     const size = r ** o, angle = Math.PI / 2 - o * THIRD, nx = Math.cos(angle) / size, ny = Math.sin(angle) / size, lx = Math.cos(angle + THIRD) / size, ly = Math.sin(angle + THIRD) / size, dotted = 1 / (v.unit * size), fine = v.unit * size > 9;
@@ -101,14 +104,15 @@ function beams(dot: Uint32Array, look: Look, v: View, t: number, bare?: Readonly
       const Y = y + 0.5 - my; let lo = 0, hi = W - 1;
       for (let e = 0; e < 4; e++) { const g = gx[e]!; if (Math.abs(g) < 1e-12) { if (gy[e]! * Y > most[e]! + 1e-6) lo = W; continue; } const x = ((most[e]! - gy[e]! * Y) / g) * WIDE + mx - 0.5; if (g > 0) { if (x + 1 < hi) hi = Math.floor(x + 1); } else if (x - 1 > lo) lo = Math.ceil(x - 1); }
       if (lo > hi) continue; const { street: stands, built, px, kick, snare, spark, hot, top, topSeam, low, lowSeam, pane, light, dark } = (m ??= coloursOf(look, v, t, o, dotted, town)), Ys = Y * s0, Yc = Y * c0;
-      for (let left = y * W, i = nextOpen(left + lo), end = left + hi; i <= end; i = nextOpen(i + 1)) {
-        const x = i - left, qx = colC[x]! + Ys, qy = Yc - colS[x]!, a = qx * nx + qy * ny; if (a < least || a >= OUT) continue; const b = qx * lx + qy * ly, c = -a - b; let face = o, ink = 0;
+      for (let left = y * W, i = left + lo, end = left + hi; ; i++) {
+        if (next[i] !== i) i = nextOpen(i); if (i > end) break;
+        const x = i - left, qx = across[x]! + Ys, qy = Yc - down[x]!, a = qx * nx + qy * ny; if (a < least || a >= OUT) continue; const b = qx * lx + qy * ly, c = -a - b; let face = o, ink = 0;
         if (a < 1) { // the houses on this beam: a front row, and a back row that looks over it
           if (!stands || !grow || b > inner || c > r) continue; const up = 1 - a, along = (c - b) / sideways - up * upright; let hit = false;
           for (let row = up > FRONT_TOP * rise ? 1 : 0; row < 2 && !hit; row++) {
-            const wide = row ? BACK_WIDE : FRONT_WIDE, u = along / wide + row * 0.37, n = Math.floor(u), f = u - n; if (n < -FIRST || n >= PLACES - FIRST) continue; const at = row * PLACES + n + FIRST; let house = built[at]; if (house === undefined) house = built[at] = build(m, plot, row, n); if (!house || up > house.most) continue; const { w0, kind, tall } = house; if (f < w0 || f > 1 - w0) continue;
-            const g = (f - w0) / house.span, e = Math.abs(g - 0.5) * 2, cap = kind === 0 ? (1 - e) * 0.11 : kind === 1 ? Math.sqrt(Math.max(0, 1 - e * e)) * 0.08 : kind === 2 ? (e < 0.55 ? 0.07 : 0.02) : e < 0.07 ? 0.13 : 0.02, roof = up > tall; if (up > tall + cap * town * grow) continue;
-            hit = true; face = house.face; if (roof) { ink = house.roof; break; } ink = g > 0.7 ? house.side : house.wall; const big = house.big;
+            const wide = row ? BACK_WIDE : FRONT_WIDE, u = along / wide + row * 0.37, n = Math.floor(u), f = u - n; if (n < -FIRST || n >= PLACES - FIRST) continue; const at = row * PLACES + n + FIRST; let house = built[at]; if (house === undefined) house = built[at] = build(m, plot, row, n); if (!house || up > house.most) continue; const { w0, tall } = house; if (f < w0 || f > 1 - w0) continue;
+            const g = (f - w0) / house.span; if (up > tall) { const { kind } = house, e = Math.abs(g - 0.5) * 2, cap = kind === 0 ? (1 - e) * 0.11 : kind === 1 ? Math.sqrt(Math.max(0, 1 - e * e)) * 0.08 : kind === 2 ? (e < 0.55 ? 0.07 : 0.02) : e < 0.07 ? 0.13 : 0.02; if (up > tall + cap * town * grow) continue; hit = true; face = house.face; ink = house.roof; break; }
+            hit = true; face = house.face; ink = g > 0.7 ? house.side : house.wall; const big = house.big;
             if (big > 9) { const A = g * 2, floors = house.floors, B = (up / tall) * floors, col = Math.floor(A), fl = Math.floor(B), aa = A - col, bb = B - fl; if (aa > 0.28 && aa < 0.74 && bb > 0.26 && bb < 0.74 && fl < floors) { const e2 = house.lit[Math.min(9, fl) * 4 + col]!; if (big > 9 * Math.abs(e2)) ink = house.key > (Math.abs(e2) - 1) * 1.2 + 0.05 ? hot : e2 > 0 ? light : dark; } }
           }
           if (!hit) continue;
@@ -119,7 +123,7 @@ function beams(dot: Uint32Array, look: Look, v: View, t: number, bare?: Readonly
           if (stands && town > 0.3 && b < inner) { const u = b / COS / PAIR, n = Math.floor(u), f = u - n, g = h * 2, row = Math.floor(g), e = g - row; const w = stands.wall[Math.min(PLACES - 1, Math.max(0, n + FIRST)) * 3 + row]!; if (f > 0.28 && f < 0.74 && e > 0.25 && e < 0.78 && PAIR / dotted > 6 * Math.abs(w)) ink = (row ? kick : snare) > (Math.abs(w) - 1) * 1.6 + 0.1 ? spark : w > 0 ? light : pane; else if (h > 0.94) ink = lowSeam; }
           else if (fine && b < inner && !bare?.has(v.side + o)) { const u = b / COS / 0.6 + 0.5, f = u - Math.floor(u); if (h > 0.3 && h < 0.7 && (Math.floor(u) & 3) < 2 && f > 0.3 && f < 0.72) ink = (Math.floor(u) & 1 ? kick : snare) > 0.15 ? spark : pane; else if (h > 0.86 && h - 0.86 < (px * 2) / FRONT) ink = lowSeam; }
         }
-        faces[i] = face; dot[i] = ink; open[i] = i + 1;
+        whose[i] = face; dot[i] = ink; next[i] = i + 1;
       }
     }
   }
@@ -144,9 +148,9 @@ function outline(dot: Uint32Array, look: Look, v: View, again: boolean) {
 function once(p: Hand, v: View, t: number, moved: P2, again: boolean, bare?: ReadonlySet<number>, hidden?: Uint8Array) {
   const look = lookOf(v, t), { c0, s0 } = turnOf(v);
   for (let x = 0; x < W; x++) { const X = (x + 0.5 - v.mid[0]) / WIDE; colC[x] = X * c0; colS[x] = X * s0; }
-  open.set(SHUT);
+  open.set(again || hidden ? SHUT : CLEAR);
   if (again) for (let j = 0; j < nearRow[H]!; j++) { const i = nearAt[j]!; faces[i] = NONE; if (!hidden?.[i]) open[i] = i; }
-  else { faces.fill(NONE); for (let i = 0; i < faces.length; i++) if (!hidden?.[i]) open[i] = i; }
+  else { faces.fill(NONE); if (hidden) for (let i = 0; i < faces.length; i++) if (!hidden[i]) open[i] = i; }
   beams(p.dots, look, v, t, bare); ground(p.dots, look, v, again, hidden); outline(p.dots, look, v, again); lamps(p, look, v, t, moved);
 }
 const fine = new HalfDots(W, H), near = new Uint8Array(W * H);

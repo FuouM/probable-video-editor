@@ -165,17 +165,18 @@ export class HalfDots {
   }
   /** All dots of `page`, each on its four half dots: nothing of an earlier picture stays. */
   all(page: Uint32Array): void {
+    const { w, h, dots } = this, w2 = w * 2;
     this.base.set(page);
-    for (let y = 0, i = 0; y < this.h; y++) for (let x = 0; x < this.w; x++, i++) this.whole((y * 2 * this.w + x) * 2, page[i]!);
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0, q = y * 2 * w2; x < w; x++, i++, q += 2) dots[q] = dots[q + 1] = dots[q + w2] = dots[q + w2 + 1] = page[i]!;
   }
   /** Each dot of `page` that is new covers its four half dots. */
   flush(page: Uint32Array): void {
-    const { base } = this;
-    for (let y = 0, i = 0; y < this.h; y++) for (let x = 0; x < this.w; x++, i++) {
+    const { w, h, dots, base } = this, w2 = w * 2;
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
       const c = page[i]!;
       if (c === base[i]) continue;
-      this.whole((y * 2 * this.w + x) * 2, c);
-      base[i] = c;
+      const q = y * 2 * w2 + x * 2;
+      base[i] = dots[q] = dots[q + 1] = dots[q + w2] = dots[q + w2 + 1] = c;
     }
   }
   /** A box of one colour, in half dots. */
@@ -185,10 +186,10 @@ export class HalfDots {
   }
   /** Gives `page` the half dots of a part (in half dots, default all). Call it after they are drawn. */
   coarse(page: Uint32Array, x0 = 0, y0 = 0, x1 = this.w * 2, y1 = this.h * 2): void {
-    const { w, h } = this;
+    const { w, h, dots, base } = this;
     for (let y = y0 >> 1; y < Math.min(h, (y1 + 1) >> 1); y++) for (let x = x0 >> 1; x < Math.min(w, (x1 + 1) >> 1); x++) {
-      const c = this.dots[(y * 2 * w + x) * 2]!;
-      if (c) this.base[y * w + x] = page[y * w + x] = c;
+      const c = dots[(y * 2 * w + x) * 2]!;
+      if (c) base[y * w + x] = page[y * w + x] = c;
     }
   }
 }
