@@ -371,7 +371,7 @@ export abstract class PrintScene extends Scene {
     this.planeBoard ??= new GPULife(MACHINE_W, MACHINE_H, planeSeed(p.seed ?? idSeed(id), { guns: p.guns, osc: p.osc }));
     const lt = Math.max(0, f.t - (p.t0 ?? this.ctx.start));
     const life = this.planeBoard.at(r, MACHINE_WARM + Math.max(0, stepN(lt, p.rate ?? 12)));
-    this.print.render(r, src, out, f.t, o, { life });
+    this.print.render(r, src, out, f.t, o, this.handlesTransition ? { life, under: f.under! } : { life });
   }
   override dispose() {
     this.layer.dispose();
@@ -642,48 +642,10 @@ export class Print {
  * An Over transition of this video (video.json `transitions`): it draws its own layer and prints it over
  * the clips under it (no blue ground, no second set of overlays). `f.p` runs 0..1 over its span.
  */
-export abstract class OverScene extends Scene {
+export abstract class OverScene extends PrintScene {
   override handlesTransition = true;
-  protected layer = new Layer2D(W, H, SCALE, { gpu: true });
-  protected print = new Print();
-  protected plane: PlaneDef = {};
-  private planeBoard: GPULife | null = null;
-  private lastDrawKey: string | number | null = null;
-  private lastPrintOpts: PrintOpts = {};
-  private cachedMarks: Mark[] = [];
-
-  abstract draw(c: CanvasRenderingContext2D, f: Frame): PrintOpts | void;
-  drawKey(f: Frame): string | number | null {
-    return `${stepT(f.t, 10)}:${stepT(f.t, 12)}:${stepT(f.t, 15)}:${stepT(f.t, 24)}:${stepT(f.t, 30)}`;
-  }
-  render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
+  override render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
     if (!f.under) throw new Error(`Over transition ${this.ctx.id} has nothing under it`);
-    const key = this.drawKey(f);
-    if (key !== null && key === this.lastDrawKey) {
-      if (this.cachedMarks.length) pushMarks(this.cachedMarks);
-      this.printOut(this.layer.texture, out, f, this.lastPrintOpts);
-      return POST;
-    }
-    this.lastDrawKey = key;
-    const markStart = marks().length;
-    this.layer.clear();
-    const o = this.draw(this.layer.ctx, f) ?? {};
-    this.lastPrintOpts = o;
-    this.cachedMarks = marks().slice(markStart);
-    this.printOut(this.layer.upload(), out, f, o);
-    return POST;
-  }
-  protected printOut(src: THREE.Texture, out: THREE.WebGLRenderTarget, f: Frame, o: PrintOpts) {
-    const r = this.ctx.renderer;
-    const p = this.plane;
-    const id = p.of ?? this.ctx.id;
-    this.planeBoard ??= new GPULife(MACHINE_W, MACHINE_H, planeSeed(p.seed ?? idSeed(id), { guns: p.guns, osc: p.osc }));
-    const lt = Math.max(0, f.t - (p.t0 ?? this.ctx.start));
-    const life = this.planeBoard.at(r, MACHINE_WARM + Math.max(0, stepN(lt, p.rate ?? 12)));
-    this.print.render(r, src, out, f.t, o, { life, under: f.under! });
-  }
-  override dispose() {
-    this.layer.dispose();
-    this.planeBoard?.dispose();
+    return super.render(f, out);
   }
 }
