@@ -29,7 +29,7 @@
         "marked": "^18.2.1",
         "mediabunny": "^1.66.8",
         "opentype.js": "^2.0.0",
-        "soulwindow": "github:FuouM/soulwindow#77a1eabc0024e5096ac7c84a23a439d9d019dc38",
+        "soulwindow": "github:FuouM/soulwindow#83985e0778fd94b419fa43c4fa174ff2f40b08a9",
         "swfkit": "github:FuouM/swfkit#eab006ef6098acd07a98e009510b1f9f6055465d",
         "three": "^0.186.0",
       },
@@ -360,7 +360,7 @@
 
     "serialize-error": ["serialize-error@8.1.0", "", { "dependencies": { "type-fest": "^0.20.2" } }, "sha512-3NnuWfM6vBYoy5gZFvHiYsVbafvI9vZv/+jlIigFn4oP4zjNPK3LhcY0xSCgeb1a5L8jO71Mit9LlNoi2UfDDQ=="],
 
-    "soulwindow": ["soulwindow@github:FuouM/soulwindow#77a1eab", { "peerDependencies": { "@solidjs/web": "^2.0.0", "bootstrap-icons": "^1.11.0", "lucide": "^1.0.0", "solid-js": "^2.0.0" }, "optionalPeers": ["@solidjs/web", "bootstrap-icons", "lucide", "solid-js"], "hasInstallScript": true }, "FuouM-soulwindow-77a1eab", "sha512-hwhv9y1UKA6BwSRegLCiGULu18i5e7TfP9aLfnbx9OvL+aglwZNQJJWbGBgZvD8gu/Ty1HcWQXESmGC/Rn6oow=="],
+    "soulwindow": ["soulwindow@github:FuouM/soulwindow#83985e0", { "peerDependencies": { "@solidjs/web": "^2.0.0", "bootstrap-icons": "^1.11.0", "lucide": "^1.0.0", "solid-js": "^2.0.0" }, "optionalPeers": ["@solidjs/web", "bootstrap-icons", "lucide", "solid-js"], "hasInstallScript": true }, "FuouM-soulwindow-83985e0", "sha512-0CjNqZh/v70bhba5BwBGosjiSZQJdwE1PnQYeN5f6TTFtZ1pAEzfb9ucaaN/xCWb5ESGs3xcDb1krD5R5TceQQ=="],
 
     "source-map-js": ["source-map-js@1.3.0", "", {}, "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=="],
 
