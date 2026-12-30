@@ -6,15 +6,12 @@ import { abgr } from '@pve/engine/dotpage';
 import { lerp, hypot } from '@pve/engine/util';
 import type { Arm, Leg, PixelPose, Reach } from './_pixel-rin';
 import { fades, lighted } from '@pve/engine/dotlight';
-import { W, depthSpace, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
+import { H, W, depthSpace, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { middleOf, onTelly } from './_sleep-bridge-beach';
-import { AGAIN, AIR, ALLEGRO, CRASH, CUT, HEAVY, LAUGHS, OFF, SHORE, blow, passed, swell, viewAt } from './_sleep-bridge-view';
+import { AGAIN, AIR, ALLEGRO, CRASH, CUT, HEAVY, LAUGHS, OFF, SHORE, blow, lowAt, passed, seenAt, swell, viewAt } from './_sleep-bridge-view';
 import { fork, laugh } from './_sleep-noise-things';
 import { OTHER_INKS, blown, other } from './_sleep-other';
 import { english } from './_sleep-type';
-
-/** The place of a point of the beach on the page. */
-type At = (x: number, y: number) => P2;
 
 // ---- the two of them --------------------------------------------------------------------------------------------------------------
 /** Where Rin sits on the sand, where she gets to, and where the inner self sits. */
@@ -40,58 +37,103 @@ function herPose(t: number): PixelPose {
   const step = go > 0 && go < 1, sliding = slide > 0 && slide < 1;
   return { way: 2, lean: sliding ? 2 : 4, legs: step && go < 0.55 ? pair([38, 62, 'hang'], [4, 8, 'flat']) : pair([32, 16, 'flat'], [-30, 14, 'toe']), arms: SHIELD, hair: 1, hem: -1, eyes: sliding ? 'squeeze' : 'half', sink: step ? 0 : 1 };
 }
+/** From AGAIN on the two are on the page of the video, because they do not get smaller, and the beach goes on behind them. This is the place on the beach of a point of theirs at `t`. */
+const onBeach = (t: number, [x, y]: P2): P2 => { if (t < AGAIN) return [x, y]; const v = viewAt(t), k = v.w / W; return [v.x + (x - 160) * k, v.y + (y + lowAt(v) - 90) * k]; };
 /** The two lines that her shoes leave in the sand when the wind pushes her. */
 function tracks(p: Hand, t: number, ox: number, oy: number) {
-  STEPS.forEach((at) => { const s = t - at - BACK; if (s < 0 || at === LAST) return; const a = herAt(Math.min(t, at + BACK + 0.62)), b = herAt(at + BACK), old = ramp(s, 1.2, 2.6); if (old >= 1) return; for (const e of [-1, 2]) { const x0 = Math.round(a[0]) + 5, x1 = Math.round(b[0]) + 6, y0 = Math.round((a[1] + b[1]) / 2) + e - 1; for (let x = x0; x < x1; x++) if (hash(x, y0) >= old) { p.dot(ox + x, oy + y0, '#2a2450'); if (hash(x, e) > 0.6) p.dot(ox + x, oy + y0 + 1, '#8478b4'); } } });
+  STEPS.forEach((at) => { const s = t - at - BACK; if (s < 0 || at === LAST) return; const a = onBeach(at + BACK, herAt(Math.min(t, at + BACK + 0.62))), b = onBeach(at + BACK, herAt(at + BACK)), old = ramp(s, 1.2, 2.6); if (old >= 1) return; for (const e of [-1, 2]) { const x0 = Math.round(a[0]) + 5, x1 = Math.round(b[0]) + 6, y0 = Math.round((a[1] + b[1]) / 2) + e - 1; for (let x = x0; x < x1; x++) if (hash(x, y0) >= old) { p.dot(ox + x, oy + y0, '#2a2450'); if (hash(x, e) > 0.6) p.dot(ox + x, oy + y0 + 1, '#8478b4'); } } });
 }
-const shadow = (p: Hand, x: number, y: number, r: number) => { for (let j = -2; j < 3; j++) { const w = Math.round(r * Math.sqrt(1 - (j / 2.6) ** 2)); p.rect(x - w, y + j, w * 2, 1, '#2c2656'); } };
+const shadow = (p: Hand, x: number, y: number, r: number, k: number) => { const high = 2.6 * k, n = Math.floor(high); for (let j = -n; j <= n; j++) { const w = Math.round(r * k * Math.sqrt(1 - (j / high) ** 2)); p.rect(x - w, y + j, w * 2, 1, '#2c2656'); } };
+/** What the two have on the sand: their shadows, and the marks of her shoes. */
+function onSand(p: Hand, t: number, ox: number, oy: number, who: 'other' | 'rin') { const [x, y] = onBeach(t, who === 'rin' ? herAt(t) : THERE); if (who === 'rin') tracks(p, t, ox, oy); shadow(p, ox + x, oy + y, who === 'other' ? 15 : t < STANDS ? 11 : 9, t < AGAIN ? 1 : viewAt(t).w / W); }
 const EARS: Reach = [8, 0, -8], /** Both hands on her ears when she is turned a little to the right. Her left arm is the far one: it is behind her head, and its hand comes out at the side (the director). */ TURNED: readonly [Reach, Reach] = [[4, -1, -7], [11, 0, -6]], WITH_IT = { ...OTHER_INKS, b: '#fdfaff', B: '#b4b4ec' }, HID = Array.from({ length: 9 }, (_, i) => Object.fromEntries(Object.entries(WITH_IT).map(([n, c]) => [n, mix(c, n === 'b' ? '#8c98d8' : '#232a68', (i / 8) * 0.72)])));
 /** The inner self. Before the televisions are one she sits in the dark between them: "I just can't see". Then the light of the wave falls on her.
  *  She covers her ears, with her face to the wind, so her hair flows behind her (the director: from the front it was a weird pose, and an arm over her face is weird too). */
 function herself(p: Hand, t: number, ox: number, oy: number) {
-  const [x, y] = THERE, seen = ramp(t, ALLEGRO - 0.05, ALLEGRO + 0.2), looks = t > LAST - 0.1, shake = Math.round((hash(Math.floor(t * 8), 5) - 0.5) * 1.7 * swell(t) * (looks ? 0 : seen)), wind = (T: number) => -(8 + 190 * blow(T)); shadow(p, ox + x, oy + y, 15);
+  const [x, y] = THERE, seen = ramp(t, ALLEGRO - 0.05, ALLEGRO + 0.2), looks = t > LAST - 0.1, shake = Math.round((hash(Math.floor(t * 8), 5) - 0.5) * 1.7 * swell(t) * (looks ? 0 : seen)), wind = (T: number) => -(8 + 190 * blow(T));
   other(p, looks ? { way: 0, look: -1, seat: 0, reach: [[11, 2, -3], EARS], eyes: 'open', mouth: 'small' } : { way: 1, seat: 0, reach: TURNED, eyes: 'shut', sink: t < ALLEGRO ? 0 : Math.floor(held(t, 8) * 1.5) % 2, mouth: t < ALLEGRO ? 'none' : 'small' }, ox + x + shake, oy + y, { fade: 0, inks: HID[Math.round(8 * (1 - seen))]!, hair: { t, at: () => [x, y], wind } });
 }
-function lead(p: Hand, t: number, ox: number, oy: number) { const [x, y] = herAt(t); tracks(p, t, ox, oy); shadow(p, ox + x, oy + y, t < STANDS ? 11 : 9); rin(p, { ...herPose(t), bare: true, ...(t >= STANDS - 0.3 && { flow: flowAt(t) }) }, ox + Math.round(x), oy + Math.round(y), lit(t < AGAIN ? '#5c8cd8' : '#7c74c8', 0.13)); }
+function lead(p: Hand, t: number, ox: number, oy: number) { const [x, y] = herAt(t); rin(p, { ...herPose(t), bare: true, ...(t >= STANDS - 0.3 && { flow: flowAt(t) }) }, ox + Math.round(x), oy + Math.round(y), lit(t < AGAIN ? '#5c8cd8' : '#7c74c8', 0.13)); }
 
 // ---- the wind ----------------------------------------------------------------------------------------------------------------------------
 /** From AGAIN on the light of the wave is rose: 0 to 1. */
 const late = (t: number) => ramp(t, AGAIN, AGAIN + 0.25);
-/** Where a gust comes from, and the height that it gets to. */
-const COURSES = [{ from: 9, to: 58 }, { from: 7, to: 106 }, { from: 14, to: 140 }, { from: 8, to: 84 }, { from: 12, to: 124 }, { from: 4, to: 98 }, { from: 14, to: 168 }, { from: 6, to: 60 }] as const;
-/** The gusts: each chord sends some, one after the other, out of the middle of a television. */
-const GUSTS: { at: number; from: number; to: number; ph: number; big: boolean; /** How high it flies over the sand. */ up: number }[] = AIR.filter((c) => c.at > ALLEGRO - 0.1).flatMap((c, n) => { const len = c.notes[0]!.len, many = Math.round(3 + len * 2.2); return Array.from({ length: many }, (_, i) => ({ at: c.at + (i / many) * len * 0.92, ...COURSES[(i * 3 + n) % COURSES.length]!, ph: hash(n, i, 41) * 6.3, big: i % 3 === 0, up: 6 + 24 * hash(n, i, 46) })); });
-/** The first ones come with the edge of the wind, and take the laughter. */
-GUSTS.push(...([[0, 9, 34, true], [0.03, 14, 96, false], [0.05, 5, 12, true], [0.08, 4, 62, false], [0.12, 6, 30, true]] as const).map(([at, from, to, big], i) => ({ at: OFF + 0.02 + at, from, to, ph: i * 1.7, big, up: 6 + i * 5 })));
-/** Which part of the wind to draw: what flies over the sand from the row `lo` to the row `hi` of the page. So it goes behind one who stands nearer to us, and before one who is farther away (the director). */
-interface Depth { lo: number; hi: number }
-const among = (at: At, { lo, hi }: Depth, ground: number) => { const y = at(0, ground)[1]; return y > lo && y <= hi; };
-/** Where the feet of the two are on the page. */
-let feet: readonly P2[] = [];
-/** The same for the dots from X to X + w on the row Y of the page: over the body of one of the two the wind is always behind her. A line that came from behind her and went on before her
- *  went through her (the director). */
-function flies(at: At, { lo, hi }: Depth, ground: number, X: number, Y: number, w = 1) { let y = at(0, ground)[1]; for (const [a, b] of feet) if (y > b && Y <= b && X + w > a - 26 && X < a + 16) y = b; return y > lo && y <= hi; }
-/** The place on the sand under a gust that is seen at the height `y`: over the sea it has none, and it stays behind the televisions there. */
-const under = (g: (typeof GUSTS)[number], y: number) => y + g.up * ramp(y, 96, 108);
-/** One long clean line that ends in a curl. It gets thinner at both ends. It is low over the sand, so it
- *  goes behind the televisions (the director: it ran over them) and the forks, and round the two. */
-function gust(p: Hand, t: number, g: (typeof GUSTS)[number], at: At, z: Depth) {
-  const s = t - g.at; if (s < 0 || s > 1.75) return; const from = middleOf(g.from), way = g.big ? 250 : 190, long = g.big ? 150 : 100, curl = g.big ? 7 : 5, turns = 30, run = way + turns, head = run * Math.min(1, 1 - (1 - s / 1.05) ** 2 * (s < 1.05 ? 1 : 0)), tail = Math.max(0, head - long, run * ramp(s, 0.75, 1.75) ** 1.4), c = mix('#dcf8ff', '#ffe0ec', late(t)), low = mix('#6c9ce0', '#b070c0', late(t));
-  const path = (d: number): P2 => { const u = Math.min(1, d / way), x = from[0] - Math.min(d, way), y = lerp(from[1], g.to, soft(u)) + Math.sin(u * 8 + g.ph) * 4 * Math.min(1, u * 3); if (d <= way) return [x, y]; const a = ((d - way) / turns) * 7.4, r = curl * (1 - a / 9.6); return [x - Math.sin(a) * r, y - curl + Math.cos(a) * r]; };
+/** What is in the air, on one page. All that is on the beach has one depth, from its start to its end: the row of the sand where it stands, or that it flies over. A larger row is nearer to us. A dot of the
+ *  air is seen where nothing nearer is (`hidden`), and no other rule says who is in front. What flies stays higher in the picture than its own row. So where a television is before it, that one goes down
+ *  farther than it, and a line can not come out from under a television (the director). `has` says if a depth is in the part that is drawn now, and `dot` gets a place on the beach. */
+interface Air { has: (z: number) => boolean; dot: (x: number, y: number, z: number, ink: string) => void }
+const airOf = (t: number, lo: number, hi: number, put: (x: number, y: number, ink: string) => void): Air => ({ has: (z) => z > lo && z <= hi, dot: (x, y, z, ink) => { x = Math.round(x); y = Math.round(y); if (!hidden(t, x, y, z)) put(x, y, ink); } });
+/** The free rows of the sand, where nothing stands. SEA: behind all televisions. FEET: before those at the sea (they stand at 82 to 95), over the sand at their feet. MIDDLE: before that, and behind the
+ *  inner self (121), the forks and the small televisions. NEAR: before all of these, and behind the large televisions near to us. FRONT: just behind those. */
+const LANE = { sea: 80, feet: 112, middle: 120, near: 150, front: 176 } as const;
+/** What a gust can be in each lane: the televisions that it comes from, and the heights that it gets to. `many` is how often the lane is taken. A gust comes out of the glass, or from behind its television when that
+ *  one stands nearer to us than the gust flies. */
+const LANES = [
+  { z: LANE.sea, from: [3, 4, 7, 8, 9, 10, 16, 17], lo: 6, hi: 66, many: 2 }, { z: LANE.feet, from: [3, 4, 7, 8, 9, 10, 16], lo: 58, hi: 101, many: 3 }, { z: LANE.middle, from: [8, 9, 10, 12, 16, 20], lo: 92, hi: 110, many: 2 },
+  { z: LANE.near, from: [9, 12, 14, 16, 20], lo: 100, hi: 140, many: 3 }, { z: LANE.front, from: [12, 14, 20], lo: 130, hi: 166, many: 2 },
+] as const, TAKEN = LANES.flatMap((l) => Array.from({ length: l.many }, () => l));
+/** A gust: when it starts, its television, the height it gets to, its depth, how far it goes before its curl, how large the curl is, how fast it lives, and its waves. */
+interface Gust { at: number; from: number; to: number; z: number; way: number; curl: number; rate: number; ph: number; waves: number; high: number; big: boolean }
+/** How long the curl of a gust is, along its line, and how long a gust with the rate 1 lives. */
+const TURNS = 30, LIVES = 1.75;
+/** How far the front of a gust is on its way of `run` dots, `s` after its start. */
+const headAt = (run: number, s: number) => run * Math.min(1, 1 - (1 - s / 1.05) ** 2 * (s < 1.05 ? 1 : 0));
+/** The lowest place in the picture of the first line of a gust: the lines next to it and their edge are still higher than its row. */
+const floorOf = (g: Gust) => g.z - (g.big ? 7 : 6), heightOf = (g: Gust) => Math.min(g.to, floorOf(g) - g.high);
+/** The middle of the curl of a gust. */
+const endOf = (g: Gust): P2 => [middleOf(g.from)[0] - g.way, heightOf(g) + Math.sin(g.waves + g.ph) * g.high - g.curl];
+/** True when the curl of a gust is in a good place: nothing cuts it (it is before all else, or something hides all of it), and it is never over one of the two, or behind her (the director: a curl never ends on
+ *  a face). They stand on the page of the video from AGAIN on, so there they are smaller on the beach. */
+function clear(g: Gust): boolean {
+  const R = g.curl, r = R + 3, [X, Y] = endOf(g), end = g.at + LIVES / g.rate; let cut = 0;
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; if (hidden(end, X + Math.cos(a) * (R + 1), Y + Math.sin(a) * (R + 1), g.z)) cut++; } if (cut === 16) return true; if (cut) return false;
+  for (let s = 0; s <= LIVES; s += 1 / 30) { if (headAt(g.way + TURNS, s) < g.way) continue; const t = g.at + s / g.rate, k = t < AGAIN ? 1 : viewAt(t).w / W; for (const who of [herAt(t), THERE]) { const [x, y] = onBeach(t, who); if (X + r > x - 20 * k && X - r < x + 18 * k && Y + r > y - 40 * k && Y - r < y + 2 * k) return false; } }
+  return true;
+}
+/** The gust with the way nearest to its own one that ends in a good place. Far to the left there is nothing, so there is always one. */
+function freed(g: Gust): Gust { const own = g.way; let d = 0; while (own + d < 50 || !clear({ ...g, way: own + d })) d = d > 0 ? -d : 2 - d; return { ...g, way: own + d }; }
+/** How much two gusts look like each other: 0 is the same place. */
+function apart(a: Gust, b: Gust): number { const [ax, ay] = endOf(a), [bx, by] = endOf(b); return Math.abs(ay - by) / 22 + Math.abs(ax - bx) / 70 + (a.from === b.from ? 0 : 0.8) + (a.z === b.z ? 0 : 0.5); }
+let all: Gust[] | null = null;
+/** The gusts. Each chord sends some, one after the other. Each one finds its own way: of TRIES ways by chance it takes the one that is least like the RECENT gusts before it (the director: the storm repeated its
+ *  places). The first ones come with the edge of the wind, and take the laughter. They need the televisions, so they are made at load (`warmWind`). */
+function gusts(): Gust[] {
+  if (all) return all; const TRIES = 14, RECENT = 7, made: Gust[] = ([[0, 9, 34, true, LANE.sea], [0.03, 14, 138, false, LANE.front], [0.05, 3, 12, true, LANE.sea], [0.08, 4, 62, false, LANE.sea], [0.12, 6, 30, true, LANE.sea]] as const).map(([at, from, to, big, z], i) => freed({ at: OFF + 0.02 + at, from, to, z, way: big ? 250 : 190, curl: big ? 7 : 5, rate: 1, ph: i * 1.7, waves: 8, high: 4, big }));
+  AIR.filter((c) => c.at > ALLEGRO - 0.1).forEach((c, n) => {
+    const len = c.notes[0]!.len, many = Math.round(4 + len * 3); for (let i = 0; i < many; i++) {
+      const at = c.at + (Math.max(0, i + 0.8 * (hash(n, i, 40) - 0.5)) / many) * len * 0.92, last = made.slice(-RECENT); let best: Gust | null = null, far = -1;
+      for (let j = 0; j < TRIES; j++) {
+        const by = (q: number) => hash(n * 64 + i, j, q), lane = TAKEN[Math.floor(by(41) * TAKEN.length)]!, big = by(42) < 0.36, g: Gust = { at, from: lane.from[Math.floor(by(43) * lane.from.length)]!, to: lerp(lane.lo, lane.hi, by(44)), z: lane.z, way: 120 + 190 * by(45), curl: Math.round(big ? 6 + 3 * by(46) : 4 + 2 * by(46)), rate: 0.85 + 0.4 * by(47), ph: by(48) * 6.3, waves: 4.5 + 6 * by(49), high: 2 + 4 * by(50), big };
+        const u = last.reduce((m, q, e) => Math.min(m, apart(g, q) + 0.25 * (last.length - 1 - e)), Infinity); if (u > far && clear(g)) { far = u; best = g; } else if (!best && j === TRIES - 1) best = freed(g);
+      }
+      made.push(best!);
+    }
+  });
+  return (all = made.sort((a, b) => a.z - b.z));
+}
+export const warmWind = () => { gusts(); };
+/** One long clean line that ends in a curl. It gets thinner at both ends. */
+function gust(air: Air, t: number, g: Gust) {
+  const s = (t - g.at) * g.rate; if (s < 0 || s > LIVES || !air.has(g.z)) return; const from = middleOf(g.from), { way, curl } = g, long = g.big ? 150 : 100, low0 = floorOf(g), to = heightOf(g), run = way + TURNS, head = headAt(run, s), tail = Math.max(0, head - long, run * ramp(s, 0.75, LIVES) ** 1.4), c = mix('#dcf8ff', '#ffe0ec', late(t)), low = mix('#6c9ce0', '#b070c0', late(t));
+  const path = (d: number): P2 => { const u = Math.min(1, d / way), x = from[0] - Math.min(d, way), y = Math.min(low0, lerp(from[1], to, soft(u)) + Math.sin(u * g.waves + g.ph) * g.high * Math.min(1, u * 3)); if (d <= way) return [x, y]; const a = ((d - way) / TURNS) * 7.4, r = curl * (1 - a / 9.6); return [x - Math.sin(a) * r, y - curl + Math.cos(a) * r]; };
   for (const [k, off, less] of (g.big ? [[0, 0, 0], [1, 5, 0.3], [2, -5, 0.55]] : [[0, 0, 0], [1, 4, 0.45]]) as [number, number, number][]) {
     // a band: thinner lines go next to the first one, without a curl
-    let last: P2 | null = null; const d0 = tail + (head - tail) * less * 0.7, d1 = k ? Math.min(way, head) - (head - tail) * less * 0.4 : head; for (let d = d0; d <= d1; d += 1) { const [x, y] = path(d), q = at(x, y + off), X = Math.round(q[0]), Y = Math.round(q[1]); if (last && last[0] === X && last[1] === Y) continue; last = [X, Y]; const ground = under(g, y + off); if (!flies(at, z, ground, X, Y)) continue; const row = (j: number, ink: string) => { if (!hidden(t, x, y + off + j, ground)) p.dot(X, Y + j, ink); }, thick = Math.min(d - tail, head - d + 4) > 22 && d < way; row(0, k ? low : c); if (thick && !k) { row(1, g.big ? c : low); if (g.big) row(2, low); } }
+    const d0 = tail + (head - tail) * less * 0.7, d1 = k ? Math.min(way, head) - (head - tail) * less * 0.4 : head; let X = NaN, Y = NaN;
+    for (let d = d0; d <= d1; d += 1) { const [x, y] = path(d), a = Math.round(x), b = Math.round(y + off); if (a === X && b === Y) continue; X = a; Y = b; air.dot(X, Y, g.z, k ? low : c); if (!k && d < way && Math.min(d - tail, head - d + 4) > 22) { air.dot(X, Y + 1, g.z, g.big ? c : low); if (g.big) air.dot(X, Y + 2, g.z, low); } }
   }
 }
-/** The loose papers: the height in the picture, and the place on the sand that each one flies over. Two are far away over the sea, and the last ones are near to us. */
-const PAPERS = [[58, 60], [104, 112], [156, 176], [74, 76], [134, 152], [92, 104], [168, 192]] as const;
-/** Sand that flies low over the ground, foam from the edge of the sea, and loose papers. */
-function loose(p: Hand, t: number, at: At, z: Depth) {
-  const k = blow(t); if (k < 0.05) return; const T = t - ALLEGRO, one = 1 / (at(1, 0)[0] - at(0, 0)[0]), dots = (X: number, Y: number, w: number, c: string, x: number, y: number, ground: number) => { for (let i = 0; i < w; i++) if (!hidden(t, x + i * one, y, ground)) p.dot(X + i, Y, c); };
-  for (let i = 0; i < 54; i++) { if (hash(i, 31) > k * 1.15) continue; const v = 170 + hash(i, 32) * 150, x = 395 - ((T * v + hash(i, 33) * 470) % 470), y = 96 + hash(i, 34) * 104 + Math.sin(x * 0.03 + i) * 2, ground = y + 9 * hash(i, 47), [X, Y] = at(x, y), w = 3 + Math.round(10 * k * hash(i, 35)); if (flies(at, z, ground, X, Y, w)) dots(Math.round(X), Math.round(Y), w, i % 3 ? '#a898d0' : '#e0d4f0', x, y, ground); }
-  if (among(at, z, 60)) for (let i = 0; i < 26; i++) { const s = (T * (1.1 + hash(i, 36)) + hash(i, 37)) % 1; if (hash(i, Math.floor(T * (1.1 + hash(i, 36)) + hash(i, 37)), 38) > k) continue; const x = -60 + hash(i, 39) * 460 - s * 34, y = 87 - Math.sin(s * Math.PI) * (6 + 9 * hash(i, 40)), [X, Y] = at(x, y); dots(Math.round(X), Math.round(Y), i % 3 ? 1 : 2, '#e4f0ff', x, y, 60); }
-  for (const [i, [high, ground]] of PAPERS.entries()) { if (!among(at, z, ground)) continue; const v = 105 + i * 13, d = T * v + i * 71 - 40; if (d < 0) continue; const x = 350 - (d % 460), y = high + Math.sin(x * 0.045 + i * 2) * 9, [X, Y] = at(x, y), n = Math.floor(T * 9 + i) % 4, inks = { o: '#3c3c80', w: '#f8f6ff', l: '#a4b0e4' } as const, x0 = Math.round(X) - 4, y0 = Math.round(Y) - 2; [['.oooooo.', 'owwwwwwo', 'owllllwo', 'owwwwwwo', '.oooooo.'], ['...ooo..', '.oowwwo.', 'owwllwo.', 'owwwoo..', '.ooo....'], ['........', 'oooooooo', 'owwwwwwo', 'oooooooo', '........'], ['.ooo....', '.owwoo..', '.owllwwo', '..owwwwo', '...oooo.']][n]!.forEach((row, b) => { for (let a = 0; a < row.length; a++) if (row[a] !== '.') dots(x0 + a, y0 + b, 1, inks[row[a] as keyof typeof inks], x + (a - 4) * one, y + (b - 2) * one, ground); }); }
+/** The loose papers: the height in the picture, and the depth. Two are far away over the sea, and the last ones are near to us. */
+const PAPERS = [[58, 76], [104, 118], [156, 176], [74, 88], [134, 152], [92, 106], [168, 192]] as const;
+const LEAF = [['.oooooo.', 'owwwwwwo', 'owllllwo', 'owwwwwwo', '.oooooo.'], ['...ooo..', '.oowwwo.', 'owwllwo.', 'owwwoo..', '.ooo....'], ['........', 'oooooooo', 'owwwwwwo', 'oooooooo', '........'], ['.ooo....', '.owwoo..', '.owllwwo', '..owwwwo', '...oooo.']] as const, LEAF_INKS = { o: '#3c3c80', w: '#f8f6ff', l: '#a4b0e4' } as const;
+/** Sand that flies low over the ground, foam from the edge of the sea, and loose papers. Each time that one comes in again on the right, it has another place. */
+function loose(air: Air, t: number) {
+  const k = blow(t), T = t - ALLEGRO; if (k < 0.05) return;
+  for (let i = 0; i < 54; i++) { if (hash(i, 31) > k * 1.15) continue; const v = 170 + hash(i, 32) * 150, d = T * v + hash(i, 33) * 530, lap = Math.floor(d / 530), x = 430 - (d % 530), y = 96 + hash(i, 34, lap) * 104 + Math.sin(x * 0.03 + i) * 2, z = y + 1 + 9 * hash(i, 47, lap), w = 3 + Math.round(10 * k * hash(i, 35)); if (air.has(z)) for (let j = 0; j < w; j++) air.dot(x + j, y, z, i % 3 ? '#a898d0' : '#e0d4f0'); }
+  if (air.has(88)) for (let i = 0; i < 26; i++) { const T1 = T * (1.1 + hash(i, 36)) + hash(i, 37), s = T1 % 1; if (hash(i, Math.floor(T1), 38) > k) continue; const x = -60 + hash(i, 39, Math.floor(T1)) * 480 - s * 34, y = 87 - Math.sin(s * Math.PI) * (6 + 9 * hash(i, 40)); for (let j = 0; j < (i % 3 ? 1 : 2); j++) air.dot(x + j, y, 88, '#e4f0ff'); }
+  for (let i = 0; i < PAPERS.length; i++) { const v = 105 + i * 13, d = T * v + i * 71 + 40; if (d < 0) continue; const lap = Math.floor(d / 540), [high, z] = PAPERS[(i + Math.floor(hash(i, lap, 51) * PAPERS.length)) % PAPERS.length]!; if (!air.has(z)) continue; const x = 430 - (d % 540), y = high - 8 * hash(i, lap, 52) + Math.sin(x * 0.045 + i * 2 + lap * 1.9) * 9; LEAF[Math.floor(T * 9 + i) % 4]!.forEach((row, b) => { for (let a = 0; a < row.length; a++) if (row[a] !== '.') air.dot(x + a - 4, y + b - 2, z, LEAF_INKS[row[a] as keyof typeof LEAF_INKS]); }); }
 }
+/** All that flies at `t`, in one part of the depth. */
+function blowing(air: Air, t: number) { if (t > ALLEGRO) loose(air, t); if (t > OFF) for (const g of gusts()) gust(air, t, g); }
 
 // ---- the laughter --------------------------------------------------------------------------------------------------------------------------------
 /** Line 39 is in bubbles, one for each kana. They come out of the televisions. */
@@ -133,24 +175,28 @@ export function ember(p: Hand, t: number) {
 }
 
 const space = depthSpace();
-/** All of it at `t`. `at` gives a place of the beach on the page: for what comes from the televisions, when they get farther than the two. */
-export function wind(k: Kit, p: Hand, t: number, ox: number, oy: number, at: At) {
-  if (t < CRASH) return; const on = t > ALLEGRO;
-  const air = (lo: number, hi: number) => { const z = { lo, hi }; if (on) loose(p, t, at, z); if (t > OFF) for (const g of GUSTS) gust(p, t, g, at, z); };
-  // from the back to the front: the wind goes between the two of them, and round each one
-  const hers = oy + THERE[1], mine = oy + herAt(t)[1], here = t > SHORE - 0.5; feet = here ? [[ox + THERE[0], hers], [ox + herAt(t)[0], mine]] : [];
-  space.add({ name: 'other', z: hers, direct: true, draw: () => { if (here) herself(p, t, ox, oy); } }).add({ name: 'rin', z: mine, rank: 1, direct: true, draw: () => { if (here) lead(p, t, ox, oy); } });
+/** The two alone, on the page of the video. All that flies is on the beach, and here only the dots of it that are over a body and nearer to us than she is. */
+export function two(p: Hand, t: number, oy: number) {
+  const v = viewAt(t), over = (x: number, y: number, ink: string) => { const [a, b] = seenAt(v, x + 0.5, y + 0.5), X = Math.floor(a), Y = Math.floor(b); if (X >= 0 && X < W && Y >= 0 && Y < H && p.dots[Y * W + X]) p.dot(X, Y, ink); };
+  space.add({ name: 'other', z: onBeach(t, THERE)[1], direct: true, draw: () => herself(p, t, 0, oy) }).add({ name: 'rin', z: onBeach(t, herAt(t))[1], rank: 1, direct: true, draw: () => lead(p, t, 0, oy) });
+  space.between((_p, lo, hi) => { if (lo > -Infinity) blowing(airOf(t, lo, hi, over), t); }).draw(p); if (t > LAST) ember(p, t);
+}
+/** All that is on the beach at `t`. From AGAIN on the two themselves are on the page of the video (`two`), and all else stays here, so that it goes with the camera (the director). */
+export function wind(k: Kit, p: Hand, t: number, ox: number, oy: number) {
+  if (t < CRASH) return; const air = (lo: number, hi: number) => blowing(airOf(t, lo, hi, (x, y, ink) => p.dot(ox + x, oy + y, ink)), t);
+  if (t >= AGAIN) { onSand(p, t, ox, oy, 'other'); onSand(p, t, ox, oy, 'rin'); air(-Infinity, Infinity); return; }
+  const hers = THERE[1], mine = herAt(t)[1], here = t > SHORE - 0.5;
+  space.add({ name: 'other', z: hers, direct: true, draw: () => { if (here) { onSand(p, t, ox, oy, 'other'); herself(p, t, ox, oy); } } }).add({ name: 'rin', z: mine, rank: 1, direct: true, draw: () => { if (here) { onSand(p, t, ox, oy, 'rin'); lead(p, t, ox, oy); } } });
   space.add({ name: 'laughter', on: mine < hers ? 'rin' : 'other', under: true, direct: true, draw: () => laughter(k, p, t, ox, oy) }).between((_p, lo, hi) => air(lo, hi)).draw(p);
-  if (t > LAST) ember(p, t);
 }
 /** Two tuning forks stand in the sand: the foot, how high and how wide, and when each comes up. They do not touch a television. */
-const FORKS = [[41, 122, 84, 12, 212], [270, 126, 90, 13, 213.45455]] as const, /** How high the sand is round a fork. What is as low as that goes before it in one piece (the director: the heap cut the wind). */ HEAP = 4;
-/** True where something that stands nearer to us than `ground` is at a place of the beach: a television or a fork. */
-function hidden(t: number, x: number, y: number, ground: number): boolean {
-  for (const [X, foot, h, w, at] of FORKS) { if (foot <= ground + HEAP || y >= foot || t < at) continue; const low = foot + 8 + (1 - slam(t, at + 0.05, 0.3)) * h, top = low - h, arch = low - Math.round(h * 0.36), d = Math.abs(x - X), R = w / 2 + 1.5, j = y - (arch - R + 2);
+const FORKS = [[41, 122, 84, 12, 212], [270, 126, 90, 13, 213.45455]] as const;
+/** True where something that stands nearer to us than the depth `z` is at a place of the beach: a television or a fork. The two are not here, because they move: the wind goes between them as they are drawn. */
+function hidden(t: number, x: number, y: number, z: number): boolean {
+  for (const [X, foot, h, w, at] of FORKS) { if (foot <= z || y >= foot || t < at) continue; const low = foot + 8 + (1 - slam(t, at + 0.05, 0.3)) * h, top = low - h, arch = low - Math.round(h * 0.36), d = Math.abs(x - X), R = w / 2 + 1.5, j = y - (arch - R + 2);
     // its two arms, the round part under them, and the handle, as `fork` draws them
     if (y >= top && ((j < 1 ? Math.abs(d - w / 2) < 3 : j <= R + 1.5 && d <= Math.sqrt(Math.max(0, (R + 1.5) ** 2 - j * j)) && d >= Math.sqrt(Math.max(0, (R - 3) ** 2 - j * j))) || (y >= arch && d < 3.5))) return true; }
-  return onTelly(t, x, y, ground);
+  return onTelly(t, x, y, z);
 }
 /** Each chord strikes the forks. They belong to the beach. */
 export function forks(p: Hand, t: number, ox: number, oy: number) {

@@ -9,7 +9,7 @@ import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
 import { H, Hand, W, bayer, lerp, ramp, type P2 } from './_sleep-kit';
 import { DotShrink } from '@pve/engine/dotscale';
 import { HERS, windowOf, type Street, type StreetView } from './_sleep-morning-house';
-import { GROUND, LEVELS, NEAR, R, type Globe, type Spec } from './_sleep-world-globe';
+import { GROUND, LEVELS, LIGHTHOUSE, NEAR, R, WHEEL, type Globe, type Spec } from './_sleep-world-globe';
 import type { DotPage } from '@pve/engine/dotpage';
 
 // ---- the view ---------------------------------------------------------------------------------------------------------------------
@@ -64,9 +64,30 @@ const cornerOf = (q: Spec) => [GROUND.x - q.cx / q.s, GROUND.y + R - q.cy / q.s,
 /** The page for the size `s`, how much of the next one is there, 0 to 1, and its number. Each page is shown near to its own size, so its dots stay sharp
  *  (the director: the city was a bit blurry). The next one comes in the middle between the two. */
 function levelAt(s: number): { n: number; k: number } { const z = -Math.log(s); for (let n = 0; n < LEVELS.length - 1; n++) { const m = -(Math.log(LEVELS[n]!.s) + Math.log(LEVELS[n + 1]!.s)) / 2; if (z < m + 0.17) return { n, k: ramp(z, m - 0.17, m + 0.17) }; } return { n: LEVELS.length - 2, k: 1 }; }
+/** The place in units from the foot of a thing on the ball, as the pages have it (`stand`): `p` is a place of the world, and the result is to the right and up. */
+const fromFoot = (name: string, { x, d }: { x: number; d: number }) => { const a = x / R, far = R - d, c = Math.cos(a), s = Math.sin(a); return `vec2 ${name}(vec2 p) { p -= vec2(${f(GROUND.x + far * s)}, ${f(GROUND.y + R - far * c)}); return vec2(p.x * ${f(c)} + p.y * ${f(s)}, (p.x * ${f(s)} - p.y * ${f(c)}) / ${f(far / R)}); }`; };
 const FRAG = /* glsl */ `
-uniform sampler2D uSky, uOver, uHouse, uBefore, uPage, uNext; uniform vec3 uView, uFrom, uShade, uPageAt, uNextAt; uniform vec2 uPageSize, uNextSize; uniform float uSun, uAir, uFar, uMix; uniform vec2 uDoor;
+uniform sampler2D uSky, uOver, uHouse, uBefore, uPage, uNext; uniform vec3 uView, uFrom, uShade, uPageAt, uNextAt; uniform vec2 uPageSize, uNextSize; uniform float uSun, uAir, uFar, uMix, uTurn; uniform vec2 uDoor, uLamp;
 ${DOT_VIEW}
+${fromFoot('atWheel', WHEEL)}
+${fromFoot('atLight', LIGHTHOUSE)}
+/** The middle of the dot of the page that has the place q. */
+vec2 dotOf(vec3 at, vec2 size, vec2 q) { float one = at.z / size.x; return (floor((q - at.xy) / one) + 0.5) * one + at.xy; }
+/** The rim, the spokes and the cabins of the big wheel, in the dots of the page, so that the rim is a closed circle at every size. A cabin is two dots wide, one dot from far, and on the page of the whole world only the rim is there. */
+vec4 turning(vec4 c, vec3 at, vec2 size, vec2 q) {
+  float one = at.z / size.x, least = one > 100.0 ? one * 0.5 : one; vec2 p = atWheel(dotOf(at, size, q)) - vec2(0.0, ${f(WHEEL.hub)}); float r = length(p), part = ${f(Math.PI / 6)}; if (r > ${f(WHEEL.r + 160)}) return c; const float HIGH = 254.0 / 255.0; // (the mark of a thing that is high: _sleep-world-globe.ts)
+  if (abs(r - ${f(WHEEL.r)}) < max(13.0, one * 0.56)) c = vec4(toLight(vec3(0.957, 0.565, 0.643)), HIGH); else if (one < 50.0 && abs(r - ${f(WHEEL.r * 0.86)}) < max(7.0, one * 0.5)) c = vec4(toLight(vec3(1.0, 0.816, 0.831)), 1.0);
+  if (one > 150.0) return c;
+  if (one < 50.0 && r > 56.0 && r < ${f(WHEEL.r - 20)}) { float a = (atan(p.y, p.x) - uTurn) / part; if (abs(sin((fract(a + 0.5) - 0.5) * part)) * r < max(5.5, one * 0.4)) c = vec4(toLight(vec3(0.973, 0.894, 0.925)), 1.0); }
+  for (int i = 0; i < 12; i++) { float a = float(i) * part + uTurn; vec2 e = abs(p - vec2(cos(a), sin(a)) * ${f(WHEEL.r)} + vec2(0.0, 20.0)); if (e.x < max(60.0, least) && e.y < max(55.0, least)) { int n = i & 3; c = vec4(toLight(n == 0 ? vec3(0.424, 0.753, 0.863) : n == 1 ? vec3(1.0, 0.831, 0.376) : n == 2 ? vec3(0.957, 0.502, 0.424) : vec3(0.549, 0.816, 0.627)), HIGH); } }
+  return c;
+}
+/** How much of the light of the lighthouse is at a place, 0 or 1 for a dot of the page: the lamp, and a beam that goes round, so from the side it gets long and short. */
+float lamp(vec3 at, vec2 size, vec2 q) {
+  float one = at.z / size.x; vec2 c = floor((q - at.xy) / one), p = atLight((c + 0.5) * one + at.xy) - vec2(0.0, ${f(LIGHTHOUSE.lamp)}); if (dot(p, p) > 2.6e6) return 0.0;
+  float way = cos(uLamp.x), to = p.x * sign(way), wide = 1500.0 * abs(way), k = abs(p.y) < max(22.0 + to * 0.11, one * 0.5) && to > 0.0 && to < wide ? 0.95 * (1.0 - to / wide) : 0.0;
+  return step(bayer(c), max(k, 1.1 - length(p) / (110.0 + 130.0 * max(0.0, sin(uLamp.x)))) * uLamp.y);
+}
 /** The drawing of the ball on a page, or nothing where the page ends. */
 vec4 ball(sampler2D page, vec3 at, vec2 size, vec2 q, float n) { vec2 p = (q - at.xy) / at.z; return p.x < 0.0 || p.y < 0.0 || p.x >= 1.0 || p.y >= size.y / size.x ? vec4(0.0) : lookAt(page, at, size, q, n); }
 /** From the drawing a to the drawing b, each small dot c in its own time. */
@@ -82,13 +103,16 @@ void main() {
     float v = q.y - q.x * 0.25 + 312.0, sunny = step(bayer(d) * 46.0 * max(1.0, 0.163 / s), uSun - v); vec3 low = uShade, add = vec3(0.012, 0.008, 0.035);
     if (uFar < 1.0) { c.rgb = mix(c.rgb * low + add * c.a, c.rgb * vec3(1.05, 1.0, 0.93), sunny); c = vec4(c.rgb + house * (1.0 - c.a), 1.0); }
     if (uFar > 0.0) {
-      vec4 a = uMix < 1.0 ? ball(uPage, uPageAt, uPageSize, q, n * 0.6) : vec4(0.0); if (uMix > 0.0) a = grains(a, ball(uNext, uNextAt, uNextSize, q, n * 0.6), uMix, floor((q - uPageAt.xy) * uPageSize.x / uPageAt.z));
+      vec4 a = uMix < 1.0 ? turning(ball(uPage, uPageAt, uPageSize, q, n * 0.6), uPageAt, uPageSize, q) : vec4(0.0); if (uMix > 0.0) a = grains(a, turning(ball(uNext, uNextAt, uNextSize, q, n * 0.6), uNextAt, uNextSize, q), uMix, floor((q - uPageAt.xy) * uPageSize.x / uPageAt.z));
       a.rgb = mix(a.rgb * low + add * a.a, a.rgb * vec3(1.05, 1.0, 0.93), sunny); c = uFar < 1.0 ? grains(c, a, uFar, floor(q * ${f(NEAR.s)})) : a;
     }
-    // the shade of the ball, and the air at its edge
-    vec2 e = vec2(q.x - ${f(GROUND.x)}, ${f(GROUND.y + R)} - q.y) / ${f(R)}; float far = length(e); vec3 up = vec3(e, sqrt(max(0.0, 1.0 - far * far))); if (far > 1.0) up.xy /= far;
-    float night = steps(0.86 * smoothstep(0.24, -0.34, dot(up, uFrom)), d); c.rgb = mix(c.rgb, c.rgb * vec3(0.24, 0.24, 0.52) + vec3(0.004, 0.005, 0.03) * c.a, night);
-    if (uAir > 0.0 && far <= 1.0) { float k = steps(uAir * smoothstep(0.86, 1.02, far) * (1.0 - 0.8 * night) * (1.0 - 0.75 * smoothstep(0.55, 0.9, up.y)), d); c.rgb = mix(c.rgb, vec3(0.62, 0.84, 1.0) * c.a, k); }
+    // the shade of the ball, and the air at its edge, in the dots of the page: the edge of the drawing and of its light are one (the director: one was smooth, and the other one had dots)
+    vec3 at = uMix < 0.5 ? uPageAt : uNextAt; vec2 size = uMix < 0.5 ? uPageSize : uNextSize, m = uFar < 1.0 ? q : dotOf(at, size, q), g = uFar < 1.0 ? d : (m - at.xy) * size.x / at.z, e = vec2(m.x - ${f(GROUND.x)}, ${f(GROUND.y + R)} - m.y) / ${f(R)}; float far = length(e); vec3 up = vec3(e, sqrt(max(0.0, 1.0 - far * far))); if (far > 1.0) up.xy /= far;
+    float night = steps(0.86 * smoothstep(0.24, -0.34, dot(up, uFrom)), g); c.rgb = mix(c.rgb, c.rgb * vec3(0.24, 0.24, 0.52) + vec3(0.004, 0.005, 0.03) * c.a, night);
+    // (the air lies on the ground. A mountain stands in front of it: with the air on its foot and not on its top it was cut in two)
+    // (on a small page a dot of the edge can have its middle a little outside the circle)
+    if (uAir > 0.0 && far <= 1.04 && !(c.a > 0.99 && c.a < 0.998)) { float k = steps(uAir * smoothstep(0.86, 1.02, far) * (1.0 - 0.8 * night) * (1.0 - 0.75 * smoothstep(0.55, 0.9, up.y)), g); c.rgb = mix(c.rgb, vec3(0.62, 0.84, 1.0) * c.a, k); }
+    if (uFar > 0.0 && uLamp.y > 0.0) c = mix(c, vec4(toLight(vec3(1.0, 0.957, 0.69)), 1.0), 0.85 * uFar * (uMix < 0.5 ? lamp(uPageAt, uPageSize, q) : lamp(uNextAt, uNextSize, q)));
     sum += c.rgb + sky * (1.0 - c.a);
   }
   fragColor = vec4(sum / 4.0, 1.0);
@@ -106,7 +130,7 @@ export class Ball {
   constructor(ctx: SceneCtx, private street: Street, g: Globe) {
     for (const t of [this.skyTex, this.noneTex]) { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; }
     const of = (p: DotPage) => { const t = pageTexture(p.dots, p.w, p.h); ctx.renderer.initTexture(t); return t; }; this.far = farOf(g.back); const before = of(g.front); this.levels = g.levels.map(of);
-    this.over = new DotView(ctx, FRAG, { uBefore: before }, { uSky: this.skyTex, uOver: null, uHouse: null, uView: new THREE.Vector3(), uFar: 0, uMix: 0, uPage: null, uNext: null, uPageAt: new THREE.Vector3(), uNextAt: new THREE.Vector3(), uPageSize: new THREE.Vector2(), uNextSize: new THREE.Vector2(), uFrom: new THREE.Vector3(), uShade: new THREE.Vector3(0.36, 0.3, 0.56), uSun: 0, uAir: 0, uDoor: new THREE.Vector2() });
+    this.over = new DotView(ctx, FRAG, { uBefore: before }, { uSky: this.skyTex, uOver: null, uHouse: null, uView: new THREE.Vector3(), uFar: 0, uMix: 0, uPage: null, uNext: null, uPageAt: new THREE.Vector3(), uNextAt: new THREE.Vector3(), uPageSize: new THREE.Vector2(), uNextSize: new THREE.Vector2(), uFrom: new THREE.Vector3(), uShade: new THREE.Vector3(0.36, 0.3, 0.56), uSun: 0, uAir: 0, uTurn: 0, uLamp: new THREE.Vector2(), uDoor: new THREE.Vector2() });
   }
   /** The sky and the far houses go behind the houses of the morning. The far ones do not get larger than twice their dots: her window is where both sizes meet. */
   private behind(v: View, sun: number) {
@@ -121,7 +145,7 @@ export class Ball {
       this.behind(v, o.sun); house = this.street.over(this.noneTex, w);
     }
     this.skyTex.needsUpdate = true;
-    return this.over.draw({ uHouse: house, uOver: over, uView: [v.x, v.y, v.s], uFar: far, uMix: k, uPage: this.levels[n]!, uNext: this.levels[n + 1]!, uPageAt: cornerOf(a), uNextAt: cornerOf(b), uPageSize: [a.w, a.h], uNextSize: [b.w, b.h], uFrom: new THREE.Vector3(...o.from).normalize(), uDoor: seen(v, ...DOOR), uSun: o.sun, uAir: o.air });
+    return this.over.draw({ uHouse: house, uOver: over, uView: [v.x, v.y, v.s], uFar: far, uMix: k, uPage: this.levels[n]!, uNext: this.levels[n + 1]!, uPageAt: cornerOf(a), uNextAt: cornerOf(b), uPageSize: [a.w, a.h], uNextSize: [b.w, b.h], uFrom: new THREE.Vector3(...o.from).normalize(), uDoor: seen(v, ...DOOR), uSun: o.sun, uAir: o.air, uTurn: t * 0.35, uLamp: [t * 4.32, 1 - ramp(t, 306.5, 307)] });
   }
   dispose() { for (const p of [...this.levels, this.skyTex, this.noneTex]) p.dispose(); this.over.dispose(); }
 }

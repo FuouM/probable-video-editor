@@ -6,7 +6,7 @@ import { PIXEL_H, PIXEL_W, pixelRin, type PixelPose } from './_pixel-rin';
 import { inksIn } from '@pve/engine/dotpage';
 import { PIXEL_INKS } from './_pixel-rin';
 import { FIGURES, clamp01, dither, hash, marksOf, mix, type Hand, type Inks, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot, lerp } from '@pve/engine/util';
 
 /** Her colours. The line round her is not as dark as the night, so that she can be seen on a dark ground. `z` is a star in her hair. */
 export const OTHER_INKS: Inks = { ...inksIn(PIXEL_INKS, '#4a5cb4', 0.62), o: '#2e347c', h: '#8ca4f0', H: '#6c80dc', D: '#4c58b4', l: '#c8d8ff', z: '#ffe8a0', w: '#e8f0ff', b: '#a8b8f0', B: '#7c8cd0', s: '#f4e4f4', S: '#d0b4e0', x: '#ffe08c', E: '#5c3868', e: '#f4b848', n: '#f0a8c8', T: '#e8f4ff', u: '#ffffff', g: '#c0c4f0', G: '#989cdc', c: '#a8ace4', y: '#ffd880', k: '#5864bc', K: '#444ca0', t: '#e0ccec', r: '#e4e8ff', m: '#c06c98', M: '#7c3c78' };
@@ -70,14 +70,16 @@ interface RibbonLook {
   color?: string; dark?: string;
   /** How wide it is (default 3). */
   wide?: number;
+  /** How much of its turning is gone: at 1 all of it shows its light side (default 0). */
+  flat?: number;
   /** Another shape: where the point `u` of it is. The ribbon has that shape by `k` (0 to 1). */
   like?: { at: (u: number) => P2; k: number };
 }
 /** The white ribbon from `a` to `b`. It gives back where the point `u` (0 to 1) of it is, for kana and hands. */
 export function ribbon(p: Hand, a: P2, b: P2, o: RibbonLook = {}): (u: number) => P2 {
-  const { sag = 0, wave = 0, t = 0, color = '#f4f0ff', dark = '#a8a4d8', wide = 3, like } = o, own = (u: number): P2 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * 4 * u * (1 - u) + wave * Math.sin(u * 9 - t * 5) * Math.sin(Math.PI * u)], long = Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) + sag * 2);
+  const { sag = 0, wave = 0, t = 0, color = '#f4f0ff', dark = '#a8a4d8', wide = 3, flat = 0, like } = o, own = (u: number): P2 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * 4 * u * (1 - u) + wave * Math.sin(u * 9 - t * 5) * Math.sin(Math.PI * u)], long = Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) + sag * 2);
   const at = like ? (u: number): P2 => { const [x, y] = own(u), [X, Y] = like.at(u); return [x + (X - x) * like.k, y + (Y - y) * like.k]; } : own, n = like ? Math.max(long, 90) : long;
-  for (let i = 0; i <= n; i++) { const [x, y] = at(i / n), turn = wave ? Math.sin((i / n) * 13 - t * 4) : 1, w = Math.max(1, Math.round(wide * (0.45 + 0.55 * Math.abs(turn)))), top = y - (w >> 1); p.rect(x, top, 1, w, turn < -0.2 ? dark : color); p.dot(x, top + w, dark); }
+  for (let i = 0; i <= n; i++) { const [x, y] = at(i / n), turn = wave ? lerp(Math.sin((i / n) * 13 - t * 4), 1, flat) : 1, w = Math.max(1, Math.round(wide * (0.45 + 0.55 * Math.abs(turn)))), top = y - (w >> 1); p.rect(x, top, 1, w, turn < -0.2 ? dark : color); p.dot(x, top + w, dark); }
   return at;
 }
 /** A small bow of the ribbon that lies on (x, y). */

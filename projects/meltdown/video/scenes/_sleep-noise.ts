@@ -12,8 +12,8 @@
 import { drift } from './_sleep-drift';
 import { beachPage, nearPage, opened, sandFar, sandWords, setsPage, warmBeach } from './_sleep-bridge-beach';
 import { clockPage, farLabel, labelPage, studioPage, studioSize } from './_sleep-bridge-studio';
-import { AGAIN, BEACH, CRASH, CUT, FROM, FUZZ, HOST, LAUGHS, Nest, OFF, TO_BEACH, TO_SET, clockIn, inside, lowAt, seenAt, viewAt } from './_sleep-bridge-view';
-import { ember, forks, lampAt, wind, words } from './_sleep-bridge-wind';
+import { AGAIN, BEACH, CRASH, CUT, FROM, FUZZ, HOST, LAUGHS, Nest, OFF, TO_BEACH, TO_SET, clockIn, inside, lowAt, viewAt } from './_sleep-bridge-view';
+import { ember, forks, lampAt, two, warmWind, wind, words } from './_sleep-bridge-wind';
 import { H, W, held, type Hand, type Kit } from './_sleep-kit';
 import type { Part } from './_sleep-stage';
 import type { SceneCtx } from '@pve/engine/scene';
@@ -26,10 +26,10 @@ function levels(k: Kit, p: Hand, t: number, to: Nest) {
   if (drawn.label) labelPage(k, to.label, t); if (t > TO_BEACH - FUZZ && t < 210.7) farLabel(k, to.label2, t); if (t >= TO_BEACH && t < LAUGHS + 0.3) sandFar(k, to.words2, t);
   if (drawn.words) sandWords(k, to.words, t);
   drawn.sizes.forEach((on, i) => { if (on) studioSize(k, to.sizes[i]!, held(t, 24), i); });
-  if (drawn.clock) clockPage(k, to.clock, t); if (drawn.studio) studioPage(k, to.studio, v.w > 60 ? held(t, 24) : t); if (drawn.near) nearPage(k, to.near, t, (q, ox, oy) => wind(k, q, t, ox, oy, (a, b) => [ox + a, oy + b]));
-  if (drawn.beach) { const w = v.w / 2 + 2, h = (v.w * H) / W / 2 + 2, x = v.x - BEACH.x, y = v.y - BEACH.y; beachPage(k, to.beach, t, [x - w, y - h, x + w, y + h], (q, ox, oy) => { forks(q, t, ox, oy); if (!last) wind(k, q, t, ox, oy, (a, b) => [ox + a, oy + b]); }); }
+  if (drawn.clock) clockPage(k, to.clock, t); if (drawn.studio) studioPage(k, to.studio, v.w > 60 ? held(t, 24) : t); if (drawn.near) nearPage(k, to.near, t, (q, ox, oy) => wind(k, q, t, ox, oy));
+  if (drawn.beach) { const w = v.w / 2 + 2, h = (v.w * H) / W / 2 + 2, x = v.x - BEACH.x, y = v.y - BEACH.y; beachPage(k, to.beach, t, [x - w, y - h, x + w, y + h], (q, ox, oy) => { forks(q, t, ox, oy); wind(k, q, t, ox, oy); }); }
   if (drawn.sets) { const w = v.w / 2 + 2, h = (v.w * H) / W / 2 + 2; to.changed(setsPage(k, to.sets, opened(t) >= 1 ? held(t, 24) : t, [v.x - w, v.y - h, v.x + w, v.y + h])); }
-  p.dots.fill(0); if (last) wind(k, p, t, 0, lowAt(v), (a, b) => seenAt(v, a, b)); if (t > OFF) words(k, p, t); k.over = (page) => to.look(page, t, last ? lampAt(t) : 0, drawn, opened(t));
+  p.dots.fill(0); if (last) two(p, t, lowAt(v)); if (t > OFF) words(k, p, t); k.over = (page) => to.look(page, t, last ? lampAt(t) : 0, drawn, opened(t));
 }
 export function noise(k: Kit, p: Hand, t: number) {
   p.t = t; if (t >= CUT - 1e-3) { p.fill('#05040c'); ember(p, t); return; }
@@ -41,5 +41,5 @@ function rehearse(k: Kit, ctx: SceneCtx) { const spare = new Nest(ctx); for (con
 
 export const NOISE: Part = {
   from: FROM, to: CUT, shots: [{ at: FROM, name: 'noise', draw: (k, q) => noise(k, k.page, q.t) }],
-  warm: (k, ctx) => { warmBeach(k); rehearse(k, ctx); nest ??= new Nest(ctx); users++; }, dispose: () => { if (--users) return; nest?.dispose(); nest = null; },
+  warm: (k, ctx) => { warmBeach(k); warmWind(); rehearse(k, ctx); nest ??= new Nest(ctx); users++; }, dispose: () => { if (--users) return; nest?.dispose(); nest = null; },
 };

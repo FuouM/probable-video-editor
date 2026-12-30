@@ -38,7 +38,7 @@ export function sky(p: Hand, v: View, t: number) {
     const g = 1 + 1.6 * (1 - far), mx = 160 + (50 - 160) * g, my = 90 + (104 - 90) * g - 6 * ramp(t, 306, 309), r = 12, L = Math.atan2(sun.y - my, sun.x - mx), [cx, cy] = [Math.cos(L), Math.sin(L)], dark = ['#48508c', '#3c4480'].map((c) => mix(c, '#6c94cc', late));
     for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const f = hypot(i, j); if (f > r + 0.2) continue; const lit = i * cx + j * cy > -Math.sqrt(Math.max(0, r * r - (i * cy - j * cx) ** 2)) * 0.25, hole = [[-4, -3, 3], [3, 4, 3.4], [5, -4, 2], [-3, 6, 2]].some(([a1, b1, r1]) => hypot(i - a1!, j - b1!) < r1!); p.dot(mx + i, my + j, lit ? (hole ? '#dcd4e4' : f > r - 1 ? '#fff0d0' : '#fffaf0') : dark[hole ? 1 : 0]!); }
     // the air round the ball
-    if (ball.r < 260) { const air = between(abgr('#8cb8ff'), abgr('#a8dcff'), late), wide = 5 + ball.r * 0.05; p.each(0, 0, W, H, (o, x, y) => { const e = hypot(x + 0.5 - ball.x, y + 0.5 - ball.y) - ball.r; if (e < -2 || e > wide) return o; const k = (1 - e / wide) ** 1.5 * 6 * far, n = k | 0; return blend(o, air, (n + (dither(x, y, k - n) ? 1 : 0)) * 4); }); }
+    if (ball.r < 260) { const air = between(abgr('#8cb8ff'), abgr('#a8dcff'), late), wide = 5 + ball.r * 0.05; p.each(0, 0, W, H, (o, x, y) => { const e = hypot(x + 0.5 - ball.x, y + 0.5 - ball.y) - ball.r; if (e < -4 || e > wide) return o; const k = (1 - Math.max(-2, e) / wide) ** 1.5 * 6 * far, n = k | 0; return blend(o, air, (n + (dither(x, y, k - n) ? 1 : 0)) * 4); }); }
   }
   const { x, y, r } = sun, white = abgr('#ffffff'), warm = abgr('#fff0b0'), s = held(t, 12); for (let i = 0; i < 12; i++) { const a1 = (i / 12) * TAU + s * 0.06, long = (i & 1 ? 25 : 32) + 3 * Math.sin(s * 1.6 + i * 2.1); for (let q = r + 5; q < long; q++) { const X = Math.round(x + Math.cos(a1) * q), Y = Math.round(y + Math.sin(a1) * q), w = 1.6 * (1 - (q - r) / 24); p.each(X, Y, w > 0.8 ? 2 : 1, w > 0.8 ? 2 : 1, (o) => blend(o, warm, 15)); } }
   p.each(x - r - 3, y - r - 3, r * 2 + 7, r * 2 + 7, (o, i, j) => { const f = hypot(i - Math.round(x), j - Math.round(y)); return f < r - 1 ? white : f < r + 0.5 ? warm : f < r + 3 && dither(i, j, 0.5) ? warm : o; });
@@ -105,10 +105,6 @@ export function life(p: Hand, v: View, t: number) {
   p.t = t; const s = held(t, 12), { s: S } = v;
   if (S < 0.2 && S > 0.0036) {
     train(p, v, t < 306 ? -5200 + (t - 301.4) * 2500 : 5600 - (t - 308.6) * 2300, t < 306 ? 1 : -1, t < 306 ? '#f0705c' : '#4cb08c'); if (t > 306) train(p, v, -4600 + (t - 309.2) * 2700, 1, '#f0a03c');
-    // the big wheel turns
-    const n = 12, r = 560; for (let i = 0; i < n; i++) { const a = (i / n) * TAU + t * 0.35, [x, y] = onBall(v, -7350 + Math.cos(a) * r, 700, 640 + Math.sin(a) * r), q = Math.max(1, Math.round(95 * S)); p.rect(x - q / 2, y - q / 2, q, q, ['#6cc0dc', '#ffd460', '#f4806c', '#8cd0a0'][i % 4]!); }
-    // the light of the lighthouse goes round, and somebody flies over the harbour
-    if (S < 0.03) { const [x, y] = onBall(v, -9050, 420, 1010), on = Math.sin(t * 4.32) > 0.55 && t < 307; if (on) for (let i = 1; i < 9; i++) if (i < 3 || i & 1) { p.dot(x - i, y, '#fff4b0'); p.dot(x + i, y, '#fff4b0'); } }
   }
   birds(p, v, t);
   if (t > BACK) { // later in the morning. Nothing of it is there from far (the director): the balloons come out of the city while the view flies in, and the bunches on the flight to her house

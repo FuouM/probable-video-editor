@@ -2,7 +2,7 @@
 // three monkeys that do not see, do not hear and do not say, and Rin next to them, who tries all three (the director). The toys round them play the
 // song, each its own instrument (the director). One photo on the string is still dark. It is the way into pre-chorus 1 (_sleep-lane.ts).
 import { model } from './_sleep-plane-model';
-import { abgr } from '@pve/engine/dotpage';
+import { abgr, blend } from '@pve/engine/dotpage';
 import { Hand } from './_hand';
 import type { PixelPose, Reach } from './_pixel-rin';
 import { bar, H, W, clamp01, dither, glow, hash, held, lit, mix, ramp, rin, soft, type Inks, type Kit } from './_sleep-kit';
@@ -157,24 +157,37 @@ export function smallShelf(p: Hand, t: number, alone = false) {
   p.each(NOOK.x, NOOK.y, FAR.w, FAR.h, (v, x, y) => farDot(o.dots, x - NOOK.x, y - NOOK.y, alone ? paper : undefined) || v);
 }
 /** With `plain`, the light that is made of dots is left out, because dots that get larger are a chessboard. The page gets it when it is large
- *  (_sleep-lane.ts). */
+ *  (_sleep-lane.ts). The words are left out too: they are over the light (`shelfWords`). */
 export function shelf(k: Kit, p: Hand, t: number, lv: number, plain = false) {
   p.dots.set(wallOf(p)); alive(p, t); toys(p, t);
   p.t = t; const flame = 1 - soft(ramp(t, 49.2, 50.8)); if (!plain && flame < 1) { const c = abgr(COOL); p.each(0, 0, W, H, (v, x, y) => (v === bareWall[y * W + x] && dither(x, y, coolAt(x, y) * (1 - flame)) ? c : v)); }
   sitters(p, t, INKS);
   // the light of the lamp from the left: the steady one goes out with the flame, and that of the pad goes on
   if (!plain) { if (flame > 0) lamplightStill(p, LAMP.x, 56, lv, flame, NOOK.n); radiance(p, t, LAMP.x, LAMP.y, { n: NOOK.n }); }
-  burnt(k, p, t, 6); if (t < 51.7) { burnt(k, p, t, 7); english(p, k.lines[6]!, t, 160, 160, SMALL_TEXT); } else lastWords(k, p, t, plain);
+  if (!plain) shelfWords(k, p, t);
+}
+/** The two lines on the boards, with their English. They are always over the light of the lamp, also while the view moves (the director: the text went under the light in one frame). With `plain` they
+ *  have no `heat`, for a page that gets larger. */
+export function shelfWords(k: Kit, p: Hand, t: number, plain = false) {
+  if (!plain) heat(k, p, t); burnt(k, p, t, 6); burnt(k, p, t, 7); if (t < 51.7) english(p, k.lines[6]!, t, 160, 160, SMALL_TEXT); else lastWords(k, p, t);
 }
 const SMALL_TEXT = { color: '#dce4ff', edge: '#10122c', align: 'middle' } as const;
-/** The kana of a line are burnt into its board, when they are sung. The first line goes back into the wood before the view moves. */
-function burnt(k: Kit, p: Hand, t: number, line: 6 | 7, plain = false) {
-  const y = line === 6 ? SEAT : LOWER, w = line === 6 ? 24 : 23, gone = line === 6 ? soft(ramp(t, 52.75, 53.27)) : 0; if (gone >= 1) return; (line === 6 ? k.kana(6) : k.kana(7).slice(0, ON_BOARD)).forEach((c, i, all) => { const s = t - c.at; if (s < -0.017) return; const X = 160 + (i - (all.length - 1) / 2) * w, hot = clamp01(1 - s / 0.7); if (hot > 0 && !plain) glow(p, X, y + 11, 13, '#f09050', 0.4 * hot); k.put(p, c.ch, X, y + 10, mix(mix('#f0dcc0', '#fff8e0', hot), '#4a3448', gone), 1, mix('#241420', '#4a3448', gone)); });
+/** The kana of a line that are on its board, and the middle of each one. */
+const onBoard = (k: Kit, line: 6 | 7) => (line === 6 ? k.kana(6) : k.kana(7).slice(0, ON_BOARD)).map((c, i, all) => ({ c, x: 160 + (i - (all.length - 1) / 2) * (line === 6 ? 24 : 23), y: (line === 6 ? SEAT : LOWER) + 10 }));
+/** How hot a kana still is, `s` after it is sung: 1 to 0. */
+const hotAt = (s: number) => clamp01(1 - s / 0.7);
+/** The glow of the kana that were just burnt in. `at` gives the place of a dot of the shelf on the page, and `n` how large the shelf is there. */
+export function heat(k: Kit, p: Hand, t: number, at: (x: number, y: number) => readonly [number, number] = (x, y) => [x, y], n = 1) { for (const line of [6, 7] as const) for (const { c, x, y } of onBoard(k, line)) { const s = t - c.at; if (s < -0.017 || s >= 0.7) continue; const [X, Y] = at(x, y + 1); glow(p, X, Y, 13 * n, '#f09050', 0.4 * hotAt(s)); } }
+/** The kana of a line are burnt into its board, when they are sung. The first line goes back into the wood before the view moves: into the wood as it is in the light. */
+function burnt(k: Kit, p: Hand, t: number, line: 6 | 7) {
+  const gone = line === 6 ? soft(ramp(t, 52.6, 53.08)) : 0, y0 = (SEAT - 2) * W, y1 = (SEAT + 22) * W; if (gone >= 1) return; const wood = gone ? p.dots.slice(y0, y1) : null;
+  for (const { c, x, y } of onBoard(k, line)) { const s = t - c.at; if (s >= -0.017) k.put(p, c.ch, x, y, mix('#f0dcc0', '#fff8e0', hotAt(s)), 1, '#241420'); }
+  if (wood) for (let i = 0; i < wood.length; i++) p.dots[y0 + i] = blend(p.dots[y0 + i]!, wood[i]!, Math.round(gone * 32));
 }
 /** The second line with its English. It is a part of the wall, so it gets larger with it while the view goes into the photo (the director). Its last kana are
  *  sung on the way: they are not on the board but on the photo (`written`). */
 const ON_BOARD = 9;
-function lastWords(k: Kit, p: Hand, t: number, plain: boolean) { burnt(k, p, t, 7, plain); english(p, k.lines[7]!, Math.min(t, k.kana(7)[ON_BOARD]!.at - 0.03), 160, 160, SMALL_TEXT); }
+function lastWords(k: Kit, p: Hand, t: number) { english(p, k.lines[7]!, Math.min(t, k.kana(7)[ON_BOARD]!.at - 0.03), 160, 160, SMALL_TEXT); }
 /** The end of the line in ink, on the white edge of the photo that the view goes into: a drawing of `NOTE` dots on a page of its own. */
 export const NOTE = { w: 74, h: 17 } as const;
 let note: Hand | null = null;

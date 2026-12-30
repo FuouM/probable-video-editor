@@ -14,13 +14,13 @@ import { abgr, blend } from '@pve/engine/dotpage';
 import { lerp, hypot } from '@pve/engine/util';
 import { struck } from './_midi';
 import { anchorsOf, strideOf, type PixelPose } from './_pixel-rin';
-import { BEAT, H, W, clamp01, dither, hash, held, lit, mix, ramp, rin, slam, soft, type Hand, type Kit } from './_sleep-kit';
+import { BEAT, H, Hand, W, clamp01, dither, hash, held, lit, mix, ramp, rin, slam, soft, type Kit } from './_sleep-kit';
 import { fillNear, lightsOn } from './_sleep-fill';
 import { shine as shineOn } from '@pve/engine/dotlight';
 import { dust, hall, night, nightAt, warmHall } from './_sleep-hall';
 import { radiance } from './_sleep-light';
 import { reduced } from '@pve/engine/dotscale';
-import { COOL, DARK_PHOTO, LAMP, NOOK, PHOTO, PHOTO_PAPER, PEG, bareWall, coolAt, shelf, written, NOTE } from './_sleep-shelf';
+import { COOL, DARK_PHOTO, LAMP, NOOK, PHOTO, PHOTO_PAPER, PEG, bareWall, coolAt, heat, shelf, shelfWords, written, NOTE } from './_sleep-shelf';
 import { laid } from './_sleep-shadow';
 import type { Part } from './_sleep-stage';
 import { english } from './_sleep-type';
@@ -226,17 +226,21 @@ function opens(k: Kit, p: Hand, t: number) {
 // ---- through the photo ----------------------------------------------------------------------------------------------------------
 /** One move that starts slowly and gets faster and faster (the director). It ends when the picture of the photo is as large as the page, so the
  *  frame goes out by itself and there is no second move. */
-const BREAK = fillNear(CUT), INTO = 53.27273, THERE = 54.72727, LARGE = W / PHOTO.w, page = new Uint32Array(W * H), column = new Int16Array(W), NOTHING = new Uint8Array(W * H);
+const BREAK = fillNear(CUT), INTO = 53.27273, THERE = 54.72727, LARGE = W / PHOTO.w, page = new Uint32Array(W * H), said = new Hand(), column = new Int16Array(W), NOTHING = new Uint8Array(W * H);
 /** The point of the wall that does not move while the view goes in. */
 const FIX = { x: (LARGE * PHOTO.x) / (LARGE - 1), y: (LARGE * PHOTO.y) / (LARGE - 1) } as const;
 /** The view goes into the photo that was dark. Each hit of the break develops it, and its paper gets light with it. */
 function photo(k: Kit, p: Hand, t: number) {
-  const s = LARGE ** (ramp(t, INTO, THERE) ** 2.1), n = lightsOn(t, BREAK), ready = [0, 0.3, 0.6, 0.92, 1, 1][n]!, near = (s - 1) / (LARGE - 1), atX = (v: number) => FIX.x + (v - FIX.x) * s, atY = (v: number) => FIX.y + (v - FIX.y) * s; if (n) walk(k, k.a, Math.max(t, CUT)); shelf(k, p, t, LAMP_LEVEL, true); page.set(p.dots); p.t = t;
+  const s = LARGE ** (ramp(t, INTO, THERE) ** 2.1), n = lightsOn(t, BREAK), ready = [0, 0.3, 0.6, 0.92, 1, 1][n]!, near = (s - 1) / (LARGE - 1), atX = (v: number) => FIX.x + (v - FIX.x) * s, atY = (v: number) => FIX.y + (v - FIX.y) * s; if (n) walk(k, k.a, Math.max(t, CUT)); shelf(k, p, t, LAMP_LEVEL, true); page.set(p.dots); p.t = t; said.dots.fill(0); shelfWords(k, said, t, true);
   // the wall with all that is on it, and then its light, so that the dots of the light do not get larger
   const cool = abgr(COOL); for (let x = 0; x < W; x++) column[x] = Math.min(W - 1, Math.max(0, Math.floor(FIX.x + (x + 0.5 - FIX.x) / s)));
   for (let y = 0; y < H; y++) { const wy = FIX.y + (y + 0.5 - FIX.y) / s, b = Math.min(H - 1, Math.max(0, Math.floor(wy))) * W; for (let x = 0; x < W; x++) { const q = b + column[x]!, c = page[q]!; p.dots[y * W + x] = c === bareWall[q] && dither(x, y, coolAt(FIX.x + (x + 0.5 - FIX.x) / s - 0.5, wy - 0.5)) ? cool : c; } }
-  // the glow of the lamp lies over all of it, on the photo too (the director: it was cut off there), and goes away while the view goes in
-  const shine = () => radiance(p, t, atX(LAMP.x), atY(LAMP.y), { n: NOOK.n * s, k: 1 - near }); if (s < 1.02) { shine(); return; }
+  // the glow of the lamp lies over all of it, on the photo too (the director: it was cut off there), and goes away while the view goes in. Only the words on the boards are over it
+  const shine = () => {
+    radiance(p, t, atX(LAMP.x), atY(LAMP.y), { n: NOOK.n * s, k: 1 - near }); heat(k, p, t, (x, y) => [atX(x), atY(y)], s);
+    for (let y = 0; y < H; y++) { const b = Math.min(H - 1, Math.max(0, Math.floor(FIX.y + (y + 0.5 - FIX.y) / s))) * W; for (let x = 0; x < W; x++) { const c = said.dots[b + column[x]!]!; if (c) p.dots[y * W + x] = c; } }
+  };
+  if (s < 1.02) { shine(); return; }
   // the paper, and on it the end of the line, which is there to read when we come near. Each edge is a place on the wall, rounded alone, so the photo and
   // the wall go as one
   const x0 = atX(PHOTO.x), y0 = atY(PHOTO.y), x1 = atX(PHOTO.x + PHOTO.w), y1 = atY(PHOTO.y + PHOTO.h), X = Math.round(x0), Y = Math.round(y0), w = Math.round(x1) - X, h = Math.round(y1) - Y, line = Math.max(1, Math.round(s * 0.12));

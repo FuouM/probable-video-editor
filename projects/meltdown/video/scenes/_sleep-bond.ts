@@ -2,7 +2,7 @@
 // wears it alone until pre-chorus 3. Then she shares it. After the merge it is the long ribbon of the one Rin (the director: floaty and long).
 import { PIXEL_H, PIXEL_W, pixelRin, type PixelPose } from './_pixel-rin';
 import { OTHER_INKS, other, ribbon, type OtherLook } from './_sleep-other';
-import { held, type Hand, type P2 } from './_sleep-kit';
+import { held, mix, type Hand, type P2 } from './_sleep-kit';
 
 /** Where the white knot goes: the lowest dot of the bow, from the point that she stands on. */
 const knots = new Map<string, P2>();
@@ -21,5 +21,6 @@ export function tiedOther(p: Hand, pose: PixelPose, x: number, y: number, t: num
 }
 /** The place of the white knot on the page for a figure with her feet at (x, y). */
 export const knotAt = (pose: PixelPose, x: number, y: number): P2 => { const [a, b] = knotOf({ bow: [0, 0], ...pose }); return [Math.round(x) + a, Math.round(y) + b]; };
-/** The ribbon between two points: from the knot of one to the knot of the other, or to a hand. `sag` is how far its middle hangs, and `wave` how much the wind has it. */
-export const bond = (p: Hand, t: number, a: P2, b: P2, sag = 8, wave = 1.4) => ribbon(p, a, b, { sag, wave, t: held(t, 10), wide: 3, color: '#fdfaff', dark: '#a8a8e0' });
+/** The ribbon between two points: from the knot of one to the knot of the other, or to a hand. `sag` is how far its middle hangs, and `wave` how much the wind has it. `tight` (0 to 1) pulls it
+ *  straight, and at 1 it is as `taut` (_sleep-one-ribbon.ts) draws it. */
+export const bond = (p: Hand, t: number, a: P2, b: P2, sag = 8, wave = 1.4, tight = 0) => ribbon(p, a, b, { sag: sag * (1 - tight), wave: wave * (1 - tight), flat: tight, t: held(t, 10), wide: 3, color: mix('#fdfaff', '#fffdf8', tight), dark: mix('#a8a8e0', '#8c86c4', tight) });

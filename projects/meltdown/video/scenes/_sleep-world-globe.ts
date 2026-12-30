@@ -29,6 +29,9 @@ export const LEVELS: readonly Spec[] = [CITY, TOWN, COAST, HALF, WORLD];
 const IN_CITY = { x: 385, y: 14, w: 350, h: 174 } as const, IN_TOWN = { x: 0, y: 0, w: 628, h: 233 } as const, IN_COAST = { x: 45, y: 8, w: 350, h: 130 } as const;
 /** The railway goes through the city on arches, this far to the front of her house. Its rails are RAIL units high. */
 export const TRACK = 640, RAIL = 118;
+/** The big wheel and the lighthouse of the harbour: where they stand (as `Thing`), and in units over their feet the hub of the wheel and the lamp. What moves on them is drawn
+ *  by the shader of the ball (_sleep-world-view.ts), in the dots of the page that is shown. So it is a part of them at every size (the director: it did not stay with them). */
+export const WHEEL = { x: -7350, d: 700, r: 560, hub: 700 } as const, LIGHTHOUSE = { x: -9050, d: 420, lamp: 990 } as const;
 /** The middle of the river at `x` units to the right of her house. */
 const riverAt = (x: number) => 1230 + 150 * Math.sin(x / 1700 + 0.6);
 /** The city goes this far to each side, as an angle. On the left it ends at the harbour. */
@@ -142,9 +145,8 @@ function tower(p: Pen, seed: number, h: number) { // glass, high
 }
 /** The tall thin mast of the city, red and white. */
 function mast(p: Pen) { const thin = Math.max(14, 0.55 / p.s); p.rows(0, 1500, (u) => [-190 * (1 - u) ** 2.2 - thin, 190 * (1 - u) ** 2.2 + thin], (u, v) => (Math.floor(u * 9) & 1 ? (v > 0.5 ? '#ffffff' : '#e0d4e0') : v > 0.5 ? '#f4806c' : '#d05c64')); p.box(-120, 560, 240, 70, '#fff4e4'); p.box(-60, 1010, 120, 50, '#fff4e4'); p.bit(-6, 1500, 12, 240, '#f4806c'); }
-function wheel(p: Pen) { // the big wheel at the harbour
-  const r = 560, y = 700, s = p.s, n = 12; p.rows(0, y, (u) => [-260 * (1 - u) - 22, -260 * (1 - u) + 30], '#f0f0f8'); p.rows(0, y, (u) => [260 * (1 - u) - 30, 260 * (1 - u) + 22], '#d4d0e4'); for (let i = 0; i < 260; i++) { const a = (i / 260) * 6.2832; p.bit(Math.cos(a) * r - 12, y + Math.sin(a) * r - 12, 26, 26, '#f490a4'); if (s > 0.02) p.bit(Math.cos(a) * r * 0.86 - 6, y + Math.sin(a) * r * 0.86 - 6, 14, 14, '#ffd0d4'); }
-  for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832; if (s > 0.02) for (let j = 2; j < 19; j++) p.bit(Math.cos(a) * r * (j / 20) - 5, y + Math.sin(a) * r * (j / 20) - 5, 11, 11, '#f8e4ec'); p.bit(Math.cos(a) * r - 45, y + Math.sin(a) * r - 60, 90, 80, ['#6cc0dc', '#ffd460', '#f4806c', '#8cd0a0'][i % 4]!); }
+function wheel(p: Pen) { // the big wheel at the harbour, only its legs. The wheel itself turns (_sleep-world-view.ts)
+  const y = WHEEL.hub; p.rows(0, y, (u) => [-260 * (1 - u) - 22, -260 * (1 - u) + 30], '#f0f0f8'); p.rows(0, y, (u) => [260 * (1 - u) - 30, 260 * (1 - u) + 22], '#d4d0e4');
 }
 function lighthouse(p: Pen) { p.box(-150, 0, 420, 130, '#fff4e4'); p.box(-150, 110, 420, 60, '#e0705c'); p.rows(0, 900, (u) => [-105 + u * 40, 105 - u * 40], (u, v) => (Math.floor(u * 5) & 1 ? (v > 0.45 ? '#f4806c' : '#c85860') : v > 0.45 ? '#ffffff' : '#d8d4e8')); p.box(-95, 900, 190, 30, LINE); p.box(-60, 930, 120, 120, '#fff0a0'); p.rows(1050, 90, (u) => [-85 * (1 - u), 85 * (1 - u)], '#d05c64'); }
 function ship(p: Pen, seed: number, w: number) { const c = pickOf(['#e0705c', '#4c74a8', '#50887c', '#8c6c98'], hash(seed, 51)); p.rows(0, w * 0.16, (u) => [-w * (0.42 + u * 0.08), w * (0.42 + u * 0.08)], c); p.box(-w * 0.44, w * 0.15, w * 0.88, w * 0.03, '#ffffff'); if (hash(seed, 52) < 0.5) { p.box(-w * 0.38, w * 0.17, w * 0.2, w * 0.2, '#ffffff'); p.box(-w * 0.34, w * 0.36, w * 0.08, w * 0.09, '#f4c050'); for (let i = 0; i < 5; i++) p.box(-w * 0.13 + i * w * 0.11, w * 0.17, w * 0.1, w * (0.08 + (i % 3) * 0.04), pickOf(['#f4806c', '#6cb0dc', '#ffd460', '#8cd0a0'], hash(seed, i, 53))); } else { p.bit(-6, w * 0.17, 12, w * 0.62, LINE); p.rows(w * 0.2, w * 0.56, (u) => [14, 14 + (1 - u) * w * 0.36], '#ffffff'); p.rows(w * 0.2, w * 0.46, (u) => [-14 - (1 - u) * w * 0.26, -14], '#ffe0c8'); } }
@@ -177,7 +179,7 @@ function all(): readonly Thing[] {
   }
   for (let x = -6600; x < 6900; x += 200) put({ x, d: TRACK, w: 208, h: 140, draw: arches }); for (const x of [-5200, -3500, -2050, -620, 1150, 2700, 4300, 5800]) put({ x, d: riverAt(x) + 100, w: 200, h: 220, from: 0.02, draw: bridge });
   // the harbour on the left, the beach, ships
-  put({ x: -7350, d: 700, w: 1300, h: 1340, draw: wheel }); put({ x: -9050, d: 420, w: 560, h: 1160, draw: lighthouse });
+  put({ x: WHEEL.x, d: WHEEL.d, w: 1300, h: 1340, draw: wheel }); put({ x: LIGHTHOUSE.x, d: LIGHTHOUSE.d, w: 560, h: 1160, draw: lighthouse });
   for (const [x, d, w] of [[-8300, 1500, 620], [-10300, 900, 760], [-11300, 2300, 700], [-9600, 2900, 520], [-8300, 4300, 640], [-10900, 4600, 560], [-6000, 6700, 700], [-2400, 7600, 640], [2600, 7900, 720], [-12600, 1500, 540]] as const) put({ x, d, w: w * 1.1, h: w * 0.85, draw: (p) => ship(p, Math.round(d), w) });
   // the land before the city: villages, single houses, trees, and the woods as trees
   for (let i = 0; i < 520; i++) { const x = (hash(i, 191) - 0.5) * 0.86 * R, d = 3900 + hash(i, 192) * 3300, wood = value(x / 1100, d / 700, 193) > 0.15; if (d < 4500 * Math.sqrt(Math.max(0, 1 - (x / R / 0.52) ** 2)) + 250) continue; const f = 1 - d / R; if (landAt(Math.sin(x / R) * f, Math.cos(x / R) * f).in < 0.09) continue; const seed = 6000 + i; if (!wood && hash(i, 194) < 0.36) put({ x, d, w: 380, h: 260, home: true, draw: (p) => cottage(p, seed, 260) }); else if (wood && hash(i, 195) < 0.6) put({ x, d, w: 260, h: 380, draw: (p) => pine(p, seed, 220 + hash(i, 196) * 130) }); else put({ x, d, w: 260, h: 260, draw: (p) => tree(p, seed, 62 + hash(i, 196) * 26) }); }
@@ -189,14 +191,17 @@ function all(): readonly Thing[] {
   far(26, 0.46, -0.36, 0.3, 0.22, 151, (i) => (i % 3 ? (p) => tree(p, i, 170) : (p) => cottage(p, 950 + i, 420)), 500, 460); far(8, -0.56, -0.02, 0.14, 0.08, 161, (i) => (p) => pine(p, i, 420), 400, 440); far(12, -0.26, -0.58, 0.2, 0.09, 171, (i) => (p) => pine(p, i, 420), 400, 440);
   return things = inDepth(out.map((t, i) => ({ ...t, name: `thing ${i}`, z: t.back ? t.d - 1e6 : t.d })));
 }
+/** The mark of a dot of a thing that is high: its alpha is 254 and not 255. The air at the edge of the ball lies on the ground, and not on these (_sleep-world-view.ts).
+ *  A page that is made from a larger one takes whole dots of it, so it has the marks too. */
+const raised = (v: number) => ((v & 0xffffff) | 0xfe000000) >>> 0, HIGH = 600;
 /** Draws the ball and what stands on it. `layer` takes only what is behind her house or before it. */
 function paintBall(q: Spec, layer: 'all' | 'back' | 'front' = 'all', hers?: Uint32Array): DotPage {
   const p = new DotPage(q.w, q.h), { s, cx, cy } = q, haze = abgr(HAZE), tone = (v: number) => blend(v, haze, 13); pen.plain = s < 0.03; const set = (t: Thing, how?: (v: number) => number) => { (pen.plain && t.home ? house : stand)(p, q, t.x, t.d, t.w, t.h, t.draw, how); };
-  if (layer !== 'front') for (const t of all()) if (t.back && s >= (t.from ?? 0)) set(t, Math.abs(t.x) < 8000 ? tone : undefined);
+  if (layer !== 'front') for (const t of all()) if (t.back && s >= (t.from ?? 0)) { const c = Math.abs(t.x) < 8000 ? tone : (v: number) => v; set(t, pen.plain ? (v) => raised(c(v)) : c); }
   if (layer === 'back') return p;
   for (let y = 0, i = 0; y < q.h; y++) for (let x = 0; x < q.w; x++, i++) { const dx = x + 0.5 - cx, dy = cy - y - 0.5, far = hypot(dx, dy); if (far < R * s) p.dots[i] = groundAt(dx / (R * s), dy / (R * s), Math.atan2(dx, dy) * R, R - far / s, x, y); }
   // her house stands behind all that is more to the front
-  if (hers) over(p.dots, hers); for (const t of all()) if (!t.back && s >= (t.from ?? 0)) set(t); pen.plain = false; return p;
+  if (hers) over(p.dots, hers); for (const t of all()) if (!t.back && s >= (t.from ?? 0)) set(t, pen.plain && t.h > HIGH ? raised : undefined); pen.plain = false; return p;
 }
 
 // ---- her house on the page -----------------------------------------------------------------------------------------------------------------------

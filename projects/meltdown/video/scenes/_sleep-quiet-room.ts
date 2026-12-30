@@ -18,8 +18,8 @@ export const ROOM = {
   /** The box of the 19th on the calendar is 3 x 3 dots round this point. */
   day19: [91, 55] as P2, calendar: { x: 68, y: 28, w: 30, h: 40 },
   clock: { x: 238, y: 90, w: 25, h: 12 }, cup: [277, 101] as P2, lamp: [291, 58] as P2,
-  /** The lamp in the house over the street that is on the whole night. */
-  neighbour: [147, 82] as P2,
+  /** The lamp in the house over the street that is on the whole night, and by day the middle of its window (the second one on the third floor in `outside`). */
+  neighbour: [147, 82] as P2, neighbourByDay: [144, 83] as P2,
   bed: { x: 6, y: 114, w: 92, foot: 142 }, desk: { x: 230, y: 102, w: 84, foot: 143 },
 } as const;
 const { glass: G, floor: FLOOR, calendar: CAL, clock: CLOCK, bed: BED, desk: DESK } = ROOM;
@@ -178,8 +178,10 @@ export function bedroom(_k: unknown, p: Hand, t: number, o: RoomLook = {}) {
   const sun = o.sun === false ? 0 : ramp(dawn, 0.52, 1); if (sun > 0) { const X = 189, Y = 84 - 34 * soft(sun) - (o.high ?? 0); for (let j = -26; j <= 26; j++) for (let i = -26; i <= 26; i++) { const d = hypot(i, j), x = X + i, y = Math.round(Y) + j; if (x >= G.x && x < G.x + G.w && y >= G.y && d < 26 && (d < 9 || dither(x, y, 0.75 * (1 - (d - 9) / 17)))) inSky(x, y, d < 7 ? '#fffbe0' : d < 9 ? '#fff0b0' : '#ffd88c'); } }
   // clouds: thin lines that go slowly to the right
   for (let i = 0; i < 5; i++) { const w = 14 + hash(i, 94) * 22, x = G.x - 30 + ((hash(i, 95) * 140 + t * (0.7 + hash(i, 96))) % 140), y = G.y + 14 + i * 9; for (let q = 0; q < w; q++) if (x + q >= G.x && x + q < G.x + G.w) { inSky(x + q, y, tone('#1e2a66', '#8cb8ec', '#fff4e0')); if (q > 4 && q < w - 6) inSky(x + q, y - 1, tone('#1a2458', '#a8ccf4', '#ffffff')); } }
-  // the neighbour who is awake: one lamp, and sometimes a head in it
-  { const [x, y] = ROOM.neighbour, c = tone('#ffc860', '#ffd070', '#ffe8b0'); haze(p, x - 9, y - 8, 19, 17, tone('#8c5c50', '#c89c70', '#ffe0a8'), (i, j) => 0.42 * (1 - hypot(i - x, j - y) / 9)); p.rect(x - 2, y - 3, 5, 6, c); p.rect(x - 2, y - 3, 5, 1, '#fff4c8'); if (Math.floor(t * 0.22) % 3) { p.rect(x, y, 2, 3, '#7c4448'); p.dot(x, y - 1, '#7c4448'); } }
+  // the neighbour who is awake: one lamp, and sometimes a head in it. By night the lamp with its glow is over the window, which one hardly sees. By day one sees the window, so the light is only in its two
+  // panes, and it has no glow (the director: the light was beside the window)
+  { const head = Math.floor(t * 0.22) % 3 > 0, c = tone('#ffc860', '#ffd070', '#ffe8b0'); if (dawn < 0.5) { const [x, y] = ROOM.neighbour; haze(p, x - 9, y - 8, 19, 17, tone('#8c5c50', '#c89c70', '#ffe0a8'), (i, j) => 0.42 * (1 - hypot(i - x, j - y) / 9)); p.rect(x - 2, y - 3, 5, 6, c); p.rect(x - 2, y - 3, 5, 1, '#fff4c8'); if (head) { p.rect(x, y, 2, 3, '#7c4448'); p.dot(x, y - 1, '#7c4448'); } }
+    else { const [x, y] = ROOM.neighbourByDay; for (const a of [x - 2, x + 1]) { p.rect(a, y - 2, 2, 5, c); p.rect(a, y - 2, 2, 1, '#fff4c8'); } if (head) { p.rect(x + 1, y + 1, 2, 2, '#7c4448'); p.dot(x + 1, y, '#7c4448'); } } }
 
   if (o.keys) keyboard(p, 134, 112, new Set(), 1, (c) => tone(mix(c, '#1c2454', 0.55), mix(c, '#4478d8', 0.3), mix(c, '#ffb478', 0.14)));
   // the two halves of the window. They turn on their outer sides, and what comes into the room gets taller

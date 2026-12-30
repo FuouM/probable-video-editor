@@ -104,8 +104,8 @@ function words(k: Kit, p: Hand, t: number) {
 export function one(k: Kit, p: Hand, t: number) {
   p.t = t; const dream = folded(t); if (dream) { place(p, t, 0, (q) => { skyWords(k, q, t); behindFold(q); }, sea); drawFold(p); drawWash(p, t, ROOF.water, H); } else place(p, t, 0, (q) => skyWords(k, q, t));
   if (t < yank) {
-    dropped(p, t); const B = otherAt(t), A = rinAt(t, B), tight = soft(ramp(t, back - 0.3, 288.36)), a = knotAt(A.pose, A.x, A.y - A.air), b = knotAt(B.pose, B.x, B.y - B.air); shadow(p, A.x, A.air); shadow(p, B.x, B.air); addOther(p, t, B, t < WINDS + 0.1); addRin(p, t, A);
-    space.add({ name: 'ribbon', z: Y, rank: 2, direct: true, draw: () => { if (t < back - 0.3) bond(p, t, a, b, 8, 1.4); else taut(p, t, a, b, t > RUNS ? tight * (1 - ramp(t, RUNS, grab) * 0.8) : tight); } }).draw(p);
+    dropped(p, t); const B = otherAt(t), A = rinAt(t, B), tight = soft(ramp(t, back - 0.3, RUNS)), a = knotAt(A.pose, A.x, A.y - A.air), b = knotAt(B.pose, B.x, B.y - B.air); shadow(p, A.x, A.air); shadow(p, B.x, B.air); addOther(p, t, B, t < WINDS + 0.1); addRin(p, t, A);
+    space.add({ name: 'ribbon', z: Y, rank: 2, direct: true, draw: () => { /* it is one ribbon that gets tight, and `taut` takes it when it is straight (the director: it changed in one frame) */ if (t < RUNS) bond(p, t, a, b, 8, 1.4, tight); else taut(p, t, a, b, 1 - ramp(t, RUNS, grab) * 0.8); } }).draw(p);
   } else {
     dropped(p, t); mergeLight(p, t, MID, Y - 20); const u = ramp(t, yank, merged), w = u < 1 ? u : 1 + ramp(t, merged, merged + 0.6); if (w < 2) for (const front of [false, true]) space.add({ name: front ? 'the ribbon before them' : 'the ribbon behind them', z: front ? Y + 20 : Y - 20, direct: true, draw: () => whirl(p, t, MID, Y, w, front) });
     if (u < 1) whirling(p, t, u); else space.add({ name: 'the one', z: Y, direct: true, draw: () => alone(p, t) }); space.draw(p);
