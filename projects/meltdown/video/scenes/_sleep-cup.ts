@@ -2,7 +2,7 @@
 // the hand of a clock, and the city comes out of the rim, with the sheep on its roofs. All in one view (the director).
 import type { DotDepth } from '@pve/engine/dotdepth';
 import { abgr, blend, spun } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { TAU } from './_hand-life';
 import { struck } from './_midi';
 import { pixelRin, type PixelPose } from './_pixel-rin';
@@ -40,14 +40,14 @@ const PIE = ['#7c4830', '#d89c5c', '#f4d890', '#c88c48', '#e04468', '#ffa0b0', '
 const parasol = (c: string, d: string): Thing['ink'] => { const I = [c, d, '#f0e4d0', '#2c1c34'].map((q) => night(q, 0.2)); return (r, a) => { const q = step(a, 8), f = Math.abs((q % 1) - 0.5); return r > 1 - 0.09 * (1 - f * 2) ? 0 : r < 0.1 ? I[3]! : f > 0.45 ? I[3]! : r > 0.72 && r < 0.8 ? I[2]! : I[Math.floor(q) & 1]!; }; };
 const ball = (v: number) => Math.sqrt(Math.max(0, 1 - (v * 2 - 1) ** 2)), cone = (v: number) => 1 - v * 0.98, soft3 = (v: number) => 0.82 + 0.18 * ball(v);
 const drop = (x: number, y: number, c: string): Thing => { const I = [mix(c, NIGHT.black, 0.35), c, mix(c, '#ffffff', 0.6)].map((q) => abgr(q)); return { x, y, r: 4.5, h: 9, shape: ball, ink: (_r, _a, dx, dy) => (dx + dy < -3 ? I[2]! : dx + dy > 3 ? I[0]! : I[1]!) }; };
-const cherry = (r: number, a: number, at: number, n: number, size: number, ink: Ink, shine: Ink): Ink => { const q = step(a, n), f = ((q % 1) - 0.5) * (TAU / n) * at, d = r - at, e = Math.hypot(f, d); return e > size ? 0 : f + d < -size * 0.5 && e < size * 0.75 ? shine : ink; };
+const cherry = (r: number, a: number, at: number, n: number, size: number, ink: Ink, shine: Ink): Ink => { const q = step(a, n), f = ((q % 1) - 0.5) * (TAU / n) * at, d = r - at, e = hypot(f, d); return e > size ? 0 : f + d < -size * 0.5 && e < size * 0.75 ? shine : ink; };
 const GRIP = { out: 13, thick: 3.2 } as const;
 /** What lies there is round, and it is what was round in the first city. The ferris wheel is a tart with twelve cherries, the moon
  *  is a biscuit, the umbrellas are paper umbrellas, and the lanterns are sweets. The tart and the biscuit lie exactly where the
  *  wheel and the moon are in the water. */
 const THINGS: readonly Thing[] = [
   { x: -98, y: -24, r: 30, h: 13, side: PIE[1]!, ink: (r, a) => (r > 28 ? PIE[0]! : r > 25 ? PIE[1]! : cherry(r, a, 21, 12, 3.4, PIE[4]!, PIE[5]!) || (r < 4 ? PIE[6]! : Math.abs((step(a + TAU / 24, 12) % 1) - 0.5) > 0.5 - 0.6 / r ? PIE[3]! : PIE[2]!)) },
-  { x: 82, y: -11, r: 14, h: 7, shape: soft3, ink: (r, _a, x, y) => (r > 12.4 ? BISCUIT[0]! : Math.hypot(x + 3, y - 3) < 2.6 || Math.hypot(x - 4, y + 4) < 2.2 || Math.hypot(x - 5, y - 5) < 1.6 || Math.hypot(x + 5, y + 5) < 1.8 ? BISCUIT[3]! : x + y < -6 ? BISCUIT[2]! : BISCUIT[1]!) },
+  { x: 82, y: -11, r: 14, h: 7, shape: soft3, ink: (r, _a, x, y) => (r > 12.4 ? BISCUIT[0]! : hypot(x + 3, y - 3) < 2.6 || hypot(x - 4, y + 4) < 2.2 || hypot(x - 5, y - 5) < 1.6 || hypot(x + 5, y + 5) < 1.8 ? BISCUIT[3]! : x + y < -6 ? BISCUIT[2]! : BISCUIT[1]!) },
   { x: 176, y: -72, r: 46, h: 2, ink: (r, a, _x, _y, t) => (r < 2 ? DISC[4]! : r < 15 ? (step(a - held(t, 12) * 3.4, 2) < 0.3 && r > 6 ? DISC[4]! : DISC[3]!) : r > 43 || Math.floor(r / 7) & 1 ? DISC[0]! : Math.abs(((a + 0.7) % Math.PI) / Math.PI) < 0.09 ? DISC[2]! : DISC[1]!) },
   { x: -160, y: -80, r: 34, h: 38, shape: (v) => 0.62 + 0.38 * Math.sin(Math.min(1, v * 1.15) * Math.PI / 2), side: CHINA[2]!, hollow: [32, 28, 19], grip: Math.PI * 0.2, ink: (r, _a, x, y) => (r > 28 ? (x + y < 0 ? CHINA[2]! : CHINA[1]!) : r > 25 ? CHINA[3]! : Math.abs(r - 15) < 1 ? PIE[0]! : x + y > 0 ? CHINA[1]! : CHINA[0]!) },
   { x: 140, y: 74, r: 28, h: 20, shape: cone, ink: (r, a) => parasolTeal(r / 28, a, 0, 0, 0) }, { x: -130, y: 66, r: 23, h: 17, shape: cone, ink: (r, a) => parasolRed(r / 23, a, 0, 0, 0) },
@@ -99,7 +99,7 @@ export function standing(space: DotDepth<Hand>, t: number, cx: number, cy: numbe
       p.each(Math.floor(X - rx), Math.floor(y0 - ry), Math.ceil(rx * 2) + 2, Math.ceil(ry * 2) + 2, (old, x, y) => {
         const nx = (x + 0.5 - X) / rx, ny = (y + 0.5 - y0) / ry, e = nx * nx + ny * ny; if (e >= 1 || (more > 0.5 && ((nx * rx) / more) ** 2 + ((ny * ry + up) / moreY) ** 2 < 0.96)) return old; const dx = nx * w, dy = ny * w, far = Math.sqrt(e) * w;
         // the inside of a hollow thing: its ground, which comes to us in the picture when the view goes down, or the far wall over it
-        if (last && o.hollow && far < o.hollow[1]) { const [deep, rim, ground] = o.hollow, low = dy - (deep * cos) / Math.max(0.12, sin), at = Math.hypot(dx, low); if (at < ground || side < 0.02) return light(o.ink(at, Math.atan2(low, dx) + Math.PI, dx, low, t), x, y); return light(blend(o.ink(far, Math.atan2(ny, nx) + Math.PI, dx, dy, t), blend(CHINA[1]!, SHADE, Math.round(4 + 9 * clamp01(0.5 - dx / rim))), Math.round(32 * Math.min(1, side * 2.5))), x, y); }
+        if (last && o.hollow && far < o.hollow[1]) { const [deep, rim, ground] = o.hollow, low = dy - (deep * cos) / Math.max(0.12, sin), at = hypot(dx, low); if (at < ground || side < 0.02) return light(o.ink(at, Math.atan2(low, dx) + Math.PI, dx, low, t), x, y); return light(blend(o.ink(far, Math.atan2(ny, nx) + Math.PI, dx, dy, t), blend(CHINA[1]!, SHADE, Math.round(4 + 9 * clamp01(0.5 - dx / rim))), Math.round(32 * Math.min(1, side * 2.5))), x, y); }
         // a dot that the next slice would cover from above is on the wall, and a wall has the colour of the edge, not the picture of the top
         const wall = !last && far * z < more, a = Math.atan2(ny, nx) + Math.PI, c = wall ? o.side ?? o.ink(more / z - 0.01, a, (dx / (far || 1)) * (more / z), (dy / (far || 1)) * (more / z), t) : o.ink(far, a, dx, dy, t); if (!c) return old;
         return light(last || !wall ? c : blend(c, SHADE, Math.round((nx < -0.75 ? 9 : nx < -0.35 ? 2 : nx < 0.3 ? 6 : nx < 0.7 ? 11 : 16) * side)), x, y);
@@ -111,7 +111,7 @@ export function standing(space: DotDepth<Hand>, t: number, cx: number, cy: numbe
 /** The handle of a cup: a loop that stands on the way out from its middle. From above it is a short bar. */
 function handle(p: Hand, o: Thing, X: number, Y: number, z: number, sin: number, cos: number, light: (v: number, x: number, y: number) => number) {
   const c = Math.cos(o.grip!), s = Math.sin(o.grip!), T = Math.max(1, GRIP.thick * z); for (const pass of [0, 1]) for (let i = 0; i <= 40; i++) {
-    const a = (i / 40 - 0.5) * Math.PI * 1.1, out = o.r * 0.9 + Math.cos(a) * (GRIP.out + o.r * 0.1 - GRIP.thick), h = o.h * 0.55 + Math.sin(a) * o.h * 0.3, x = X + out * c * z, y = Y + out * s * z * sin - h * z * cos; if (Math.hypot(out * c, out * s) < o.r * 0.97 && s > 0 && cos < 0.3) continue;
+    const a = (i / 40 - 0.5) * Math.PI * 1.1, out = o.r * 0.9 + Math.cos(a) * (GRIP.out + o.r * 0.1 - GRIP.thick), h = o.h * 0.55 + Math.sin(a) * o.h * 0.3, x = X + out * c * z, y = Y + out * s * z * sin - h * z * cos; if (hypot(out * c, out * s) < o.r * 0.97 && s > 0 && cos < 0.3) continue;
     const r = pass ? T * 0.55 : T; p.each(Math.round(x - r), Math.round(y - r), Math.max(1, Math.round(r * 2)), Math.max(1, Math.round(r * 2)), (_v, a2, b2) => light(CHINA[pass ? 2 : 1]!, a2, b2));
   }
 }
@@ -121,17 +121,17 @@ const pages = new Map<string, Uint32Array>();
 /** Everything round the cup, whose middle is at (cx, cy), from straight above. `dim` (0 to 1) is how dark it is, for the lights of the city.
  *  The cup is drawn over it, so there is no table under the cup, and none at all while the cup fills the view. */
 function table(p: Hand, t: number, cx: number, cy: number, z: number, still: boolean, dim: number) {
-  if (Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) < R * z) return;
+  if (hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) < R * z) return;
   const k = Math.round(dim * 21), key = `${z.toFixed(4)} ${cy}`, kept = still ? pages.get(key) : undefined, as = (v: number) => v;
   if (kept) p.dots.set(kept); else {
-    floorOf(p, cx, cy, z, 1, 0, R * z - 1); const X = cx + 5 * z, Y = cy + 7 * z, far = (R + 1) * z; p.each(Math.floor(X - far), Math.floor(Y - far), Math.ceil(far * 2) + 2, Math.ceil(far * 2) + 2, (v, x, y) => (Math.hypot(x + 0.5 - X, y + 0.5 - Y) < far ? blend(v, SHADE, 20) : v));
+    floorOf(p, cx, cy, z, 1, 0, R * z - 1); const X = cx + 5 * z, Y = cy + 7 * z, far = (R + 1) * z; p.each(Math.floor(X - far), Math.floor(Y - far), Math.ceil(far * 2) + 2, Math.ceil(far * 2) + 2, (v, x, y) => (hypot(x + 0.5 - X, y + 0.5 - Y) < far ? blend(v, SHADE, 20) : v));
     standing(space, t, cx, cy, z, 1, 0, as); space.draw(p); if (still) pages.set(key, p.dots.slice());
   }
   if (k) for (let i = 0; i < p.dots.length; i++) p.dots[i] = blend(p.dots[i]!, DARK, k);
   // the handle of the cup
-  { const n = Math.ceil(28 * z), X = Math.round(cx + (R + 6) * HC * z), Y = Math.round(cy + (R + 6) * HS * z); p.each(X - n, Y - n, n * 2, n * 2, (v, a, b) => { const x = (a + 0.5 - cx) / z, y = (b + 0.5 - cy) / z, u = x * HC + y * HS - R - 6, w = -x * HS + y * HC; if (Math.hypot(u / 14, w / 13) >= 1 || Math.hypot(u / 8, w / 7) <= 1) return v; const c = w < -7 || u > 9 ? CHINA[2]! : CHINA[1]!; return k ? blend(c, DARK, k) : c; }); }
+  { const n = Math.ceil(28 * z), X = Math.round(cx + (R + 6) * HC * z), Y = Math.round(cy + (R + 6) * HS * z); p.each(X - n, Y - n, n * 2, n * 2, (v, a, b) => { const x = (a + 0.5 - cx) / z, y = (b + 0.5 - cy) / z, u = x * HC + y * HS - R - 6, w = -x * HS + y * HC; if (hypot(u / 14, w / 13) >= 1 || hypot(u / 8, w / 7) <= 1) return v; const c = w < -7 || u > 9 ? CHINA[2]! : CHINA[1]!; return k ? blend(c, DARK, k) : c; }); }
   // the record turns, and the pocket watch ticks
-  for (const [o, far] of [[THINGS[2]!, 15], [THINGS[12]!, 18]] as const) { const n = Math.ceil((far + 1) * z), X = Math.round(cx + o.x * z), Y = Math.round(cy + o.y * z); p.each(X - n, Y - n, n * 2, n * 2, (v, a, b) => { const x = (a + 0.5 - cx) / z - o.x, y = (b + 0.5 - cy) / z - o.y, r = Math.hypot(x, y); if (r >= far) return v; const c = o.ink(r, Math.atan2(y, x) + Math.PI, x, y, t); return k ? blend(c, DARK, k) : c; }); }
+  for (const [o, far] of [[THINGS[2]!, 15], [THINGS[12]!, 18]] as const) { const n = Math.ceil((far + 1) * z), X = Math.round(cx + o.x * z), Y = Math.round(cy + o.y * z); p.each(X - n, Y - n, n * 2, n * 2, (v, a, b) => { const x = (a + 0.5 - cx) / z - o.x, y = (b + 0.5 - cy) / z - o.y, r = hypot(x, y); if (r >= far) return v; const c = o.ink(r, Math.atan2(y, x) + Math.PI, x, y, t); return k ? blend(c, DARK, k) : c; }); }
 }
 
 // ---- the cup -----------------------------------------------------------------------------------------------------------
@@ -170,7 +170,7 @@ export function cup(k: Kit, p: Hand, t: number, cx: number, cy: number, z: numbe
   const gone = ramp(t, RIM + 0.05, RIM + 0.9), hits = [UP, 38.4, NI, 40].filter((at) => t >= at && t < at + 0.7);
   const x0 = Math.max(0, Math.floor(cx - R * z)), y0 = Math.max(0, Math.floor(cy - R * z)), x1 = Math.min(W, Math.ceil(cx + R * z) + 1), y1 = Math.min(H, Math.ceil(cy + R * z) + 1);
   p.each(x0, y0, x1 - x0, y1 - y0, (v, X, Y) => {
-    const x = (X + 0.5 - cx) / z, y = (Y + 0.5 - cy) / z, r = Math.hypot(x, y); if (r >= R) return v;
+    const x = (X + 0.5 - cx) / z, y = (Y + 0.5 - cy) / z, r = hypot(x, y); if (r >= R) return v;
     if (r > POT) return china(x, y, r, X, Y);
     return water && !dither(X, Y, gone) ? water[Y * W + X]! : brew(x, y, r, t, hits);
   });
@@ -221,7 +221,7 @@ const paperAt = (side: number, along: number): Ink => { const a = Math.floor(sid
 function gift(p: Hand, cx: number, cy: number, angle: number, z: number, ribbon: number, bow: number) {
   const s = Math.sin(angle), c = Math.cos(angle), n = Math.ceil(28 * z), I = ['#f0506c', '#b02c50', '#ffb0b8', '#1c1636'].map(abgr);
   p.each(Math.round(cx) - n, Math.round(cy) - n, n * 2 + 1, n * 2 + 1, (v, X, Y) => {
-    const dx = (X - cx) / z, dy = (Y - cy) / z, side = dx * c + dy * s, along = -dx * s + dy * c, d = Math.abs(side), e = bow > 0 ? Math.hypot((d - 5.5 * bow) / (5.5 * bow), (along + 9 + d * 0.3) / (4.4 * bow)) : 9;
+    const dx = (X - cx) / z, dy = (Y - cy) / z, side = dx * c + dy * s, along = -dx * s + dy * c, d = Math.abs(side), e = bow > 0 ? hypot((d - 5.5 * bow) / (5.5 * bow), (along + 9 + d * 0.3) / (4.4 * bow)) : 9;
     if (bow > 0 && d < 2.2 && Math.abs(along + 9) < 2.4) return I[2]!; if (e < 1) return e > 0.74 && z > 0.7 ? I[3]! : e > 0.4 ? I[0]! : I[1]!;
     const edge = Math.min(11.5 - d, along + 22, 9 - along); if (edge <= 0) return v; if (edge < 1.2 / Math.max(z, 0.6)) return I[3]!;
     if (d < 1.8 && along + 22 < 31 * ribbon * 1.6) return d > 1 ? I[1]! : I[0]!; if (Math.abs(along + 7) < 1.8 && side + 11.5 < 23 * (ribbon * 1.6 - 0.6)) return Math.abs(along + 7) > 1 ? I[1]! : I[0]!; return paperAt(side, along);
@@ -236,7 +236,7 @@ function quilt(k: Kit, p: Hand, t: number, axis: number) {
     return Math.abs(m) <= 0.5 ? { q: m + 2.5, back: false } : null;
   };
   p.each(DIAL.x - 76, 30, 153, 130, (v, x, y) => {
-    const dx = x - ox, dy = y - oy, r = Math.hypot(dx, dy), a = Math.atan2(dx, dy) + axis; if (dy * by + dx * bx < 0) return v;
+    const dx = x - ox, dy = y - oy, r = hypot(dx, dy), a = Math.atan2(dx, dy) + axis; if (dy * by + dx * bx < 0) return v;
     // the edge of the fan, and the edge of the parcel. While it gets tight one goes over into the other
     const side = -dx * by + dy * bx, along = dx * bx + dy * by - far, top = 48 + Math.sin(a * 9 + 1) * 1.2 * (1 - tight), end = 99.5 + Math.sin(a * 13 + axis * 6) * 1.8 * (1 - tight) - Math.abs(a) * 17, m = a / wide, on = across(m); if (!tight && !on) return v;
     const fan = Math.min(r - top, end - r, on ? 9 : -4), box = Math.min(11.5 - Math.abs(side), along + 22, 9 - along), in1 = fan + (box - fan) * tight; if (in1 <= 0) return v; if (in1 < 1.2) return line; if (tight > 0.5) return paperAt(side, along);
@@ -287,7 +287,7 @@ export function cupPage(k: Kit, p: Hand, t: number) {
 function water(k: Kit, p: Hand, t: number) {
   k.b.within(0, 0, W, CURB + 2, () => city(k, k.b, t)); const u = move(t), b = u > INSIDE ? globe(t) : null, cy = b ? b.y + SMALL * b.z : 0, seen = b ? (POT * SMALL * b.z) / R + 4 : 0, line = Math.round(lerp(CURB, -38, u)), d = CURB - line, pan = Math.round(26 * u), src = k.b.dots, m = lerp(1.75, 1, u), wave = lerp(1, 0.55, u), still = soft(ramp(t, TILT, TILT + 1)), calm = Math.round(still * 32), t8 = held(t, 6) * 2.2, wet = abgr('#0c1c44'), SKY = ['#0d1933', '#0b1630', '#09132c'].map(abgr), halo = abgr('#213c69'), to = p.dots;
   // over the top of the page the sky goes on in its own colour, with the rest of the light of the moon, and it gets a little darker
-  const above = (x: number, y: number, sx: number, sy: number) => { if (hash(x, y, 77) < 0.004) return blend(SKY[0]!, 0xffffe0c0, 16); if (dither(sx, sy & 3, 0.7 * (1 - Math.hypot(sx - 268, sy - 21) / 30))) return halo; const g = Math.min(1.99, Math.max(0, (-sy - 8) / 32)), n = Math.floor(g); return SKY[dither(x, y, g - n) ? n + 1 : n]!; };
+  const above = (x: number, y: number, sx: number, sy: number) => { if (hash(x, y, 77) < 0.004) return blend(SKY[0]!, 0xffffe0c0, 16); if (dither(sx, sy & 3, 0.7 * (1 - hypot(sx - 268, sy - 21) / 30))) return halo; const g = Math.min(1.99, Math.max(0, (-sy - 8) / 32)), n = Math.floor(g); return SKY[dither(x, y, g - n) ? n + 1 : n]!; };
   for (let y = 0; y < H; y++) for (let [x, end] = b ? chord(160, cy, seen, y) : [0, W]; x < end; x++) {
     if (y < line + 2) { to[y * W + x] = src[(y + d) * W + Math.min(W - 1, x + pan)]!; continue; }
     const q = y - line - 2, sy = CURB - 2 - Math.floor(q * m + 0.2) /* (so that not every fourth row steps in the first frame) */, a = x + pan + Math.round(Math.sin(y * 1.3 + t8) * (0.6 + Math.min(q, 40) * lerp(0.06, 0.03, still)) * wave), sx = a >= W ? 2 * W - 1 - a : Math.max(0, a);

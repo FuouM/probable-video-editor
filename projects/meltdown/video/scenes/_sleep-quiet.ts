@@ -4,7 +4,7 @@
 // and the drums switch it on. What the two do there is in _sleep-friends.ts. Behind the glass there is water, and it gets in. In the cry the glass gets
 // cracks, and they run out of the room (_sleep-out.ts). The room is in _sleep-quiet-room.ts.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { chords } from './_midi';
 import type { Leg, Reach } from './_pixel-rin';
 import { tiedOther } from './_sleep-bond';
@@ -36,14 +36,14 @@ const STILL = 270.36364, OUT = 274.18182, WET = 266;
 interface Star { at: number; x: number; y: number; to: P2; /** When it goes to its place in the room. */ go: number; mag: number; c: string }
 /** Points on the lines of the room, one for each note, and the line that each one starts. */
 const { STARS, THREADS } = (() => {
-  const notes = chords('box', BOX - 0.02, CRASH - 0.1).map((c) => c.at), long = (a: P2, b: P2) => Math.hypot(b[0] - a[0], b[1] - a[1]), parts = LINES.flatMap((l) => l.slice(1).map((b, i) => ({ a: l[i]!, b })));
+  const notes = chords('box', BOX - 0.02, CRASH - 0.1).map((c) => c.at), long = (a: P2, b: P2) => hypot(b[0] - a[0], b[1] - a[1]), parts = LINES.flatMap((l) => l.slice(1).map((b, i) => ({ a: l[i]!, b })));
   // the longest part gives one more point again and again, until each note has one
   const cuts = parts.map(() => 1); for (let n = parts.length; n < notes.length; n++) { let best = 0; parts.forEach((s, i) => { if (long(s.a, s.b) / cuts[i]! > long(parts[best]!.a, parts[best]!.b) / cuts[best]!) best = i; }); cuts[best]!++; }
   const points: { at: P2; next: P2 }[] = []; parts.forEach((s, i) => { for (let j = 0; j < cuts[i]!; j++) { const on = (u: number): P2 => [lerp(s.a[0], s.b[0], u), lerp(s.a[1], s.b[1], u)]; points.push({ at: on(j / cuts[i]!), next: on((j + 1) / cuts[i]!) }); } });
   const stars: Star[] = [], tint = ['#cfe0ff', '#b4ccff', '#f4f6ff', '#fff4d8', '#ffdcb0', '#ffe8c0'], early = notes.filter((at) => at < LEAVE - 0.05).length;
-  notes.slice(0, early).forEach((at, i) => { let x = 0, y = 0, best = -1; for (let k = 0; k < 6; k++) { const a = Math.round(10 + hash(i, k, 53) * 300), b = Math.round(8 + hash(i, k, 54) ** 0.85 * 104), near = Math.hypot((a - 160) / 62, (b - 122) / 46), room = near < 1 ? -1 : Math.min(44, ...stars.map((s) => Math.hypot(s.x - a, s.y - b))); if (room > best) { best = room; x = a; y = b; } } if (best < 0) { x = i % 2 ? 60 : 260; y = 40 + (i % 5) * 9; } stars.push({ at, x, y, to: [0, 0], go: 0, mag: hash(i, 52) ** 1.4, c: tint[i % 6]! }); });
+  notes.slice(0, early).forEach((at, i) => { let x = 0, y = 0, best = -1; for (let k = 0; k < 6; k++) { const a = Math.round(10 + hash(i, k, 53) * 300), b = Math.round(8 + hash(i, k, 54) ** 0.85 * 104), near = hypot((a - 160) / 62, (b - 122) / 46), room = near < 1 ? -1 : Math.min(44, ...stars.map((s) => hypot(s.x - a, s.y - b))); if (room > best) { best = room; x = a; y = b; } } if (best < 0) { x = i % 2 ? 60 : 260; y = 40 + (i % 5) * 9; } stars.push({ at, x, y, to: [0, 0], go: 0, mag: hash(i, 52) ** 1.4, c: tint[i % 6]! }); });
   // each star takes the nearest free point, and the last notes light the points that are left
-  const free = new Set(points.keys()), order = [...stars].sort((a, b) => Math.abs(b.x - 160) - Math.abs(a.x - 160)); order.forEach((s, i) => { let best = -1, d = Infinity; for (const q of free) { const [a, b] = points[q]!.at, e = Math.hypot(a - s.x, (b - s.y) * 0.8); if (e < d) { d = e; best = q; } } free.delete(best); s.to = points[best]!.at; s.go = LEAVE + (i / order.length) * 2.3; });
+  const free = new Set(points.keys()), order = [...stars].sort((a, b) => Math.abs(b.x - 160) - Math.abs(a.x - 160)); order.forEach((s, i) => { let best = -1, d = Infinity; for (const q of free) { const [a, b] = points[q]!.at, e = hypot(a - s.x, (b - s.y) * 0.8); if (e < d) { d = e; best = q; } } free.delete(best); s.to = points[best]!.at; s.go = LEAVE + (i / order.length) * 2.3; });
   [...free].forEach((q, i) => { const at = notes[early + i] ?? CRASH; stars.push({ at, x: points[q]!.at[0], y: points[q]!.at[1], to: points[q]!.at, go: at - 0.8, mag: 0.5, c: tint[i % 6]! }); });
   return { STARS: stars, THREADS: points.map((q) => ({ ...q, on: stars.find((s) => s.to === q.at)!.go + 0.8 })) };
 })();
@@ -63,7 +63,7 @@ function star(p: Hand, t: number, s: Star, gone: number) {
 }
 /** The dotted lines between the stars, which draw the room. */
 function threads(p: Hand, t: number, bright: number) {
-  for (const { at: [a, b], next: [c, d], on } of THREADS) { const u = soft(ramp(t, on, on + 0.55)); if (u <= 0) continue; const n = Math.max(1, Math.round(Math.hypot(c - a, d - b) / 3)), i0 = Math.floor(t * 5); for (let i = 0; i <= n * u; i++) p.dot(lerp(a, c, i / n), lerp(b, d, i / n), (i + i0) % 9 === 0 ? mix('#5c74c4', '#ffffff', bright) : mix('#2c3a80', '#b4c8ff', bright * 0.8)); }
+  for (const { at: [a, b], next: [c, d], on } of THREADS) { const u = soft(ramp(t, on, on + 0.55)); if (u <= 0) continue; const n = Math.max(1, Math.round(hypot(c - a, d - b) / 3)), i0 = Math.floor(t * 5); for (let i = 0; i <= n * u; i++) p.dot(lerp(a, c, i / n), lerp(b, d, i / n), (i + i0) % 9 === 0 ? mix('#5c74c4', '#ffffff', bright) : mix('#2c3a80', '#b4c8ff', bright * 0.8)); }
 }
 
 // ---- the two of them ------------------------------------------------------------------------------------------------------
@@ -111,7 +111,7 @@ function otherAt(t: number): Figure {
 const GOLD = ['#8c9cdc', '#b8c8f4', '#7484cc', '#f4b8a0', '#94c4cc'] as const;
 /** One dot of the quilt over them, at (x, y), `down` dots under its edge. `edge` is the line round it. */
 function stitched(x: number, y: number, down: number, edge: boolean, warm: number) {
-  const u = Math.floor((x - 100 + down * 0.3) / 7), v = Math.floor(down / 6), n = (u * 2 + v * 3 + 200) % 5, k = Math.round(clamp01(1.35 - Math.hypot((x - LAMP_AT[0]) * 0.85, (y - 151) * 1.4) / 26) * warm * 8) / 8, seam = down % 6 === 5 || Math.floor(x - 100 + down * 0.3) % 7 === 6, fold = Math.sin(x * 0.55) > 0.78;
+  const u = Math.floor((x - 100 + down * 0.3) / 7), v = Math.floor(down / 6), n = (u * 2 + v * 3 + 200) % 5, k = Math.round(clamp01(1.35 - hypot((x - LAMP_AT[0]) * 0.85, (y - 151) * 1.4) / 26) * warm * 8) / 8, seam = down % 6 === 5 || Math.floor(x - 100 + down * 0.3) % 7 === 6, fold = Math.sin(x * 0.55) > 0.78;
   return edge ? mix('#1c1c48', '#5c3048', k) : down === 0 ? mix('#b4c4f4', '#fff0d0', k) : mix(seam ? QUILT[2] : QUILT[n]!, seam ? '#7c70b8' : GOLD[n]!, fold ? k * 0.55 : k);
 }
 /** The quilt over their shoulders, from x0 to x1. It is one cloth: it lies on each of the `tops` (x, and how low that head is), hangs a little between them, and its hem lies on the boards.
@@ -196,12 +196,12 @@ function flooding(p: Hand, t: number) {
   p.each(X, Math.max(Y, top - 2), w, Y + h - Math.max(Y, top - 2), (v, x, y) => { const bar = Math.abs(x - 160) < 3 || x < X + 2 || x > X + w - 3 || Math.abs(y - 49) < 1.5; if (bar) return v; const e = y - top - Math.sin(x * 0.16 + T * 2.2) * 1.4; return e < 0 ? v : e < 1.4 ? pale : blend(v, deep, 15 + Math.min(8, Math.round(e / 9)) + (Math.sin(x * 0.12 + y * 0.2 - T * 1.4) > 0.7 ? -4 : 0)); });
   for (let i = 0; i < 26; i++) { const s = (T * (0.16 + hash(i, 301) * 0.2) + hash(i, 302)) % 1, y = Y + h - s * h, x = X + 5 + hash(i, 303) * (w - 10) + Math.sin(T * 2 + i) * 2; if (y < top + 3 || Math.abs(x - 160) < 5) continue; if (i % 3) p.dot(x, y, '#a8dcfc'); else { p.rect(x - 1, y - 2, 3, 1, '#a8dcfc'); p.rect(x - 1, y + 2, 3, 1, '#a8dcfc'); p.rect(x - 2, y - 1, 1, 3, '#a8dcfc'); p.rect(x + 2, y - 1, 1, 3, '#a8dcfc'); } }
   // the drops through the frame, and the wet place under the window
-  const wet = ramp(t, 266, 273); for (let i = 0; i < 9; i++) { const from = 266 + i * 0.7, s = t - from; if (s < 0) continue; const x = X - 2 + hash(i, 304) * (w + 4), f = (s * 0.8 + hash(i, 305)) % 1, y0 = 108, y = y0 + 18 * f * f; p.rect(x, y0 - 3, 1, 4 + Math.min(12, s * 4), '#a8dcfc'); p.rect(x, y, 1, 2, '#dcf4ff'); if (f > 0.9) p.rect(x - 2, 126, 5, 1, '#dcf4ff'); } if (wet > 0) p.each(100, 124, 120, 16, (v, x, y) => (Math.hypot((x - 160) / (58 * wet), (y - 126) / (11 * wet)) + Math.sin(x * 0.3) * 0.05 < 1 ? blend(v, pale, (x + y * 3 + Math.floor(T * 4)) % 23 < 3 ? 20 : 8) : v));
+  const wet = ramp(t, 266, 273); for (let i = 0; i < 9; i++) { const from = 266 + i * 0.7, s = t - from; if (s < 0) continue; const x = X - 2 + hash(i, 304) * (w + 4), f = (s * 0.8 + hash(i, 305)) % 1, y0 = 108, y = y0 + 18 * f * f; p.rect(x, y0 - 3, 1, 4 + Math.min(12, s * 4), '#a8dcfc'); p.rect(x, y, 1, 2, '#dcf4ff'); if (f > 0.9) p.rect(x - 2, 126, 5, 1, '#dcf4ff'); } if (wet > 0) p.each(100, 124, 120, 16, (v, x, y) => (hypot((x - 160) / (58 * wet), (y - 126) / (11 * wet)) + Math.sin(x * 0.3) * 0.05 < 1 ? blend(v, pale, (x + y * 3 + Math.floor(T * 4)) % 23 < 3 ? 20 : 8) : v));
 }
 function room(k: Kit, p: Hand, t: number) {
   const dawn = 0.015 + 0.225 * soft(ramp(t, 262, STILL)) + 0.06 * soft(ramp(t, STILL, 273.2)); bedroom(k, p, t, { dawn, clock: '2:00', keys: t < WET }); bareBed(p, t, (c) => mix(c, '#5c74c8', 0.12));
   // the flame of the lamp is on the shelf now
-  { const [x, y] = ROOM.lamp; const amber = abgr('#e08c48'); p.each(x - 40, y - 52, 69, 80, (v, i, j) => { const q = 4 * (1 - Math.hypot(i - x, j - y + 16) / 38), n = Math.floor(q); return q <= 0 ? v : blend(v, amber, (n + (dither(i, j, (q - n - 0.5) * 2 + 0.5) ? 1 : 0)) * 3); }); oilLamp(p, x, y, 0.7); smallFlame(p, x - 1, y - 16, 0.45, t); }
+  { const [x, y] = ROOM.lamp; const amber = abgr('#e08c48'); p.each(x - 40, y - 52, 69, 80, (v, i, j) => { const q = 4 * (1 - hypot(i - x, j - y + 16) / 38), n = Math.floor(q); return q <= 0 ? v : blend(v, amber, (n + (dither(i, j, (q - n - 0.5) * 2 + 0.5) ? 1 : 0)) * 3); }); oilLamp(p, x, y, 0.7); smallFlame(p, x - 1, y - 16, 0.45, t); }
   if (t < CRASH) { const on = LIT.filter((at) => t >= at - 0.004).length, n = LIT.findLast((at) => t >= at - 0.004) ?? 0, hot = t - n < 0.06; p.each(0, 0, W, H, (v, x, y) => { const h = hitOf(x, y); return h >= on ? dark![y * W + x]! : hot && h === on - 1 ? blend(v, abgr('#c8d8ff'), 6) : blend(v, DEEP[1]!, 17); }); }
   // the piano plays the four fields of light on the floor
   { const n = PIANO.findLastIndex((c) => t >= c.at - 0.004), c = PIANO[n]; if (c && t < c.at + c.len) { const f = [0, 3, 1, 2][n % 4]!, pale = abgr('#b4ccff'); p.each(0, f > 1 ? 143 : 126, W, f > 1 ? H - 143 : 15, (v, x, y) => { const d = x + 0.5 - 160; return d > 0 === (f % 2 === 1) && Math.abs(d) < lightHalf(y) - 2 && !inShade(x, y) && Math.abs(d) > 2 + (y - 124) * 0.05 && dither(x, y, 0.62) ? blend(v, pale, 4) : v; }); } }
@@ -230,7 +230,7 @@ function words(k: Kit, p: Hand, t: number, floor: boolean) {
     if ((n < 3) === floor) kana.forEach((c, i) => {
       const on = t - c.at, x = 160 + (i - (kana.length - 1) / 2) * PITCH[n]!, g = k.glyph(c.ch); if (n === 3) { bubble(k, p, t, c.ch, x, on, i, go); return; } if (on < -0.017) return; const hot = clamp01(1 - on / 0.6), top = NEAR - 16 * TALL, y0 = Math.round(NEAR - g.h * TALL - (16 - g.h) / 2);
       // the light round the letter is weak, and the floor under it is calm, so that the glitter of the water does not break the letter
-      if (!go) { const calm = abgr('#101c50'); p.each(Math.round(x) - 11, y0 - 2, 22, NEAR - y0 + 4, (v, a, b) => (dither(a, b, 1.6 * (1 - Math.hypot((a - x) / 13, (b - NEAR + 10) / 14))) ? blend(v, calm, 20) : v)); }
+      if (!go) { const calm = abgr('#101c50'); p.each(Math.round(x) - 11, y0 - 2, 22, NEAR - y0 + 4, (v, a, b) => (dither(a, b, 1.6 * (1 - hypot((a - x) / 13, (b - NEAR + 10) / 14))) ? blend(v, calm, 20) : v)); }
       if (hot > 0) glow(p, Math.round(x), NEAR - 10, 14, '#7c9cf0', 0.5 * hot, 0.6);
       for (const [a, b] of g.at) { if (go && hash(a, b, i, 9) < go) continue; for (let y = y0 + Math.round(b * TALL); y < y0 + Math.round((b + 1) * TALL); y++) { const wide = (90 + y) / (90 + NEAR), at = (q: number) => Math.round(160 + (x - 160 + q - g.w / 2) * wide) + wave(x, y); p.rect(at(a), y, Math.max(1, at(a + 1) - at(a)), 1, mix(mix('#a4bcf8', '#dce8ff', clamp01((y - top) / (16 * TALL))), '#ffffff', hot)); } }
     });
@@ -241,7 +241,7 @@ function words(k: Kit, p: Hand, t: number, floor: boolean) {
 function bubble(k: Kit, p: Hand, t: number, ch: string, x: number, on: number, i: number, go: number) {
   if (on < -0.2) return; const T = held(t, 12), up = soft(ramp(on, -0.2, 0.12)), X = Math.round(x + Math.sin(T * 1.3 + i * 1.9) * 1.2), Y = Math.round(lerp(176, 157, up) + 1.6 * Math.sin(T * 1.7 + i * 1.1) - Math.min(3, Math.max(0, on) * 0.8)), r = lerp(4, 10, up), deep = abgr('#16307c');
   if (go > hash(i, 77) * 0.7) { const s = go - hash(i, 77) * 0.7; if (s < 0.25) for (let q = 0; q < 8; q++) p.dot(X + Math.cos(q * 0.785) * (r + s * 16), Y + Math.sin(q * 0.785) * (r + s * 16), '#d8f0ff'); return; }
-  p.each(X - 11, Y - 11, 23, 23, (v, a, b) => (Math.hypot(a - X, b - Y) < r ? blend(v, deep, 18) : v)); ring(p, X, Y, r, '#a8dcfc'); p.rect(X - 6, Y - 7, 2, 1, '#ffffff'); p.dot(X - 7, Y - 6, '#ffffff');
+  p.each(X - 11, Y - 11, 23, 23, (v, a, b) => (hypot(a - X, b - Y) < r ? blend(v, deep, 18) : v)); ring(p, X, Y, r, '#a8dcfc'); p.rect(X - 6, Y - 7, 2, 1, '#ffffff'); p.dot(X - 7, Y - 6, '#ffffff');
   if (on >= -0.017) k.put(p, ch, X, Y, on < 0.16 ? '#fff0b0' : '#f0f8ff');
 }
 

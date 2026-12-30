@@ -3,6 +3,7 @@
 import { abgr } from '@pve/engine/dotpage';
 import type { Kana } from '@pve/engine/lyrics';
 import { H, LAMPS, W, glow, hash, jolt, mix, ramp, slam, type Hand, type Inks, type Kit, type P2, type Rows } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 const TAU = Math.PI * 2;
 // The town is a strip of ten lots of 32 dots that closes on itself. `s` is a place along it. The 13 sheep stand on the roofs
@@ -134,7 +135,7 @@ export function placed(b: Bent, s: number, up: number, more: number): { x: numbe
 
 /** The wool: a round cloud, flat after a landing (1) and long in a leap (2). */
 const WOOL: readonly Rows[] = ([[11.4, 10.4], [12.6, 9.4], [10.8, 11.2]] as const).map(([rx, ry]) => {
-  const inside = (x: number, y: number) => Math.hypot(x / rx, y / ry) <= 0.92 + 0.12 * Math.abs(Math.cos(Math.atan2(y, x) * 4.5 + 0.8)), rows: string[] = [];
+  const inside = (x: number, y: number) => hypot(x / rx, y / ry) <= 0.92 + 0.12 * Math.abs(Math.cos(Math.atan2(y, x) * 4.5 + 0.8)), rows: string[] = [];
   for (let y = -12; y <= 12; y++) { let row = ''; for (let x = -13; x <= 13; x++) row += !inside(x, y) ? '.' : !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1) ? 'o' : x * 0.5 + y > 6.5 ? 'S' : 'w'; rows.push(row); }
   return rows;
 });

@@ -3,6 +3,7 @@
 // All of it is a function of the time alone.
 import { shine } from '@pve/engine/dotlight';
 import { hash, lerp, ramp, soft, type Hand, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 /** The times of the part. Each one that is a hit is on a drum. */
 export const BEATS = { crash: 285.81818, look: 286.18182, back: 286.90909, wave: 287.27273, grab: 288.72727, yank: 289.45455, one: 290.18182, settle: 290.90909, open: 291.63636, watch: 292.90909 } as const;
@@ -12,7 +13,7 @@ interface Cloth { n: number; at: (v: number) => P2; /** The width as a vector, i
 /** Draws the cloth from `v` 0 to 1 in `n` steps. Its light comes from how much of its face looks at us. */
 function cloth(p: Hand, { n, at, wide, shown, side }: Cloth) {
   let a = at(0); for (let i = 0; i <= n; i++) {
-    const v = i / n, b = at((i + 1) / n), [wx, wy] = wide(v), dx = b[0] - a[0], dy = b[1] - a[1], face = (dx * wy - dy * wx) / Math.max(0.001, Math.hypot(dx, dy) * Math.hypot(wx, wy)), m = Math.max(2, Math.ceil(Math.max(Math.abs(wx), Math.abs(wy)) * 2));
+    const v = i / n, b = at((i + 1) / n), [wx, wy] = wide(v), dx = b[0] - a[0], dy = b[1] - a[1], face = (dx * wy - dy * wx) / Math.max(0.001, hypot(dx, dy) * hypot(wx, wy)), m = Math.max(2, Math.ceil(Math.max(Math.abs(wx), Math.abs(wy)) * 2));
     if (!shown || shown(v)) { const c = side ? (side === 'inner' ? BACK : Math.abs(face) < 0.5 ? FOLD : FACE) : face < -0.12 ? BACK : face < 0.5 ? FOLD : FACE; for (let j = 0; j <= m; j++) { const q = j / m - 0.5; p.dot(a[0] + wx * q, a[1] + wy * q, c); } const low = wy >= 0 ? 0.5 : -0.5; p.dot(a[0] + wx * low, a[1] + wy * low + 1, EDGE); }
     a = b;
   }
@@ -20,7 +21,7 @@ function cloth(p: Hand, { n, at, wide, shown, side }: Cloth) {
 
 /** The ribbon between two points, from slack (`tension` 0) to tight (1). Its ends are exactly at `a` and `b`. It gives back where the part `v` of it is. */
 export function taut(p: Hand, t: number, a: P2, b: P2, tension: number): (v: number) => P2 {
-  const long = Math.hypot(b[0] - a[0], b[1] - a[1]), loose = 1 - tension, sag = loose * (4 + long * 0.13), wave = loose * 1.5;
+  const long = hypot(b[0] - a[0], b[1] - a[1]), loose = 1 - tension, sag = loose * (4 + long * 0.13), wave = loose * 1.5;
   const at = (v: number): P2 => [lerp(a[0], b[0], v), lerp(a[1], b[1], v) + sag * 4 * v * (1 - v) + wave * Math.sin(v * 8 - t * 3.2) * Math.sin(Math.PI * v)];
   cloth(p, { n: Math.ceil((long + sag * 2) * 2.5) + 1, at, wide: (v) => { const r = loose * 0.9 * Math.sin(v * 9 - t * 2.4); return [3 * Math.sin(r), 3 * Math.cos(r)]; } });
   return at;

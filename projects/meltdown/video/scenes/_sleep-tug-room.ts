@@ -7,6 +7,7 @@ import { H, W, clamp01, hash, mix, soft, type Hand } from './_sleep-kit';
 import { GUST, TOP, on } from './_sleep-tug-cloth';
 import { WALL_TOP } from './_sleep-tug-cloud';
 import { step } from './_sleep-white-cloth';
+import { hypot } from '@pve/engine/util';
 
 /** The room goes down on the drums (the director): the left wall, the right wall, the two halves of the window, each tips over as it falls (`tip`). With the last snare the
  *  boards of the floor go, one after the other from the left, just behind the feet of the two. */
@@ -19,7 +20,7 @@ export const WIN = { x: 54, y: 17, w: 212, h: 121 } as const, FLOOR = 142;
 const LINE = '#40346c';
 function garden(p: Hand) {
   const { w, h } = WIN, sky = ['#84c4c8', '#9cd4cc', '#b8e2d0', '#d4eed8', '#ecf6de', '#f8f6e0'].map(abgr);
-  p.each(0, 0, w, h, (_v, x, y) => sky[step(0.02 + y / 84 + 0.2 * clamp01(1 - Math.hypot(x - 74, y - 66) / 90), 6, x, y)]!);
+  p.each(0, 0, w, h, (_v, x, y) => sky[step(0.02 + y / 84 + 0.2 * clamp01(1 - hypot(x - 74, y - 66) / 90), 6, x, y)]!);
   // clouds with a flat foot, as the ones before the curtain
   for (const [x, y, n] of [[20, 24, 5], [92, 40, 6], [60, 14, 3]] as const) { p.rect(x - 6, y, n * 9 + 8, 5, '#f4f8ec'); for (let i = 0; i < n; i++) disc(p, x + i * 9, y, 4 + Math.round(Math.sin(((i + 0.7) / n) * 3) * 5), '#f4f8ec'); p.rect(x - 4, y + 4, n * 9 + 4, 2, '#cce4dc'); }
   disc(p, 74, 66, 12, '#fcf2cc'); disc(p, 74, 66, 9, '#fefae6');

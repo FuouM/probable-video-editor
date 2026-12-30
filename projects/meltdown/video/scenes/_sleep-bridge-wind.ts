@@ -3,7 +3,7 @@
 // Everything here is drawn round (ox, oy), the place of the point (0, 0) of the beach: on the page of the beach first, and from AGAIN on, on the
 // page of the video, where the two stay as large as they are.
 import { abgr } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import type { Arm, Leg, PixelPose, Reach } from './_pixel-rin';
 import { fades, lighted } from '@pve/engine/dotlight';
 import { W, depthSpace, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
@@ -123,7 +123,7 @@ export function words(k: Kit, p: Hand, t: number) {
 export const lampAt = (t: number) => 0.55 * ramp(t, LAST, LAST + 0.1);
 /** The one warm dot: it lights between their hands on her last step, and it is all that is left. */
 export function ember(p: Hand, t: number) {
-  if (t < CUT) { const c = abgr('#ffae5c'); p.each(143, 83, 35, 35, (v, x, y) => (v ? lighted(v, c, lampAt(t) * fades(Math.hypot(x - 160, y - 100) / 17), x, y) : v)); for (const [x, y] of [[-2, 0], [2, 0], [0, -2], [0, 2]] as const) p.dot(160 + x, 100 + y, Math.floor(t * 3) % 2 ? '#c87c40' : '#a85c38'); } p.rect(159, 100, 3, 1, '#ffb45c'); p.rect(160, 99, 1, 3, '#ffb45c'); p.dot(160, 100, '#fff0c0');
+  if (t < CUT) { const c = abgr('#ffae5c'); p.each(143, 83, 35, 35, (v, x, y) => (v ? lighted(v, c, lampAt(t) * fades(hypot(x - 160, y - 100) / 17), x, y) : v)); for (const [x, y] of [[-2, 0], [2, 0], [0, -2], [0, 2]] as const) p.dot(160 + x, 100 + y, Math.floor(t * 3) % 2 ? '#c87c40' : '#a85c38'); } p.rect(159, 100, 3, 1, '#ffb45c'); p.rect(160, 99, 1, 3, '#ffb45c'); p.dot(160, 100, '#fff0c0');
 }
 
 const space = depthSpace();

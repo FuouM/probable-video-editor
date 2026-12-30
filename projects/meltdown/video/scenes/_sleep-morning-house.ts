@@ -13,6 +13,7 @@ import { disc } from './_sleep-city';
 import { knot } from './_sleep-other';
 import { bicycle, papered, ROOMS, steam } from './_sleep-house';
 import { BAR, hash, haze, held, mix, pickOf, ramp, shade, soft } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 const INK = '#2c1830', RW = 80, RH = 42, FEET = 40;
 export const BAY = 104, FLOOR = 60, LANE = 88;
@@ -75,7 +76,7 @@ export interface Lamp { /** 1 while the lamp is on. */ on: number; pull: number;
 /** The room of the lamp: a table with a cold cup, a book that is read to its end, and somebody who was awake too. */
 function lampRoom(p: Hand, _t: number, o: Lamp) {
   const wall = mix(mix('#5c5488', '#8c7cb4', 0.4 * (1 - o.on)), '#d8c4dc', o.sun), glows = o.on > 0; back(p, wall, mix('#4c4070', '#b08c9c', o.sun), 'boards'); p.rect(48, 6, 27, 1, INK); for (let i = 0; i < 9; i++) p.rect(49 + i * 3, 1 + (i % 2), 2, 5 - (i % 2), ['#d87464', '#e8dcc0', '#6c94b8', '#e0a850', '#749c84', '#a884b0', '#e8dcc0', '#d87464', '#6c94b8'][i]!); p.box(51, 11, 10, 12, INK, '#8cb4d0'); p.poly([[52, 22], [55, 16], [59, 22]], '#6ca088'); p.box(66, 13, 7, 7, INK, '#fff4d8');
-  if (glows) haze(p, 0, 0, RW, RH, '#ffd880', (x, y) => 1.3 - Math.hypot(x - 22, (y - 12) * 1.2) / 27);   else if (o.sun > 0) shade(p, 0, 0, RW, RH, '#fff0b8', 0.5 * o.sun, (x, y) => { const s = x + y * 0.7; return (s > 50 && s < 72) || (s > 77 && s < 88); });
+  if (glows) haze(p, 0, 0, RW, RH, '#ffd880', (x, y) => 1.3 - hypot(x - 22, (y - 12) * 1.2) / 27);   else if (o.sun > 0) shade(p, 0, 0, RW, RH, '#fff0b8', 0.5 * o.sun, (x, y) => { const s = x + y * 0.7; return (s > 50 && s < 72) || (s > 77 && s < 88); });
   p.rect(22, 0, 1, 6, INK); p.rect(19, 6, 7, 1, '#e8705c'); p.rect(17, 7, 11, 2, '#e8705c'); p.rect(16, 9, 13, 1, '#a84850'); p.rect(20, 10, 5, 1, glows ? '#ffffff' : '#c8b8c8'); p.rect(21, 11, 3, 1, glows ? '#fffbe0' : '#a89cb0'); const cord = 15 + Math.round(o.pull * 4); p.rect(26, 10, 1, cord - 10, INK); p.dot(26, cord, '#ffe08c');
   const late = !o.wave && glows, me = person(p, 36, FEET, AWAKE, o.wave ? { way: 'front', hands: [null, [9 + p.beat(2, 3) * 3, 26 - p.beat(2, 3)]], eyes: 'happy', mouth: 'smile', late: true } : { way: 'left', on: [[late ? 27 : 28, cord + 1], null], nod: 0, late: true });
   p.rect(2, 30, 24, 2, INK); p.rect(2, 29, 24, 2, mix('#a87868', '#e8c09c', o.sun)); p.rect(4, 32, 2, 9, INK); p.rect(22, 32, 2, 9, INK); p.rect(5, 26, 10, 3, '#6c94b8'); p.rect(5, 26, 10, 1, '#ffffff'); p.rect(17, 25, 4, 4, '#fff4e0'); p.rect(21, 26, 1, 2, '#fff4e0'); me.arms(); p.rect(64, 34, 10, 7, '#c87460'); p.path([[69, 34], [65, 25]], '#6c9c64', 2); p.path([[69, 34], [70, 22]], '#548850', 2); p.path([[69, 34], [74, 27]], '#6c9c64', 2);

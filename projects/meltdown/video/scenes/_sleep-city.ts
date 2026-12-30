@@ -11,6 +11,7 @@ import type { Shot } from './_show';
 import { BEAT, H, LAMPS, NIGHT, W, bar, clamp01, depthSpace, dither, glow, hash, haze, held, lit, mix, ramp, rin, slam, soft, type Hand, type Inks, type P2, type Kit, type Rows } from './_sleep-kit';
 import { english } from './_sleep-type';
 import { blown } from './_sleep-other';
+import { hypot } from '@pve/engine/util';
 
 export const disc = (p: Hand, x: number, y: number, r: number, c: string) => { for (let j = -Math.floor(r); j <= r; j++) { const half = Math.floor(Math.sqrt(r * r + r * 0.6 - j * j)); p.rect(x - half, y + j, half * 2 + 1, 1, c); } };
 
@@ -159,7 +160,7 @@ const DAD_LOOK = out(30, { colors: { coat: '#4c7ca8', hair: '#5c3428', skin: '#f
 function ride(p: Hand, t: number) {
   const X = 32, Y = 178, cx = X + 6, beat = t / BEAT, dip = beat % 1 < 0.4 ? 1 : 0, rock = Math.floor(beat) % 2, up = slam(t, bar(24), 0.24), seat = 146 + dip, hip = seat + 17, { line, coat, skin, trim, legs } = DAD_LOOK, dark = mix(coat, line, 0.32);
   // calm water behind them, so that they are clear
-  const calm = abgr('#1c1434'); p.each(X - 26, 142, 66, H - 142, (v, x, y) => (dither(x, y, 1.6 * (1 - Math.hypot((x - cx) / 30, (y - 164) / 26))) ? blend(v, calm, 22) : v));
+  const calm = abgr('#1c1434'); p.each(X - 26, 142, 66, H - 142, (v, x, y) => (dither(x, y, 1.6 * (1 - hypot((x - cx) / 30, (y - 164) / 26))) ? blend(v, calm, 22) : v));
   // his legs, the far one first: he stands with his weight on one and then on the other
   const leg = (x: number, foot: number, c: string) => { for (const [w, ink] of [[5, line], [3, c]] as const) p.line(x, hip, foot, Y - 2, ink, w); p.rect(foot - 2, Y - 1, 6, 2, line); };
   leg(cx + 2, cx + 3, mix(legs, line, 0.32)); leg(cx - 2, cx - 3 + rock, legs);

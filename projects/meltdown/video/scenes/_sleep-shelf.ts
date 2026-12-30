@@ -11,6 +11,7 @@ import { fillNear } from './_sleep-fill';
 import { lamplightStill, radiance } from './_sleep-light';
 import { reduced } from '@pve/engine/dotscale';
 import { english, small } from './_sleep-type';
+import { hypot } from '@pve/engine/util';
 
 /** The view is there. */
 export const AT_SHELF = 48.909;
@@ -64,7 +65,7 @@ function keepsakes(p: Hand) {
  *  `later` is the shelf after the raft: the plane is gone from its thread, and the clock has no hands, because _sleep-quiet-room.ts draws them. */
 function alive(p: Hand, t: number, later = false) {
   const E = '#10122c', y = SEAT, T = held(t, 8); p.blob(207, y - 13, 11, 11, E, 1, 0.004, false); p.blob(207, y - 13, 10, 10, '#4c68b0', 1, 0.004, false); p.rect(199, y - 8, 17, 4, '#dce8ff'); p.rect(202, y - 14, 5, 6, '#a86050'); p.poly([[201, y - 14], [204, y - 18], [208, y - 14]], '#dce8ff'); p.dot(204, y - 11, '#ffe090'); p.poly([[209, y - 8], [212, y - 16], [215, y - 8]], '#3c7468');
-  for (let i = 0; i < 11; i++) { const a = 199 + hash(i, 5) * 16 + Math.sin(T + i), b = y - 21 + ((hash(i, 6) * 13 + T * 2.2) % 13); if (Math.hypot(a - 207, b - y + 13) < 9) p.dot(a, b, '#ffffff'); } p.rect(201, y - 21, 2, 3, '#c8dcff'); p.rect(198, y - 4, 19, 4, E); p.rect(199, y - 4, 17, 3, '#94784c');
+  for (let i = 0; i < 11; i++) { const a = 199 + hash(i, 5) * 16 + Math.sin(T + i), b = y - 21 + ((hash(i, 6) * 13 + T * 2.2) % 13); if (hypot(a - 207, b - y + 13) < 9) p.dot(a, b, '#ffffff'); } p.rect(201, y - 21, 2, 3, '#c8dcff'); p.rect(198, y - 4, 19, 4, E); p.rect(199, y - 4, 17, 3, '#94784c');
   const s = Math.round(Math.sin(T * 0.9) * 3), x = 243 + s, h = 27 + Math.round(Math.sin(T * 0.7)); p.line(243, 0, x, h - 3, '#6c74a8'); if (!later) model(p, x, h, 1.4, [1, -0.1, 0.45 + 0.5 * Math.sin(T * 0.8)], 0, undefined, E);
   p.blob(286, 27, 16, 16, E, 1, 0.004, false); p.blob(286, 27, 14, 14, '#c8b8d8', 1, 0.004, false); p.blob(286, 27, 12, 12, '#e8e4f4', 1, 0.004, false); for (let i = 0; i < 12; i++) p.dot(286 + Math.sin(i * 0.5236) * 10, 27 - Math.cos(i * 0.5236) * 10, '#5c5488'); if (later) return; p.line(286, 27, 286, 18, E); p.line(286, 27, 291, 24, E, 2); { const n = Math.floor((t - 48.909) / (60 / 165)), a = n * 0.5236; p.line(286, 27, 286 + Math.sin(a) * 9, 27 - Math.cos(a) * 9, '#d8586c'); }
 }

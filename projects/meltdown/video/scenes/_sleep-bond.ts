@@ -8,7 +8,7 @@ import { held, type Hand, type P2 } from './_sleep-kit';
 const knots = new Map<string, P2>();
 export function knotOf(pose: PixelPose): P2 {
   const key = JSON.stringify(pose); let q = knots.get(key);
-  if (!q) { const rows = pixelRin(pose); let x = 0, n = 0, y = 0; rows.forEach((r, j) => { const at = [...r].flatMap((ch, i) => (ch === 'b' || ch === 'B' ? [i] : [])); if (at.length) { y = j; x = at.reduce((a, b) => a + b, 0); n = at.length; } }); q = [Math.round(x / Math.max(1, n)) - Math.round(PIXEL_W / 2) + 1, y - PIXEL_H + 1]; if (knots.size > 500) knots.clear(); knots.set(key, q); }
+  if (!q) { const rows = pixelRin(pose); let x = 0, n = 0, y = 0; for (let j = rows.length - 1; j >= 0 && !n; j--) { const r = rows[j]!; for (let i = 0; i < r.length; i++) if (r[i] === 'b' || r[i] === 'B') { y = j; x += i; n++; } } q = [Math.round(x / Math.max(1, n)) - Math.round(PIXEL_W / 2) + 1, y - PIXEL_H + 1]; if (knots.size > 500) knots.clear(); knots.set(key, q); }
   return q;
 }
 /** The Other Self after Rin has tied the white ribbon round her bow: it stands, and the two ends of the ribbon move behind her head.

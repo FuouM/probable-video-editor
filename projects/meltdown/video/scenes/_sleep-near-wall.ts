@@ -5,6 +5,7 @@ import { fades, lighted } from '@pve/engine/dotlight';
 import { CROSS, HOT, MOON, ON_WALL, PAPER, glare } from './_sleep-house';
 import { CREAM, H, W, type Hand, type P2 } from './_sleep-kit';
 import { small } from './_sleep-type';
+import { hypot } from '@pve/engine/util';
 
 /** How many dots there are for one dot of the house, and the column of her room where this page starts. */
 export const S = 8, LEFT = 34;
@@ -18,7 +19,7 @@ function days(p: Hand) {
 }
 /** The crosses that the piano plays: hot red squares with a white cross, and red light on the paper round them. */
 function playDays(p: Hand, played: readonly number[]) {
-  const red = abgr(HOT); for (const d of played) { const x0 = dayAt(d)[0] + 5, y0 = dayAt(d)[1] + 3, r = 24; p.each(x0 - r, y0 - r, r * 2, r * 2, (c, x, y) => lighted(c, red, 0.5 * fades(Math.hypot(x + 0.5 - x0, y + 0.5 - y0) / r), x, y)); }
+  const red = abgr(HOT); for (const d of played) { const x0 = dayAt(d)[0] + 5, y0 = dayAt(d)[1] + 3, r = 24; p.each(x0 - r, y0 - r, r * 2, r * 2, (c, x, y) => lighted(c, red, 0.5 * fades(hypot(x + 0.5 - x0, y + 0.5 - y0) / r), x, y)); }
   for (const d of played) { const [a, b] = dayAt(d); p.rect(a - 2, b - 3, 15, 13, HOT); p.line(a + 1, b + 7, a + 9, b - 1, CREAM, 2); p.line(a + 1, b - 1, a + 9, b + 7, CREAM, 2); }
 }
 /** Her wall from near. Each thing is in the place of ON_WALL. It is December. */

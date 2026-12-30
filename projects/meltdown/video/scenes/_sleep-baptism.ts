@@ -7,7 +7,7 @@
 // The ground is one plane. The shore of interlude 1 (_sleep-shore.ts) is what a level camera sees of it, so the turn ends on that picture. A place on the
 // ground is (X, Z) in dots: X to the right, and Z away from the camera of the shore. FLAT / Z is its row under the horizon there.
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import type { PixelPose } from './_pixel-rin';
 import { disc } from './_sleep-city';
 import { fillNear } from './_sleep-fill';
@@ -27,7 +27,7 @@ const nightAt = (t: number) => soft(ramp(t, 90.6, 91.5));
 // ---- the camera -----------------------------------------------------------------------------------------------------------------------
 /** It is over her until the water goes back. Then it goes down on an arc round her, and looks up as it goes, until it is level. */
 function viewAt(t: number): View {
-  const q = soft(ramp(t, TILT, SHORE_AT - 0.05)), look = (1 - q) * 1.570796, low = Math.atan(100 / F), up = lerp(1.570796, low, q), r = lerp(F, Math.hypot(F, 100), q), her = lerp(560, F, soft(ramp(t, 90.1, 92.1)));
+  const q = soft(ramp(t, TILT, SHORE_AT - 0.05)), look = (1 - q) * 1.570796, low = Math.atan(100 / F), up = lerp(1.570796, low, q), r = lerp(F, hypot(F, 100), q), her = lerp(560, F, soft(ramp(t, 90.1, 92.1)));
   return { q, cx: HER_X * (1 - q), cy: r * Math.sin(up), cz: her - r * Math.cos(up), row: lerp(90, HORIZON, q) + jolt(t, CRASH, 4), sin: Math.sin(look), cos: Math.cos(look) };
 }
 const herZ = (t: number) => lerp(560, F, soft(ramp(t, 90.1, 92.1)));
@@ -73,7 +73,7 @@ function thing(p: Hand, kind: number, x: number, y: number, seed: number) {
   else if (kind === 2) { card(15, 18, '#d8d4e8'); p.rect(x - 5, y - 7, 11, 10, ['#6c9cb4', '#c88878', '#7c9c84'][seed % 3]!); p.rect(x - 5, y, 11, 3, '#3c4870'); p.rect(x - 1, y - 4, 3, 4, '#f0d0a0'); }
   else if (kind === 3) { card(17, 20, '#c0cae8'); p.rect(x - 7, y - 9, 15, 7, '#4c4478'); for (let i = 0; i < 12; i++) p.rect(x - 6 + (i % 4) * 4, y + (i >> 2) * 3, 2, 2, i < 9 ? '#d04458' : '#8494c8'); }
   else if (kind === 4) { disc(p, x, y + 1, 9, LINE); disc(p, x, y, 8, '#e8e4f0'); disc(p, x, y, 5, '#a8b4d8'); disc(p, x, y, 4, '#4c3040'); p.rect(x + 8, y - 1, 4, 3, '#e8e4f0'); }
-  else if (kind === 5) { for (let j = -15; j <= 15; j++) for (let i = -15; i <= 15; i++) { const r = Math.hypot(i, j), n = Math.floor(((Math.atan2(j, i) + a) / 6.283) * 8 + 16), in1 = 14 - 2.4 * Math.abs(Math.sin((((Math.atan2(j, i) + a) / 6.283) * 8) * 3.1416)) ** 3; if (r <= in1 + 1) p.dot(x + i, y + j, r > in1 ? LINE : n & 1 ? '#d8586c' : '#a83c5c'); } p.rect(x - 1, y - 1, 2, 2, '#f0dca0'); }
+  else if (kind === 5) { for (let j = -15; j <= 15; j++) for (let i = -15; i <= 15; i++) { const r = hypot(i, j), n = Math.floor(((Math.atan2(j, i) + a) / 6.283) * 8 + 16), in1 = 14 - 2.4 * Math.abs(Math.sin((((Math.atan2(j, i) + a) / 6.283) * 8) * 3.1416)) ** 3; if (r <= in1 + 1) p.dot(x + i, y + j, r > in1 ? LINE : n & 1 ? '#d8586c' : '#a83c5c'); } p.rect(x - 1, y - 1, 2, 2, '#f0dca0'); }
   else if (kind === 6) { card(22, 15, '#e8dcc0'); p.rect(x, y - 7, 1, 15, '#8c7c94'); for (let j = 0; j < 4; j++) { p.rect(x - 9, y - 5 + j * 3, 7, 1, '#7c7898'); p.rect(x + 3, y - 5 + j * 3, 6 - (j % 2) * 2, 1, '#7c7898'); } }
   else ball(p, x, y, 6 + hash(seed, 6) * 2, seed, a);
 }
@@ -105,7 +105,7 @@ const under = (t: number) => Math.max(1 - soft(ramp(t, HIT + 0.2, 87.5)), soft(r
 function her(p: Hand, t: number, v: View) {
   const { x, y } = at(v, HER_X, herZ(t)), u = under(t), T = held(t, 12), breath = Math.sin(t * 1.4) * 1.5, washed = soft(ramp(t, RISE, RISE + 1.1));
   // the ink that is round her, and how it goes
-  if (t < 91.4) for (let i = 0; i < 13; i++) { const a = i * 0.483 + hash(i, 41), r = 13 + 12 * hash(i, 42) + washed * (95 + 90 * hash(i, 43)), X = x + Math.cos(a + washed * 0.7) * r * 1.2, Y = y + Math.sin(a + washed * 0.7) * r, R = (10 + 6 * hash(i, 44)) * (1 + washed * 0.6); haze(p, X - R, Y - R, R * 2, R * 2, '#2440a0', (b, c) => { const d = Math.hypot(b - X, c - Y) / R + 0.13 * Math.sin(b * 0.5 + c * 0.4 + T * 2); return d < 1 ? 0.8 * (1 - d ** 2) * (1 - washed) * soft(ramp(t, 86.7, 87.4)) * 1.5 : 0; }); }
+  if (t < 91.4) for (let i = 0; i < 13; i++) { const a = i * 0.483 + hash(i, 41), r = 13 + 12 * hash(i, 42) + washed * (95 + 90 * hash(i, 43)), X = x + Math.cos(a + washed * 0.7) * r * 1.2, Y = y + Math.sin(a + washed * 0.7) * r, R = (10 + 6 * hash(i, 44)) * (1 + washed * 0.6); haze(p, X - R, Y - R, R * 2, R * 2, '#2440a0', (b, c) => { const d = hypot(b - X, c - Y) / R + 0.13 * Math.sin(b * 0.5 + c * 0.4 + T * 2); return d < 1 ? 0.8 * (1 - d ** 2) * (1 - washed) * soft(ramp(t, 86.7, 87.4)) * 1.5 : 0; }); }
   for (const [a, k] of [[HIT, 1], [RISE, 1.15], [RISE + 0.18, 0.7]] as const) { const s = t - a; if (s < 0 || s > 1.5) continue; for (const q of [0, 0.16, 0.34]) if (s > q) ring(p, x, y, 10 + (s - q) * 150 * k, s < 0.5 ? '#ffffff' : '#c4ecff', 1, 0.1 + (s - q) * 0.5, 3); }
   if (t > RISE - 0.05 && t < 91.6) glow(p, x, y, 62 + 6 * Math.sin(t * 3), '#fff8dc', 0.55 * soft(ramp(t, RISE - 0.05, RISE + 0.25)) * (1 - nightAt(t)));
   if (t < BREAK.lights[0]!) { const s = since(t); if (s < 0.9) ring(p, x, y, 24 + s * 26, '#d8f4ff', 1, 0.3 + s * 0.6, 5); }

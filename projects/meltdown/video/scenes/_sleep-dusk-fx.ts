@@ -3,6 +3,7 @@ import { abgr, blend } from '@pve/engine/dotpage';
 import { chords } from './_midi';
 import { DUSK as SKY, CLOUDED, SILL, stepOf } from './_sleep-dusk-set';
 import { BAR, H, W, clamp01, dither, hash, held, mix, ramp, soft, type Hand, type Kana, type Kit, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 const TO = 125.81818, CRASH = 104, SUN = CRASH + 8 * BAR, MELTS = CRASH + 12 * BAR;
 /** How the pad breathes: 0 to 1, up with each chord and slowly down. */
@@ -46,7 +47,7 @@ const RAYS = chords('pad', SUN - 0.1, MELTS - 0.1).flatMap((c, batch) => c.notes
 const PALE = abgr('#fffbe0');
 /** For each dot: its angle over the level line through the middle of the sun, in degrees, and how far it is from there. */
 let polar: { turn: Float32Array; far: Float32Array } | null = null;
-const polarOf = () => (polar ??= { turn: Float32Array.from({ length: W * H }, (_, i) => (Math.atan2(SILL - Math.floor(i / W), Math.abs((i % W) + 0.5 - 160)) * 180) / Math.PI), far: Float32Array.from({ length: W * H }, (_, i) => Math.hypot((i % W) + 0.5 - 160, SILL - Math.floor(i / W))) });
+const polarOf = () => (polar ??= { turn: Float32Array.from({ length: W * H }, (_, i) => (Math.atan2(SILL - Math.floor(i / W), Math.abs((i % W) + 0.5 - 160)) * 180) / Math.PI), far: Float32Array.from({ length: W * H }, (_, i) => hypot((i % W) + 0.5 - 160, SILL - Math.floor(i / W))) });
 export function rays(p: Hand, t: number, high: number, m: number) {
   const { turn, far } = polarOf(), rx = 100 * (1 + 0.75 * m), ry = 100 * (1 - 0.8 * m), mid = SILL - high + 100 - ry + 26 * m, list: { side: number; at: number; wide: number; to: number; k: number }[] = [];
   for (const r of RAYS) {
@@ -55,7 +56,7 @@ export function rays(p: Hand, t: number, high: number, m: number) {
   }
   if (!list.length) return;
   for (let y = 30; y < 140; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, f = far[i]!; if (f < 60 || Math.hypot((x - 160) / rx, (mid - y) / ry) < 1) continue; const a = turn[i]!, side = x < 160 ? 0 : 1; let k = 0;
+    const i = y * W + x, f = far[i]!; if (f < 60 || hypot((x - 160) / rx, (mid - y) / ry) < 1) continue; const a = turn[i]!, side = x < 160 ? 0 : 1; let k = 0;
     for (const r of list) { if (r.side !== side || f > r.to) continue; const d = Math.abs(a - r.at) / r.wide; if (d < 1) k += r.k * Math.min(1, (1 - d) * 2.2) * Math.min(1, (r.to - f) / 45); }
     // (three steps of light, and dots only where one step goes over to the next)
     if (k > 0) { const v = k / 5, n = Math.floor(v) + (dither(x, y, (v % 1) * 1.8 - 0.4) ? 1 : 0); if (n) p.dots[i] = blend(p.dots[i]!, PALE, Math.min(20, n * 5)); }
@@ -64,13 +65,17 @@ export function rays(p: Hand, t: number, high: number, m: number) {
 
 // ---- the sun -------------------------------------------------------------------------------------------------------------
 const FIRE = ['#ffa880', '#ff9474', '#fc806c', '#f66e66', '#ee5e64', '#e45264', '#d84866', '#ca4068', '#b83a6c'].map(abgr), HALO = abgr('#ffd8a0'), TEAR = abgr('#fff4dc'), SHINE = abgr('#ffc09c');
+/** How far the edge of the sun hangs down in each column when it melts. */
+const sags = new Float64Array(W);
 /** The wet sun hangs whole in the air: there is no water under the stairs (the director). `high` is how many dots it is over its place, and `m` melts it: it goes down and gets wide, and its
  *  lower edge never comes up (the director: it melted up). */
 export function sun(p: Hand, t: number, high: number, m: number) {
   const R = 100, rx = R * (1 + 0.75 * m), ry = R * (1 - 0.8 * m), low = R - ry + 26 * m, k = breath(t), light = [0, 1, 2, 3, 4, 5].map((i) => Math.round((1 - (1 - 0.04 - 0.11 * k) ** i) * 32));
+  if (m > 0) for (let x = 0; x < W; x++) sags[x] = (9 + Math.sin(x * 0.11 + 1) * 6 + Math.sin(x * 0.29) * 4 + Math.sin(x * 0.47 + 2) * 2) * m;
+  else sags.fill(0);
   for (let y = 0; y < H; y++) {
     const d = SILL - high + low - y; for (let x = 0; x < W; x++) {
-      const a = x - 160, sag = m > 0 ? (9 + Math.sin(x * 0.11 + 1) * 6 + Math.sin(x * 0.29) * 4 + Math.sin(x * 0.47 + 2) * 2) * m : 0, r = Math.hypot(a / rx, (d + sag) / ry), i = y * W + x;
+      const a = x - 160, sag = sags[x]!, r = hypot(a / rx, (d + sag) / ry), i = y * W + x;
       if (r < 1) { // flat steps from its light top to its red foot, and a soft light at its upper left
         const v = 0.5 - d / ry / 2, s = stepOf(0.24 + v * 0.8 - (r > 0.9 ? 0.06 : 0) - 0.06 * k, FIRE.length, x, y); p.dots[i] = r > 0.9 && r < 0.93 && a < -30 && d > 24 && m < 0.1 ? SHINE : FIRE[s]!;
       } else { const v = (1 - (r - 1) / 0.95) * 5; if (v > 0) { const n = Math.floor(v) + (dither(x, y, (v % 1) * 1.6 - 0.3) ? 1 : 0); if (n) p.dots[i] = blend(p.dots[i]!, HALO, light[Math.min(5, n)]!); } }

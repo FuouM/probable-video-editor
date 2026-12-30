@@ -7,7 +7,7 @@
 //   270.36  the last crash: the bow stands. In the silence the water is round their feet
 //   273.45  the glass gets its first crack. She takes the hand of Rin and runs (_sleep-out.ts)
 import { blend, abgr } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { bond, knotAt, tiedOther } from './_sleep-bond';
 import { OTHER_INKS, ribbon } from './_sleep-other';
 import { anchorsOf, type Leg, type PixelPose, type Reach } from './_pixel-rin';
@@ -107,7 +107,7 @@ function thrown(p: Hand, t: number, tone: (c: string) => string) {
 }
 /** The cushion, with its middle at (x, y). `a` turns it, in quarter steps of 22 degrees. */
 export function cushion(p: Hand, x: number, y: number, a: number, tone: (c: string) => string, wide = 1) {
-  const q = Math.round(a / 0.3927) * 0.3927, c = Math.cos(q), s = Math.sin(q), hw = 10 * wide, hh = 6 / wide; for (let j = -13; j <= 13; j++) for (let i = -13; i <= 13; i++) { const u = i * c + j * s, v = -i * s + j * c, e = (Math.abs(u / hw) ** 3.2 + Math.abs(v / hh) ** 2.6) ** 0.36, ear = Math.abs(u) > hw - 2.6 && Math.abs(v) > hh - 2.6 && Math.abs(u) < hw + 0.6 && Math.abs(v) < hh + 0.6; if (e > 1.1 && !ear) continue; const lightOn = v / hh + (u / hw) * 0.35; p.dot(x + i, y + j, tone(e > 0.96 ? '#2c3068' : lightOn < -0.35 ? '#fbfcff' : lightOn > 0.5 ? '#9ca8e0' : Math.hypot(u, v) < 1.2 ? '#f0a0b8' : '#d4dcf8')); }
+  const q = Math.round(a / 0.3927) * 0.3927, c = Math.cos(q), s = Math.sin(q), hw = 10 * wide, hh = 6 / wide; for (let j = -13; j <= 13; j++) for (let i = -13; i <= 13; i++) { const u = i * c + j * s, v = -i * s + j * c, e = (Math.abs(u / hw) ** 3.2 + Math.abs(v / hh) ** 2.6) ** 0.36, ear = Math.abs(u) > hw - 2.6 && Math.abs(v) > hh - 2.6 && Math.abs(u) < hw + 0.6 && Math.abs(v) < hh + 0.6; if (e > 1.1 && !ear) continue; const lightOn = v / hh + (u / hw) * 0.35; p.dot(x + i, y + j, tone(e > 0.96 ? '#2c3068' : lightOn < -0.35 ? '#fbfcff' : lightOn > 0.5 ? '#9ca8e0' : hypot(u, v) < 1.2 ? '#f0a0b8' : '#d4dcf8')); }
 }
 const FLOOR_AT: P2 = [207, 145];
 function cushionAt(t: number, A: Figure, B: Figure): { x: number; y: number; a: number; wide?: number } | null {
@@ -135,7 +135,7 @@ export function floats(t: number): { x: number; y: number; a: number } {
 /** The water over the floor. A thing that stands in the room is in the water only up to its own line: the bed, the desk and the chair. */
 function water(p: Hand, t: number) {
   const wet = ramp(t, 266.2, 268.9), d = deepAt(t); if (wet <= 0) return; const T = held(t, 12), low = Math.round(d);
-  for (let x = 0; x < W; x++) { const foot = x < 100 ? 142 : x > 239 && x < 264 ? 151 : x > 230 ? 143 : 124, from = foot - low; for (let y = from; y < H; y++) { const far = Math.hypot((x - 160) / 190, (y - 126) / 62) - 0.05 * Math.sin(x * 0.2 + y * 0.3); if (far > wet * 1.15) continue; const i = y * W + x, edge = wet < 1 && far > wet * 1.15 - 0.014, line = Math.sin(x * 0.07 + y * 0.5 + T * 1.7) + Math.sin(x * 0.033 - y * 0.21 - T * 1.1); if (y === from && low > 0) { p.dots[i] = PALE; continue; } p.dots[i] = edge ? PALE : line > 1.78 ? blend(p.dots[i]!, GLINT, 20) : line > 1.6 ? blend(p.dots[i]!, PALE, 11) : blend(p.dots[i]!, DEEP, Math.min(21, 6 + low)); } }
+  for (let x = 0; x < W; x++) { const foot = x < 100 ? 142 : x > 239 && x < 264 ? 151 : x > 230 ? 143 : 124, from = foot - low; for (let y = from; y < H; y++) { const far = hypot((x - 160) / 190, (y - 126) / 62) - 0.05 * Math.sin(x * 0.2 + y * 0.3); if (far > wet * 1.15) continue; const i = y * W + x, edge = wet < 1 && far > wet * 1.15 - 0.014, line = Math.sin(x * 0.07 + y * 0.5 + T * 1.7) + Math.sin(x * 0.033 - y * 0.21 - T * 1.1); if (y === from && low > 0) { p.dots[i] = PALE; continue; } p.dots[i] = edge ? PALE : line > 1.78 ? blend(p.dots[i]!, GLINT, 20) : line > 1.6 ? blend(p.dots[i]!, PALE, 11) : blend(p.dots[i]!, DEEP, Math.min(21, 6 + low)); } }
 }
 /** Draws a figure that stands in the water: what is under the line is blue, and there is a small wave round her. */
 function wading(p: Hand, t: number, y: number, draw: () => void) {

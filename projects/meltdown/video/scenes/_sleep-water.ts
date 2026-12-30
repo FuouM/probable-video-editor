@@ -1,6 +1,7 @@
 // Water from above, for "Sleep": the core that she jumps into (_sleep-race.ts), and the sea of the baptism (_sleep-baptism.ts).
 import { abgr } from '@pve/engine/dotpage';
 import { clamp01, dither, hash, held } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 const INKS = ['#f4fdff', '#d0f2ff', '#a4e0fa', '#74c4f2', '#4ca0e4', '#3480d0', '#2864b4', '#1e4c94', '#183a78', '#122a5c'].map(abgr);
 /** A sine from a table, right to 0.0004. The water asks for some hundred thousand of them in each frame. */
@@ -16,7 +17,7 @@ export function waterAt(X: number, Z: number, t: number, light: number, x: numbe
 const TILE = 128, CELL = 16; let net: Float32Array | null = null;
 function foamNet(): Float32Array {
   if (net) return net; const n = TILE / CELL; net = new Float32Array(TILE * TILE); for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
-    let a = 99, b = 99; const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = (((cx + i) % n) + n) % n, w = (((cy + j) % n) + n) % n, d = Math.hypot((cx + i + 0.15 + 0.7 * hash(q, w, 61)) * CELL - x, (cy + j + 0.15 + 0.7 * hash(q, w, 62)) * CELL - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+    let a = 99, b = 99; const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = (((cx + i) % n) + n) % n, w = (((cy + j) % n) + n) % n, d = hypot((cx + i + 0.15 + 0.7 * hash(q, w, 61)) * CELL - x, (cy + j + 0.15 + 0.7 * hash(q, w, 62)) * CELL - y); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
     net[y * TILE + x] = clamp01(a / b); } return net;
 }
 export const lace = (x: number, y: number) => foamNet()[(Math.floor(y) & (TILE - 1)) * TILE + (Math.floor(x) & (TILE - 1))]!;

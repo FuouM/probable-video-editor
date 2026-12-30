@@ -6,6 +6,7 @@
 import type { V3 } from '@pve/engine/puppet';
 import { clamp01, lerp, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { model } from './_sleep-plane-model';
+import { hypot } from '@pve/engine/util';
 
 /** A time, a place on the page, and how much nearer to us it is than the page, in dots. */
 type Key = readonly [at: number, x: number, y: number, near?: number];
@@ -23,11 +24,11 @@ const EYE = 220;
 /** The plane on a way at `t`. Its nose follows the way in space, it leans into its turns, and it leaves a few dots in the air. Where the way ends it comes to lie. `from` is when the way starts. */
 export function flies(p: Hand, at: (t: number) => V3, t: number, k: number, from: number, tone?: (c: string) => string) {
   const speed = (s: number): V3 => { const a = at(s - 0.06), b = at(s + 0.06); return [(b[0] - a[0]) / 0.12, (a[1] - b[1]) / 0.12, (b[2] - a[2]) / 0.12]; }, heads = (s: number) => { const v = speed(s); return Math.atan2(v[2], v[0]); };
-  const [x, y, near] = at(t), v = speed(t), flat = Math.hypot(v[0], v[2]), go = ramp(Math.hypot(flat, v[1]), 8, 40), turn = heads(t + 0.1) - heads(t - 0.1), round = Math.atan2(Math.sin(turn), Math.cos(turn)) / 0.2;
+  const [x, y, near] = at(t), v = speed(t), flat = hypot(v[0], v[2]), go = ramp(hypot(flat, v[1]), 8, 40), turn = heads(t + 0.1) - heads(t - 0.1), round = Math.atan2(Math.sin(turn), Math.cos(turn)) / 0.2;
   // paper glides: it goes down steeper than its nose shows, and it lifts its nose a little before it lands
   const climb = (at(t - 0.08)[1] - at(t + 0.24)[1]) / 0.32;
   const nose: V3 = [v[0] + LIE[0] * 12, Math.max(-0.45, Math.min(0.55, climb / Math.max(20, flat))) * flat, v[2] + LIE[2] * 12], lean = lerp(LEANS, Math.max(-0.95, Math.min(0.95, round * 0.32)), go);
-  for (let i = 3; i < 13; i += 2) { const s = t - i * 0.05; if (s <= from) break; const [a, b] = at(s); if (Math.hypot(a - x, b - y) > 12 * k) p.rect(a, b + 1, i < 8 && k > 0.6 ? 2 : 1, 1, tone ? tone('#ffffff') : '#ffffff'); }
+  for (let i = 3; i < 13; i += 2) { const s = t - i * 0.05; if (s <= from) break; const [a, b] = at(s); if (hypot(a - x, b - y) > 12 * k) p.rect(a, b + 1, i < 8 && k > 0.6 ? 2 : 1, 1, tone ? tone('#ffffff') : '#ffffff'); }
   model(p, x, y, (k * EYE) / (EYE - near), nose, lean, tone);
 }
 
@@ -41,7 +42,7 @@ const LIES: P2 = [127, 143], OUT = along([[THROWS, 133, 120], [256.3, 164, 103, 
 const SMALL = 0.7, AIMS: V3 = [1, 0.5, -0.4];
 /** Her arm out of the quilt. The quilt is drawn over its upper end. */
 export function arm(p: Hand, t: number, tone: (c: string) => string) {
-  if (t < TAKES || t > 256.6) return; const [x, y] = handAt(t), [a, b] = SHOULDER, n = Math.hypot(x - a, y - b), at = (u: number): P2 => [lerp(a, x, u), lerp(b, y, u)], cuff = 1 - 3 / n;
+  if (t < TAKES || t > 256.6) return; const [x, y] = handAt(t), [a, b] = SHOULDER, n = hypot(x - a, y - b), at = (u: number): P2 => [lerp(a, x, u), lerp(b, y, u)], cuff = 1 - 3 / n;
   for (const [w, c, to] of [[4, '#1d1a28', 1], [2, '#55525f', 1]] as const) for (let i = 0; i <= n * to; i++) { const [X, Y] = at(i / n); p.rect(X - w / 2, Y - w / 2, w, w, tone(i / n > cuff && w === 2 ? '#dba940' : c)); }
   p.rect(x - 2, y - 2, 4, 4, tone('#5c4048')); p.rect(x - 1, y - 2, 3, 3, tone('#f8dfd2'));
 }

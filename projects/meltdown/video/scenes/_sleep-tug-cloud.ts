@@ -7,6 +7,7 @@ import { fillNear } from './_sleep-fill';
 import { BAR, H, W, clamp01, dither, hash, mix, ramp, slam, soft, type Hand } from './_sleep-kit';
 import { CLOSED, PLEATS, TOP, WIDE, pleat, rings, tonesAt } from './_sleep-tug-cloth';
 import { step } from './_sleep-white-cloth';
+import { hypot } from '@pve/engine/util';
 
 const MELT = 104 + 12 * BAR, HITS = fillNear(126).lights;
 
@@ -24,7 +25,7 @@ function cloud(w: number, h: number, layers: readonly Layer[]): Cloud {
   const art = new Uint8Array(w * h);
   for (const { bands, curls = [] } of layers) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      let d = 99, low = 0; for (const [x0, x1, cy, r] of bands) { const q = Math.hypot(Math.max(x0 - x, 0, x - x1), y - cy) - r; if (q < d) { d = q; low = (y - cy) / r; } } if (d > 0) continue;
+      let d = 99, low = 0; for (const [x0, x1, cy, r] of bands) { const q = hypot(Math.max(x0 - x, 0, x - x1), y - cy) - r; if (q < d) { d = q; low = (y - cy) / r; } } if (d > 0) continue;
       art[y * w + x] = d > -1 ? C.Line : d > -2.1 ? C.Rim : low > 0.3 ? C.Shade : C.Body;
     }
     // a curl goes in from the lower side of its lobe, one turn and a half
@@ -139,10 +140,17 @@ export function bank(p: Hand, t: number, red: number): void {
   }
   for (let x = 0; x < W; x++) {
     const end = Math.round(ends[x + 1]!), left = Math.round(ends[x]!), right = Math.round(ends[x + 2]!), s = src(x), base = c.edge[s]!, more = Math.max(0, end - high - base), stop = Math.min(H - 1, end); let from = 0;
+    // the row of the page where row `from` of the drawing is. The power is slow, so it is worked out again only for a new row
+    const least = base - (more > 0.5 ? 3 : 0), rowOf = () => from + more * (from / base) ** 4;
+    let at4 = rowOf();
     for (let y = Math.max(0, high); y <= stop; y++) {
       if (y >= end || y > left || y > right) { p.dots[y * W + x] = line; continue; } if (flow > 1 && (y >= end - 1 || y > left - 1 || y > right - 1)) { p.dots[y * W + x] = rim; continue; }
       // the drawing of the cloud gets longer to its lower edge, as wet paint does, so its lines turn into the lines of the folds
-      while (from < base - (more > 0.5 ? 3 : 0) && from + more * (from / base) ** 4 < y - high) from++; const v = art[from * w + s]!;
+      while (from < least && at4 < y - high) {
+        from++;
+        at4 = rowOf();
+      }
+      const v = art[from * w + s]!;
       const flat = v === C.Shade ? 0.6 : v === C.Rim ? 1 : 0.8, at = pleat((x - WIDE.x) / WIDE.w, clamp01((y - TOP) / 182), 0, t), light = flat + (at - flat) * folds; let q = tones[step(light, 6, x, y)]!;
       if (folds < 1 && v) { const own = v === C.Line || v === C.Curl ? ink[v === C.Line ? 0 : 4]! : ink[v - 1]!, keep = 1 - folds; if (keep > 0.97 || (v !== C.Shade && v !== C.Body)) q = blend(q, own, Math.round(keep * 32)); else q = blend(q, own, Math.round(keep * 29)); } p.dots[y * W + x] = q;
     }

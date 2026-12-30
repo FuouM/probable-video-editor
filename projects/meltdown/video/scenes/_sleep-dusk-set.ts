@@ -4,6 +4,7 @@ import { abgr, blend } from '@pve/engine/dotpage';
 import { sag } from './_hand-life';
 import { disc } from './_sleep-city';
 import { H, Hand, W, bayer, clamp01, dither, hash, haze, mix, soft, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 /** The room is higher than the picture: the view goes down by `PAN` dots from the glass to the floor. The floor starts at `SILL`, seen from there. */
 export const PAN = 84, SILL = 96;
@@ -53,7 +54,7 @@ export function veranda(p: Hand) {
     const y = 46 * f + 40; for (let i = 0; i < 3; i++) {
       const x = X + 12 + i * 44, on = hash(f, i, 12) < 0.6, door = ['#5c7c88', '#a85c68', '#6c7c68', '#8c6c94'][(f + i) % 4]!;
       p.rect(x - 1, y - 31, 16, 31, '#4c3058'); p.rect(x, y - 30, 14, 30, door); p.rect(x, y - 30, 14, 1, mix(door, '#ffe0c0', 0.5)); p.rect(x + 2, y - 26, 10, 9, mix(door, '#40284c', 0.2)); p.rect(x + 2, y - 14, 10, 10, mix(door, '#40284c', 0.2)); p.rect(x + 11, y - 16, 2, 2, '#ffe0a0'); p.rect(x + 5, y - 35, 4, 3, '#ffe8b0');
-      haze(p, x - 5, y - 36, 24, 14, '#ffd090', (a, b) => 0.7 * (1 - Math.hypot(a - x - 6, (b - y + 34) * 1.3) / 13));
+      haze(p, x - 5, y - 36, 24, 14, '#ffd090', (a, b) => 0.7 * (1 - hypot(a - x - 6, (b - y + 34) * 1.3) / 13));
       p.box(x + 18, y - 27, 21, 17, '#4c3058', on ? '#ffd080' : '#59406e'); if (on) { p.rect(x + 19, y - 26, 19, 4, '#ffe8b0'); p.rect(x + 21 + i, y - 18, 4, 7, '#c88060'); p.rect(x + 31, y - 15, 5, 4, '#a86878'); } else p.rect(x + 20, y - 25, 6, 1, '#8c6c94');
       for (let q = 0; q < 5; q++) p.rect(x + 20 + q * 4, y - 26, 1, 15, '#5c3c64'); if ((f + i) % 2) { p.rect(x + 19, y - 8, 17, 8, '#c8a0a8'); p.rect(x + 21, y - 6, 6, 5, '#7c5474'); p.rect(x + 29, y - 6, 5, 1, '#7c5474'); }
     }
@@ -69,7 +70,7 @@ export function veranda(p: Hand) {
 /** A pair of warm prints of small shoes on step `i`. `hot` is 1 when they come and goes down to 0. */
 export function prints(p: Hand, i: number, y: number, hot: number) {
   const x = stepX(i) + 3, a = stepY(i) - y, c = mix('#ffb070', '#fff6d0', hot);
-  haze(p, x - 6, a - 12, 27, 14, '#ffc080', (q, r) => (0.3 + 0.5 * hot) * (1 - Math.hypot((q - x - 7) / 13, (r - a) / 12)));
+  haze(p, x - 6, a - 12, 27, 14, '#ffc080', (q, r) => (0.3 + 0.5 * hot) * (1 - hypot((q - x - 7) / 13, (r - a) / 12)));
   for (const s of [0, 7]) { p.rect(x + s, a - 3, 6, 3, '#a85050'); p.rect(x + s, a - 2, 2, 2, c); p.rect(x + s + 3, a - 3, 3, 3, c); p.dot(x + s + 5, a - 1, '#fffbe8'); }
 }
 /** The rail of the veranda, behind the pots. */
@@ -91,7 +92,7 @@ export function pot(p: Hand, i: number, y: number, t: number, open: number) {
 const headY = (i: number, y: number) => y - 40 - [2, -2, 3, 0, 4, 1, 3, -1, 4, 0][i]!;
 /** A ball of dandelion seeds, `r` from 0 to 1. */
 export function puff(p: Hand, x: number, y: number, r: number, seed: number) {
-  const R = 11.5 * r; p.each(x - 13, y - 13, 27, 27, (v, a, b) => { const d = Math.hypot(a - x, b - y); return d < R - 2.5 ? CREAMY : d < R && dither(a, b, 1.25 - (d - R + 2.5) / 3) ? PALE : v; });
+  const R = 11.5 * r; p.each(x - 13, y - 13, 27, 27, (v, a, b) => { const d = hypot(a - x, b - y); return d < R - 2.5 ? CREAMY : d < R && dither(a, b, 1.25 - (d - R + 2.5) / 3) ? PALE : v; });
   for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283 + hash(seed, 1), q = R + (i % 2); p.rect(x + Math.cos(a) * q, y + Math.sin(a) * q, 1, 1, i % 3 ? '#fff8ec' : '#f4c8c0'); }
 }
 const CREAMY = abgr('#fff2e0'), PALE = abgr('#f8d8cc');

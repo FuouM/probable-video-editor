@@ -8,6 +8,7 @@ import { bench, crates, crowd, duo, lampPost, one, otherDoes, parade, passer, ri
 import { Hand, H, W } from './_hand';
 import { ACTS, act, stroll, type ActName } from './_people';
 import { BEAT, dither, glow, mix } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 const GROUND = '#8a8f7a', DARK = '#747a68';
 const plain = (p: Hand) => { p.fill(GROUND); for (let y = 0; y < H; y += 36) p.rect(0, y, W, 1, DARK); };
@@ -22,7 +23,7 @@ const square = (p: Hand) => {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) p.dot(x, y, y < 84 ? (dither(x, y, y / 84) ? '#241c4c' : '#181438') : dither(x, y, (y - 84) / 110) ? '#2c2454' : '#241d48');
   for (let i = 0; i < 9; i++) { const h = 26 + ((i * 13) % 27); p.rect(i * 37 - 8, 86 - h, 34, h, i & 1 ? '#1c1740' : '#201a48'); for (let q = 0; q < 6; q++) if ((i * 5 + q * 7) % 4) p.rect(i * 37 - 3 + (q % 3) * 9, 92 - h + Math.floor(q / 3) * 9, 4, 5, (i + q) % 3 ? '#4c3c70' : '#f0b860'); }
   const lamps = [{ at: [92, 71] as const, color: '#ffc878', r: 130, k: 0.85 }, { at: [246, 80] as const, color: '#7ce0e0', r: 120, k: 0.8 }]; glow(p, 92, 118, 62, '#6c4870', 0.55, 0.3); glow(p, 246, 127, 58, '#34607c', 0.55, 0.3); glow(p, 92, 71, 34, '#a86c60', 0.5); glow(p, 246, 80, 32, '#3c7c90', 0.5);
-  const free = (x: number, y: number) => Math.hypot(x - 160, (y - 142) * 2) > 34 && Math.abs(x - 92) + Math.abs(y - 116) > 14 && Math.abs(x - 246) + Math.abs(y - 125) > 14 && !(x > 24 && x < 78 && y > 124 && y < 150);
+  const free = (x: number, y: number) => hypot(x - 160, (y - 142) * 2) > 34 && Math.abs(x - 92) + Math.abs(y - 116) > 14 && Math.abs(x - 246) + Math.abs(y - 125) > 14 && !(x > 24 && x < 78 && y > 124 && y < 150);
   const cast: Player[] = [{ actor: lampPost(), x: 92, y: 116, plain: true }, { actor: lampPost('#a8f0e8'), x: 246, y: 125, plain: true }, { actor: bench(40), x: 50, y: 138 }, { actor: one(passer(71, { age: 'grown' }), 'sit'), x: 42, y: 139 }, { actor: one(passer(72, { age: 'child' }), 'sit'), x: 58, y: 139 }, { actor: rinDoes('dance', { beat: BEAT }), x: 148, y: 146 }, { actor: otherDoes('dance', { beat: BEAT }), x: 174, y: 145 }, { actor: duo(passer(80, { age: 'grown' }), passer(82, { age: 'grown' }), 'talk'), x: 284, y: 158 },
     ...crowd({ seed: 4, n: 17, on: [8, 100, 304, 74], free, beat: BEAT })];
   troupe(p, cast, { lamps, air: { color: '#2c2060', k: 0.16, back: 0.22 }, wet: { k: 0.4, long: 0.42 }, shade: { k: 0.35, long: 0.28 }, floor: [96, 178] });

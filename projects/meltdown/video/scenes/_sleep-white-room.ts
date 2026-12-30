@@ -7,7 +7,7 @@
 //   135.45  the words are like foam: each kana comes up in small bubbles
 //   137.27  the drums and the wind stop. Then the words let go, and they are petals. They lie on the floor (the director)
 //   140.36  the gust tears the curtain off, and the room goes down in pieces on the drums. The chorus is behind it (`strike` in _sleep-fall.ts)
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { CLOSED, GUST, OPENS, drawCloth, on, rings, shape, tonesAt, tornRings, weave, windAt } from './_sleep-tug-cloth';
 import { FLOOR, SET_GONE, behind, cameraAt, emptyRoom, roomPage, setDown, sunlight } from './_sleep-tug-room';
 import { flight, pair } from './_sleep-tug-ribbon';
@@ -34,7 +34,7 @@ function petal(p: Hand, x: number, y: number, way: number, c: string) { const f 
 const BLOSSOM = [['a..a', 'aaba', 'abbs', '.bs.'], ['.aa.', 'abba', 'bbs.', '.sba'], ['....', '.aab', 'abbs', '....'], ['.sb.', 'sbba', 'abaa', 'a..a'], ['.aa.', 'abba', '.sbb', 'abs.']] as const, TREE = [{ a: '#fcd4e2', b: '#f6acca', s: '#d98cb8' }, { a: '#ffffff', b: '#fde0ea', s: '#eeaccc' }] as const;
 const blossom = (p: Hand, x: number, y: number, way: number, n: number) => p.spr(BLOSSOM[((Math.floor(way) % 5) + 5) % 5]!, TREE[n & 1]!, x, y);
 /** One bubble of foam with a hard edge. */
-function bubble(p: Hand, x: number, y: number, r: number) { x = Math.round(x); y = Math.round(y); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const d = Math.hypot(a, b); if (d < r + 0.4) p.dot(x + a, y + b, r > 1 && d > r - 0.6 ? '#8c94d0' : a + b > r * 0.7 ? '#dcd4f4' : '#ffffff'); } if (r > 1) p.dot(x - 1, y - 1, '#f8bcd8'); }
+function bubble(p: Hand, x: number, y: number, r: number) { x = Math.round(x); y = Math.round(y); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const d = hypot(a, b); if (d < r + 0.4) p.dot(x + a, y + b, r > 1 && d > r - 0.6 ? '#8c94d0' : a + b > r * 0.7 ? '#dcd4f4' : '#ffffff'); } if (r > 1) p.dot(x - 1, y - 1, '#f8bcd8'); }
 /** "Like foam": each kana comes up out of small bubbles. Most of them pop at once. At both ends of the last words, "awa no you" (`side`), there is a heap of foam until they let go. */
 function foam(k: Kit, p: Hand, t: number, q: Kana, i: number, [x, y]: P2, l: Said, side: number) {
   const g = k.glyph(q.ch), stays = i >= l.cut, X = x - g.w / 2, Y = y - g.h / 2;

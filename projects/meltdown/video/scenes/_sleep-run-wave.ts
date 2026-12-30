@@ -44,11 +44,15 @@ function fears(p: Hand, w: Wave, front: boolean) {
 }
 
 // ---- the foam --------------------------------------------------------------------------------------------------------------------------------
+/** The rows that the drops and the foam of one part of the wave are on, for `asWave`. */
+let upper = H, under = 0;
+const mark = (from: number, to: number) => { if (from < upper) upper = Math.floor(from); if (to > under) under = Math.ceil(to); };
 /** Balls of foam that touch are one cloud: the shadows of all of them are under the light of all of them. */
 const PUFFS = 320, puffs = new Float32Array(PUFFS * 3); let many = 0;
 function puff(x: number, y: number, r: number) { if (r < 0.7 || many === PUFFS || x < -r || x > W + r || y > H + r) return; puffs[many * 3] = x; puffs[many * 3 + 1] = y; puffs[many * 3 + 2] = r; many++; }
 function drawPuffs(p: Hand) {
   const layer = (dx: number, dy: number, k: number, c: string) => { for (let i = 0; i < many; i++) { const r = puffs[i * 3 + 2]!; disc(p, Math.round(puffs[i * 3]! + dx * r), Math.round(puffs[i * 3 + 1]! + dy * r), r * k, c); } };
+  for (let i = 0; i < many; i++) { const y = puffs[i * 3 + 1]!, r = puffs[i * 3 + 2]! * 1.4 + 3; mark(y - r, y + r); }
   layer(0.05, 0.25, 1.04, '#4c86cc'); layer(0, 0, 0.98, '#94c8f0'); layer(-0.06, -0.2, 0.82, '#d4eefc'); layer(-0.1, -0.42, 0.56, '#ffffff'); many = 0;
 }
 /** The foam at the foot of the part of the wave with a size from `from` to `to`. It comes up before the wall, rolls back into it, and is gone. */
@@ -61,7 +65,7 @@ function bursts(p: Hand, w: Wave) {
 }
 /** Drops that come off the edge of the lip and fall into the water before it. */
 function drips(p: Hand, w: Wave, from: number, to: number, count: number, seed: number, lo = from, hi = to) {
-  if (w.big < 0.1 || w.t > FALLEN - 0.15) return; for (let i = 0; i < count; i++) { const life = 0.55 + 0.2 * hash(i, seed, 11), a = w.t / life + hash(i, seed, 12), n = Math.floor(a), s = (a - n) * life, m = from * (to / from) ** hash(i, n, seed, 13); if (m < lo || m >= hi) continue; const q = waveSpot(w, TIP_STEP, m), y = q.y + (10 * s + 210 * s * s) * m, x = q.x + (hash(i, n, seed, 14) * 5 + 26 * s) * m; if (y > HORIZON + (BASE - HORIZON) * m) continue; const r = Math.max(1, Math.round((hash(i, n, seed, 15) > 0.6 ? 2 : 1) * m)); p.rect(x, y, r, r + (s > 0.2 ? 1 : 0), i % 3 ? '#e8f6ff' : '#8cccf4'); }
+  if (w.big < 0.1 || w.t > FALLEN - 0.15) return; for (let i = 0; i < count; i++) { const life = 0.55 + 0.2 * hash(i, seed, 11), a = w.t / life + hash(i, seed, 12), n = Math.floor(a), s = (a - n) * life, m = from * (to / from) ** hash(i, n, seed, 13); if (m < lo || m >= hi) continue; const q = waveSpot(w, TIP_STEP, m), y = q.y + (10 * s + 210 * s * s) * m, x = q.x + (hash(i, n, seed, 14) * 5 + 26 * s) * m; if (y > HORIZON + (BASE - HORIZON) * m) continue; const r = Math.max(1, Math.round((hash(i, n, seed, 15) > 0.6 ? 2 : 1) * m)); mark(y - 1, y + r + 2); p.rect(x, y, r, r + (s > 0.2 ? 1 : 0), i % 3 ? '#e8f6ff' : '#8cccf4'); }
 }
 
 // ---- its end ---------------------------------------------------------------------------------------------------------------------------------
@@ -71,7 +75,7 @@ function crash(p: Hand, t: number, from: number, to: number) {
   for (let i = 0; i < 420; i++) {
     const m = 0.4 * 4.5 ** hash(i, 101); if (m < from || m >= to) continue; const v = hash(i, 103), s = t - FALLEN + 0.03 - 0.0009 * Math.max(0, 190 / m - 190) - 0.22 * hash(i, 102) * (1 - v); if (s < 0) continue; const q = waveSpot(w, TIP_STEP, m), cloud = i % 3 === 0 && m > 0.72;
     const x = q.x + (-back + ((hash(i, 104) - 0.4) * 80 * s) / (1 + s)) * m, y = q.y - ((cloud ? 90 + 150 * v : 130 + 240 * v) * s - (cloud ? 160 : 250) * s * s) * m; if (y > q.y + 2) continue;
-    if (cloud) puff(x, y, (2.5 + 6 * hash(i, 105)) * m * Math.min(1, s * 9) * (1 - ramp(s, 0.35, 1.05))); else { const r = Math.max(1, Math.round((3 - 3 * s) * m * (0.5 + 0.5 * hash(i, 106)))); p.rect(x, y, r, r, i % 4 ? '#f0faff' : '#94d0f8'); }
+    if (cloud) puff(x, y, (2.5 + 6 * hash(i, 105)) * m * Math.min(1, s * 9) * (1 - ramp(s, 0.35, 1.05))); else { const r = Math.max(1, Math.round((3 - 3 * s) * m * (0.5 + 0.5 * hash(i, 106)))); mark(y - 1, y + r + 2); p.rect(x, y, r, r, i % 4 ? '#f0faff' : '#94d0f8'); }
   }
 }
 /** The foam that it leaves lies on the sea. It runs on past the roof, gets slower, and tears until it is gone. This is the part between two rows of the page. */
@@ -95,7 +99,7 @@ const CUT = 0.93, FAR = 0.28, CLOSE = 4.6;
 /** The part of the wave that goes through the sea between two rows of the page. The far houses that stand in that sea cut it, and it cuts them (the director). */
 export function drawFar(p: Hand, t: number, from: number, to: number) {
   const w = waveAt(t); if (!seen(w)) return; const size = (row: number) => (row - HORIZON) / (BASE - HORIZON), lo = Math.max(FAR, size(from)), hi = Math.min(CUT, size(to)); if (lo >= hi) return;
-  drawBarrel(p, w, lo, hi + 0.012); asWave(p, () => { drips(p, w, 0.5, CUT, 26, 21, lo, hi); boil(w, 0.42, CUT, 40, 22, lo, hi); crash(p, t, lo, hi); drawPuffs(p); });
+  drawBarrel(p, w, lo, hi + 0.012); asWave(p, () => { upper = H; under = 0; drips(p, w, 0.5, CUT, 26, 21, lo, hi); boil(w, 0.42, CUT, 40, 22, lo, hi); crash(p, t, lo, hi); drawPuffs(p); return [upper, under]; });
 }
 /** The part in front of them, with the things that go up in it. */
 export function drawWave(p: Hand, t: number) { const w = waveAt(t); if (!seen(w)) return; drawBarrel(p, w, CUT, CLOSE); fears(p, w, false); }

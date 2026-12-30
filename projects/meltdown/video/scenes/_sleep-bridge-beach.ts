@@ -3,7 +3,7 @@
 // Until 210.5 each television has its own programme. From "allegro" on they are one screen: one wave goes through all of them (the director).
 import { inDepth } from '@pve/engine/dotdepth';
 import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
+import { lerp, hypot } from '@pve/engine/util';
 import { LIGHT, fades, lighted } from '@pve/engine/dotlight';
 import { H, W, bayer, clamp01, dither, hash, held, mix, ramp, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { smallSheep } from './_sleep-bridge-studio';
@@ -76,7 +76,7 @@ const GRASS = [[51, 95, 7], [291, 96, 6], [191, 95, 5], [-14, 106, 7], [330, 101
 /** One size of the beach: `n` dots for one, and its corner. `own` says what is on each dot of `base`: 0 the ground, 1 to 200 the glass of a television, HEAP the sand before
  *  a television and the beach grass, where no water comes, and 255 a thing. */
 const HEAP = 254;
-interface Level { n: number; x: number; y: number; w: number; h: number; base: Uint32Array; own: Uint8Array; /** Where the television on a dot stands (`footOf`), and 0 where there is none. Only `sets` has it. */ foot: Uint8Array; sea: { key: string; dots: Uint32Array }; /** Two dots of the beach over the first heap of sand in each column. No water comes in front of it. */ dry: Int32Array; /** How the light of each glass falls off on the ground round it. */ light: Map<number, Float32Array> }
+interface Level { n: number; x: number; y: number; w: number; h: number; base: Uint32Array; own: Uint8Array; /** Where the television on a dot stands (`footOf`), and 0 where there is none. Only `sets` has it. */ foot: Uint8Array; sea: { key: string; dots: Uint32Array }; /** Two dots of the beach over the first heap of sand in each column. No water comes in front of it. */ dry: Int32Array; /** How the light of each glass falls off on the ground round it. */ light: Map<number, Float32Array>; /** Where the water ends in each column with no wave (`shore`). */ beach?: Float64Array; /** The rows with a line of the grid that goes through all glasses. */ lined?: Uint8Array }
 type Name = 'near' | 'beach' | 'sets';
 /** The ground from near and from far, and all televisions. */
 const levels = new Map<Name, Level>();
@@ -154,8 +154,8 @@ export const opened = (t: number) => (t < OFF ? 1 : Math.max(0, 1 - ramp(t, OFF,
 /** The water at `t`: a small wave comes in on each heavy snare, and the wind makes short light lines on it. */
 function sea(L: Level, t: number): Uint32Array {
   const T = held(t, 12), key = String(T); if (L.sea.key === key) return L.sea.dots; L.sea.key = key; const { n, w, own, base } = L, out = L.sea.dots; out.set(base); const last = HEAVY[passed(HEAVY, T) - 1] ?? 0, s = T - last, tide = 6 * soft(ramp(s, 0, 0.35)) * (1 - soft(ramp(s, 0.45, 1.4))) - 1.5, wind = blow(T), go = T * 7 + 26 * Math.max(0, T - ALLEGRO), pale = abgr('#8ca4ec'), foam = abgr('#e4f0ff'), dim = abgr('#a4b8f0'), wash = abgr('#3c50a0');
-  const from = Math.max(0, Math.round((SEA - L.y) * n)), to = Math.min(L.h, Math.round((104 - L.y) * n)), edge = Float32Array.from({ length: w }, (_, X) => { const x = L.x + (X + 0.5) / n; return shore(x) + tide + 1.1 * Math.sin(x * 0.11 + T * 1.3); });
-  for (let Y = from; Y < to; Y++) { const y = L.y + (Y + 0.5) / n, row = Math.floor(y), d = row - SEA, f = 0.55 / (1 + d * 0.055), ph = hash(row, 5) * 40, up = 0.985 - 0.03 * wind - d * 0.0004; for (let X = 0; X < w; X++) { const i = Y * w + X; if (own[i] || Y >= L.dry[X]!) continue; const e = edge[X]!; if (y > e) continue; const x = L.x + (X + 0.5) / n; if (e - y < 1) out[i] = foam; else if (e - y < 4.5 && hash(Math.floor(x / 2), row, Math.floor(T * 3)) < 0.28 + 0.3 * wind) out[i] = dim; else if (row % 3 !== 1 && Math.sin((x + go) * f * 0.4 + ph) > up) out[i] = pale; else if (y > shore(x) - 1) out[i] = wash; } }
+  const from = Math.max(0, Math.round((SEA - L.y) * n)), to = Math.min(L.h, Math.round((104 - L.y) * n)), beach = (L.beach ??= Float64Array.from({ length: w }, (_, X) => shore(L.x + (X + 0.5) / n))), edge = Float32Array.from({ length: w }, (_, X) => beach[X]! + tide + 1.1 * Math.sin((L.x + (X + 0.5) / n) * 0.11 + T * 1.3));
+  for (let Y = from; Y < to; Y++) { const y = L.y + (Y + 0.5) / n, row = Math.floor(y), d = row - SEA, f = 0.55 / (1 + d * 0.055), ph = hash(row, 5) * 40, up = 0.985 - 0.03 * wind - d * 0.0004; for (let X = 0; X < w; X++) { const i = Y * w + X; if (own[i] || Y >= L.dry[X]!) continue; const e = edge[X]!; if (y > e) continue; const x = L.x + (X + 0.5) / n; if (e - y < 1) out[i] = foam; else if (e - y < 4.5 && hash(Math.floor(x / 2), row, Math.floor(T * 3)) < 0.28 + 0.3 * wind) out[i] = dim; else if (row % 3 !== 1 && Math.sin((x + go) * f * 0.4 + ph) > up) out[i] = pale; else if (y > beach[X]! - 1) out[i] = wash; } }
   return out;
 }
 /** The light of the room on a glass: a thin band in its upper left corner. It is the curve of the edge itself, a bit further in (the director), and it gets thinner to both ends. A small spot comes after it.
@@ -164,21 +164,21 @@ function sheenAt(x: number, y: number, w: number, h: number, kind: Tv['kind']): 
   const s = Math.min(w, h), m = s * 0.055 + 0.9, T = Math.max(1, s * 0.055);
   if (kind === 3) { const a = 1 - (2 * x) / w, b = 1 - (2 * y) / h; if (a <= 0 && b <= 0) return false; const u = (Math.atan2(b, a) / (Math.PI / 4) - 1) / 0.8, d = (1 - (Math.abs(a) ** 2.7 + Math.abs(b) ** 2.7) ** (1 / 2.7)) * s * 0.5 - m; return d >= 0 && Math.abs(u) < 1 && d < T * (1 - u * u) + 0.3; }
   const G = roundOf(kind), a = m + G; if (x >= a && y >= a) return false;
-  const top = x >= a, u = top ? (x - a) / (w * 0.32) : y >= a ? (y - a) / (h * 0.36) : 0, d = top ? y - m : y >= a ? x - m : G - Math.hypot(a - x, a - y); return d >= 0 && (u < 1 ? d < T * (1 - u * u) + 0.3 : top && u > 1.2 && u < 1.42 && d < T * 0.7);
+  const top = x >= a, u = top ? (x - a) / (w * 0.32) : y >= a ? (y - a) / (h * 0.36) : 0, d = top ? y - m : y >= a ? x - m : G - hypot(a - x, a - y); return d >= 0 && (u < 1 ? d < T * (1 - u * u) + 0.3 : top && u > 1.2 && u < 1.42 && d < T * 0.7);
 }
 /** The glass is round to the front: it is darker at its edge (7 or 13 of 32), and the light of the room lies on it (1). */
 function bulge(x: number, y: number, w: number, h: number, kind: Tv['kind']): number {
   const a = (x / w) * 2 - 1, b = (y / h) * 2 - 1, e = Math.min(x, w - x, y, h - y); return sheenAt(x, y, w, h, kind) ? 1 : e < 1 ? 13 : Math.abs(a) ** 4 + Math.abs(b) ** 4 > 1.15 ? 7 : 0;
 }
-/** What `bulge` does to each dot of a glass: it is always the same. */
+/** What `bulge` does to each dot of a glass: it is always the same. Its dots are as large as those of the picture on the glass. */
 const edges = new Map<number, Uint8Array>();
-function edgeOf(id: number, w: number, h: number, n: number): Uint8Array { let e = edges.get(id); if (!e) { e = new Uint8Array(w * n * h * n); for (let j = 0; j < h * n; j++) for (let i = 0; i < w * n; i++) e[j * w * n + i] = bulge((i + 0.5) / n, (j + 0.5) / n, w, h, TVS[id]!.kind); edges.set(id, e); } return e; }
+function edgeOf(id: number, w: number, h: number, n: number): Uint8Array { let e = edges.get(id); if (!e) { e = new Uint8Array(w * n * h * n); const mid = (q: number) => Math.floor(q / DOT) * DOT + (DOT >> 1); for (let j = 0; j < h * n; j++) for (let i = 0; i < w * n; i++) { const at = mid(j) * w * n + mid(i); if (at < e.length) e[j * w * n + i] = bulge(((at % (w * n)) + 0.5) / n, (Math.floor(at / (w * n)) + 0.5) / n, w, h, TVS[id]!.kind); } edges.set(id, e); } return e; }
 /** A part of a page: its left and upper edge, and the first column and row after it. */
 export type Part4 = readonly [x0: number, y0: number, x1: number, y1: number];
-/** Draws on one glass, column after column, and gives the part of the page that it is in. `show` gives the colour at a dot of the glass, from its corner. */
-function onGlass(L: Level, out: Uint32Array, id: number, show: (i: number, j: number, m: number) => number, round = true): Part4 {
+/** Draws on one glass, column after column, and gives the part of the page that it is in. `show` gives the colour at a dot of the glass, from its corner, and it gets the place on the level too. */
+function onGlass(L: Level, out: Uint32Array, id: number, show: (i: number, j: number, X: number, Y: number) => number, round = true): Part4 {
   const v = TVS[id]!, { n, w, h, own } = L, [gx, gy, gw, gh] = glassOf(v), X0 = Math.round((v.x - L.x - MARGIN) * n), Y0 = Math.round((v.y - L.y - ROOM) * n), a0 = (MARGIN + gx) * n, b0 = (ROOM + gy) * n, edge = edgeOf(id, gw, gh, n);
-  for (let i = 0; i < gw * n; i++) { const X = X0 + a0 + i, d = Y0 + b0 + drop(v, L, a0 + i); if (X < 0 || X >= w) continue; for (let j = 0; j < gh * n; j++) { const Y = d + j; if (Y < 0 || Y >= h) continue; const m = Y * w + X; if (own[m] !== id + 1) continue; const c = show(i, j, m), e = round ? edge[(Math.floor(j / DOT) * DOT + (DOT >> 1)) * gw * n + Math.floor(i / DOT) * DOT + (DOT >> 1)] ?? 0 : 0; out[m] = e ? blend(c, e === 1 ? 0xffffeee0 : 0xff180c10, e === 1 ? 9 : e) : c; } }
+  for (let i = 0; i < gw * n; i++) { const X = X0 + a0 + i, d = Y0 + b0 + drop(v, L, a0 + i); if (X < 0 || X >= w) continue; for (let j = 0; j < gh * n; j++) { const Y = d + j; if (Y < 0 || Y >= h) continue; const m = Y * w + X; if (own[m] !== id + 1) continue; const c = show(i, j, X, Y), e = round ? edge[j * gw * n + i]! : 0; out[m] = e ? blend(c, e === 1 ? 0xffffeee0 : 0xff180c10, e === 1 ? 9 : e) : c; } }
   const d0 = Y0 + b0 + drop(v, L, a0), d1 = Y0 + b0 + drop(v, L, a0 + gw * n - 1); return [X0 + a0, Math.min(d0, d1), X0 + a0 + gw * n, Math.max(d0, d1) + gh * n];
 }
 /** The wave that goes through all the glasses at `t`: its place at each dot of a level, and its colours. */
@@ -226,14 +226,13 @@ export function setsPage(k: Kit, out: Uint32Array, t: number, box: Part4): Part4
     fresh.push(onGlass(L, out, id, (i, j) => { const d = Math.abs(j + 0.5 - gH / 2); if (d >= half) return TUBE; if (open < 0.4) return hot; return show(i, j); }));
   } else {
     // one wave: each glass is a window to the same picture
-    const { dy, c } = waveOn(L, t);
+    const { dy, c } = waveOn(L, t), lined = (L.lined ??= Uint8Array.from({ length: h }, (_, Y) => (Math.floor(L.y + (Y + 0.5) / n) % 9 === 0 ? 1 : 0)));
     for (const id of ids) {
       const v = TVS[id]!; let col = -1, lo = 0, hi = 0, bar = false;
       const [gx, gy, , gh] = glassOf(v), mid = v.y + gy + gh / 2, own1 = v.w > 60 && id !== HERO ? 1.3 : 1;
-      fresh.push(onGlass(L, out, id, (i, _j, m) => {
-        const X = m % w, Y = (m / w) | 0;
+      fresh.push(onGlass(L, out, id, (i, _j, X, Y) => {
         if (i !== col) { col = i; const B = X - (i % DOT), x = L.x + (B + DOT / 2) / n, rest = v.chain ? REST[Math.max(0, Math.min(BEACH.w, Math.round(x - BEACH.x)))]! : mid + (v.tilt ?? 0) * (i / n + gx - v.w / 2), a = rest + dy[Math.max(0, B)]! * own1, b = rest + dy[Math.max(0, Math.min(w, B + DOT))]! * own1; lo = snap((Math.min(a, b) - L.y) * n); hi = Math.max(lo + DOT * 2, snap((Math.max(a, b) - L.y) * n) + DOT); bar = Math.floor(x) % 9 === 0; }
-        if (Y > hi) return c.under[Math.min(3, Math.floor((Y + 0.5 - hi) / n / 4.5 + bayer(Math.floor(X / DOT), Math.floor(Y / DOT)) * 0.8))]!; if (Y >= lo && Y < hi) return c.line; if (DOT < 3 && (Y === lo - 1 || Y === hi)) return c.rim; return bar || Math.floor(L.y + (Y + 0.5) / n) % 9 === 0 ? c.grid : c.over;
+        if (Y > hi) { const deep = (Y + 0.5 - hi) / n / 4.5; return c.under[deep >= 3 ? 3 : Math.min(3, Math.floor(deep + bayer(Math.floor(X / DOT), Math.floor(Y / DOT)) * 0.8))]!; } if (Y >= lo && Y < hi) return c.line; if (DOT < 3 && (Y === lo - 1 || Y === hi)) return c.rim; return bar || lined[Y] ? c.grid : c.over;
       }));
     }
   }
@@ -255,7 +254,7 @@ function shores(k: Kit, L: Level, out: Uint32Array, t: number) {
   // the light of each glass on the sand and on the water under it
   const hum = 0.55 + 0.45 * swell(t); TVS.forEach((v, id) => {
     const cx = v.x + v.w / 2, y = v.y + v.h - (v.sunk ?? 0), rx = v.w * 0.95, ry = v.h * 0.72, glow = open > 0 ? (id === HERO ? abgr('#f0b078') : LIGHTS[v.ch]!) : late > 0.5 ? WAVE2 : WAVE, k1 = open > 0 ? 0.42 * open : 0.5 * hum * ramp(t, ALLEGRO, ALLEGRO + 0.12), X0 = Math.max(0, Math.round((cx - rx - L.x) * n)), X1 = Math.min(w, Math.round((cx + rx - L.x) * n)), Y0 = Math.max(0, Math.round((y - 5 - L.y) * n)), Y1 = Math.min(h, Math.round((y + ry - L.y) * n)); if (k1 <= 0.02 || X1 <= X0 || Y1 <= Y0) return;
-    let far = L.light.get(id); if (!far) { L.light.set(id, (far = new Float32Array((X1 - X0) * (Y1 - Y0)))); for (let Y = Y0, i = 0; Y < Y1; Y++) for (let X = X0; X < X1; X++) { const a = (L.x + (X + 0.5) / n - cx) / rx, b = (L.y + (Y + 0.5) / n - y - 1) / ry; far[i++] = fades(Math.hypot(a, b < 0 ? b * 5 : b)); } }
+    let far = L.light.get(id); if (!far) { L.light.set(id, (far = new Float32Array((X1 - X0) * (Y1 - Y0)))); for (let Y = Y0, i = 0; Y < Y1; Y++) for (let X = X0; X < X1; X++) { const a = (L.x + (X + 0.5) / n - cx) / rx, b = (L.y + (Y + 0.5) / n - y - 1) / ry; far[i++] = fades(hypot(a, b < 0 ? b * 5 : b)); } }
     for (let Y = Y0; Y < Y1; Y++) for (let X = X0; X < X1; X++) { const m = Y * w + X; if (own[m] && own[m] !== HEAP) continue; const kk = k1 * far[(Y - Y0) * (X1 - X0) + X - X0]!; if (kk * LIGHT > 0.03) out[m] = lighted(out[m]!, glow, kk, X, Y); }
   });
   for (let i = 0; i < out.length; i++) out[i]! &= 0xffffff;

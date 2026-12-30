@@ -6,6 +6,7 @@ import { H, W, clamp01, dither, hash, held, mix, turned, type Hand, type P2 } fr
 import { Solid, STANDS, TONES, cellToDot, dotToCell, type Cell, type Sheet } from '@pve/engine/dotsolid';
 import { thing, type Dress } from './_sleep-iso';
 import { LAMB } from './_sleep-town';
+import { hypot } from '@pve/engine/util';
 
 // ---- the loop ---------------------------------------------------------------------------------------------------------------------------
 /** Four flights: 9, 9, 3 and 3 steps, each one cell higher than the one before it. The 25th is on the 1st: 24 cells up are 24 cells back. */
@@ -103,7 +104,8 @@ export function maze() { if (places) return places; const as = (way: boolean, re
 /** The towers that go down, from the moment when the place has gone `down` dots. It returns how far they must go to be out of the picture. */
 export const willLeave = (down: number): number => H - Math.min((last ??= leaving(down, maze().sides)).top, restTop());
 /** The highest dot of the things round the loop. */
-const restTop = () => Math.floor(maze().rest.ink.findIndex((v) => v > 0) / W) - OVER;
+let highest = NaN;
+const restTop = () => (Number.isNaN(highest) ? (highest = Math.floor(maze().rest.ink.findIndex((v) => v > 0) / W) - OVER) : highest);
 /** The pots and the posts on the page of the stage, where `y` is their foot. Who is on the stairs goes before or behind them by it. */
 export const standing = (): readonly Prop[] => maze().props;
 /** Draws some of them once more, over somebody who is behind them. The colours are those of `stage`. */
@@ -166,4 +168,4 @@ export function stage(p: Hand, t: number, day: number, sun: number, sunk: number
   const light = lightAt(t); steps.forEach((at, i) => { const k = Math.round(27 * light[i]!); if (k) for (const n of at) if (n < d.length && (sunk < 1 || all.ink[n] === own[n])) d[n] = blend(d[n]!, gold, k); });
 }
 /** Which bricks of the shaft are gone: from the middle outwards. `middle` is its row. */
-export const brick = (x: number, y: number, middle = 86): P2 => { const b = Math.floor(y / 9), a = Math.floor((x + (b & 1 ? 8 : 0)) / 16); return [Math.hypot(a * 16 - 160, b * 9 - middle) + hash(a, b, 7) * 34, dither(x, y, 0.5) ? 1 : 0]; };
+export const brick = (x: number, y: number, middle = 86): P2 => { const b = Math.floor(y / 9), a = Math.floor((x + (b & 1 ? 8 : 0)) / 16); return [hypot(a * 16 - 160, b * 9 - middle) + hash(a, b, 7) * 34, dither(x, y, 0.5) ? 1 : 0]; };

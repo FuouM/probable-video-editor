@@ -15,6 +15,7 @@ import { DotPage, abgr, blend } from '@pve/engine/dotpage';
 import { Hand, W, H, dither, hash, lerp, mix, pickOf } from './_sleep-kit';
 import { DotShrink } from '@pve/engine/dotscale';
 import { near, type Now } from './_sleep-morning-house';
+import { hypot } from '@pve/engine/util';
 
 export const R = 15000;
 /** The point of the ground under the middle of her house. */
@@ -40,7 +41,7 @@ const rough = (a: number, b: number, seed: number) => value(a * 5, b * 5, seed) 
 const LANDS = [[0.2, 0.86, 0.69, 0.42], [0.46, -0.36, 0.36, 0.27], [-0.56, -0.02, 0.17, 0.1], [-0.26, -0.58, 0.24, 0.12], [-0.04, 0.16, 0.09, 0.05], [0.78, 0.2, 0.09, 0.07]] as const;
 /** How far in the land a place is: over 0 is land. And which land it is. */
 function landAt(a: number, b: number): { in: number; which: number } {
-  let best = -9, which = 0; LANDS.forEach(([x, y, w, h], i) => { const q = 1 - Math.hypot((a - x) / w, (b - y) / h); if (q > best) { best = q; which = i; } }); return { in: best > -0.5 ? best + rough(a, b, 71) * 0.24 : best, which };
+  let best = -9, which = 0; LANDS.forEach(([x, y, w, h], i) => { const q = 1 - hypot((a - x) / w, (b - y) / h); if (q > best) { best = q; which = i; } }); return { in: best > -0.5 ? best + rough(a, b, 71) * 0.24 : best, which };
 }
 const INK = Object.fromEntries(Object.entries({ deep: '#3f7cc8', sea: '#4c94d8', shallow: '#68b4e4', lagoon: '#94d8ec', foam: '#e8f8ff', sand: '#f6dfae', sand2: '#e8c890', grass: '#98cc78', grass2: '#84bc6c', wood: '#5fa066', wood2: '#4c8a5c', field: '#d8d880', field2: '#b8d078', field3: '#eccb7c', street: '#cfc4bc', street2: '#beb2b4', green: '#8cc078', desert: '#f0cc90', desert2: '#e0b078', ice: '#f4faff', ice2: '#d4e4f8', river: '#64acdc', river2: '#a0d8f0' }).map(([n, c]) => [n, abgr(c)])) as Record<string, number>;
 /** The colour of the ground at the place (a, b) of the disc, -1 to 1 with b up. (i, j) is the dot, and `x` and `d` are the units to the right of her house and to the front. */
@@ -182,7 +183,7 @@ function all(): readonly Thing[] {
   for (let i = 0; i < 230; i++) { const a = 0.48 + hash(i, 131) * 0.46, d = 200 + hash(i, 132) ** 0.8 * 4600; if (a > 0.6 && d < 1150) continue; if (landAt(Math.sin(a) * (1 - d / R), Math.cos(a) * (1 - d / R)).in < 0.1) continue; const h = 190 + hash(i, 133) * 170; put({ x: a * R, d, w: 260, h: h + 20, draw: hash(i, 134) < 0.7 ? (p) => pine(p, i, h) : (p) => tree(p, i, 90) }); }
   for (const [a, d] of [[0.53, 1500], [0.58, 2200], [0.52, 3000]] as const) put({ x: a * R, d, w: 660, h: 760, draw: mill }); for (let i = 0; i < 16; i++) { const a = 0.49 + hash(i, 141) * 0.2, d = 1300 + hash(i, 142) * 2600; put({ x: a * R, d, w: 400, h: 260, home: true, draw: (p) => cottage(p, 900 + i, 280) }); }
   // the far lands: palms, pines, small houses, and a mountain with a little cloud of its own
-  const far = (n: number, x: number, y: number, rx: number, ry: number, seed: number, draw: (i: number) => (p: Pen) => void, w: number, h: number) => { for (let i = 0; i < n; i++) { const a = x + (hash(i, seed) - 0.5) * 2 * rx, b = y + (hash(i, seed + 1) - 0.5) * 2 * ry; if (landAt(a, b).in < 0.12) continue; put({ x: Math.atan2(a, b) * R, d: R * (1 - Math.hypot(a, b)), w, h, draw: draw(i) }); } };
+  const far = (n: number, x: number, y: number, rx: number, ry: number, seed: number, draw: (i: number) => (p: Pen) => void, w: number, h: number) => { for (let i = 0; i < n; i++) { const a = x + (hash(i, seed) - 0.5) * 2 * rx, b = y + (hash(i, seed + 1) - 0.5) * 2 * ry; if (landAt(a, b).in < 0.12) continue; put({ x: Math.atan2(a, b) * R, d: R * (1 - hypot(a, b)), w, h, draw: draw(i) }); } };
   far(26, 0.46, -0.36, 0.3, 0.22, 151, (i) => (i % 3 ? (p) => tree(p, i, 170) : (p) => cottage(p, 950 + i, 420)), 500, 460); far(8, -0.56, -0.02, 0.14, 0.08, 161, (i) => (p) => pine(p, i, 420), 400, 440); far(12, -0.26, -0.58, 0.2, 0.09, 171, (i) => (p) => pine(p, i, 420), 400, 440);
   return things = inDepth(out.map((t, i) => ({ ...t, name: `thing ${i}`, z: t.back ? t.d - 1e6 : t.d })));
 }
@@ -191,7 +192,7 @@ function paintBall(q: Spec, layer: 'all' | 'back' | 'front' = 'all', hers?: Uint
   const p = new DotPage(q.w, q.h), { s, cx, cy } = q, haze = abgr(HAZE), tone = (v: number) => blend(v, haze, 13); pen.plain = s < 0.03; const set = (t: Thing, how?: (v: number) => number) => { (pen.plain && t.home ? house : stand)(p, q, t.x, t.d, t.w, t.h, t.draw, how); };
   if (layer !== 'front') for (const t of all()) if (t.back && s >= (t.from ?? 0)) set(t, Math.abs(t.x) < 8000 ? tone : undefined);
   if (layer === 'back') return p;
-  for (let y = 0, i = 0; y < q.h; y++) for (let x = 0; x < q.w; x++, i++) { const dx = x + 0.5 - cx, dy = cy - y - 0.5, far = Math.hypot(dx, dy); if (far < R * s) p.dots[i] = groundAt(dx / (R * s), dy / (R * s), Math.atan2(dx, dy) * R, R - far / s, x, y); }
+  for (let y = 0, i = 0; y < q.h; y++) for (let x = 0; x < q.w; x++, i++) { const dx = x + 0.5 - cx, dy = cy - y - 0.5, far = hypot(dx, dy); if (far < R * s) p.dots[i] = groundAt(dx / (R * s), dy / (R * s), Math.atan2(dx, dy) * R, R - far / s, x, y); }
   // her house stands behind all that is more to the front
   if (hers) over(p.dots, hers); for (const t of all()) if (!t.back && s >= (t.from ?? 0)) set(t); pen.plain = false; return p;
 }

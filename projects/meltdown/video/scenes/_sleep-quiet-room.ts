@@ -7,6 +7,7 @@ import { CROSS, PAPER } from './_sleep-house';
 import { keyboard } from './_sleep-keys';
 import { smallShelf } from './_sleep-shelf';
 import { H, Hand, W, clamp01, dither, hash, haze, held, mix, ramp, soft, type P2 } from './_sleep-kit';
+import { hypot } from '@pve/engine/util';
 
 /** Where the things are, for hands, light and notes: the middle of a thing, or the point that it stands on. */
 export const ROOM = {
@@ -174,11 +175,11 @@ export function bedroom(_k: unknown, p: Hand, t: number, o: RoomLook = {}) {
   const inSky = (x: number, y: number, c: string) => { if (SKY[Math.round(y) * W + Math.round(x)]) p.dot(x, y, c); }, stars = 1 - ramp(dawn, 0.1, 0.42);
   if (stars > 0) for (let i = 0; i < 34; i++) { const x = G.x + hash(i, 91) * G.w, y = G.y + hash(i, 92) * 52, m = hash(i, 93); if (Math.floor(t * 1.6 + m * 9) % 7 === 0) continue; const c = mix(tone('#1c2860', '#5088d8', '#9cc8ec'), '#e8f0ff', stars * (0.3 + m * 0.7)); inSky(x, y, c); if (m > 0.86) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) inSky(x + a, y + b, mix(tone('#1c2860', '#5088d8', '#9cc8ec'), '#a8c0f0', stars * 0.6)); }
   // the sun comes up at the right of the house over the street
-  const sun = o.sun === false ? 0 : ramp(dawn, 0.52, 1); if (sun > 0) { const X = 189, Y = 84 - 34 * soft(sun) - (o.high ?? 0); for (let j = -26; j <= 26; j++) for (let i = -26; i <= 26; i++) { const d = Math.hypot(i, j), x = X + i, y = Math.round(Y) + j; if (x >= G.x && x < G.x + G.w && y >= G.y && d < 26 && (d < 9 || dither(x, y, 0.75 * (1 - (d - 9) / 17)))) inSky(x, y, d < 7 ? '#fffbe0' : d < 9 ? '#fff0b0' : '#ffd88c'); } }
+  const sun = o.sun === false ? 0 : ramp(dawn, 0.52, 1); if (sun > 0) { const X = 189, Y = 84 - 34 * soft(sun) - (o.high ?? 0); for (let j = -26; j <= 26; j++) for (let i = -26; i <= 26; i++) { const d = hypot(i, j), x = X + i, y = Math.round(Y) + j; if (x >= G.x && x < G.x + G.w && y >= G.y && d < 26 && (d < 9 || dither(x, y, 0.75 * (1 - (d - 9) / 17)))) inSky(x, y, d < 7 ? '#fffbe0' : d < 9 ? '#fff0b0' : '#ffd88c'); } }
   // clouds: thin lines that go slowly to the right
   for (let i = 0; i < 5; i++) { const w = 14 + hash(i, 94) * 22, x = G.x - 30 + ((hash(i, 95) * 140 + t * (0.7 + hash(i, 96))) % 140), y = G.y + 14 + i * 9; for (let q = 0; q < w; q++) if (x + q >= G.x && x + q < G.x + G.w) { inSky(x + q, y, tone('#1e2a66', '#8cb8ec', '#fff4e0')); if (q > 4 && q < w - 6) inSky(x + q, y - 1, tone('#1a2458', '#a8ccf4', '#ffffff')); } }
   // the neighbour who is awake: one lamp, and sometimes a head in it
-  { const [x, y] = ROOM.neighbour, c = tone('#ffc860', '#ffd070', '#ffe8b0'); haze(p, x - 9, y - 8, 19, 17, tone('#8c5c50', '#c89c70', '#ffe0a8'), (i, j) => 0.42 * (1 - Math.hypot(i - x, j - y) / 9)); p.rect(x - 2, y - 3, 5, 6, c); p.rect(x - 2, y - 3, 5, 1, '#fff4c8'); if (Math.floor(t * 0.22) % 3) { p.rect(x, y, 2, 3, '#7c4448'); p.dot(x, y - 1, '#7c4448'); } }
+  { const [x, y] = ROOM.neighbour, c = tone('#ffc860', '#ffd070', '#ffe8b0'); haze(p, x - 9, y - 8, 19, 17, tone('#8c5c50', '#c89c70', '#ffe0a8'), (i, j) => 0.42 * (1 - hypot(i - x, j - y) / 9)); p.rect(x - 2, y - 3, 5, 6, c); p.rect(x - 2, y - 3, 5, 1, '#fff4c8'); if (Math.floor(t * 0.22) % 3) { p.rect(x, y, 2, 3, '#7c4448'); p.dot(x, y - 1, '#7c4448'); } }
 
   if (o.keys) keyboard(p, 134, 112, new Set(), 1, (c) => tone(mix(c, '#1c2454', 0.55), mix(c, '#4478d8', 0.3), mix(c, '#ffb478', 0.14)));
   // the two halves of the window. They turn on their outer sides, and what comes into the room gets taller
@@ -199,7 +200,7 @@ export function bedroom(_k: unknown, p: Hand, t: number, o: RoomLook = {}) {
   { const m = first ? 320 + u * 40 : 360 + ramp(dawn, 0.3, 1) * 47, s = o.clock ?? `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')}`, c = tone('#5cd8b0', '#6ce8c0', '#a8ffd8'), wide = s.length * 4 - 3; if (dawn < 0.7) haze(p, CLOCK.x - 6, CLOCK.y - 6, CLOCK.w + 12, CLOCK.h + 6, tone('#28546c', '#4884a8', '#88b8a8'), (x, y) => (x >= CLOCK.x && x < CLOCK.x + CLOCK.w && y >= CLOCK.y ? 0 : 0.3)); { const [h, min] = s.split(':').map(Number) as [number, number], ink = tone('#2c3468', '#34407c', '#5c3850'), hand = (a: number, n: number) => { for (let i = 0; i <= n; i++) p.dot(307 + Math.sin(a) * i, 39 - Math.cos(a) * i, ink); }; for (const [a, b] of [[0, -3], [3, 0], [0, 3], [-3, 0]] as const) p.dot(307 + a, 39 + b, tone('#7c84b8', '#7c88c0', '#d8a890')); hand(((h % 12) + min / 60) * (Math.PI / 6), 2); hand(min * (Math.PI / 30), 3); } figures(p, Math.floor(t * 2) & 1 ? s : s.replace(':', ' '), CLOCK.x + Math.round((CLOCK.w - wide) / 2), CLOCK.y + 4, c); }
   // dust in the light, slow
   for (let i = 0; i < 26; i++) { const y = 176 - ((hash(i, 97) * 130 + t * (1.4 + hash(i, 98) * 2)) % 130), x = 160 + (hash(i, 99) - 0.5) * 2 * (y < FLOOR ? 48 : lightHalf(y)) * 0.95 + Math.sin(t8 * 0.6 + i) * 3; if (y < 112 && Math.abs(x - 160) < 44) continue; if (Math.sin(t * 1.1 + i * 2.4) > -0.3) p.dot(x, y, tone(i % 3 ? '#4c62b0' : '#8ca4e4', i % 3 ? '#88ace8' : '#dcecff', i % 3 ? '#ffe8b0' : '#ffffff')); }
-  if (before) for (let y = 0, i = 0; y < FLOOR; y++) for (let x = 0; x < W; x++, i++) if (WALL[i] && !dither(x, y, wall * 2.2 - 1.2 * (1 - Math.min(1, Math.hypot(x - 160, (y - 62) * 1.3) / 185)))) p.dots[i] = before[i]!;
+  if (before) for (let y = 0, i = 0; y < FLOOR; y++) for (let x = 0; x < W; x++, i++) if (WALL[i] && !dither(x, y, wall * 2.2 - 1.2 * (1 - Math.min(1, hypot(x - 160, (y - 62) * 1.3) / 185)))) p.dots[i] = before[i]!;
 }
 
 /** The lines of the room, for the stars that draw it. They lie on the edges of the drawing. */

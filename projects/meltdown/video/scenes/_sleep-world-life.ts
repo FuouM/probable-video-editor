@@ -12,6 +12,7 @@ import { MAKERS, SONG, TITLE, banner } from './_sleep-credits';
 import type { V3 } from '@pve/engine/puppet';
 import { INTO, along, flies, roomWay, sizeOf } from './_sleep-plane';
 import { english } from './_sleep-type';
+import { hypot } from '@pve/engine/util';
 
 const TAU = Math.PI * 2, LINE = 55, [HX, HY] = windowOf(HERS);
 /** How far the view is out: 0 at the houses, 1 when the whole ball is there. */
@@ -32,22 +33,22 @@ export function sky(p: Hand, v: View, t: number) {
   for (let y = 0, i = 0; y < H; y++) { const deep = (y / low) * 7 * (1 - far) + far * 0.5, dy = (y - sun.y) ** 2; for (let x = 0; x < W; x++, i++) { const q = Math.min(419, Math.sqrt((x - sun.x) ** 2 + dy)) | 0, k = Math.min(6.99, deep + NEAR_SUN[q]! * far * (1 - 0.35 * late) + LOW_SUN[q]! * (1 - far)), n = k | 0; d[i] = ink[dither(x, y, k - n) ? n + 1 : n]!; } }
   const ball = ballIn(v);
   if (far > 0.02) { // the stars are far behind the ball, so they move less than it
-    for (let i = 0; i < 92; i++) { const m = hash(i, 63), g = 1 + 0.35 * (1 - far), x = 160 + (hash(i, 61) * 340 - 170) * g, y = 90 + (hash(i, 62) * 196 - 98) * g; if (hash(i, 64) > far * 1.4 * (1 - 0.55 * late) || Math.hypot(x - sun.x, y - sun.y) < 46) continue; const c = Math.floor(t * 1.5 + m * 9) % 6 === 0 ? '#8c9cd8' : m > 0.5 ? '#ffffff' : '#c8d8ff'; p.dot(x, y, c); if (m > 0.88) p.cross(x, y, 1, '#8ca0e0'); }
+    for (let i = 0; i < 92; i++) { const m = hash(i, 63), g = 1 + 0.35 * (1 - far), x = 160 + (hash(i, 61) * 340 - 170) * g, y = 90 + (hash(i, 62) * 196 - 98) * g; if (hash(i, 64) > far * 1.4 * (1 - 0.55 * late) || hypot(x - sun.x, y - sun.y) < 46) continue; const c = Math.floor(t * 1.5 + m * 9) % 6 === 0 ? '#8c9cd8' : m > 0.5 ? '#ffffff' : '#c8d8ff'; p.dot(x, y, c); if (m > 0.88) p.cross(x, y, 1, '#8ca0e0'); }
     // the moon, and the side of it that the sun shines on
     const g = 1 + 1.6 * (1 - far), mx = 160 + (50 - 160) * g, my = 90 + (104 - 90) * g - 6 * ramp(t, 306, 309), r = 12, L = Math.atan2(sun.y - my, sun.x - mx), [cx, cy] = [Math.cos(L), Math.sin(L)], dark = ['#48508c', '#3c4480'].map((c) => mix(c, '#6c94cc', late));
-    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const f = Math.hypot(i, j); if (f > r + 0.2) continue; const lit = i * cx + j * cy > -Math.sqrt(Math.max(0, r * r - (i * cy - j * cx) ** 2)) * 0.25, hole = [[-4, -3, 3], [3, 4, 3.4], [5, -4, 2], [-3, 6, 2]].some(([a1, b1, r1]) => Math.hypot(i - a1!, j - b1!) < r1!); p.dot(mx + i, my + j, lit ? (hole ? '#dcd4e4' : f > r - 1 ? '#fff0d0' : '#fffaf0') : dark[hole ? 1 : 0]!); }
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const f = hypot(i, j); if (f > r + 0.2) continue; const lit = i * cx + j * cy > -Math.sqrt(Math.max(0, r * r - (i * cy - j * cx) ** 2)) * 0.25, hole = [[-4, -3, 3], [3, 4, 3.4], [5, -4, 2], [-3, 6, 2]].some(([a1, b1, r1]) => hypot(i - a1!, j - b1!) < r1!); p.dot(mx + i, my + j, lit ? (hole ? '#dcd4e4' : f > r - 1 ? '#fff0d0' : '#fffaf0') : dark[hole ? 1 : 0]!); }
     // the air round the ball
-    if (ball.r < 260) { const air = between(abgr('#8cb8ff'), abgr('#a8dcff'), late), wide = 5 + ball.r * 0.05; p.each(0, 0, W, H, (o, x, y) => { const e = Math.hypot(x + 0.5 - ball.x, y + 0.5 - ball.y) - ball.r; if (e < -2 || e > wide) return o; const k = (1 - e / wide) ** 1.5 * 6 * far, n = k | 0; return blend(o, air, (n + (dither(x, y, k - n) ? 1 : 0)) * 4); }); }
+    if (ball.r < 260) { const air = between(abgr('#8cb8ff'), abgr('#a8dcff'), late), wide = 5 + ball.r * 0.05; p.each(0, 0, W, H, (o, x, y) => { const e = hypot(x + 0.5 - ball.x, y + 0.5 - ball.y) - ball.r; if (e < -2 || e > wide) return o; const k = (1 - e / wide) ** 1.5 * 6 * far, n = k | 0; return blend(o, air, (n + (dither(x, y, k - n) ? 1 : 0)) * 4); }); }
   }
   const { x, y, r } = sun, white = abgr('#ffffff'), warm = abgr('#fff0b0'), s = held(t, 12); for (let i = 0; i < 12; i++) { const a1 = (i / 12) * TAU + s * 0.06, long = (i & 1 ? 25 : 32) + 3 * Math.sin(s * 1.6 + i * 2.1); for (let q = r + 5; q < long; q++) { const X = Math.round(x + Math.cos(a1) * q), Y = Math.round(y + Math.sin(a1) * q), w = 1.6 * (1 - (q - r) / 24); p.each(X, Y, w > 0.8 ? 2 : 1, w > 0.8 ? 2 : 1, (o) => blend(o, warm, 15)); } }
-  p.each(x - r - 3, y - r - 3, r * 2 + 7, r * 2 + 7, (o, i, j) => { const f = Math.hypot(i - Math.round(x), j - Math.round(y)); return f < r - 1 ? white : f < r + 0.5 ? warm : f < r + 3 && dither(i, j, 0.5) ? warm : o; });
+  p.each(x - r - 3, y - r - 3, r * 2 + 7, r * 2 + 7, (o, i, j) => { const f = hypot(i - Math.round(x), j - Math.round(y)); return f < r - 1 ? white : f < r + 0.5 ? warm : f < r + 3 && dither(i, j, 0.5) ? warm : o; });
 }
 
 // ---- the clouds of the round world ----------------------------------------------------------------------------------------------------------
 /** A cloud with a flat foot, turned by `a`. Its foot is at (x, y), and `w` is how wide it is. The sun comes from the right and a little from below. */
 function cloud(p: Hand, x: number, y: number, w: number, a: number, seed: number, late: number) {
   if (x < -w || x > W + w || y < -w || y > H + w) return; if (w < 3) return; const n = 5, c = Math.cos(a), s = Math.sin(a), balls = Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n; return [(u - 0.5) * w * 0.8, w * (0.07 + 0.11 * Math.sin(u * Math.PI) * (0.6 + 0.6 * hash(i, seed)))] as const; }), high = w * 0.3, r = Math.ceil(w * 0.55), top = '#ffffff', mid = mix('#fbe4e8', '#ffffff', late * 0.7), foot = mix('#f0b4b4', '#cce0f4', late), gold = mix('#ffd8a0', '#e8f2fc', late);
-  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const u = i * c + j * s, h = i * s - j * c; if (h < 0 || h > high) continue; let near = 9; for (const [bx, br] of balls) near = Math.min(near, Math.hypot(u - bx, h - br * 0.55) / br); if (near > 1) continue; p.dot(Math.round(x) + i, Math.round(y) + j, w > 13 && h < w * 0.028 + 0.9 ? foot : h < w * 0.065 + 1.2 ? (u > 0 ? gold : mid) : near > 0.82 && u < -w * 0.1 ? mid : top); }
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const u = i * c + j * s, h = i * s - j * c; if (h < 0 || h > high) continue; let near = 9; for (const [bx, br] of balls) near = Math.min(near, hypot(u - bx, h - br * 0.55) / br); if (near > 1) continue; p.dot(Math.round(x) + i, Math.round(y) + j, w > 13 && h < w * 0.028 + 0.9 ? foot : h < w * 0.065 + 1.2 ? (u > 0 ? gold : mid) : near > 0.82 && u < -w * 0.1 ? mid : top); }
 }
 /** (From far they are a little larger, so that they are still clouds.) Where they start on their way round the ball, how high they are, how wide, and if they go behind the ball. The last ones are over the sea in front of us. */
 const CLOUDS = [[-0.42, 2150, 0, 1900], [-0.13, 2700, 0, 1500], [0.19, 2300, 0, 2100], [0.55, 2900, 0, 1700], [0.98, 1900, 0, 2300], [-0.86, 2300, 0, 2500], [-1.35, 1700, 0, 2300], [1.5, 2200, 0, 2600], [2.1, 1900, 0, 2400], [-2, 2100, 0, 2700], [-0.75, 900, 5200, 2600], [0.12, 900, 6600, 3000], [0.9, 900, 7400, 2800], [-1.7, 900, 7600, 3000], [2, 900, 5600, 2600]] as const;

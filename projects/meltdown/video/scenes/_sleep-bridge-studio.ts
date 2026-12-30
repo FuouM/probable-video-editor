@@ -9,6 +9,7 @@ import { CLOCK, CRASH, FINE, HEAVY, HOST, KICKS, LABEL, SIZES, STUDIO, paint, pa
 import { DotShrink } from '@pve/engine/dotscale';
 import { Pen, clock, round } from './_sleep-noise-things';
 import { english, smallWide } from './_sleep-type';
+import { hypot } from '@pve/engine/util';
 
 // ---- the wall of clocks ----------------------------------------------------------------------------------------------------
 const BIG = 222, S = 1 / 1.15; export const R = 66;
@@ -17,14 +18,14 @@ interface Hung { x: number; up: number; r: number }
 const HUNG: readonly Hung[] = (() => {
   const out: Hung[] = []; let n = 0;
   for (const [r, tries] of [[25, 500], [19, 700], [14, 1100], [10, 1500], [7, 1600]] as const) for (let i = 0; i < tries; i++, n++) {
-    const x = (hash(n, 11) - 0.5) * 860, up = 14 + r + hash(n, 12) * (318 - r); if (Math.abs(x) < 90 + r && up < 176 + r) continue; if (Math.hypot(x, up - BIG) < 80 + r * 1.2) continue;
-    if (out.every((q) => Math.hypot(q.x - x, (q.up - up) * 0.92) > (q.r + r) * 1.17 + 1)) out.push({ x, up, r });
+    const x = (hash(n, 11) - 0.5) * 860, up = 14 + r + hash(n, 12) * (318 - r); if (Math.abs(x) < 90 + r && up < 176 + r) continue; if (hypot(x, up - BIG) < 80 + r * 1.2) continue;
+    if (out.every((q) => hypot(q.x - x, (q.up - up) * 0.92) > (q.r + r) * 1.17 + 1)) out.push({ x, up, r });
   }
   return out;
 })();
 /** More of them round these, up to the ceiling. One sees them only from far, in the telescope. */
 const MORE: readonly Hung[] = (() => {
-  const out: Hung[] = []; for (const [r, tries] of [[25, 700], [18, 1100], [12, 1700]] as const) for (let i = 0; i < tries; i++) { const x = (hash(i, r, 15) - 0.5) * 1900, up = 14 + r + hash(i, r, 16) * 620; if (Math.abs(x) < 440 + r && up < 334 + r) continue; if (out.every((q) => Math.hypot(q.x - x, (q.up - up) * 0.92) > (q.r + r) * 1.3 + 4)) out.push({ x, up, r }); }
+  const out: Hung[] = []; for (const [r, tries] of [[25, 700], [18, 1100], [12, 1700]] as const) for (let i = 0; i < tries; i++) { const x = (hash(i, r, 15) - 0.5) * 1900, up = 14 + r + hash(i, r, 16) * 620; if (Math.abs(x) < 440 + r && up < 334 + r) continue; if (out.every((q) => hypot(q.x - x, (q.up - up) * 0.92) > (q.r + r) * 1.3 + 4)) out.push({ x, up, r }); }
   return out;
 })();
 const ALL: readonly Hung[] = [...HUNG, ...MORE];
@@ -42,7 +43,7 @@ export function clocks(p: Hand, t: number, cx: number, cy: number, n: number, sk
   const beat = passed(HEAVY, t), s = beat ? t - HEAVY[beat - 1]! : 9, hit = s < 0.07 ? 1 : 0, out = s < 0.5 && beat % 2 ? 1 : 0, base = '#282852', z = half ? 2 : 1;
   for (const [i, c] of (sky ? ALL : HUNG).entries()) {
     const g = sky ? sky.grown(i) : 1; if (g <= 0) continue;
-    const x = cx + c.x * S * n, y = cy + (BIG - c.up) * S * n, r = c.r * S * n * g; if (sky && (Math.abs(x - cx) > (W / 2) * z + r * 2 || cy - y > (H / 2) * z + r * 2)) continue; if (half && (x < -r * 4 || x > W + r * 4 || y < -r * 4 || y > H + r * 4)) continue; const k = Math.round(clamp01(0.16 + (Math.hypot(c.x, c.up - BIG) / 420) * 0.55) * (sky ? 0.3 + 0.7 * sky.paper : 1) * 24) / 24; if (r < 1.3 * z) { const star = i % 3 ? '#ffe8c0' : '#c8c8f8'; if (c.r > 18) { p.rect(x - z, y, 3 * z, z, mix(star, '#4c4084', 0.45)); p.rect(x, y - z, z, 3 * z, mix(star, '#4c4084', 0.45)); } p.rect(x, y, z, z, star); continue; } new Pen(p, x + 2 * n * g, y + 3 * n * g, S * n * g).disc(0, 0, c.r, mix(base, '#0c0c24', 0.6));
+    const x = cx + c.x * S * n, y = cy + (BIG - c.up) * S * n, r = c.r * S * n * g; if (sky && (Math.abs(x - cx) > (W / 2) * z + r * 2 || cy - y > (H / 2) * z + r * 2)) continue; if (half && (x < -r * 4 || x > W + r * 4 || y < -r * 4 || y > H + r * 4)) continue; const k = Math.round(clamp01(0.16 + (hypot(c.x, c.up - BIG) / 420) * 0.55) * (sky ? 0.3 + 0.7 * sky.paper : 1) * 24) / 24; if (r < 1.3 * z) { const star = i % 3 ? '#ffe8c0' : '#c8c8f8'; if (c.r > 18) { p.rect(x - z, y, 3 * z, z, mix(star, '#4c4084', 0.45)); p.rect(x, y - z, z, 3 * z, mix(star, '#4c4084', 0.45)); } p.rect(x, y, z, z, star); continue; } new Pen(p, x + 2 * n * g, y + 3 * n * g, S * n * g).disc(0, 0, c.r, mix(base, '#0c0c24', 0.6));
     if (r < (sky ? 2.4 * z : 2.4)) { p.box(x - z, y - z, 3 * z, 3 * z, mix('#8c5840', '#14163c', k), mix('#e8dcc8', '#14163c', k)); continue; }
     clock(new Pen(p, x, y, S * n * g, (q2) => mix(q2, '#14163c', k), S * (sky ? z : n)), c.r, i, (Math.floor(hash(i, 13) * 12) + beat) * 30 + hit * 9, beat % 2 ? 1 : -1, hash(i, 14) < 0.6 ? out : 0);
   }
@@ -61,7 +62,7 @@ const WHEEL: readonly [Rows, Rows] = [
 /** The wheel at a middle size: 8 teeth round (x, y), and with `odd` half a tooth further. It asks for each dot what is there, so both places are even to all sides. */
 function wheel(p: Hand, x: number, y: number, n: number, odd: number) {
   const R1 = 10.5 * n, reach = Math.ceil(R1); for (let b = -reach; b <= reach; b++) for (let a = -reach; a <= reach; a++) {
-    const far = Math.hypot(a, b); if (far > R1 + 0.3) continue; const turn = Math.PI / 4, at = Math.atan2(b, a) - (odd * turn) / 2, off = Math.abs(Math.sin(at - Math.round(at / turn) * turn)) * far, u = far / n;
+    const far = hypot(a, b); if (far > R1 + 0.3) continue; const turn = Math.PI / 4, at = Math.atan2(b, a) - (odd * turn) / 2, off = Math.abs(Math.sin(at - Math.round(at / turn) * turn)) * far, u = far / n;
     p.dot(x + a, y + b, far > R1 - 0.75 ? '#b87838' : u < 1.6 || (u > 3 && (u < 5.2 || (u < 8.2 && off < 0.8))) ? '#e8b058' : '#2c2044');
   }
 }
