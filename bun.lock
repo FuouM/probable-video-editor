@@ -30,7 +30,7 @@
         "mediabunny": "^1.66.8",
         "opentype.js": "^2.0.0",
         "soulwindow": "github:FuouM/soulwindow#83985e0778fd94b419fa43c4fa174ff2f40b08a9",
-        "swfkit": "github:FuouM/swfkit#eab006ef6098acd07a98e009510b1f9f6055465d",
+        "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
         "three": "^0.186.0",
       },
       "devDependencies": {
@@ -69,7 +69,7 @@
         "@pve/mocap": "workspace:*",
         "lyricsync": "link:lyricsync",
         "playwright-core": "^1.63.0",
-        "swfkit": "github:FuouM/swfkit#eab006ef6098acd07a98e009510b1f9f6055465d",
+        "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
       },
     },
     "packages/core": {
@@ -84,7 +84,7 @@
       "dependencies": {
         "@dimforge/rapier3d-deterministic-compat": "0.21",
         "opentype.js": "^2.0.0",
-        "swfkit": "github:FuouM/swfkit#eab006ef6098acd07a98e009510b1f9f6055465d",
+        "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
         "three": "^0.186.0",
       },
       "devDependencies": {
@@ -366,7 +366,7 @@
 
     "style-mod": ["style-mod@4.1.4", "", {}, "sha512-XXWIQt633/EpAFx8aZDOTjBzrCaGmhvEQlQo6MVPfa2OzO2cWo+4hV9h+6UkHYlXGfy+ODXKUdP7Pthmcu5ATw=="],
 
-    "swfkit": ["swfkit@github:FuouM/swfkit#eab006e", { "dependencies": { "mediabunny": "^1.66.8" }, "peerDependencies": { "three": "^0.186.0" } }, "FuouM-swfkit-eab006e", "sha512-Uax9nJ99a+qvNpAyzngZBHEQM2siQK2tJ4DKmNNYEQhBHfUQ5hSwdVDivOOLfOdOMDQfimbZ10tTQAz3bwb6pA=="],
+    "swfkit": ["swfkit@github:FuouM/swfkit#58f9d1a", { "dependencies": { "mediabunny": "^1.66.8" }, "peerDependencies": { "three": "^0.186.0" } }, "FuouM-swfkit-58f9d1a", "sha512-tgGvuQAcb1s5l8iO8M8RQZoQDLNeHu1QeiDsfGiKfZvCk8+Gh6oJWusAfDinNaPkSGWvAtn9uPCLwUR/kcTPVA=="],
 
     "three": ["three@0.186.1", "", {}, "sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA=="],
 
