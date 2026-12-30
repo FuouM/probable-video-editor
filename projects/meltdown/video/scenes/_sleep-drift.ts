@@ -18,7 +18,7 @@ import { cardOf, coverOf, hang, onCard } from './_sleep-drift-photo';
 import { FIRES as SHOT, cannonAt, moon, moonAt, scope, shell } from './_sleep-drift-moon';
 import { SKY_W, cloudAt, lay, wire, world } from './_sleep-drift-world';
 import { goThrough, lightsOn } from './_sleep-fill';
-import { H, Hand, W, clamp01, depthSpace, dither, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Kit, type P2 } from './_sleep-kit';
+import { FIGURES, H, Hand, W, clamp01, depthSpace, dither, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Kit, type P2 } from './_sleep-kit';
 import { OTHER_INKS, other, otherPose, ribbon } from './_sleep-other';
 import { anchorsOf, type PixelPose } from './_pixel-rin';
 import { ACTS } from './_pixel-rin-acts';
@@ -148,8 +148,8 @@ const arrives = (who: Who, t: number): PixelPose | null => { const b = COME[who]
 /** Some dust where she lands. */
 function dust(p: Hand, who: Who, t: number, x: number, y: number) { const s = t - COME[who][1]; if (s > 0 && s < 0.4) for (let i = 0; i < 8; i++) { const k = i & 1 ? 1 : -1, r = (6 + 26 * hash(i, 91)) * Math.sqrt(s * 2.5); p.rect(x + k * r, y - 1 - 9 * s * hash(i, 92), s < 0.2 ? 2 : 1, 1, '#c8d4ff'); } }
 const WALK: readonly PixelPose[] = ACTS.walk.cels.map((c) => c.pose), GLOW = lit('#5c6cd0', 0.14);
-/** All of her in one light colour: a thin edge of light round her. */
-const RIM = Object.fromEntries(Object.keys(OTHER_INKS).map((c) => [c, '#e0e8ff']));
+/** The light line round both of them in the dream: the drawing in one colour, a dot to each side and up. */
+const RIM = Object.fromEntries(Object.keys(OTHER_INKS).map((c) => [c, '#e0e8ff'])), ROUND = [[-1, 0], [1, 0], [0, -1]] as const;
 /** Her inks with a dark line, which is between her and that edge. */
 const SELF = { ...OTHER_INKS, o: '#1c2260', D: '#3c4898', b: '#fdfaff', B: '#b4b4ec' };
 /** The Other Self goes ahead without a sound. Her steps do not need the drums. */
@@ -160,15 +160,15 @@ function double(p: Hand, t: number, cx: number, cy: number) {
   if (back) pose.look = 2; const comes = arrives('she', t); if (comes) { for (const key of Object.keys(pose)) delete pose[key as keyof PixelPose]; Object.assign(pose, comes); dust(p, 'she', t, X, deck(x) - cy); } const hair = { t, at: (T: number): P2 => [otherAt(T), deck(otherAt(T)) - highOf('she', T)], wind: (T: number) => -14 + 10 * Math.sin(T * 1.1) };
   // the ribbon that she took from Rin is her bow now, and its long ends fly behind her
   for (const q of [0, 1]) { const [kx, ky] = anchorsOf(otherPose(pose, t, hair)).knot, hx = X + kx - 1, hy = Math.round(y - cy) + ky; ribbon(p, [hx - 25 - q * 9, hy + 3 + q * 5 + Math.sin(held(t, 10) * 2 + q) * 3], [hx, hy], { sag: 2, wave: 2.6, t: -held(t, 12) - q, wide: 3 - q, color: '#fdfaff', dark: '#8c9cec' }); }
-  for (const [a, b] of [[-1, 0], [1, 0], [0, -1]] as const) other(p, pose, X + a, y - cy + b, { fade: 0, inks: RIM, hair });
+  for (const [a, b] of ROUND) other(p, pose, X + a, y - cy + b, { fade: 0, inks: RIM, hair });
   other(p, pose, X, y - cy, { fade: 0, inks: SELF, hair });
 }
 function lead(p: Hand, t: number, cx: number, cy: number) {
   if (t < COME.me[0]) return; const r = rinAt(t), y = deck(r.x) - cy, high = highOf('me', t), end = r.there, X = r.x - cx, w = WALK[r.cel]!;
   const eyes = t < 165.2 ? 'half' : (t * 0.37) % 1 < 0.05 ? 'shut' : 'open', pose: PixelPose = end ? { way: 2, nod: -1, eyes: 'open', mouth: 'small', arms: [[-14, 8, 6], t > 185.86 ? [62, 14] : [0, 6, 4]], sink: Math.floor(held(t, 2)) % 2 } : r.still > 0.12 ? { ...w, way: 2, eyes, bow: [0, 0] } : { ...w, way: 2, air: r.air, eyes, hair: r.air ? -2 : -1, bow: [r.air ? -2 : -1, r.air > 1 ? -1 : 0], hem: r.air ? -1 : 0 };
-  const comes = arrives('me', t); if (comes) { p.each(X - 9, y - 1, 19, 3, (v, a, b) => (hypot((a - X) / 9, (b - y) / 2) < 1 - high / 100 ? blend(v, abgr('#1c1c58'), 18) : v)); rin(p, comes, X, y - high, GLOW); dust(p, 'me', t, X, y); return; }
-  pose.bare = true; if (t > 167.2 && t < 168.4 || t > 179.8 && t < 180.7) pose.look = -1;
-  p.each(X - 9, y - 1, 19, 3, (v, a, b) => (hypot((a - X) / 9, (b - y) / 2) < 1 ? blend(v, abgr('#1c1c58'), 18) : v)); stand(p, X, y, (q, a, b) => rin(q, pose, a, b, GLOW), lanternLight(t, cx, cy));
+  const comes = arrives('me', t); if (comes) { p.each(X - 9, y - 1, 19, 3, (v, a, b) => (hypot((a - X) / 9, (b - y) / 2) < 1 - high / 100 ? blend(v, abgr('#1c1c58'), 18) : v)); for (const [a, b] of ROUND) rin(p, comes, X + a, y - high + b, RIM); rin(p, comes, X, y - high, GLOW); dust(p, 'me', t, X, y); return; }
+  pose.bare = true; if (t > 167.2 && t < 168.4 || t > 179.8 && t < 180.7) pose.look = -2;
+  p.each(X - 9, y - 1, 19, 3, (v, a, b) => (hypot((a - X) / 9, (b - y) / 2) < 1 ? blend(v, abgr('#1c1c58'), 18) : v)); for (const [a, b] of ROUND) rin(p, pose, X + a, y + b, RIM); stand(p, X, y, (q, a, b) => rin(q, pose, a, b, GLOW), lanternLight(t, cx, cy));
 }
 
 // ---- the end of the boardwalk ----------------------------------------------------------------------------------------------------------------------
@@ -256,16 +256,17 @@ function wayIn(k: Kit, p: Hand, t: number) {
   // the photo hangs in the middle of the spiral at one place, and the view comes to it: it gets larger as the beams do, all the time, until it is the page
   const card = cardOf(nearTo(beatOf(t), PLACE), eyeAt(t)); fall(k, p, t, true, coverOf(card)); if (card.wide < 0.012) { plunge(p, k.fine!, t); lastWords(k, p, t, WASHED, false); return; }
   // the picture has the 30 frames a second of the video. The studio draws 60 pages a second, so each second one takes the picture that is there
-  const o = photo ??= new Hand(), at = t >= DARK ? held(t, 30) : DARK; if (at !== shown) { draw(k, o, at, t >= DARK ? lightsOn(at, BREAK) : 0); shown = at; }
+  const o = photo ??= new Hand(), at = t >= DARK ? held(t, 30) : DARK; FIGURES.keep(o, at !== shown, () => { draw(k, o, at, t >= DARK ? lightsOn(at, BREAK) : 0); shown = at; });
   p.t = t; hang(p, k.fine!, o.dots, card);
-  // the two fall into it. They go through its surface over the place where they land, and their fall in it is the same one
+  // the two fall into it. They go through its surface over the place where they land, and their fall in it is the same one. Each of them stays outside
+  // until the picture has her: its first one that is not before her time (`inIt`)
   const cx = Math.round(camX(t)), cy = camY(t), spot = (X: number, high: number): P2 => onCard(card, X - cx - W / 2, deck(X) - cy - high - H / 2);
-  const into: Into = (who) => { const X = who === 'she' ? otherAt(t) : rinAt(t).x, [x, y] = spot(X, fallTo(who, t)); return { x, y, a: card.tilt, size: card.wide, at: COME[who][0], door: spot(X, HIGH) }; };
+  const into: Into = (who) => { const X = who === 'she' ? otherAt(t) : rinAt(t).x, [x, y] = spot(X, fallTo(who, t)); return { x, y, a: card.tilt, size: card.wide, at: inIt(COME[who][0]), door: spot(X, HIGH) }; };
   plunge(p, k.fine!, t, into); lastWords(k, p, t, WASHED, goThrough(t, BREAK) > 0.6);
 }
 /** The beat when the view is at the photo: at the end of the break, in the middle of the first beat. Until `DARK` its picture is one dark
  *  drawing, because it is small. */
-const PLACE = beatOf(BREAK.there), DARK = 162.7;
+const PLACE = beatOf(BREAK.there), DARK = 162.7, inIt = (t: number) => Math.ceil(t * 30 - 1e-6) / 30 - 1e-7;
 let photo: Hand | null = null, /** The time of the picture on it. */ shown = NaN;
 
 /** The part at the time `t`. The bridge starts while we look through the telescope, so it is drawn here up to the crash. */

@@ -3,6 +3,7 @@
 import { clamp01, hash, lerp, smoothstep, hypot } from '@pve/engine/util';
 import type * as THREE from 'three';
 import { DotDepth } from '@pve/engine/dotdepth';
+import { FigureWatch } from '@pve/engine/dotfigures';
 import type { PixelFont } from '@pve/engine/type';
 import { kanaOf, syllables, type Kana, type Line } from '@pve/engine/lyrics';
 import { bayer, dither, inksIn, mix, turned } from '@pve/engine/dotpage';
@@ -56,6 +57,11 @@ export function ring(p: Hand, x: number, y: number, r: number, c: string, flat =
 
 /** The clock at 0:39 to 0:40.3: the middle and the radius of its face. */
 export const DIAL = { x: 160, y: 92, r: 78 } as const;
+
+/** Who is drawn, for the check of `pve dots --figures`. */
+export const FIGURES = new FigureWatch(/^(_sleep-kit|_sleep-other|_sleep-bond|_cast)\.ts$/);
+/** What the check reads of a pose. */
+export const marksOf = ({ eyes = 'open', mouth = 'none', bare }: PixelPose) => ({ eyes, mouth, bow: bare ? 'off' : 'on' });
 
 /** All orders in depth of the video, for the check of `pve dots --order`. */
 export const SPACES: DotDepth<Hand>[] = [];
@@ -111,4 +117,4 @@ export class Kit {
 /** Rin's inks in a light. */
 export const lit = (to: string, k: number): Inks => inksIn(PIXEL_INKS, to, k);
 /** Rin in a pose, 40 dots tall, with her feet at (x, y). A pose that lies has its lowest side at y. */
-export function rin(p: Hand, pose: PixelPose, x: number, y: number, inks: Inks = PIXEL_INKS) { p.spr(pixelRin(pose), inks, x, y); }
+export function rin(p: Hand, pose: PixelPose, x: number, y: number, inks: Inks = PIXEL_INKS) { if (FIGURES.on) FIGURES.saw('Rin', marksOf(pose), inks); p.spr(pixelRin(pose), inks, x, y); }

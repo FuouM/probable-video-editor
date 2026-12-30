@@ -100,7 +100,7 @@ const STORY: readonly ((t: number) => void)[] = [
   // rain, and one umbrella over the two (the director). Rin holds it with both hands, and the other one puts her hand out for the drops
   (t) => {
     const a = onBeat(t) ? 1 : 0, me: PixelPose = { way: 2, reach: both([1, 9, 1] as const), sink: a, eyes: 'happy' }, [hx, hy] = handOf(me, 36, FEET); tree(t, 6, true); rain(t, hx);
-    figure({ way: 2, reach: [[1, 11, 0], null], sink: a, nod: -1 }, 60, FEET, true); umbrella(hx, hy); figure(me, 36, FEET);
+    figure({ way: 2, reach: [[1, 10, -2], null], sink: a, nod: -1 }, 60, FEET, true); umbrella(hx, hy); figure(me, 36, FEET);
   },
   // Rin is on the swing, and the other one pushes her
   (t) => { const w = Math.sin(t * 2.4), on = Math.cos(t * 2.4), x = Math.round(58 + 13 * w), y = FEET - 3 - Math.round(5 * w * w), shin = on > 0.3 ? 46 : on < -0.3 ? 104 : 78; tree(t, 4, false); figure({ way: 2, reach: both(w < -0.35 ? [2, 10, 1] as const : [2, 7, 4] as const), lean: w < -0.35 ? 1 : 0 }, 25, FEET, true); const me: PixelPose = { way: 2, air: 11, legs: both([84, shin, 'hang'] as const), reach: both([2, 5, -3] as const), eyes: 'happy', hair: on > 0.3 ? -1 : on < -0.3 ? 1 : 0 }, [hx, hy] = handOf(me, x, y); figure(me, x, y); for (const q of [0, 1]) line(57 + q * 3, 33, hx + q, hy, 7); for (const q of [0, 1]) line(hx + q, hy, x + 5 - q, y - 14, 8); box(x - 6, y - 14, 13, 2, 8); },

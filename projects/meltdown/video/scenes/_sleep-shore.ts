@@ -9,7 +9,7 @@ import { chords } from './_midi';
 import { aerial, disc } from './_sleep-city';
 import { F, FLAT, HORIZON, LEVEL, boat, byBoat, dune, leak } from './_sleep-coast';
 import { foamAt, lace, sine } from './_sleep-water';
-import { H, W, clamp01, dither, hash, haze, held, lit, mix, ramp, rin, ring, soft, type Hand, type Kit } from './_sleep-kit';
+import { FIGURES, H, W, clamp01, dither, hash, haze, held, lit, mix, ramp, rin, ring, soft, type Hand, type Kit } from './_sleep-kit';
 import { PIXEL_INKS, type PixelPose } from './_pixel-rin';
 import type { Part } from './_sleep-stage';
 
@@ -134,8 +134,13 @@ export function surf(xf: number, yf: number, e: number, t: number): number {
 export function bells(p: Hand, t: number, to: (x: number, y: number) => { x: number; y: number } = (x, y) => ({ x, y })) {
   for (const [i, b0] of BELLS.entries()) { const s = t - b0.at; if (s < -0.35 || s > 5) continue; const b = to(b0.x, b0.y); if (b.y < 0 || b.y > H) continue; if (s < 0) { const y = b.y * (1 - (s / 0.35) ** 2); p.rect(b.x, y - 6, 1, 6, '#8cc8f8'); p.dot(b.x, y, '#ffffff'); continue; } const c = i % 3 === 1 ? '#ffe4a0' : '#c4f0ff', k1 = 1 - s / 5; if (s < 1.5) for (const q of [0, 0.3]) if (s > q) ring(p, b.x, b.y, 3 + (s - q) * 22, mix('#3c68ac', c, 1 - s / 1.5), 0.24, 0.1 + s * 0.35, i); haze(p, b.x - 12, b.y - 6, 24, 12, c, (x, y) => k1 * 0.7 * (1 - hypot((x - b.x) / 12, (y - b.y) / 5))); if (s < 0.25) { p.rect(b.x - 6, b.y, 13, 1, '#ffffff'); p.rect(b.x, b.y - 5, 1, 9, '#ffffff'); } p.rect(b.x - 1, b.y, 3, 1, '#ffffff'); }
 }
-/** She in the light of the moon, with its edge round her. */
-export function moonlit(p: Hand, pose: PixelPose, x: number, y: number) { for (const [i, j] of [[-1, 0], [1, 0], [0, -1]] as const) rin(p, pose, x + i, y + j, EDGE); rin(p, pose, x, y, MOONLIT); }
+/** She in the light of the moon, with its edge round her. The edge is there by `k`, 0 to 1: it comes up while the view goes down to the sea. */
+export function moonlit(p: Hand, pose: PixelPose, x: number, y: number, k = 1) {
+  const n = Math.round(32 * k), from = Math.max(0, Math.round(y) - 48) * W, was = n < 32 ? p.dots.slice(from, Math.min(H, Math.round(y) + 4) * W) : null;
+  if (n) for (const [i, j] of [[-1, 0], [1, 0], [0, -1]] as const) rin(p, pose, x + i, y + j, EDGE);
+  if (n && was) for (let i = 0; i < was.length; i++) if (p.dots[from + i] !== was[i]) p.dots[from + i] = blend(was[i]!, p.dots[from + i]!, n);
+  FIGURES.outline('Rin', k); rin(p, pose, x, y, MOONLIT);
+}
 export const MOONLIT = lit('#a8ccf4', 0.12);
 /** She sits and looks at the sea: from behind. */
 export const sits = (t: number): PixelPose => ({ way: 4, seat: 0, sink: Math.floor(t * 0.9) % 2, look: t > 96.4 && t < 97.6 ? -1 : 0, nod: t > 98.6 ? -1 : 0, bow: [Math.round(Math.sin(held(t, 12) * 1.3)), 0] });

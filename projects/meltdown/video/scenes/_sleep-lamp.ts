@@ -11,7 +11,7 @@ import { FLOOR, perch, placed, sheep, town } from './_sleep-town';
 import { AT_SHELF, NOOK, shelf, smallShelf } from './_sleep-shelf';
 import { lamplight as litWall, padAt, radiance, type Lie } from './_sleep-light';
 import { english } from './_sleep-type';
-import { H, NIGHT, W, clamp01, depthSpace, dither, glow, hash, held, jolt, mix, ramp, soft, type Kit, type P2 } from './_sleep-kit';
+import { FIGURES, H, NIGHT, W, clamp01, depthSpace, dither, glow, hash, held, jolt, mix, ramp, soft, type Kit, type P2 } from './_sleep-kit';
 
 const TAU = Math.PI * 2;
 /** Pages that never change: a sky, a room in one light. Each is drawn once, on `k.b`. */
@@ -40,7 +40,7 @@ const toysAt = (t: number) => (t > LEAVES ? t : Math.floor(t * 12) / 12);
 /** The room with the shelf on its wall. */
 let room: Hand | null = null, shown = NaN;
 function roomAt(k: Kit, t: number): Uint32Array {
-  const o = (room ??= new Hand()), at = toysAt(Math.min(t, LEAVES)); if (at !== shown) { shown = at; o.dots.set(still(k, 'lamp', lampRoom)); o.within(0, OVER, W, H, () => smallShelf(o, at)); } return o.dots;
+  const o = (room ??= new Hand()), at = toysAt(Math.min(t, LEAVES)); FIGURES.keep(o, at !== shown, () => { shown = at; o.dots.set(still(k, 'lamp', lampRoom)); o.within(0, OVER, W, H, () => smallShelf(o, at)); }); return o.dots;
 }
 /** How far the tip of the flame leans to the side in the air, in dots for a flame of size 1. */
 const leanAt = (t: number) => { const s = held(t, 12); return 5 * Math.sin(s * 2.9) + 2.5 * Math.sin(s * 7.3 + 1); };

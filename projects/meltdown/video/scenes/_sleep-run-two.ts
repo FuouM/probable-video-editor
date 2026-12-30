@@ -2,7 +2,7 @@
 // dot of the ground, their hands meet in one point, and the ribbon goes from knot to knot in the wind. At the end they stand as
 // the next part (_sleep-one.ts) has them.
 import { lerp } from '@pve/engine/util';
-import { anchorsOf, type Leg, type PixelPose, type Reach } from './_pixel-rin';
+import { anchorsOf, lookBack, type Leg, type PixelPose, type Reach } from './_pixel-rin';
 import { bond, knotAt, tiedOther } from './_sleep-bond';
 import { slung } from './_sleep-keys';
 import { blink, HAS, LEAVES, lifts, shines, taken } from './_sleep-run-item';
@@ -43,7 +43,7 @@ function body(who: 0 | 1, t: number): Body {
   // and then. Rin is pulled: her head comes later than her body, and her free arm flies behind her
   const fast = Math.min(1, v * 1.4), u = jump ? ramp(n, jump.from + STAY, jump.to) : 0, cel = Math.min(3, Math.floor((n - last) * 4 + 1e-6)), wide = (k: number) => -feet[k]!.foot[0] * 8 * fast, go = (a: number) => Math.round(a * fast);
   const pump = (k: number) => [Math.round(wide(k)), Math.round(lerp(6, 88, fast)), 6] as const, flies = [go(-62 + [0, -14, 6, 22][cel]!), go(26 + 12 * (cel & 1)) + 6, go(16) + 6] as const, calm = n > BRAKE + 1.2;
-  const look = !who && LOOKS.some(([a, b]) => n >= a && n < b) ? -1 : 0, head = v < 0.5 ? undefined : who ? ([[-1, 0], [-1, 1], [0, 1], [0, 0]] as const)[cel]! : ([[1, 0], [1, 1], [1, 0], [1, 0]] as const)[cel]!;
+  const look = who ? 0 : LOOKS.reduce((q, [a, b]) => q + lookBack(n, a, b, 0.4), 0), head = v < 0.5 ? undefined : who ? ([[-1, 0], [-1, 1], [0, 1], [0, 0]] as const)[cel]! : ([[1, 0], [1, 1], [1, 0], [1, 0]] as const)[cel]!;
   return { x, y, pose: { way: 2, lean: go(calm ? 1 : who ? 3 : 4 + (cel === 3 ? 1 : 0)), look, ...(head && { head }), legs: [legTo(feet[0]!.foot, feet[0]!.kind), legTo(feet[1]!.foot, feet[1]!.kind)], arms: jump ? (who ? [[-110 + 50 * u, 20, 20], [80, 16, 8]] : [[70, 20, 8], [130 - 60 * u, 16, 14]]) : [who ? flies : pump(0), pump(1)], hair: v > 0.3 ? (cel < 2 ? -1 : -2) : 0, bow: [v > 0.3 ? -1 : 0, jump ? (u < 0.45 ? 1 : -1) : v > 0.5 ? [0, 1, 0, -1][cel]! : 0], hem: go([1, 0, -1, -2][cel]!) + (jump && u > 0.4 ? 2 : 0) } };
 }
 /** Puts her hand `k` (0 is the right one) on a point of the page. */

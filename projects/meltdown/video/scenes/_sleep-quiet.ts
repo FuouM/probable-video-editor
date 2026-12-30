@@ -109,9 +109,14 @@ function otherAt(t: number): Figure {
 
 /** The patches of the quilt in the light of the lamp: the colours that it has in the morning. */
 const GOLD = ['#8c9cdc', '#b8c8f4', '#7484cc', '#f4b8a0', '#94c4cc'] as const;
+/** How much of the light of the lamp is on a dot of the quilt. */
+const goldAt = (x: number, y: number, warm: number) => Math.round(clamp01(1.35 - hypot((x - LAMP_AT[0]) * 0.85, (y - 151) * 1.4) / 26) * warm * 8) / 8;
+/** The colours of the quilt in the hands of the Other Self (_sleep-friends.ts), in the same light. */
+const GILT: Readonly<Record<string, string>> = { '#1c1c48': '#5c3048', '#b4c4f4': '#fff0d0', ...Object.fromEntries(QUILT.map((c, i) => [c, GOLD[i]!])) };
+
 /** One dot of the quilt over them, at (x, y), `down` dots under its edge. `edge` is the line round it. */
 function stitched(x: number, y: number, down: number, edge: boolean, warm: number) {
-  const u = Math.floor((x - 100 + down * 0.3) / 7), v = Math.floor(down / 6), n = (u * 2 + v * 3 + 200) % 5, k = Math.round(clamp01(1.35 - hypot((x - LAMP_AT[0]) * 0.85, (y - 151) * 1.4) / 26) * warm * 8) / 8, seam = down % 6 === 5 || Math.floor(x - 100 + down * 0.3) % 7 === 6, fold = Math.sin(x * 0.55) > 0.78;
+  const u = Math.floor((x - 100 + down * 0.3) / 7), v = Math.floor(down / 6), n = (u * 2 + v * 3 + 200) % 5, k = goldAt(x, y, warm), seam = down % 6 === 5 || Math.floor(x - 100 + down * 0.3) % 7 === 6, fold = Math.sin(x * 0.55) > 0.78;
   return edge ? mix('#1c1c48', '#5c3048', k) : down === 0 ? mix('#b4c4f4', '#fff0d0', k) : mix(seam ? QUILT[2] : QUILT[n]!, seam ? '#7c70b8' : GOLD[n]!, fold ? k * 0.55 : k);
 }
 /** The quilt over their shoulders, from x0 to x1. It is one cloth: it lies on each of the `tops` (x, and how low that head is), hangs a little between them, and its hem lies on the boards.
@@ -135,19 +140,20 @@ function heart(k: Kit, p: Hand, t: number) {
   // the night comes back with the first notes, and its edge gets warm while they get warm
   const see = Math.round(soft(ramp(t, BOX, 242)) * 32), rosy = Math.round(32 * soft(ramp(t, 243, 251)) * (1 - soft(ramp(t, 256.4, 259.2)))), b = DEEP[0]!;
   if (see < 32) for (let i = 0; i < cold1.length; i++) p.dots[i] = blend(b, cold1[i]!, see); else if (!rosy) p.dots.set(cold1); else if (rosy === 32) p.dots.set(warm1); else for (let i = 0; i < cold1.length; i++) { const v = cold1[i]!, w = warm1[i]!; p.dots[i] = v === w ? v : blend(v, w, rosy); }
-  const flies = soft(ramp(t, 257.9, 259.2)), [lx, ly] = lampAt(t), lampUp = 1 - flies, cosy = soft(ramp(t, SHARES, 252)), warm = soft(ramp(t, BOX, 238.6)) * lampUp, flame: P2 = [lx - 1, ly - 16];
+  const flies = soft(ramp(t, 257.9, 259.2)), [lx, ly] = lampAt(t), lampUp = 1 - flies, cosy = soft(ramp(t, SHARES, 252)), comes = soft(ramp(t, BOX, 238.6)), warm = comes * lampUp, flame: P2 = [lx - 1, ly - 16];
   for (const s of STARS) star(p, t, s, 0); threads(p, t, 1);
   // the first note opens out of the dot, and then there is light round them, on the raft and on the water
   const light = warm * (lerp(0.78, 1, soft(ramp(t, 240, 241.6))) + 0.2 * cosy) * (1 + 0.02 * Math.sin(t * 2.1)); lampOn(p, t, flame, light); visitors(p, t);
   if (first < 1.6) { const a = Math.round(15 * Math.sin(Math.PI * Math.min(1, first / 1.6) ** 0.55)); for (let i = 1; i <= a; i++) { const c = mix('#ffe8b0', '#6c3440', i / a); p.cross(160, 100, i, c); if (i < a * 0.45) for (const [f, g] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) p.dot(160 + i * f, 100 + i * g, c); } }
   const A = rinAt(t), B = otherAt(t), glowIn = Math.round(warm * 8) / 8, share = soft(ramp(t, SHARES + 0.25, 248.45));
-  const cold = t > RISE ? soft(ramp(t, RISE, 259.4)) : 0, own = t < RISE ? lit('#ff9c58', 0.15) : lit('#6c84d8', 0.22 * Math.round(cold * 8) / 8), night2 = 1 - glowIn, inks = night2 > 0 && t < 239 ? mixed(own, '#07060f', night2) : own;
+  const own = lit('#ff9c58', 0.15), night2 = 1 - glowIn, inks = night2 > 0 && t < 239 ? mixed(own, '#07060f', night2) : own;
   const otherInks = night2 > 0 && t < 239 ? mixed(OTHER_INKS, '#07060f', night2 * 0.95) : OTHER_INKS;
   // all that is on the raft, in any order: `z` is the row where it stands (_sleep-raft.ts)
   const fire: Place = { lamps: warm > 0.04 ? [{ at: flame, color: '#ffb45c', r: 110, k: 1.05 * warm }] : [] }, seen = (a: string) => mix(a, '#ffa860', 0.16);
   space.add({ name: 'raft', z: 133, k: warm, draw: (q) => raft(q, [lx, ly], light, t < RISE ? [[A.x, A.y], [B.x, B.y]] : []) });
   if (t < RISE) {
-    space.add({ name: 'cushion', z: 151, k: warm, draw: (q) => cushion(q, 207, 145, 0, seen) }); space.add({ name: 'sheep', on: 'cushion', glass: true, draw: (q) => sheep(q, t, warm) });
+    // (these two stay when the lamp goes)
+    space.add({ name: 'cushion', z: 151, k: comes, draw: (q) => cushion(q, 207, 145, 0, seen) }); space.add({ name: 'sheep', on: 'cushion', glass: true, draw: (q) => sheep(q, t, comes) });
     // the flame is a real light for both: the side of each that looks to it is gold
     space.add({ name: 'other', z: SEAT_Y, draw: (q) => stand(q, B.x, B.y, (o, x, y) => tiedOther(o, B.pose, x, y, t, { inks: otherInks, fade: 0 }), fire) });
     space.add({ name: 'rin', z: SEAT_Y, rank: 1, draw: (q) => stand(q, A.x, A.y, (o, x, y) => rin(o, { ...A.pose, bare: true }, x, y, inks), fire) });
@@ -164,7 +170,7 @@ function heart(k: Kit, p: Hand, t: number) {
   // the lamp comes over their knees. At the end its flame goes up to its place on the shelf
   space.add({ name: 'lamp', z: LAMP_AT[1], draw: (q) => { if (lampUp > 0.25) oilLamp(q, lx, ly, warm); if (flies <= 0) smallFlame(q, flame[0], flame[1], first < 0.6 ? 0.25 + first : 0.85, t); } });
   space.draw(p); if (flies <= 0) sparks(p, t, flame, warm); falling(p, t);
-  if (t >= RISE) { sheep(p, t, warm); friends(p, t, (c) => mix(c, '#ffb468', 0.3 * warm), () => {}); }
+  if (t >= RISE) { sheep(p, t, comes); friends(p, t, (c) => mix(c, '#ffa860', 0.16 * warm), () => {}, { rin: mixed(lit('#ff9c58', 0.15 * glowIn), '#6c84d8', 0.22 * night2), fire, quilt: (c, x, y) => mix(c, GILT[c] ?? c, goldAt(x, y, warm)) }); }
   if (flies >= 1) smallFlame(p, ROOM.lamp[0] - 1, ROOM.lamp[1] - 16, 0.45, t); else if (flies > 0) smallFlame(p, lerp(flame[0], ROOM.lamp[0] - 1, flies), lerp(flame[1], ROOM.lamp[1] - 16, flies) - Math.sin(Math.PI * flies) * 26, 0.85 - flies * 0.4, t);
 }
 /** The quilt round her shoulders when she stands: it hangs down her back. */

@@ -5,7 +5,7 @@ import { abgr } from '@pve/engine/dotpage';
 import { bar, CREAM, H, LAMPS, NIGHT, W, clamp01, hash, held, mix, pickOf, ramp, rin, ring, shade, turn, type Hand, type Kit } from './_sleep-kit';
 import { MOONLIT, NAVY, ON_WALL, bed, cushion, glare, heap, herRoom, swap, type Pads } from './_sleep-house';
 import { person, resident, type Look } from './_people';
-import { pixelRin, type Arm, type Leg } from './_pixel-rin';
+import { pixelRin, type Arm, type Leg, type PixelPose } from './_pixel-rin';
 import { chords, runAt, strokes, struck } from './_midi';
 import { fillNear, lightsOn } from './_sleep-fill';
 import { PIANO, wallAt } from './_sleep-wall';
@@ -70,10 +70,10 @@ const AWAKE: readonly ((p: Hand, t: number) => void)[] = [
     bed(p, false); cushion(p, 68, 29); rin(p, { seat: 0, mouth: 'small' }, 46, 34, MOONLIT);
     for (let y = 10; y < 36; y++) { const u = (y - 10) / 25, out = Math.round(9 + 18 * u ** 0.6), hole = y < 25 ? 9 : Math.max(0, 9 - (y - 24) * 3); for (const s of [-1, 1]) { const a = s < 0 ? 46 - out : 46 + hole, w = out - hole; p.rect(a, y, w, 1, QUILT_INK); p.rect(s < 0 ? a : a + w - 1, y, 1, 1, NAVY); if (y % 6 < 2) p.rect(a + 3, y, 3, 1, '#6c84d0'); if (hole) p.rect(s < 0 ? a + w - 1 : a, y, 1, 1, '#8ca0e4'); } }
   },
-  // the pillow is over her head. Her feet kick the bed, and before the response she presses the pillow down
+  // the pillow is over her head, and her upper arm is over the pillow. Her feet kick the bed, and before the response she presses the pillow down
   (p, t) => {
-    bed(p, false); heap(p, 64, 77, 6); const hit = t >= bar(17, 3) ? 1 : 0, k = swap(2, 1.4, t); rin(p, { lie: 3, eyes: 'squeeze', mouth: 'frown', arms: [REST, [30, 20, 6]], legs: [[k ? 0 : 30, k ? 0 : 60, 'hang'], [k ? 30 : 0, k ? 60 : 0, 'hang']] }, 47, 33, MOONLIT);
-    const y = 11 + hit, c = MOONLIT; p.poly([[22, y + 2], [43, y], [44, y + 11], [23, y + 12]], NAVY); p.rect(21, y + 3, 24, 7, NAVY); p.poly([[23, y + 3], [42, y + 1], [43, y + 10], [24, y + 11]], '#dce4fc'); p.rect(24, y + 8, 19, 2, '#a4b4e4'); p.rect(28, y + 4, 5, 1, '#a4b4e4'); p.path([[45, 23], [43, 17 + hit], [37, 14 + hit]], c.o!, 4); p.path([[45, 23], [43, 17 + hit], [37, 14 + hit]], c.g!, 2); p.rect(34, 13 + hit, 3, 3, c.s!); p.rect(37, 13 + hit, 1, 3, c.y!);
+    bed(p, false); heap(p, 64, 77, 6); const hit = t >= bar(17, 3) ? 1 : 0, k = swap(2, 1.4, t), me: PixelPose = { lie: 3, eyes: 'squeeze', mouth: 'frown', arms: [REST, REST], reach: [null, [12 - hit, 0, -10]], legs: [[k ? 0 : 30, k ? 0 : 60, 'hang'], [k ? 30 : 0, k ? 60 : 0, 'hang']] }; rin(p, me, 47, 33, MOONLIT);
+    const y = 11 + hit; p.poly([[22, y + 2], [43, y], [44, y + 11], [23, y + 12]], NAVY); p.rect(21, y + 3, 24, 7, NAVY); p.poly([[23, y + 3], [42, y + 1], [43, y + 10], [24, y + 11]], '#dce4fc'); p.rect(24, y + 8, 19, 2, '#a4b4e4'); p.rect(28, y + 4, 5, 1, '#a4b4e4'); p.spr(pixelRin(me).slice(0, -16), MOONLIT, 47, 17);
     if (hit && t < bar(18)) { p.line(18, 14, 15, 11, '#ccd8f8'); p.line(26, 9, 25, 5, '#ccd8f8'); p.line(48, 12, 51, 9, '#ccd8f8'); }
   },
   // she stands and stretches, with a yawn

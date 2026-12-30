@@ -98,7 +98,7 @@ function wave(p: Hand, t: number, v: View) {
 const WHITE = abgr('#ffffff');
 
 // ---- her, the ink, and the flowers ------------------------------------------------------------------------------------------------------------------
-const INKS = [0, 0.1, 0.2, 0.3, 0.42, 0.54].map((k) => lit('#4c98e4', k)), NIGHT = lit('#8cb0f0', 0.16);
+const INKS = [0, 0.1, 0.2, 0.3, 0.42, 0.54].map((k) => lit('#4c98e4', k)), NIGHT = Array.from({ length: 9 }, (_, i) => lit('#8cb0f0', (0.16 * i) / 8));
 const RESTS = (t: number): PixelPose => { const s = Math.sin(held(t, 6) * 1.3), q = Math.sin(held(t, 6) * 0.9 + 1); return { way: 0, legs: [[8 + 3 * s, 14, 'hang'], [-4 - 3 * q, 12, 'hang']], arms: [[8, 14, 78 + 7 * q], [8, 14, 84 - 7 * s]], bow: [Math.round(s), 0], eyes: 'shut', mouth: t > RISE + 0.3 ? 'smile' : 'none', ...(t > RISE + 0.3 && { blush: true }) }; };
 /** How deep she is under the water, 0 to 1: after the jump, and then in the baptism. */
 const under = (t: number) => Math.max(1 - soft(ramp(t, HIT + 0.2, 87.5)), soft(ramp(t, UNDER - 0.15, UNDER + 0.3)) * (1 - soft(ramp(t, RISE - 0.12, RISE + 0.3))));
@@ -110,12 +110,12 @@ function her(p: Hand, t: number, v: View) {
   if (t > RISE - 0.05 && t < 91.6) glow(p, x, y, 62 + 6 * Math.sin(t * 3), '#fff8dc', 0.55 * soft(ramp(t, RISE - 0.05, RISE + 0.25)) * (1 - nightAt(t)));
   if (t < BREAK.lights[0]!) { const s = since(t); if (s < 0.9) ring(p, x, y, 24 + s * 26, '#d8f4ff', 1, 0.3 + s * 0.6, 5); }
   // on the water, she looks to us
-  if (t < CRASH) { const inks = nightAt(t) > 0.5 ? NIGHT : INKS[Math.round(5 * u)]!, turn = lerp(lerp(3.14, 1.75, soft(ramp(t, HIT, 87.8))) + 0.05 * Math.sin(t), 1.5708, soft(ramp(t, 90.2, 92.2))); falling(p, t, x, y + breath, RESTS(t), turn, 1 - 0.2 * u, inks); if (u > 0.1) for (let i = 0; i < 12; i++) { const w = (t * 0.9 + hash(i, 51)) % 1; bubbleAt(p, x + (hash(i, 52) - 0.5) * 40 * (0.4 + w), y + (hash(i, 53) - 0.5) * 40 * (0.4 + w), (0.6 + 3 * hash(i, 54)) * Math.sin(w * 3.14) * u); } return; }
-  // the water is gone. She lies there, opens her eyes, gets up, and turns to the sea. Each drawing has her true size (the director: she was squashed)
+  if (t < CRASH) { const inks = nightAt(t) > 0 ? NIGHT[Math.round(8 * nightAt(t))]! : INKS[Math.round(5 * u)]!, turn = lerp(lerp(3.14, 1.75, soft(ramp(t, HIT, 87.8))) + 0.05 * Math.sin(t), 1.5708, soft(ramp(t, 90.2, 92.2))); falling(p, t, x, y + breath, RESTS(t), turn, 1 - 0.2 * u, inks); if (u > 0.1) for (let i = 0; i < 12; i++) { const w = (t * 0.9 + hash(i, 51)) % 1; bubbleAt(p, x + (hash(i, 52) - 0.5) * 40 * (0.4 + w), y + (hash(i, 53) - 0.5) * 40 * (0.4 + w), (0.6 + 3 * hash(i, 54)) * Math.sin(w * 3.14) * u); } return; }
+  // the water is gone, and the wave took her smile (the director: she is too happy here). She lies there, opens her eyes, gets up, and turns to the sea. Each drawing has her true size (the director: she was squashed)
   const s = t - SITS, flat = s < 0.12, X = Math.round(x), Y = Math.round(y), shade = ramp(t, 94.2, 94.8) * 0.5, rx = flat ? 27 : 13, ry = lerp(9, 2.4, flat ? v.q : 1); shadowAt(p, X, Y, rx, ry, shade * 0.9);
-  if (flat) rin(p, { lie: 1, eyes: s < -0.5 ? 'shut' : 'half', mouth: 'smile', arms: [[60, 60 + 6 * (p.beat(2, 1.2) ? 1 : 0), 10], [0, 6, 4]], legs: [[10, 30], [0, 6]] }, X, Y + Math.round(8 * (1 - v.q)), MOONLIT);
+  if (flat) rin(p, { lie: 1, eyes: s < -0.5 ? 'shut' : 'half', arms: [[60, 60 + 6 * (p.beat(2, 1.2) ? 1 : 0), 10], [0, 6, 4]], legs: [[10, 30], [0, 6]] }, X, Y + Math.round(8 * (1 - v.q)), MOONLIT);
   else if (s < 0.42) falling(p, t, X + (s < 0.27 ? 7 : 3), Y - (s < 0.27 ? 12 : 17), { way: 6, seat: 0, lean: -3, eyes: 'half', bow: [1, 1] }, s < 0.27 ? 0.95 : 0.42, 1, MOONLIT);
-  else { const pose: PixelPose = s < 1.05 ? { way: 6, seat: 0, sink: s < 0.55 ? 1 : 0, eyes: s < 0.75 ? 'half' : 'open', bow: [0, s < 0.55 ? 1 : 0] } : s < 1.17 ? { way: 5, seat: 0, eyes: 'open', bow: [1, 0] } : sits(t); moonShadow(p, t, pose, X, Y, v.q * soft(ramp(s, 0.42, 1.2))); moonlit(p, pose, X, Y); }
+  else { const pose: PixelPose = s < 1.05 ? { way: 6, seat: 0, sink: s < 0.55 ? 1 : 0, eyes: s < 0.75 ? 'half' : 'open', bow: [0, s < 0.55 ? 1 : 0] } : s < 1.17 ? { way: 5, seat: 0, eyes: 'open', bow: [1, 0] } : sits(t); moonShadow(p, t, pose, X, Y, v.q * soft(ramp(s, 0.42, 1.2))); moonlit(p, pose, X, Y, soft(ramp(s, 0.42, 1.2))); }
 }
 const since = (t: number) => { const b = t - HIT; return b < 0 ? 9 : b % 1.4545454; };
 /** A white water flower, seen from above. It opens when its syllable is sung, and the kana is in the middle of it. */

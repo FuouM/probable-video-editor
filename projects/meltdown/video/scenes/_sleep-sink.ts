@@ -10,9 +10,9 @@
 import { abgr, blend } from '@pve/engine/dotpage';
 import { lerp, hypot, modWhole } from '@pve/engine/util';
 import { chords, since, struck } from './_midi';
-import { pixelRin, type PixelPose } from './_pixel-rin';
+import type { PixelPose } from './_pixel-rin';
 import { aerial, disc } from './_sleep-city';
-import { H, Hand, W, clamp01, dither, glow, hash, haze, held, lit, ramp, ring, soft, type Inks, type Kit, type P2 } from './_sleep-kit';
+import { H, Hand, W, clamp01, dither, glow, hash, haze, held, lit, ramp, rin, ring, soft, type Inks, type Kit, type P2 } from './_sleep-kit';
 import { HalfDots } from '@pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { LANE, lane } from './_sleep-lane';
@@ -112,7 +112,7 @@ let scratch: Hand | null = null; const WET = lit('#5ca4ec', 0.16);
 /** Rin turned round her middle, which is at (x, y), and `size` times as large. */
 /** With `half` she is on the half dots, so that she turns without a jitter. */
 export function falling(p: Hand, t: number, x: number, y: number, pose: PixelPose, angle: number, size: number, inks: Inks = WET, half?: HalfDots) {
-  scratch ??= new Hand(); scratch.dots.fill(0); scratch.t = t; scratch.spr(pixelRin(pose), inks, 160, 110); const d = scratch.dots, c = Math.cos(angle) / size, s = Math.sin(angle) / size, r = Math.ceil(34 * size);
+  scratch ??= new Hand(); scratch.dots.fill(0); scratch.t = t; rin(scratch, pose, 160, 110, inks); const d = scratch.dots, c = Math.cos(angle) / size, s = Math.sin(angle) / size, r = Math.ceil(34 * size);
   if (half) {
     half.flush(p.dots); const x2 = Math.round(x * 2) / 2, y2 = Math.round(y * 2) / 2, x0 = Math.max(0, (x2 - r) * 2), x1 = Math.min(W2, (x2 + r) * 2), y0 = Math.max(0, (y2 - r) * 2), y1 = Math.min(H2, (y2 + r) * 2);
     for (let h = y0; h < y1; h++) for (let g = x0; g < x1; g++) { const i = g / 2 - 0.25 - x2, j = h / 2 - 0.25 - y2, a = Math.round(160 + i * c + j * s), b = Math.round(90 - i * s + j * c); if (a < 128 || a > 192 || b < 48 || b > 112) continue; const v = d[b * W + a]; if (v) half.dots[h * W2 + g] = v; }

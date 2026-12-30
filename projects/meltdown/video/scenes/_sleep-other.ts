@@ -5,7 +5,7 @@
 import { PIXEL_H, PIXEL_W, pixelRin, type PixelPose } from './_pixel-rin';
 import { inksIn } from '@pve/engine/dotpage';
 import { PIXEL_INKS } from './_pixel-rin';
-import { clamp01, dither, hash, mix, type Hand, type Inks, type P2 } from './_sleep-kit';
+import { FIGURES, clamp01, dither, hash, marksOf, mix, type Hand, type Inks, type P2 } from './_sleep-kit';
 import { hypot } from '@pve/engine/util';
 
 /** Her colours. The line round her is not as dark as the night, so that she can be seen on a dark ground. `z` is a star in her hair. */
@@ -51,6 +51,7 @@ export function otherPose(pose: PixelPose, t = 0, move?: HairMove): PixelPose {
 }
 /** The Other Self in a pose of Rin, with her feet at (x, y). Her bow hangs, unless the pose says something else. */
 export function other(p: Hand, pose: PixelPose, x: number, y: number, o: OtherLook = {}) {
+  if (FIGURES.on) FIGURES.saw('the inner self', marksOf(pose), o.inks ?? OTHER_INKS);
   const rows = pixelRin(otherPose(pose, p.t, o.hair)), inks = o.inks ?? OTHER_INKS, fade = o.fade ?? 9, gone = o.gone ?? 0, [dx, dy] = o.drift ?? [18, -46], x0 = Math.round(x - PIXEL_W / 2), y0 = Math.round(y) - PIXEL_H + 1;
   for (let j = 0; j < PIXEL_H; j++) for (let i = 0; i < PIXEL_W; i++) {
     const c = inks[rows[j]![i]!]; if (!c) continue; const up = PIXEL_H - 1 - j; if (up < fade && !dither(i, j, 0.4 + (0.6 * up) / fade)) continue;
@@ -69,10 +70,13 @@ interface RibbonLook {
   color?: string; dark?: string;
   /** How wide it is (default 3). */
   wide?: number;
+  /** Another shape: where the point `u` of it is. The ribbon has that shape by `k` (0 to 1). */
+  like?: { at: (u: number) => P2; k: number };
 }
 /** The white ribbon from `a` to `b`. It gives back where the point `u` (0 to 1) of it is, for kana and hands. */
 export function ribbon(p: Hand, a: P2, b: P2, o: RibbonLook = {}): (u: number) => P2 {
-  const { sag = 0, wave = 0, t = 0, color = '#f4f0ff', dark = '#a8a4d8', wide = 3 } = o, at = (u: number): P2 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * 4 * u * (1 - u) + wave * Math.sin(u * 9 - t * 5) * Math.sin(Math.PI * u)], n = Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) + sag * 2);
+  const { sag = 0, wave = 0, t = 0, color = '#f4f0ff', dark = '#a8a4d8', wide = 3, like } = o, own = (u: number): P2 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * 4 * u * (1 - u) + wave * Math.sin(u * 9 - t * 5) * Math.sin(Math.PI * u)], long = Math.ceil(hypot(b[0] - a[0], b[1] - a[1]) + sag * 2);
+  const at = like ? (u: number): P2 => { const [x, y] = own(u), [X, Y] = like.at(u); return [x + (X - x) * like.k, y + (Y - y) * like.k]; } : own, n = like ? Math.max(long, 90) : long;
   for (let i = 0; i <= n; i++) { const [x, y] = at(i / n), turn = wave ? Math.sin((i / n) * 13 - t * 4) : 1, w = Math.max(1, Math.round(wide * (0.45 + 0.55 * Math.abs(turn)))), top = y - (w >> 1); p.rect(x, top, 1, w, turn < -0.2 ? dark : color); p.dot(x, top + w, dark); }
   return at;
 }

@@ -8,9 +8,9 @@
 // What plays what: the piano presses tiles and houses, the kick and the snare run down the spiral (_sleep-penrose-music.ts), their steps are on the half beats, a corner is on every bar line, and a photo comes loose on every bar, and in the dive more and more of them come.
 import { abgr, blend } from '@pve/engine/dotpage';
 import { lerp, hypot } from '@pve/engine/util';
-import { anchorsOf, type PixelPose } from './_pixel-rin';
-import { BEAT, H, Hand, W, clamp01, hash, held, lit, mix, ramp, rin, ring, soft, type Inks, type Kit, type P2 } from './_sleep-kit';
-import { OTHER_INKS, other, otherPose, ribbon, type HairMove } from './_sleep-other';
+import { anchorsOf, lookBack, type PixelPose } from './_pixel-rin';
+import { BEAT, FIGURES, H, Hand, W, clamp01, hash, held, mix, ramp, rin, ring, soft, type Kit, type P2 } from './_sleep-kit';
+import { other, otherPose, type HairMove } from './_sleep-other';
 import { DIVE, LONG, SPAN, angleOf, beatOf, eyeAt, floorAt, timeOf, viewAt, viewOf, wayOf, type View } from './_sleep-penrose';
 import { paint, penrose } from './_sleep-penrose-draw';
 import { develop, flights, settle, type Body } from './_sleep-penrose-photos';
@@ -20,21 +20,23 @@ import type { Part } from './_sleep-stage';
 import { english } from './_sleep-type';
 import { HalfDots } from '@pve/engine/dotscale';
 import { H2, W2 } from './_hand';
+import { CHORUS_OTHER, CHORUS_RIN, GOES_OVER, HAIR, flownAt, stream } from './_sleep-tug-ribbon';
 import { cameraAt } from './_sleep-tug-room';
 import { pairOff, roomDown } from './_sleep-white-room';
 
 const FROM = 141.09091, GRAB = timeOf(25), SLIP = timeOf(57), LAST = 35;
 
 // ---- the two of them -----------------------------------------------------------------------------------------------------------
-const DAY = lit('#d0e0f8', 0.08), HERS: Inks = { ...OTHER_INKS, b: '#fdfaff', B: '#a8b0e0' };
-/** The long end of the ribbon, with a dark line round it so that it stands out from the light. */
-function stream(p: Hand, from: P2, to: P2, t: number, wave: number, sag: number) { for (const [dy, c, d] of [[-1, '#5464b0', '#5464b0'], [1, '#5464b0', '#5464b0'], [0, '#fffdff', '#b4bce8']] as const) ribbon(p, [to[0], to[1] + dy], [from[0], from[1] + dy], { sag, wave, t: -t * 1.6, wide: 4, color: c, dark: d }); }
+/** They come out of the room as they were in it. Until `LOOKS` they have the faces of the room. */
+const LOOKS = FROM + 0.68;
 /** How far the inner self is in front of Rin on the way, in beams. Rin comes nearer until she has the end of the ribbon. */
 const AHEAD: readonly (readonly [beat: number, by: number])[] = [[1, 0.2], [5, 0.28], [12, 0.56], [25, 0.44], [33, 0.44], [90, 0.44]];
 const aheadOf = (b: number) => { let i = 0; while (i < AHEAD.length - 2 && b > AHEAD[i + 1]![0]) i++; const [a, x] = AHEAD[i]!, [c, y] = AHEAD[i + 1]!; return lerp(x, y, soft(ramp(b, a, c))); };
 const herWay = (b: number) => wayOf(b) + aheadOf(b);
 /** Each of them is drawn on a page of her own, where her floor is under her, and then she is put on her beam and turned as it is. */
-let own: Hand | null = null; const FEET: P2 = [160, 120], SMALL = 0.86, AIR = (t: number): HairMove => ({ t, at: () => FEET, wind: () => -115 });
+let own: Hand | null = null; const FEET: P2 = [160, 120], SMALL = 0.86;
+/** The air in her hair while she runs. It goes on from the air of the room. */
+const AIR = (t: number): HairMove => ({ t, at: (s) => (s < FROM ? [FEET[0] + HAIR.at(s)[0] - HAIR.at(FROM)[0], FEET[1]] : FEET), wind: (s) => (s < FROM ? HAIR.wind(s) : lerp(HAIR.wind(FROM), -115, soft(ramp(s, FROM, FROM + 0.6)))) });
 /** In the fall the air comes from where they go. */
 const DOWN = (t: number): HairMove => ({ t, at: () => FEET, wind: (s) => -150 + 40 * Math.sin(s * 2.3) });
 /** Where somebody is on the page: her feet, the angle of her body and her size. `on` gives the place on the page for a dot of her own page. */
@@ -115,29 +117,33 @@ function chase(p: Hand, half: HalfDots, t: number, v: View, into?: Into) {
   const fallen = (who: Who): Cel => (into && t > into(who).at - DIP * 0.5 ? { pose: dropping(who, t), roll: 0 } : celOf(who, b, t)), herCel = in1 ? fallen('she') : null, myCel = in2 ? fallen('me') : null, roll = (s: Seat, c: Cel | null): Seat => { if (!c?.roll) return s; const up = 20 * s.size, x = s.x + Math.sin(s.a) * up, y = s.y - Math.cos(s.a) * up, a = s.a + c.roll; return { ...s, a, x: x - Math.sin(a) * up, y: y + Math.cos(a) * up }; };
   const at1 = roll(seatOf(v, b, 'she', into), herCel), at2 = roll(seatOf(v, b, 'me', into), myCel), hers = seat(at1), mine = seat(at2);
   const she0 = herCel ? { pose: herCel.pose, down: 0 } : runAt(b, viewOf(q, v.zoom, FEET), herWay, 1, t), me0 = myCel ? { pose: myCel.pose, down: 0 } : runAt(b, viewOf(v.q, v.zoom, FEET), wayOf, 0, t), y = FEET[1] + me0.down, Y = FEET[1] + she0.down;
-  const she: PixelPose = in1 ? she0.pose : { ...she0.pose, eyes: 'open', mouth: look > 9 && look < 13 ? 'smile' : 'small', ...(look > 9 && look < 13 && { look: -1 }) };
-  const me: PixelPose = in2 ? me0.pose : { ...me0.pose, bare: true, eyes: 'open', mouth: has ? 'smile' : 'small', reach: [null, has ? [4, 12, 0] : [2, Math.round(9 + 4 * wants), Math.round(1 - 5 * wants)]] };
+  const fresh = t < LOOKS, wide = 1 - soft(ramp(t, FROM + 0.05, LOOKS)), blinks = t >= LOOKS && t < LOOKS + 0.1;
+  const she: PixelPose = in1 ? she0.pose : { ...she0.pose, eyes: fresh ? 'happy' : 'open', mouth: fresh || (look > 9 && look < 13) ? 'smile' : 'small', look: lookBack(look, 9, 13, 0.3) };
+  const me: PixelPose = in2 ? me0.pose : { ...me0.pose, bare: true, eyes: fresh ? 'wide' : blinks ? 'shut' : 'open', mouth: fresh ? 'o' : has ? 'smile' : 'small', reach: [null, has ? [4, 12, 0] : [2, Math.round(9 + 4 * wants + 3 * wide), Math.round(1 - 5 * wants - 4 * wide)]] };
   half.flush(p.dots); was.set(half.dots);
   // the ribbon goes from her hair over the open middle to Rin. Its end gets nearer to her hand, and at last she has it
   const air = in1 ? DOWN(t) : AIR(t), n = anchorsOf(otherPose(she, t, air)).knot, hand = anchorsOf(me).hands[1], from = hers.on([FEET[0] + n[0], Y + n[1]]), grip = mine.on([FEET[0] + hand[0], y + hand[1]]), T = held(t, 15), u = has ? 1 : t >= SLIP ? lerp(1, 0.4, soft(ramp(t, SLIP, SLIP + 0.5))) : lerp(lerp(0.42, 0.74, soft(ramp(b, 5, 23))), 1, soft(ramp(t, GRAB - 0.5, GRAB))), loose = clamp01((1 - u) * 4), end: P2 = [lerp(from[0], grip[0], u) + Math.sin(T * 5) * 3 * loose, lerp(from[1], grip[1], u) + Math.sin(T * 7) * 5 * loose];
-  if (!gone1) stream(p, from, end, T, 1.5 + 4.5 * loose, 4 + 4 * loose);
+  // on the first beats it still flies as in the room
+  const flies = 1 - soft(ramp(t, FROM, FROM + GOES_OVER));
+  if (!gone1) stream(p, end, from, T, 1.5 + 4.5 * loose, 4 + 4 * loose, undefined, flies > 0 ? { k: flies, at: (u) => { const [x, z] = flownAt(t, 1 - u); return [from[0] + x, from[1] + z]; } } : undefined);
   half.flush(p.dots); const xs = [at1.x, at2.x, from[0], end[0]], ys = [at1.y, at2.y, from[1], end[1]], box: Box = [Math.min(...xs) - 64, Math.min(...ys) - 64, Math.max(...xs) + 64, Math.max(...ys) + 64];
-  page.t = t; if (!gone1) { page.dots.fill(0); other(page, she, FEET[0], Y, { inks: HERS, fade: 0, hair: air }); hers.put(half, page, !in1); if (in1) halo(half, box, false); }
-  if (!gone2) { page.dots.fill(0); rin(page, me, FEET[0], y, DAY); mine.put(half, page, !in2); } halo(half, box, !in1); half.coarse(p.dots);
+  page.t = t; if (!gone1) { page.dots.fill(0); other(page, she, FEET[0], Y, { inks: CHORUS_OTHER, fade: 0, hair: air }); hers.put(half, page, !in1); }
+  if (!gone2) { page.dots.fill(0); rin(page, me, FEET[0], y, CHORUS_RIN); mine.put(half, page, !in2); } const lined = soft(ramp(t, FROM, LOOKS)); halo(half, box, !in1, Math.round(32 * lined)); half.coarse(p.dots);
+  if (!gone1) FIGURES.outline('the inner self', lined); if (!gone2) FIGURES.outline('Rin', lined);
   // the photo is like water: rings go out where they went through
   if (into) for (const who of ['she', 'me'] as const) { const e = into(who), s = t - e.at; if (s > 0 && s < 0.5) for (const q of [0, 0.1]) if (s > q) ring(p, e.door[0], e.door[1], 3 + (s - q) * 70, s < 0.2 ? '#ffffff' : '#a8d8ff', 0.4, s * 1.2, 3); }
   for (const at of [GRAB, SLIP]) { const s = t - at; if (s > 0 && s < 0.4) for (let i = 0; i < 8; i++) { const w = i * 0.785 + 0.3, r = 4 + s * 34; p.rect(grip[0] + Math.cos(w) * r, grip[1] + Math.sin(w) * r, 2, 2, i & 1 ? '#ffd070' : '#ffffff'); } }
 }
-/** A light line, one dot thick, round all that was drawn on the half dots since `was`, so that the two are clear of the beams behind them. `box` is the part of the page to look at, in dots. With `whole` the line has whole dots. */
+/** A light line, one dot thick, round all that was drawn on the half dots since `was`, so that the two are clear of the beams behind them. `box` is the part of the page to look at, in dots. With `whole` the line has whole dots, and it is there by `k` of 32: it comes up when the room is gone. */
 type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 const was = new Uint32Array(W2 * H2), HALO = abgr('#ffffff'), rim = new Int32Array(W2 * H2), marked = new Uint8Array(W2 * H2);
 /** The half dots that are less than one dot away from a half dot: how far each of them is, in the list of all half dots. */
 const ROUND = Int32Array.of(-1, 1, -W2, W2, -2, 2, -2 * W2, 2 * W2, -1 - W2, 1 - W2, W2 - 1, W2 + 1);
-function halo(half: HalfDots, [a, b, c, e]: Box, whole: boolean) {
+function halo(half: HalfDots, [a, b, c, e]: Box, whole: boolean, k = 32) {
   let n = 0; const d = half.dots, old = was, edge = rim, seen = marked, x0 = Math.max(2, Math.floor(a * 2)), x1 = Math.min(W2 - 2, Math.ceil(c * 2)), y0 = Math.max(2, Math.floor(b * 2)), y1 = Math.min(H2 - 2, Math.ceil(e * 2));
   if (whole) {
     for (let y = y0 & ~1; y < y1; y += 2) for (let x = x0 & ~1, i = y * W2 + x; x < x1; x += 2, i += 2) if (d[i] === old[i] && (d[i - 2] !== old[i - 2] || d[i + 2] !== old[i + 2] || d[i - 2 * W2] !== old[i - 2 * W2] || d[i + 2 * W2] !== old[i + 2 * W2])) edge[n++] = i;
-    for (let q = 0; q < n; q++) half.whole(edge[q]!, HALO); return;
+    for (let q = 0; q < n; q++) half.whole(edge[q]!, k < 32 ? blend(d[edge[q]!]!, HALO, k) : HALO); return;
   }
   // few dots are new, so it goes from them to the dots round them. (The loop has no list of pairs and no small function in it: Firefox is slow with them)
   for (let y = y0 - 2; y < y1 + 2; y++) for (let x = x0 - 2, i = y * W2 + x; x < x1 + 2; x++, i++) if (d[i] !== old[i]) for (let k = 0; k < 12; k++) {

@@ -54,7 +54,7 @@ export function scope(k: Kit, p: Hand, t: number) {
   moonLight(p, t); lens.all(d); k.fine = lens; const half = lens.dots;
   for (const oy of [0, H]) for (const ox of [0, W]) { for (let j = 0; j < H; j++) d.set(half.subarray((oy + j) * W2 + ox, (oy + j) * W2 + ox + W), j * W); clocks(p, t, x * 2 - ox, y * 2 - oy, n * 2, sky, true); moon(k, p, t, { z: 2, x: ox, y: oy }); for (let j = 0; j < H; j++) half.set(d.subarray(j * W, (j + 1) * W), (oy + j) * W2 + ox); }
   // (the page must have the picture that `lens` has as its base)
-  d.set(lens.base); dialEnglish(k, p, t, Math.round(x), y, n); lens.flush(d);
+  d.set(lens.base); englishOn(k, t, x, y, n);
   // the inside of the tube: dark, with a thin line of light on the glass
   const dark = abgr('#07050f'), rim = abgr('#3c3470'), glint = abgr('#a8b4f0');
   if (open < 200) for (let j = 0; j < H2; j++) {
@@ -108,6 +108,11 @@ function crumbs(p: Hand, t: number, x: number, y: number, z: number) {
 }
 
 const side = new Hand();
+/** The English on the clock. Its letters keep their size and have whole dots, but they go with the clock in half dots: in whole dots they moved at other times than the clock, and shook on it (the director). */
+function englishOn(k: Kit, t: number, x: number, y: number, n: number) {
+  if (n <= 0.85) return; side.t = t; side.dots.fill(0); dialEnglish(k, side, t, W / 2, 0, 1); const X = Math.round(x * 2) - W, Y = Math.round((y + 32 * n - 32) * 2);
+  for (let j = 24; j < 64; j++) for (let i = W / 2 - 70; i < W / 2 + 70; i++) { const c = side.dots[j * W + i]!, a = X + i * 2, b = Y + j * 2; if (c && a >= 0 && b >= 0 && a < W2 - 1 && b < H2 - 1) lens.whole(b * W2 + a, c); }
+}
 /** The moon while the ripple goes over it: behind the ripple it is the clock. */
 function rippled(k: Kit, p: Hand, t: number, x: number, y: number, n: number, arm: readonly [number, number], z: number) {
   const r = R * n, hx = x + EYE[0] * (n / FAR), hy = y + EYE[1] * (n / FAR), far = (r + hypot(hx - x, hy - y) + 10 * z) * ramp(t, ...RIPPLE) ** 0.85, light = abgr('#ffffff'), gold = abgr('#e8b058'), low = abgr('#d8b88c');

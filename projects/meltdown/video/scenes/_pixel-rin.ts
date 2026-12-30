@@ -32,13 +32,13 @@ export interface PixelPose {
   head?: Dot;
   /** Her head looks up (-1) or down (1). */
   nod?: -1 | 0 | 1;
-  /** The head turned from the body, in steps of `way`. */
+  /** The head turned from the body, in steps of `way`. From the side one step does not show (the head there is turned to us already): use -2 for a look at us, and `lookBack` for a look behind her. */
   look?: number;
   /** Dots between the ground and the lowest shoe. */
   air?: number;
   /** Dots that she goes forward when this pose comes on. Without it, `strideOf` reads it from the foot on the ground. */
   go?: number;
-  /** She sits with her knees up: dots between the ground and the seat, 0 for the floor. Only `reach` moves her arms then. */
+  /** She sits with her knees up: dots between the ground and the seat, 0 for the floor. Only `reach` moves her arms then: without it they are round her knees, and with one hand on a point the other one rests on her knee. */
   seat?: number;
   eyes?: Eyes; mouth?: Mouth; tear?: number; blush?: boolean;
   /** Quarter turns: 1 lies with her head to the right. */
@@ -58,16 +58,14 @@ export interface PixelPose {
 // ---- drawings -------------------------------------------------------------------------------------------------------
 type Head = { rows: Rows; eyes: readonly Dot[]; mouth: Dot | null; cheeks: readonly Dot[]; tips: number };
 // (her headphones are white cups with a gold middle: a dark one looks like a hole in her head)
-const HEADS: Record<'front' | 'three' | 'side' | 'rear' | 'back', Head> = {
+// There is no head from the side: at this size it is a strip of face with one eye. A body from the side has the head that is turned a little to us (the director: the profile is weird).
+const HEADS: Record<HeadView, Head> = {
   front: { tips: 11, eyes: [[4, 9], [11, 9]], mouth: [7, 12], cheeks: [[12, 11]], rows: [
     '...ohDDbBDDho....', '.oohhhDDDDhhhoo..', '.ohhlhhhhhhhhho..', 'ohhllhhhhhwhhhho.', 'ohhhhhhhhhhwhhho.', 'qqhhhhhhwhhhhhqq.', 'quhhshhhhwshhhuq.',
     'quhsshshhssshhuq.', 'oqhssssssssshhqo.', 'ohhssssssssshhho.', 'ohhssssssssshhho.', 'ohhxxssssssSshho.', 'ohhHSssssssSHhho.', '.oHoHSsssSHoHoo..', '.oo.oosssoo.oo...'] },
   three: { tips: 11, eyes: [[7, 9], [13, 9]], mouth: [10, 12], cheeks: [], rows: [
     '...ohDDbBDDho....', '.oohhhDDDDhhhoo..', '.ohhlhhhqhhhhho..', 'ohhllhhqqhhwhhho.', 'ohhhhhhqhhhhwhho.', 'ohhqqqhhhhwhhhho.', 'ohquuuqhhhhwshho.',
     'ohquyuqhshhsssho.', 'ohquuuqsssssssho.', 'ohhqqqhsssssssho.', 'ohHhhhhssssssso..', 'ohHhHhxxsssssso..', 'oHoHHhHSsssssSo..', '.o.oHoHHSsssSo...', '....o.oosssoo....'] },
-  side: { tips: 11, eyes: [[12, 9]], mouth: [13, 12], cheeks: [], rows: [
-    '...ohDDbBDho.....', '.oohhhDDDhhhoo...', '.ohhhhhqqhhhhho..', 'ohhhhhqqhhhhhhho.', 'ohhhhhqhhhhwhhho.', 'ohhhhhqhhhhhwhho.', 'ohhhhqqqhhhhhhho.',
-    'ohhhquuuqhhhshho.', 'ohhhquyuqhhsssso.', 'ohhhquuuqhssssso.', 'ohHhhqqqHhssssso.', 'ohHhHhhHHhxxssso.', 'oHoHHoHHoHSsssSo.', '.o.oo.oo.oosoo...'] },
   rear: { tips: 9, eyes: [], mouth: null, cheeks: [], rows: [
     '...ohDDBbDDho....', '.oohhDDDDDDhhoo..', '.ohhhhhhhhhhhho..', 'ohhhhhhhhhhhhhho.', 'ohhhhlhhhhhhhhho.', 'ohhhllhhhhhqqhho.', 'ohhhhhhhhhquuqho.',
     'ohhHhhhhHhquyqso.', 'ohhHhhhhHhquuqso.', 'ohhHhhHhHhhqqsso.', 'ohHhHhHHhHHhHsSo.', 'oHHhDHHDhHDHHSo..', 'oDoHDoHDHoDHoo...', '.o.oo.oDDo.o.....'] },
@@ -77,10 +75,9 @@ const HEADS: Record<'front' | 'three' | 'side' | 'rear' | 'back', Head> = {
 };
 /** The lower rows of the head of the inner self, from the row `from` on. The bob of Rin has ends of its own: here the hair has none, it goes round the skull
  *  and on into the long hair (the director: the base hair must not be seen). */
-const LONG_HEADS: Record<'front' | 'three' | 'side' | 'rear' | 'back', { from: number; rows: Rows }> = {
+const LONG_HEADS: Record<HeadView, { from: number; rows: Rows }> = {
   front: { from: 10, rows: ['.ohssssssssshho..', '.ohxxssssssSsho..', '..oHSssssssSHo...', '...ooSsssSoo.....', '.....osssoo......'] },
   three: { from: 10, rows: ['ohhhhhhssssssso..', '.ohhhhxxsssssso..', '..ohhhHSsssssSo..', '...ooHHHSsssSo...', '.....ooosssoo....'] },
-  side: { from: 10, rows: ['ohhhhhhhhhssssso.', '.ohhhhhhhhxxssso.', '..ohhhhhhHSsssSo.', '...oooooooosoo...'] },
   rear: { from: 7, rows: ['ohhhhhhhhhhhhhso.', 'ohhhhhhhhhhhhhso.', 'ohhhhhhhhhhhhsso.', '.ohhhhhhhhhhHsSo.', '..ohhhhhhhhHHSo..', '...ooHHHHHHooo...', '.....oooooo......'] },
   back: { from: 7, rows: ['ohhhhhhhhhhhhhho.', 'ohhhhhhhhhhhhhho.', 'ohhhhhhhhhhhhhho.', '.ohhhhhhhhhhhho..', '..ohhhhhhhhhho...', '...ooHHHHHHoo....', '.....oooooo......'] },
 };
@@ -89,9 +86,9 @@ const LOCKS = [[-0.64, 0.93], [0, 1], [0.64, 0.95]] as const, LONG = 23;
 /** Stars in it: how far down, and how far across. */
 const STARS = [[0.42, -0.5], [0.5, 0.42], [0.58, -0.12], [0.67, 0.7], [0.72, -0.62], [0.8, 0.14]] as const;
 /** The band of her headphones over the top of her head, for a head without the bow: the row of the head, and the dots of it. */
-const BAND: Record<'front' | 'three' | 'side' | 'rear' | 'back', readonly (readonly [row: number, ...at: number[]])[]> = {
+const BAND: Record<HeadView, readonly (readonly [row: number, ...at: number[]])[]> = {
   front: [[0, 4, 5, 6, 7, 8, 9, 10, 11], [1, 3, 12], [2, 2, 13], [3, 1, 14], [4, 1, 14]], back: [[0, 4, 5, 6, 7, 8, 9, 10, 11], [1, 3, 12], [2, 2, 13], [3, 1, 14], [4, 1, 14]],
-  three: [[0, 9, 10], [1, 8, 9]], side: [[0, 8, 9], [1, 7, 8]], rear: [[0, 7, 8], [1, 8, 9], [2, 9, 10], [3, 10, 11], [4, 11, 12]],
+  three: [[0, 9, 10], [1, 8, 9]], rear: [[0, 7, 8], [1, 8, 9], [2, 9, 10], [3, 10, 11], [4, 11, 12]],
 };
 /** Where things are fixed to a drawing, in dots from the point that she stands on: the knot of the ribbon, and her right and left hand. */
 interface Anchors { knot: Dot; hands: readonly [Dot, Dot] }
@@ -120,8 +117,17 @@ const SEATED: Record<'front' | 'three' | 'side' | 'rear' | 'back', Rows> = {
   side: ['...oggyyywo......', '..oggggyywoo.....', '..ogGgggwokkoo...', '..ogGgxgookKkyo..', '..ogGgggggoKkso..', '..ogGgggggggyso..', '..okkooooooosso..', '..okKkkKkko.oyo..', '..oyyyyyyyo.oko..', '...ooooooo.orrro.', '...........ooooo.'],
   rear: LEAD_SIT_BACK.slice(18), back: LEAD_SIT_BACK.slice(18),
 };
+/** The same without those arms, for a pose with `reach`, so that she never has more than two: her skirt lies over her knees. From behind they do not show. */
+const FREE: Partial<Record<keyof typeof SEATED, Rows>> = {
+  front: ['..ooggywwyggoo...', '...oggwyywggo....', '...ogoooooogo....', '...okkkKkkKko....', '...oyyyyyyyyo....', '....ostooosto....', ...LEAD_SIT.slice(24)],
+  three: ['..ooggywwygoo....', '...ogGywyyggo....', '...ogGgoooooo....', '...ogokkKkkKko...', '...oggokKkkKkko..', '..okkkkKkkKkkko..', '..oyyyyyyyyyyyo..', '...ooooostotso...', '......oyyooyyo...', '.....orrrorrro...', '.....ooooooooo...'],
+  side: ['...oggyyywo......', '..oggggyywoo.....', '..ogGgggwokkoo...', '..ogGggwookKkyo..', '..ogGggwokkKkso..', '..ogGggokkkoyso..', '..okkoookkoosso..', ...SEATED.side.slice(7)],
+};
+/** A hand that rests on her knee when she sits. */
+const ON_KNEE: Reach = [5, 4, 4];
 const VIEW = ['front', 'three', 'side', 'rear', 'back'] as const;
 type View = (typeof VIEW)[number];
+type HeadView = Exclude<View, 'side'>;
 /** Shoes inside the outline. The ankle is the first dot of the first row, on the left. */
 const SHOES: Record<'flat' | 'heel' | 'toe' | 'hang' | 'front', Rows> = { flat: ['rr.', 'rrr'], heel: ['rrr', 'rr.'], toe: ['rr.', '.rr'], hang: ['rr', 'rr', '.r'], front: ['rr.', 'rrr'] };
 const UMBRELLA: Rows = ['..........o..........', '.......ooowooo.......', '....ooowwlwlwwooo....', '..oowwwllwlwllwwwoo..', '.owwwlllwwlwwlllwwwo.', 'owwllllwwllllwwllllwo', 'olooollooolooollooolo', '.o...oo...o...oo...o.'];
@@ -148,6 +154,8 @@ function jointsOf(p: PixelPose) {
   });
   return { flip, way, yaw, half, legs, put, arms: pair(p.arms ?? [REST_ARM, REST_ARM]), reach: pair(p.reach ?? [null, null]) };
 }
+/** `look` for one who goes to the right and looks back over her shoulder from `from` to `to`: her face passes us on the way there and on the way back. `turn` is how long each pass takes. */
+export const lookBack = (t: number, from: number, to: number, turn: number) => (t < from || t >= to ? 0 : t < from + turn || t >= to - turn ? -2 : -3);
 /** The way she goes from one pose to the next, in dots forward: the foot that carries her stays on its dot. A pose with
  *  `go` (she is in the air, or she slides) says it itself. */
 export function strideOf(from: PixelPose, to: PixelPose): number {
@@ -162,10 +170,10 @@ export function crownOf(p: PixelPose): Dot {
   return [(p.lean ?? 0) + (p.head?.[0] ?? 0), (p.sink ?? 0) + (p.head?.[1] ?? 0) - low - (p.air ?? 0)];
 }
 
-function face(d: Dots, h: Head, x: number, y: number, p: PixelPose, view: View) {
+function face(d: Dots, h: Head, x: number, y: number, p: PixelPose) {
   const e = p.eyes ?? 'open', nod = p.nod ?? 0, m = p.mouth ?? 'none';
   h.eyes.forEach(([a, b], k) => {
-    const X = x + a, Y = y + b + nod, out = k === 0 && view !== 'side' ? -1 : 1, put = (i: number, j: number, c: string) => d.set(X + i, Y + j, c);
+    const X = x + a, Y = y + b + nod, out = k === 0 ? -1 : 1, put = (i: number, j: number, c: string) => d.set(X + i, Y + j, c);
     if (e === 'open' || e === 'wide') { put(0, 0, 'E'); put(0, 1, 'e'); if (e === 'wide') { put(0, -1, 'E'); put(out, 0, 'u'); put(-out, 0, 'u'); } }
     else if (e === 'half') { put(0, 0, 'S'); put(0, 1, 'E'); }
     else if (e === 'shut') { put(0, 1, 'E'); put(-out, 1, 'E'); }
@@ -178,13 +186,13 @@ function face(d: Dots, h: Head, x: number, y: number, p: PixelPose, view: View) 
     if (p.blush) put(out === -1 ? 0 : 0, 2, 'n');
   });
   if (!h.mouth || m === 'none') return;
-  const [a, b] = h.mouth, X = x + a, Y = y + b + Math.min(0, nod), side = view === 'side', put = (i: number, j: number, c: string) => d.set(X + i, Y + j, c);
-  if (m === 'small') { put(0, 0, 'S'); if (!side) put(1, 0, 'S'); }
-  else if (m === 'i') { put(0, 0, 'm'); put(1, 0, 'm'); if (!side) put(-1, 0, 'S'); }
-  else if (m === 'o') { put(0, 0, 'M'); put(0, -1, 'm'); if (side) put(1, 0, 'm'); else { put(1, 0, 'M'); put(1, -1, 'm'); } }
-  else if (m === 'a') { put(0, 0, 'm'); put(0, -1, 'M'); put(1, 0, 'm'); put(1, -1, 'M'); if (!side) { put(-1, -1, 'M'); put(2, -1, 'M'); } }
-  else if (m === 'smile') { put(0, 0, 'm'); put(1, 0, 'm'); if (!side) { put(-1, -1, 'S'); put(2, -1, 'S'); } }
-  else { put(0, -1, 'm'); put(1, -1, 'm'); if (!side) { put(-1, 0, 'S'); put(2, 0, 'S'); } }
+  const [a, b] = h.mouth, X = x + a, Y = y + b + Math.min(0, nod), put = (i: number, j: number, c: string) => d.set(X + i, Y + j, c);
+  if (m === 'small') { put(0, 0, 'S'); put(1, 0, 'S'); }
+  else if (m === 'i') { put(0, 0, 'm'); put(1, 0, 'm'); put(-1, 0, 'S'); }
+  else if (m === 'o') { put(0, 0, 'M'); put(0, -1, 'm'); put(1, 0, 'M'); put(1, -1, 'm'); }
+  else if (m === 'a') { put(0, 0, 'm'); put(0, -1, 'M'); put(1, 0, 'm'); put(1, -1, 'M'); put(-1, -1, 'M'); put(2, -1, 'M'); }
+  else if (m === 'smile') { put(0, 0, 'm'); put(1, 0, 'm'); put(-1, -1, 'S'); put(2, -1, 'S'); }
+  else { put(0, -1, 'm'); put(1, -1, 'm'); put(-1, 0, 'S'); put(2, 0, 'S'); }
 }
 
 const cache = new Map<string, Rows>();
@@ -195,10 +203,11 @@ export function pixelRin(p: PixelPose): Rows {
   return r;
 }
 function build(p: PixelPose): Rows {
-  const g = new Dots(PIXEL_W, PIXEL_H), part = new Dots(PIXEL_W, PIXEL_H), { flip, way, yaw, half, legs, arms, reach, put } = jointsOf(p), view = VIEW[way]!, side = view === 'side';
+  const g = new Dots(PIXEL_W, PIXEL_H), part = new Dots(PIXEL_W, PIXEL_H), { flip, way, yaw, half, legs, arms, reach: goes, put } = jointsOf(p), view = VIEW[way]!, side = view === 'side';
+  const sat = p.seat !== undefined ? ((goes[0] || goes[1]) && FREE[view]) || SEATED[view] : null, reach = sat && sat === FREE[view] ? goes.map((r) => r ?? ON_KNEE) : goes;
   const lay = (inner = 'o') => { g.lay(part, 'o', inner); part.clear(); };
   const low = Math.max(...legs.map((l) => Math.round(l.at[2].y))) + 2, hip = p.seat !== undefined ? FLOOR - p.seat : FLOOR - 1 - low - (p.air ?? 0) + 1;
-  const sink = p.sink ?? 0, lean = (p.lean ?? 0) * sin(yaw), sits = p.seat !== undefined ? SEATED[view] : null, top = hip - (sits ? sits.length + 1 : TRUNK + 1) + sink;
+  const sink = p.sink ?? 0, lean = (p.lean ?? 0) * sin(yaw), sits = sat, top = hip - (sits ? sits.length + 1 : TRUNK + 1) + sink;
 
   // legs, the far one first
   const order = [...legs].sort((a, b) => a.at[2].z + a.at[1].z - b.at[2].z - b.at[1].z);
@@ -221,8 +230,8 @@ function build(p: PixelPose): Rows {
     const [a, b, out = 0] = arms[k]!, long = cos(a) * cos(out) < -0.2 ? 1.6 : 1, up = UP * long, fore = FORE * long, sgn = k ? 1 : -1, w = side ? 1 : way % 2 ? 4.4 : 5, shoulder = put({ s: sgn * w, f: 0, d: 0 });
     const dir = (x: number, o: number) => ({ s: sgn * sin(o), f: sin(x) * cos(o), d: cos(x) * cos(o) });
     const u = dir(a, out), v = dir(a + b, out * (Math.abs(b) > 60 ? 0.3 : 1)), el = put({ s: sgn * w + up * u.s, f: up * u.f, d: up * u.d }), to = reach[k], hand = to ? put({ s: sgn * to[0], f: to[1], d: to[2] }) : put({ s: sgn * w + up * u.s + fore * v.s, f: up * u.f + fore * v.f, d: up * u.d + fore * v.d });
-    // the elbow of a hand on a point hangs under the middle of the way
-    if (to) { const m = put({ s: sgn * (w + to[0]) * 0.5 + sgn * 2, f: to[1] * 0.5, d: to[2] * 0.5 + 2 }); el.x = m.x; el.y = m.y; el.z = m.z; }
+    // the elbow of a hand on a point hangs under the middle of the way, and the more the arm is stretched forward the less it hangs
+    if (to) { const hang = 2 * Math.min(1, Math.max(0, (UP + FORE + 3 - Math.hypot(to[1], Math.min(Math.abs(to[2]), Math.abs(to[1])))) / 3)), m = put({ s: sgn * (w + to[0]) * 0.5 + sgn * hang, f: to[1] * 0.5, d: to[2] * 0.5 + hang }); el.x = m.x; el.y = m.y; el.z = m.z; }
     // an arm is two dots wide, from its joint to the right. It starts one row under the collar, and `reach` counts from the collar
     const at = (q: { x: number; y: number }, point = false): Dot => [CX + Math.round(q.x + lean * 0.9 - (side ? (point ? 0 : 1) : 0.5)), top + (point ? 2 : 3) + Math.round(q.y)];
     return { pts: [at(shoulder), at(el), at(hand, !!to)] as const, z: hand.z + el.z * 0.5 + shoulder.z, high: hand.y < -4, k };
@@ -234,15 +243,18 @@ function build(p: PixelPose): Rows {
   };
   const back = two.filter((a) => (side ? a.k === 1 : a.z < -0.6 && !a.high)), over = two.filter((a) => a.high && !back.includes(a)), body = two.filter((a) => !back.includes(a) && !over.includes(a));
   if (view === 'back' || view === 'rear') for (const a of over.splice(0)) back.push(a);
+  // turned a little, the far arm is behind her head when she lifts it at her side (a wave, a hand on her ear). Hands over her head or in front of her stay in front
+  if (view === 'three') { const i = over.findIndex((a) => { const r = reach[a.k]; return a.z < -0.6 && !!r && r[1] < 2 && r[2] > -10; }); if (i >= 0) back.push(...over.splice(i, 1)); }
 
   /** The long hair is one mass that starts in the middle of her skull, as wide as the head, so there is no seam. It is behind her from the front, and
-   *  over her coat from behind. Each dot looks for the nearest point of the middle line, so the dots of a lock stay together when it moves. */
+   *  over her coat from behind. From the side it falls down her back, in line with the back of her head, so that her coat and her arm can be seen. Each dot looks for the nearest point of the middle line, so the dots of a lock stay together when it moves. */
   const drawHair = () => {
     const flow = p.long ?? p.flow; if (!flow) return; const last = flow.length - 1, short = !p.long, n = short ? 28 : LONG * 2, parts = short ? 0.38 : 0.7, line: { x: number; y: number; dx: number; dy: number; half: number }[] = [], root = side ? 5.6 : view === 'three' ? 6.8 : 7.2, low = side ? 4.6 : view === 'three' ? 7 : 7.8;
     let x = CX - 0.5 + lean + (p.head?.[0] ?? 0) * (side ? 1 : sin(yaw)) + (side ? -2 : view === 'three' ? -1 : view === 'rear' ? -0.5 : 0), y = top - (short ? 7 : 5) + (p.head?.[1] ?? 0), x0 = x, x1 = x, y0 = y, y1 = y;
     for (let i = 0; i <= n; i++) {
       const u = i / n, s = Math.max(0, u * 1.15 - 0.15) * last, k = Math.min(last - 1, Math.floor(s)), a = flow[k]! + (flow[k + 1]! - flow[k]!) * (s - k), blows = Math.min(1, Math.abs(a) / 70);
-      line.push({ x, y, dx: -sin(a), dy: cos(a), half: short ? 5.6 - 1.4 * u : root + (low - root) * Math.min(1, u * 2) - blows * 2.2 * Math.sin(Math.PI * Math.min(1, u * 1.3)) }); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); x -= sin(a) / 2; y += cos(a) / 2;
+      const hangs = side && !short ? 1 - blows : 0, r = root - 0.6 * hangs, l = low - 1.6 * hangs, down = Math.min(1, u * 2);
+      line.push({ x: x - (r - l) * down * hangs, y, dx: -sin(a), dy: cos(a), half: short ? 5.6 - 1.4 * u : r + (l - r) * down - blows * 2.2 * Math.sin(Math.PI * Math.min(1, u * 1.3)) }); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); x -= sin(a) / 2; y += cos(a) / 2;
     }
     for (let Y = Math.max(1, Math.floor(y0 - 9)); Y <= Math.min(FLOOR - 1, y1 + 9); Y++) for (let X = Math.max(1, Math.floor(x0 - 9)); X <= Math.min(PIXEL_W - 2, x1 + 9); X++) {
       let near = 1e9, at = 0; for (let i = 0; i <= n; i++) { const q = line[i]!, d = (X - q.x) ** 2 + (Y - q.y) ** 2; if (d < near) { near = d; at = i; } }
@@ -258,14 +270,14 @@ function build(p: PixelPose): Rows {
   // head
   let knot: Dot = [CX, top];
   const drawHead = () => {
-    const seenWay = way + (flip ? -1 : 1) * (p.look ?? 0), hw = ((seenWay % 8) + 8) % 8, hf = hw > 4, hv = VIEW[hf ? 8 - hw : hw]!, h = HEADS[hv], nod = p.nod ?? 0;
-    const hx = CX - 8 + Math.round(lean + (p.head?.[0] ?? 0) * (side ? 1 : sin(yaw))), hy = top - 13 + (p.head?.[1] ?? 0) - (hv === 'side' || hv === 'back' || hv === 'rear' ? 0 : 1) + (hv === 'front' || hv === 'three' ? 1 : 0);
+    const seenWay = way + (flip ? -1 : 1) * (p.look ?? 0), hw = ((seenWay % 8) + 8) % 8, hf = hw > 4, seen = VIEW[hf ? 8 - hw : hw]!, hv = seen === 'side' ? 'three' : seen, h = HEADS[hv], nod = p.nod ?? 0;
+    const hx = CX - 8 + Math.round(lean + (p.head?.[0] ?? 0) * (side ? 1 : sin(yaw))), hy = top - 13 + (p.head?.[1] ?? 0) - (hv === 'back' || hv === 'rear' ? 0 : 1) + (hv === 'front' || hv === 'three' ? 1 : 0);
     const own = new Dots(PIXEL_W, PIXEL_H), w = 16, trailing = p.hair ?? 0, long = p.long !== undefined;
     knot = [hx + 8, hy + 1];
     // the inner self has hair over her ears, no headphones, and no ends of a bob
     const rows = long ? [...h.rows.slice(0, LONG_HEADS[hv].from).map((r) => [...r].map((c, i) => ('quy'.includes(c) ? (i === 0 || r[i + 1] === '.' ? 'o' : 'h') : c)).join('')), ...LONG_HEADS[hv].rows] : h.rows;
     own.stamp(rows, 0, 8, { shift: (j) => (long || j < h.tips ? 0 : trailing * (hf ? -1 : 1) * Math.min(1, (j - h.tips + 1) / 2)) });
-    face(own, h, 0, 8, p, hv);
+    face(own, h, 0, 8, p);
     const [bx, by] = p.bow ?? [0, 0], bow = BOWS[Math.max(-1, Math.min(1, by)) as -1 | 0 | 1];
     if (!p.bare) own.stamp(bow, 0, 8 - bow.length + (nod < 0 ? 1 : 0), { shift: (j) => (j < bow.length - 1 ? bx * (hf ? -1 : 1) : 0) });
     let crown = own.rows().map((s) => s.slice(0, w));
@@ -282,8 +294,11 @@ function build(p: PixelPose): Rows {
   const coat = COATS[view], coatAt = CX - (side ? 3 : 4);
   if (sits) g.stamp(sits, CX - 8, hip - sits.length + 1);
   else { drawSkirt(); part.stamp(coat, coatAt, top + 1, { shift: (j) => lean * (1 - j / 8) }); lay(); }
-  for (const a of body) if (!sits || reach[a.k]) drawArm(a);
+  // from the side her long hair is behind her near arm, or the arm would start at the edge of the hair
+  const bared = side && !!p.long, drawBody = () => { for (const a of body) if (!sits || reach[a.k]) drawArm(a); };
+  if (!bared) drawBody();
   if (onTop) drawHair();
+  if (bared) drawBody();
   const [ux, uy] = two[0]!.pts[2]; if (p.hold === 'umbrella') for (let j = 1; j < 27; j++) g.set(ux, uy - j, 'q');
   drawHead();
   if (p.hold === 'umbrella') g.stamp(UMBRELLA, ux - 10, uy - 33);

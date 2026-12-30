@@ -11,16 +11,19 @@ import { lerp, hypot } from '@pve/engine/util';
 import { bond, knotAt, tiedOther } from './_sleep-bond';
 import { OTHER_INKS, ribbon } from './_sleep-other';
 import { anchorsOf, type Leg, type PixelPose, type Reach } from './_pixel-rin';
-import type { Actor } from './_cast';
+import type { Place } from '@pve/engine/dotcast';
+import { stand, type Actor } from './_cast';
 import { bubble } from './_sleep-noise-things';
 import { onBed } from './_sleep-quiet-room';
 import { small } from './_sleep-type';
 import { CRASH, FLEES, starts } from './_sleep-run-way';
-import { H, W, breath, depthSpace, hash, held, jolt, lit, ramp, rin, slam, soft, type Hand, type P2 } from './_sleep-kit';
+import { H, W, breath, depthSpace, hash, held, jolt, lit, ramp, rin, slam, soft, type Hand, type Inks, type P2 } from './_sleep-kit';
 
 const RISE = 258.18182, BOO = 260.36364, PULL = 262.54545, LAND = 263.27273, BOP = 264.36364, BACK = 265.09091, TUGS = [265.45455, 265.54545, 265.63636, 265.72727, 265.81818] as const, BURST = 266, DROP = 266.54545, OFF = 268.72727, GIVES = 269.45455, BOW = 270.36364, SEES = 271.45, STAND = 272.36364, RUNS = FLEES;
 export const SEAT_Y = 147, HERS = 150, OTHERS = 172;
 export interface Figure { pose: PixelPose; x: number; y: number; air?: number }
+/** The light of the oil lamp on the two and on the quilt, as long as it is with them on the raft: they stand up in it, and it goes with the flame. */
+export interface Lamplight { rin: Inks; fire: Place; quilt: (c: string, x: number, y: number) => string }
 const giggle = (t: number, seed: number) => (Math.floor(t * 9 + seed * 3) % 3 === 0 ? 1 : 0), hop = (t: number, at: number, d: number, n: number) => { const u = ramp(t, at, at + d); return Math.round(4 * n * u * (1 - u)); };
 const rising = (up: number): readonly [Leg, Leg] => [[70 * (1 - up), 120 * (1 - up), 'flat'], [70 * (1 - up), 120 * (1 - up), 'flat']];
 /** Four drawings of a quick step. */
@@ -36,7 +39,7 @@ function drops(t: number, x: number, far: number, more: Partial<PixelPose>): Fig
 
 function rinIn(t: number): Figure {
   const T = held(t, 15), y = SEAT_Y;
-  if (t < BOO) { const up = soft(ramp(held(t, 12), RISE, RISE + 0.55)); return { x: HERS - 4 * up, y, pose: { way: 0, legs: rising(up), eyes: t > 259.64 ? 'open' : 'happy', mouth: 'smile', nod: t > 259 && t < 259.64 ? -1 : 0, sink: up < 1 ? 0 : breath(t, 0) } }; }
+  if (t < BOO) { const up = soft(ramp(held(t, 12), RISE, RISE + 0.55)); return { x: HERS - 4 * up, y, pose: { way: 0, legs: rising(up), eyes: t > 259.64 ? 'open' : 'happy', mouth: 'smile', blush: true, nod: t > 259 && t < 259.64 ? -1 : 0, sink: up < 1 ? 0 : breath(t, 0) } }; }
   if (t < 262.18) { // she jumps, and then she has to laugh
     const u = soft(ramp(t, BOO, BOO + 0.3)), laughs = t > 261.09; return { x: HERS - 4 - 12 * u, y, air: hop(t, BOO, 0.3, 11), pose: { way: 1, legs: u < 1 ? [[30, 60, 'hang'], [16, 50, 'hang']] : [[8, 0, 'flat'], [-10, 4, 'flat']], arms: laughs ? [[26, 118, 6], [10, 20, 8]] : [[30, 40, 66], [30, 40, 66]], lean: laughs ? 0 : -2, eyes: laughs ? 'happy' : 'wide', mouth: laughs ? (giggle(t, 0) ? 'a' : 'smile') : 'o', hair: u < 1 ? 2 : 0, hem: u < 1 ? 1 : 0, sink: laughs ? giggle(t, 0) : 0, blush: laughs } };
   }
@@ -57,7 +60,7 @@ function rinIn(t: number): Figure {
 }
 function otherIn(t: number): Figure {
   const T = held(t, 15), y = SEAT_Y;
-  if (t < BOO) { const up = soft(ramp(held(t, 12), RISE + 0.12, 258.9)); return { x: OTHERS - 1, y, pose: { way: 0, legs: rising(up), eyes: 'happy', mouth: 'smile', reach: up > 0.6 ? [[7, 2, -20], [7, 2, -20]] : [null, null] } }; }
+  if (t < BOO) { const up = soft(ramp(held(t, 12), RISE + 0.12, 258.9)); return { x: OTHERS - 1, y, pose: { way: 0, legs: rising(up), eyes: 'happy', mouth: 'smile', blush: true, reach: up > 0.6 ? [[7, 2, -20], [7, 2, -20]] : [null, null] } }; }
   if (t < PULL) { const lands = [BOO, 260.72727, 261.45455, 261.81818, 262.18182], n = lands.findLastIndex((at) => t >= at); return { x: OTHERS - 1 - 3 * soft(ramp(t, BOO, BOO + 0.25)) - 1.5 * n + (n % 2 ? 2 : -2), y, air: hop(t, lands[n]!, 0.26, n ? 5 : 10), pose: { way: 0 } }; }
   if (t < 263.5) { const s = t - PULL; return { x: 163 + 4 * soft(ramp(t, PULL, PULL + 0.25)), y, pose: { way: 0, look: -1, arms: s < 0.35 ? [[20, 20, 96], [20, 20, 96]] : [[30, 120, 8], [10, 14, 8]], eyes: 'happy', mouth: s < 0.35 || giggle(t, 1) ? 'a' : 'smile', hair: s < 0.2 ? 2 : 0, sink: s > 0.4 ? giggle(t, 1) : 0, blush: true } }; }
   if (t < BOP) { // she fetches the cushion, and comes back with it
@@ -79,14 +82,14 @@ function otherIn(t: number): Figure {
 export const QUILT = ['#4c64b4', '#6c84d0', '#3c50a0', '#5c5cac', '#4470b8'] as const;
 /** One dot of the quilt at (u, v) of its cloth. */
 const patch = (u: number, v: number) => ((((v % 6) + 6) % 6) === 5 || (((u % 7) + 7) % 7) === 6 ? QUILT[2] : QUILT[(Math.floor(u / 7) * 2 + Math.floor(v / 6) * 3 + 200) % 5]!);
-/** A piece of the quilt that hangs over something: its sides, the row of its top in the middle, its lower edge, and how round its top is. */
-function drape(p: Hand, x0: number, x1: number, top: number, base: number, roundness: number, tone: (c: string) => string, wave = 0) {
-  const mid = (x0 + x1) / 2, half = (x1 - x0) / 2; for (let x = Math.round(x0); x <= Math.round(x1); x++) { const e = Math.min(1, Math.abs(x - mid) / half), a = Math.round(top + roundness * (1 - Math.sqrt(Math.max(0, 1 - e ** 2.6)))), b = Math.round(base + (Math.sin(x * 0.8 + wave) > 0.2 ? 0 : -1)), side = x === Math.round(x0) || x === Math.round(x1); for (let y = a - 1; y <= b; y++) p.dot(x, y, tone(y === a - 1 || y === b || side ? '#1c1c48' : y === a ? '#b4c4f4' : Math.sin(x * 0.55) > 0.72 && y > top + 14 ? QUILT[2] : patch(x - Math.round(mid) + 70, y - Math.round(top) + 60))); }
+/** A piece of the quilt that hangs over something: its sides, the row of its top in the middle, its lower edge, and how round its top is. `slip` moves its patches to the side. */
+function drape(p: Hand, x0: number, x1: number, top: number, base: number, roundness: number, tone: (c: string, x: number, y: number) => string, wave = 0, slip = 0) {
+  const mid = (x0 + x1) / 2, half = (x1 - x0) / 2; for (let x = Math.round(x0); x <= Math.round(x1); x++) { const e = Math.min(1, Math.abs(x - mid) / half), a = Math.round(top + roundness * (1 - Math.sqrt(Math.max(0, 1 - e ** 2.6)))), b = Math.round(base + (Math.sin(x * 0.8 + wave) > 0.2 ? 0 : -1)), side = x === Math.round(x0) || x === Math.round(x1); for (let y = a - 1; y <= b; y++) p.dot(x, y, tone(y === a - 1 || y === b || side ? '#1c1c48' : y === a ? '#b4c4f4' : Math.sin(x * 0.55) > 0.72 && y > top + 14 ? QUILT[2] : patch(x - Math.round(mid) + 70 - slip, y - Math.round(top) + 60), x, y)); }
 }
 /** She pulls the quilt off both and over her own head, from 4:18.2 on. Then she is a ghost, with a bow. */
-function ghost(p: Hand, t: number, B: Figure, tone: (c: string) => string) {
+function ghost(p: Hand, t: number, B: Figure, tone: (c: string) => string, lamp?: Lamplight) {
   if (t >= PULL) return; const u = soft(ramp(held(t, 20), RISE, 259)), up = soft(ramp(held(t, 20), 258.6, 259.45)), x = B.x, y = B.y - (B.air ?? 0), arms = t > BOO ? 1 : 0;
-  drape(p, lerp(HERS - 12, x - 12, u), lerp(OTHERS + 13, x + 12, u), lerp(SEAT_Y - 10, y - 43, up), lerp(SEAT_Y, y - 3, up), lerp(4, 9, up), tone, t * 6); if (up < 1) return;
+  drape(p, lerp(HERS - 12, x - 12, u), lerp(OTHERS + 13, x + 12, u), lerp(SEAT_Y - 10, y - 43, up), lerp(SEAT_Y, y - 3, up), lerp(4, 9, up), lamp?.quilt ?? tone, t * 6, Math.round(8 * (1 - u))); if (up < 1) return;
   // two arms under the cloth, held high, and a face of two round holes
   if (arms) { const w = Math.floor(t * 8) % 2; for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const a = Math.round(x + s * (11 + i)), h = 9 - Math.round(i * 0.3), b = Math.round(y - 26 - i * 0.9 + (s > 0 ? w : 1 - w)); p.rect(a, b - 1, 1, h + 2, tone('#1c1c48')); if (i < 8) p.rect(a, b, 1, h - (i > 5 ? 2 : 0), tone(patch(a - Math.round(x) + 70, b & 7))); } }
   for (const s of [-1, 1]) { const a = Math.round(x + s * 5 - 1); p.rect(a - 1, y - 32, 4, 5, tone('#1c1c48')); p.rect(a, y - 33, 2, 7, tone('#1c1c48')); p.rect(a, y - 32, 1, 2, tone('#ffe08c')); p.rect(a - 1 + s * 3, y - 25, 3, 1, tone('#f0a0b8')); }
@@ -153,15 +156,15 @@ function shares(p: Hand, t: number, A: Figure, B: Figure) {
 }
 const space = depthSpace();
 /** The two of them and their things, over the room. `tone` is the light: warm while the lamp is there, and then the night. */
-export function friends(p: Hand, t: number, tone: (c: string) => string, shade: (f: Figure, actor: Actor, k: number) => void) {
+export function friends(p: Hand, t: number, tone: (c: string) => string, shade: (f: Figure, actor: Actor, k: number) => void, lamp?: Lamplight) {
   if (t >= CRASH) { water(p, t); return; } // they are a part of the run then
   const A = rinIn(t), B = otherIn(t), depth = deepAt(t), fly = (f: Figure) => f.y - (f.air ?? 0), add = (name: string, z: number, rank: number, draw: () => void) => space.add({ name, z, rank, direct: true, draw }), c = cushionAt(t, A, B), mine = t >= BOW;
-  const dry = 1 - ramp(depth, 1, 8), hid = t < PULL && t >= 259.45;
+  const dry = 1 - ramp(depth, 1, 8), hid = t < PULL && t >= 259.45, put = (f: Figure, actor: Actor) => { if (lamp) stand(p, f.x, fly(f), actor, lamp.fire); else actor(p, f.x, fly(f)); };
   water(p, t); shade(A, (q, a, b) => rin(q, { ...A.pose, bare: true }, a, b), 0.55 * dry); shade(B, (q, a, b) => { if (hid) ghost(q, t, { ...B, x: a, y: b }, tone); else tiedOther(q, B.pose, a, b, t, { fade: 0, inks: OTHER_INKS }); }, 0.5 * dry);
   for (const front of [false, true]) add(front ? 'the feathers before them' : 'the feathers behind them', front ? SEAT_Y + 26 : SEAT_Y - 18, 0, () => feathers(p, t, depth, front, tone));
-  add('other', SEAT_Y, 0, () => wading(p, t, B.y, () => { if (t >= PULL || t < 259.45) tiedOther(p, B.pose, B.x, fly(B), t, { fade: 0, inks: OTHER_INKS }); }));
-  space.add({ name: 'ghost', on: 'other', direct: true, draw: () => ghost(p, t, B, tone) });
-  add('rin', SEAT_Y, 1, () => wading(p, t, A.y, () => rin(p, mine ? A.pose : { ...A.pose, bare: true }, A.x, fly(A), NIGHTRIN))); add('ribbon', SEAT_Y, 2, () => shares(p, t, A, B));
+  add('other', SEAT_Y, 0, () => wading(p, t, B.y, () => { if (t >= PULL || t < 259.45) put(B, (q, a, b) => tiedOther(q, B.pose, a, b, t, { fade: 0, inks: OTHER_INKS })); }));
+  space.add({ name: 'ghost', on: 'other', direct: true, draw: () => ghost(p, t, B, tone, lamp) });
+  add('rin', SEAT_Y, 1, () => wading(p, t, A.y, () => put(A, (q, a, b) => rin(q, mine ? A.pose : { ...A.pose, bare: true }, a, b, lamp?.rin ?? NIGHTRIN)))); add('ribbon', SEAT_Y, 2, () => shares(p, t, A, B));
   // the cushion lies on the floor behind them, and then it is in their hands
   if (c) add('cushion', t < 263.5 ? FLOOR_AT[1] : SEAT_Y, 3, () => cushion(p, c.x, c.y, c.a, tone, c.wide)); add('quilt', SEAT_Y, 4, () => thrown(p, t, tone)); space.draw(p);
   if (t >= BOO && t < 261.4) { const u = Math.min(1, (t - BOO) / 0.12), x = 199, y = 99 + jolt(t, BOO + 0.02, 2); bubble(p, x, y, Math.round(30 * u), Math.round(13 * u), [B.x + 8, 112]); if (u === 1) small(p, 'boo!', x - 10, y - 4, '#4c3c74'); }

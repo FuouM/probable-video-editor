@@ -4,7 +4,7 @@ import { abgr } from '@pve/engine/dotpage';
 import * as THREE from 'three';
 import type { SceneCtx } from '@pve/engine/scene';
 import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
-import { H, Hand, W, type Kit } from './_sleep-kit';
+import { FIGURES, H, Hand, W, type Kit } from './_sleep-kit';
 import { FAR, NOOK, farDot } from './_sleep-shelf';
 
 /** What the shot asks for. The page of the room is on `page`, with the alpha 0 where light falls on the wall, 128 for other things that are behind
@@ -52,7 +52,7 @@ export class ShelfZoom {
   }
   look(v: ShelfView): THREE.Texture {
     const { far, near, shade, black, white, over: { pages } } = this; pages.uRoom.needsUpdate = pages.uShade.needsUpdate = true;
-    if (v.at !== this.at) { this.at = v.at; v.draw(near); for (let y = 0; y < FAR.h; y++) for (let x = 0; x < FAR.w; x++) far[y * FAR.w + x] = farDot(near.dots, x, y); pages.uFar.needsUpdate = pages.uNear.needsUpdate = true; }
+    FIGURES.keep(near, v.at !== this.at, () => { this.at = v.at; v.draw(near); for (let y = 0; y < FAR.h; y++) for (let x = 0; x < FAR.w; x++) far[y * FAR.w + x] = farDot(near.dots, x, y); pages.uFar.needsUpdate = pages.uNear.needsUpdate = true; });
     // the light on a black and on a white page shows what it does to each colour
     black.fill('#000000'); white.fill('#ffffff'); v.light(black); v.light(white); for (let i = 0; i < shade.length; i++) { const a = black.dots[i]!; shade[i] = ((a & 0xffffff) | (((white.dots[i]! & 255) - (a & 255)) << 24)) >>> 0; }
     return this.over.draw({ uIn: v.fine, uView: [v.x, v.y, v.w, v.top], uHalo: [...v.halo] });

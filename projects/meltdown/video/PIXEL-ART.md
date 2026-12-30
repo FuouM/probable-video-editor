@@ -13,6 +13,7 @@ Read this page before you draw or change a thing in this video. It says what to 
 | `98..102.5 --changes` | Numbers: the frames that change the most, and the dots that go back one frame later |
 | `98..102.5 --order` | The order in depth: things on one row that cover each other, and things that pop through each other |
 | `273..277 --pops` | What vanishes, blinks or jumps in one frame, with the line of the scene that drew it |
+| `273..277 --figures` | Where Rin or the inner self is missing for a moment, or changes her look in one frame |
 | `rin.walk@0..1 --way 2` | A figure alone. `list` prints all names |
 | `_cast#bench` | A thing that a file in `scenes/` exports |
 | `_cast#bench --ascii` | The thing as letters, with its colours |
@@ -31,6 +32,10 @@ The sheet goes to `projects/meltdown/out/dots.png`. `--out` gives it another pla
   - `jumps`: a part of the picture changed much more than in the frames round it. This also finds what a scene writes into the page itself, such as wet sand.
   - Cuts, words that end, and what is on a kick, a snare or a crash have a line of their own at the end, because they are wanted. The intro with its fast floors has many rows that are right.
   - Look at each row in a sheet of its frames before you change something. A run of 14 seconds takes about 40 seconds.
+- **To check the join of two scenes:** run `--figures` on a range round it, or on the whole song. It knows Rin and the inner self, so it finds what `--pops` cannot see, also on a drum hit. The rows have these words:
+  - `is missing for 1 frame`: one scene stopped to draw her before the next one started. This is a fault.
+  - `changes in one frame`: her face, her light, her outline or her bow is another one, and no cut is there. At a join this is a fault: let the new look come slowly. On a new act of hers it can be right.
+  - A picture that a scene keeps for some frames goes through `FIGURES.keep`, and a line round her that is not a drawing in one colour tells it with `FIGURES.outline`.
 - **NO GPU PASS** on a picture means that the GPU draws a part of that shot: the wall and the zooms of the intro, the levels of the bridge, the zoom of the world. Use `pve still` for these.
 - **The last check of a shot is still `pve still` and `pve order`.** `pve dots` does not replace the evidence that `AGENTS.md` asks for.
 
@@ -78,7 +83,7 @@ The 40 dot Rin of "Sleep", with joints, acts and a close-up. The director likes 
 
 | File | Holds |
 |---|---|
-| `scenes/_pixel-rin.ts` | `pixelRin(pose)`: five hand-drawn heads and coats (eight directions with the mirror), ten kinds of eyes, seven mouths, arms, legs, skirt, sitting, lying |
+| `scenes/_pixel-rin.ts` | `pixelRin(pose)`: four hand-drawn heads, five coats (eight directions with the mirror), ten kinds of eyes, seven mouths, arms, legs, skirt, sitting, lying |
 | `scenes/_pixel-rin-acts.ts` | `ACTS`: her clips. `perform(acts, t)`: plays a list of cues |
 | `scenes/_pixel-rin-close.ts` | `pixelRinClose(face)`: head and shoulders, 140 dots tall, with the same faces |
 | `scenes/pixel-rin.ts` | The board. Page n of N is at (n - 0.5) / N |
@@ -108,5 +113,13 @@ The director on the first version: "Her head and body seems to be offsetted, and
 ### Add an act
 
 Write a clip in `ACTS`: a list of poses with a hold. Angles are in degrees, forward is positive. `reach` puts a hand on a point. Look at it in the strips of the board before you use it in a shot.
+
+Rules for arms, hair and heads, so that a pose never needs its own fix:
+
+- A girl who sits has two arms. With `reach`, the drawing without the arms round her knees is used, and a hand without a point rests on her knee.
+- From the side, long hair falls down her back and behind her near arm, so that her coat can be seen.
+- There is no face from the side. A body from the side has the head that is turned a little to us, for both girls. The director did not like the profile: at this size it is a strip of face with one eye.
+- The elbow hangs, but an arm that is stretched forward is straight.
+- With her body turned a little, a far arm that she lifts at her side is behind her head: a wave, or a hand on her ear.
 
 Board: `bun run pve board video/scenes/pixel-rin.ts -p meltdown --at 0.05 --out <png>`. Tests: `tests/pixel-rin.test.ts`.
