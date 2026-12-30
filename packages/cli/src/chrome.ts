@@ -10,6 +10,9 @@ export type ChromeLaunch = { channel: 'chrome' } | { executablePath: string };
 
 type Env = Record<string, string | undefined>;
 
+/** Playwright's Chromium. It loads at the first launch: it takes longer to load than all of the CLI, and most commands start no browser. */
+export const loadChromium = async () => (await import('playwright-core')).chromium;
+
 /**
  * The launch options that select the Chrome binary. With `PVE_CHROME` set and not empty: `executablePath` (made absolute
  * from the current folder). Else: `channel: 'chrome'`. Throws an error that names the path when `PVE_CHROME` names no

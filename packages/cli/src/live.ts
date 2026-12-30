@@ -9,10 +9,10 @@
 //   --trace  busy time of the Chrome threads (GPU process, renderer) and their top trace events
 //   --paint  layouts and paints per frame and the elements that invalidate them (invalidation tracking)
 //   --ops    Canvas2D calls per frame on the engine's big canvases, by method and by calling source line
-import { chromium, type Browser, type Page } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
 import { reportText, type ProfileReport } from '../../../app/src/ui/perf-probe';
 import { angleOf, ensureServer, READY_MS } from './browser';
-import { chromeLaunch } from './chrome';
+import { chromeLaunch, loadChromium } from './chrome';
 
 export interface LiveOptions {
   project: string;
@@ -182,6 +182,7 @@ async function countOps(page: Page, ms: number): Promise<LiveOps> {
 
 export async function runLive(o: LiveOptions): Promise<LiveRun[]> {
   const launch = chromeLaunch(); // a bad PVE_CHROME fails here, before Vite starts
+  const chromium = await loadChromium();
   const { url, stop } = await ensureServer(o.url);
   const browser = await chromium.launch({
     ...launch,

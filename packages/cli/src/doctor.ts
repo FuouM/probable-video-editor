@@ -3,10 +3,9 @@
 // encode with the encoder of the render.
 import { lstatSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
 import { ANGLE, angleOf, APP, chromeArgs, gpuInfo, REVIEW_ANGLE, ROOT, VITE_CMD } from './browser';
 import { vram } from './serve';
-import { chromeLaunch, launchExcerpt } from './chrome';
+import { chromeLaunch, launchExcerpt, loadChromium } from './chrome';
 import { probeEncoder, type Encoder } from './render';
 
 export interface Finding {
@@ -55,6 +54,7 @@ export async function doctor(o: DoctorOptions = {}): Promise<Finding[]> {
   }
   if (launch) {
     try {
+      const chromium = await loadChromium();
       const browser = await chromium.launch({ ...launch, headless: true, args: chromeArgs() });
       try {
         const page = await browser.newPage();
