@@ -23,7 +23,7 @@ import {
 import { debugColor, rigDebug } from '../rig';
 import { clamp01, smooth } from '../util';
 import type { BodyArm, BodyLeg, Bones, FigurePose, Limb } from './body';
-import { flatten, glf, tintPiece } from './gpu';
+import { celMat, flatten, glf, smoothGeo, tintPiece, vec3 } from './gpu';
 import { armPush, type FigureSolve, type Part, type PartTag } from './part';
 import type { FigureStyle, RGB } from './style';
 import { ALL, ARMS, bodyDist, capVol, deepest, DRAPE, HEAD, LEGS, TRUNK, type Hit, type Vol } from './volumes';
@@ -565,33 +565,14 @@ export function settleHands<P extends FigurePose & HandParams>(h: HandsSpec<P>) 
 
 // ---------- GPU ----------
 
-const vec3 = (v: readonly number[]) => `vec3(${v.map(glf).join(', ')})`;
-
 /** The cel shader of a hand (skin or glove): view-space light, three steps, linear colours for the final picture. */
 function handMat(look: HandLook): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vN;
-      void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(look.light)});
-        float ndl = dot(n, L);
+  return celMat(look.light, `
         vec3 lit = ${vec3(look.lit)};
         vec3 shd = ${vec3(look.shade)};
         vec3 deep = ${vec3(look.deep)};
         vec3 col = ndl > ${glf(look.steps[0])} ? lit : (ndl > ${glf(look.steps[1])} ? shd : deep);
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
+        gl_FragColor = vec4(col, 1.0);`);
 }
 
 /**
@@ -627,11 +608,7 @@ function finalizeGeo(pos: number[], idx: number[], mx: number): THREE.BufferGeom
       idx[i + 2] = tmp;
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
+  return smoothGeo(idx, { position: pos });
 }
 
 /**

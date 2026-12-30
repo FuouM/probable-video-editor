@@ -6,7 +6,8 @@
 //             `CARD_FRAG` are the plain fragment shaders. `capsuleFrag`: the capsule impostor (limbs, thin lines).
 //   order     `rank` and `figureSort`: a draw order that does not depend on what was made before.
 //   pictures  `Picture`: a canvas texture of a Canvas2D drawing, painted once per key.
-//   pieces    `sheetMat`, `flatten`, `outline`, `placeOn`: cel-shaded three.js models in the figure layer.
+//   pieces    `celMat`, `twoStepMat`: cel materials. `smoothGeo`: a geometry of plain arrays. `sheetMat`, `flatten`, `outline`,
+//             `placeOn`: cel-shaded three.js models in the figure layer.
 //   outlines  `smoothLoop`, `inflate`: 2D outlines for fans of fills and their ink rims. `gridHull`: the ink hull of a
 //             lathe grid or a cloth panel.
 //   weights   `inkSteps`: the line weight steps of the baked designs and the cards of one draw.
@@ -235,17 +236,25 @@ export class Surf {
   }
 }
 
-/** The indices of a grid of `cols` x `rows` vertices (row by row). */
-export const gridIndex = (cols: number, rows: number) => {
-  const idx: number[] = [];
+/**
+ * The indices of a grid of `cols` x `rows` vertices (row by row). `tris`: the corners of the two triangles of a cell, which
+ * set the side they face and the diagonal: 0 a vertex, 1 the next in its row, 2 the one below, 3 the one below that next.
+ */
+export const gridIndex = (cols: number, rows: number, tris: readonly number[] = [0, 1, 3, 0, 3, 2]) => {
+  const idx: number[] = [], off = [0, 1, cols, cols + 1];
   for (let j = 0; j + 1 < rows; j++) {
-    for (let i = 0; i + 1 < cols; i++) {
-      const a = j * cols + i, b = a + 1, c = b + cols, d = a + cols;
-      idx.push(a, b, c, a, c, d);
-    }
+    for (let i = 0; i + 1 < cols; i++) for (const c of tris) idx.push(j * cols + i + off[c]!);
   }
   return idx;
 };
+/** A geometry with the triangles `idx`, copies of the vertex attributes `attrs` (`position` has 3 numbers a vertex) and smooth normals. */
+export function smoothGeo(idx: number[], attrs: Record<string, ArrayLike<number>> & { position: ArrayLike<number> }): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(), n = attrs.position.length / 3;
+  for (const [k, v] of Object.entries(attrs)) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(v), v.length / n));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
 /** The indices of n quads of 4 vertices each. */
 export const quadIndex = (n: number) => {
   const idx: number[] = [];
@@ -539,6 +548,37 @@ export function inkSteps(G: number, px: number) {
 
 /** A GLSL vec3 literal. */
 export const vec3 = (v: readonly number[]) => `vec3(${v.map(glf).join(', ')})`;
+
+/** The first lines of a cel shader: the normal `n` toward the camera (on back faces and under a negative scale too), the
+ *  light `L` (view space) and `ndl` (n·l), from `vN`. `sheetMat` finds the first line by its text. */
+export const celHead = (light: readonly number[]) => `vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
+        vec3 L = normalize(${vec3(light)});
+        float ndl = dot(n, L);`;
+
+/** A cel material with no texture and no scene lights: `body` (GLSL) sets `gl_FragColor` from what `celHead` declares. */
+export const celMat = (light: readonly number[], body: string) => new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  vertexShader: `
+      varying vec3 vN;
+      void main() {
+        vN = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+  fragmentShader: `
+      varying vec3 vN;
+      void main() {
+        ${celHead(light)}
+        ${body}
+      }
+    `,
+});
+
+/** The cel material of a small part (a belt, a buckle): `lit` over `step` of n·l, else `shade`. */
+export const twoStepMat = (c: { light: readonly number[]; lit: readonly number[]; shade: readonly number[]; step: number }) => celMat(c.light, `
+        vec3 lit = ${vec3(c.lit)};
+        vec3 shd = ${vec3(c.shade)};
+        gl_FragColor = vec4(ndl > ${glf(c.step)} ? lit : shd, 1.0);`);
 
 /**
  * The cel shade of a cloth piece (linear colours of the final picture). `light`: a pale cloth, `lit` and `shade` split

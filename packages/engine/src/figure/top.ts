@@ -15,7 +15,7 @@ import type { Lathe, Ring, V3, Xf } from '../puppet';
 import { Lathe as LatheBody } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import type { FigurePose } from './body';
-import { box, celLookGlsl, flatten, glf, outline, outlineMat, placeOn, sheetMat, tintPiece, vec3, type CelLook } from './gpu';
+import { box, celHead, celLookGlsl, flatten, glf, outline, outlineMat, placeOn, sheetMat, smoothGeo, tintPiece, twoStepMat, vec3, type CelLook } from './gpu';
 import { CLOTH, type FigureSolve, type Part, type PartTag } from './part';
 import type { FigureStyle } from './style';
 import type { SkinnedLathe } from './volumes';
@@ -180,9 +180,7 @@ export function topFrag(d: TopShader): string {
       varying vec3 vRest;
       varying vec2 vUv;
       void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(d.light)});
-        float ndl = dot(n, L);
+        ${celHead(d.light)}
         float rim = 1.0 - abs(n.z);
         bool rightSide = vRest.x < 0.0;
         vec3 ink = ${vec3(d.ink)};
@@ -218,31 +216,6 @@ function topMat(d: TopShader, mode: 0 | 1 | 2): THREE.ShaderMaterial {
   });
 }
 
-/** A cel material of two steps (the accent cloth of a belt, the metal of a buckle). */
-function celMat(c: TopGpu['accent']): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vN;
-      void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(c.light)});
-        float ndl = dot(n, L);
-        vec3 lit = ${vec3(c.lit)};
-        vec3 shd = ${vec3(c.shade)};
-        gl_FragColor = vec4(ndl > ${glf(c.step)} ? lit : shd, 1.0);
-      }
-    `,
-  });
-}
-
 /**
  * A BufferGeometry of a cloth mesh with `uv` (u round the ring, v 0..1 from the top row to the hem) and `aRest` (the
  * rest positions, so the marks and the seams of a design stay on the cloth as it drapes).
@@ -268,13 +241,7 @@ export function clothGeo(m: ClothMesh, restMesh?: ClothMesh): THREE.BufferGeomet
       idx.push(a, d, c, a, c, b);
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
-  g.setAttribute('aRest', new THREE.BufferAttribute((restMesh ? restMesh.pos : pos).slice(), 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
+  return smoothGeo(idx, { position: pos, aRest: (restMesh ?? m).pos, uv });
 }
 
 const latheGeo = (L: TopLathe): THREE.BufferGeometry => {
@@ -310,7 +277,7 @@ export function makeTop(def: TopDef, hem?: ClothMesh | null): THREE.Group {
   const G = def.gpu, root = new THREE.Group();
   root.name = 'top';
   const bodiceMat = topMat(G.shader, 0), collarMat = topMat(G.shader, 1);
-  const mats = { accent: celMat(G.accent), metal: celMat(G.metal), ink: new THREE.MeshBasicMaterial({ color: G.ink, side: THREE.DoubleSide }) };
+  const mats = { accent: twoStepMat(G.accent), metal: twoStepMat(G.metal), ink: new THREE.MeshBasicMaterial({ color: G.ink, side: THREE.DoubleSide }) };
   if (G.collar) root.add(new THREE.Mesh(latheGeo(G.collar), collarMat));
   root.add(new THREE.Mesh(latheGeo(G.bodice), bodiceMat));
   for (const b of G.bands ?? []) root.add(new THREE.Mesh(latheGeo(b), mats[b.mat]));
