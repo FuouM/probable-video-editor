@@ -17,6 +17,8 @@ import { chromeId, chromeLaunch } from './chrome';
 
 export const ROOT = path.resolve(import.meta.dir, '../../..');
 export const APP = path.join(ROOT, 'app');
+/** The path of `file` from the repository root, with forward slashes. */
+export const fromRoot = (file: string) => path.relative(ROOT, file).replaceAll('\\', '/');
 
 /** Per-frame statistics of stream(). */
 export interface StreamFrame {

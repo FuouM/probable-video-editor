@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { closure } from '@pve/core/versions';
 import { mulberry32 } from '@pve/engine/util';
-import { ROOT, withPages, type Pages, type PveWindow } from './browser';
+import { fromRoot, ROOT, withPages, type Pages, type PveWindow } from './browser';
 import { changedPaths } from './commit';
 import type { Project } from './project';
 
@@ -27,7 +27,7 @@ const SHARED = ['packages/engine/', 'packages/core/', 'app/src/', 'app/index.htm
  * modules), and the clips under an Over transition whose scene imports it.
  */
 export function changedClips(p: Project): string[] {
-  const own = path.relative(ROOT, p.dir).replaceAll('\\', '/');
+  const own = fromRoot(p.dir);
   const files = changedPaths(ROOT, ['.']);
   const all = p.resolved.clips.map((c) => c.id);
   if (files.some((f) => SHARED.some((s) => f.startsWith(s)))) return all;
