@@ -279,7 +279,7 @@ export function idol(o: Two) {
   c.fillStyle = P.paper; c.fill();
 
   // Each of the first six kicks of the shot (one on each beat) drops a banner from the dark over the crowd
-  const drops = a.events('kick', L[47]!.start, L[47]!.end).filter(([, v]) => v >= 0.5).slice(0, 6).map(([at]) => at).filter((at) => at <= t);
+  const drops = a.times('kick', L[47]!.start, L[47]!.end, 0.5).slice(0, 6).filter((at) => at <= t);
   const BANNERS = [[730, 200, '正常'], [1690, 240, '公認'], [590, 260, '平均'], [1830, 320, '安心'], [450, 330, '推奨'], [1760, 150, '偽']] as const;
   // the banners sway as pendulums: one even swing over two beats, out to one side on an off beat (the "and" of a
   // beat) and to the other side on the next, so each off beat is the end of a swing (-1..1). On the song time, not

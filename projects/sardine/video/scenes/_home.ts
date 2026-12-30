@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { ambient, col, litMaterial, point, screenMaterial, sun, v3, type Cell, type LitAtlas, type Painter } from '@pve/engine/lit';
 import type { Sky } from '@pve/engine/litview';
 import type { PixelFont } from '@pve/engine/type';
-import { FL, KX, KZ, SEAT_X, Z0, RoomKit, type OpenBox, type PackBox } from './_homeKit';
+import { FL, KZ, SEAT_X, Z0, RoomKit, type OpenBox, type PackBox } from './_homeKit';
 import { hourKey } from './_homeHour';
 import { paintRoomCells } from './_homeCells';
 import { buildDoorAndBalcony, buildShell } from './_homeShell';

@@ -2,6 +2,7 @@
 // plain, dashed and elliptic capsules) in one `Surf`, moved each frame, plus 40 picture cards of one `Picture`, drawn
 // with `figureSort` through an orthographic camera in device px into a render target with depth. Engine modules load
 // with import() in setup (bun test imports this file).
+import { benchStyle } from '../bench/figures';
 import { defineBench } from '../bench/kit';
 import type { EffectBench } from '../bench/types';
 
@@ -12,13 +13,7 @@ export const bench: EffectBench[] = [
     id: 'figure.capsules',
     kind: 'helper',
     async setup() {
-      const [THREE, { makeRT, W, H }, { FigureStyle }, k] = await Promise.all([import('three'), import('../gl'), import('./style'), import('./gpu')]);
-      const style = new FigureStyle({
-        ink: '#000000', paper: '#ffffff', accent: '#e8283c', tone: (v) => `rgb(${Math.round(255 * v)},${Math.round(255 * v)},${Math.round(255 * v)})`,
-        lw: 2.5, lt: 1.35, stitch: { dash: [5, 4], w: 1.55 },
-        halftone: { cell: 6, r: 1.15, shade: 0.22, from: 0.35, span: 0.25 },
-        sheet: { ink: 0.0035, paper: 0.89 },
-      });
+      const [THREE, { makeRT, W, H }, style, k] = await Promise.all([import('three'), import('../gl'), benchStyle(), import('./gpu')]);
       const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, W, 0, H, -20000, 20000);
       const capMat = k.rank(k.shader(k.capsuleFrag(style, ''), THREE.DoubleSide, { uG: { value: 1 }, uLv: { value: 1 }, uAccent: { value: new THREE.Color(...style.bytes.accent) } }), 1);
       const caps = new k.Surf(N * 4, k.quadIndex(N), capMat, null, 'caps');

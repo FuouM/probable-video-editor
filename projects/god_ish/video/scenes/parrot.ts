@@ -65,7 +65,6 @@ const FOLD = 3;
 /** Left limit of a window. */
 const MIN_X = 24;
 
-
 interface Slot {
   line: number;
   u: WrittenUnit;
@@ -95,7 +94,6 @@ interface Slot {
 }
 
 interface Gloss { line: Line; x: number }
-
 
 export default class Parrot extends PageScene {
   private slots: Slot[] = [];
@@ -133,10 +131,7 @@ export default class Parrot extends PageScene {
     const warmed = this.warm([PARROT]);
     const L = this.ctx.lyrics;
     this.copies = copyTimes(L);
-    const model = new Bigram(L.lines.map((l) => {
-      if (!l.written) throw new Error(`line ${l.i} has no written form`);
-      return l.written.jp;
-    }));
+    const model = Bigram.of(L);
 
     const lay = placeSermon(L, FIRST, LAST);
     let prevStart = PLATE_START;
@@ -189,7 +184,7 @@ export default class Parrot extends PageScene {
 
     // the drums of the plate
     const au = this.ctx.audio;
-    const ev = (k: string) => au.events(k, this.ctx.start - 1, this.ctx.end + 1).map(([t]) => t);
+    const ev = (k: string) => au.times(k, this.ctx.start - 1, this.ctx.end + 1);
     this.kicks = ev('kick');
     this.hats = ev('hat');
     this.h0 = lastAt(this.hats, this.ctx.start - 1e-3) + 1;

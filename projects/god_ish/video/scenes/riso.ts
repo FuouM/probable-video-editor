@@ -13,11 +13,11 @@
 // registration marks on the grid. The hats flood the ink.
 import type { Frame } from '@pve/engine/scene';
 import type { AudioData } from '@pve/engine/audio';
-import { H, SCALE, scaleContext2D, W } from '@pve/engine/gl';
+import { SCALE, scaleContext2D, W } from '@pve/engine/gl';
 import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
 import { drawV } from '@pve/engine/type';
 import { hash, lastTime, stepT } from '@pve/engine/util';
-import { changesOf, copyTimes, fnt, genAt, PageScene, rebate, SANS, seal, statusLine, type SurfaceOpts } from './_page';
+import { changesOf, copyTimes, fnt, genAt, PageScene, SANS, seal, statusLine, type SurfaceOpts } from './_page';
 import { RISO } from './_era_riso';
 import { Drums, ink, type Drum } from './riso-drums';
 
@@ -159,8 +159,8 @@ export default class Riso extends PageScene {
     // the page also changes when a stamp settles
     this.changes = [...this.changes, ...this.all.map((a) => a.cell.u.start + STAMP)].sort((a, b) => a - b);
     const a = this.ctx.audio;
-    this.kicks = a.events('kick', this.ctx.start, this.ctx.end).map(([t]) => t);
-    this.snares = a.events('snare', this.ctx.start, this.ctx.end).map(([t]) => t);
+    this.kicks = a.times('kick', this.ctx.start, this.ctx.end);
+    this.snares = a.times('snare', this.ctx.start, this.ctx.end);
   }
 
   /** The running time, the stamps in flight, the kick blocks and the snare marks. */

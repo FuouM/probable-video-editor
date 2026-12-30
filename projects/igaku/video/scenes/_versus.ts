@@ -74,7 +74,7 @@ function vsTimes(a: AudioData, L: Line[]): VsTimes {
     r108: b(71, 1), combo: Array.from({ length: 6 }, (_, i) => b(71, 2) + i * BEAT), jpeg: b(72, 3), restore: b(72, 4),
     // the five full-band 8th-note hits (102.00 .. 102.70) of 生き延びてしまった, and the orchestral hits to bar 74 beat 2
     gang: [0, 1, 2, 3, 4].map((i) => b(73, 1) + i * H8),
-    orch: a.events('hits', b(73, 1) - 0.05, b(74, 3)).filter(([, v]) => v >= 0.5).map(([at]) => at),
+    orch: a.times('hits', b(73, 1) - 0.05, b(74, 3), 0.5),
     // her four hits back on the 8th notes from bar 73 beat 4; the copies go down on bar 74 beat 2
     back: [0, 1, 2, 3].map((i) => b(73, 4) + i * H8), down: b(74, 2),
     strike: glyphStart(L[45]!, 'ん'), end: L[46]!.start,

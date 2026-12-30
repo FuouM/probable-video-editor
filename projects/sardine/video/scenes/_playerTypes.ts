@@ -163,9 +163,6 @@ export function viewButton(rect: Rect, maximized: boolean): Rect {
   return [m[0] - 15, m[1], 13, 8];
 }
 
-/** A point on the title bar to press for a window drag. */
-export function titleGrab(rect: Rect): Vec2 { return [rect[0] + 24, rect[1] + BORDER + 4]; }
-
 /** The width of a cam button in the title bar. */
 const CAM_BTN_W = 35;
 

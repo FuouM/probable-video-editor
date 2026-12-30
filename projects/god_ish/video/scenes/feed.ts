@@ -127,7 +127,7 @@ export default class Feed extends Scene {
     const L = this.ctx.lyrics;
     this.cut = pr.at;
     [this.t1, this.t2] = strikes(L);
-    this.kicks = this.ctx.audio.events('kick', this.cut - 0.06, this.cut + 1.3).map(([t]) => t).slice(0, 3);
+    this.kicks = this.ctx.audio.times('kick', this.cut - 0.06, this.cut + 1.3).slice(0, 3);
     if (this.kicks.length < 3) throw new Error(`feed: ${this.kicks.length} kicks after the cut, need 3`);
     if (!(this.t2 < this.cut && this.kicks[0]! >= this.cut - 0.06)) throw new Error('feed: 敬 is not before the cut');
     const { page } = await manuscriptPage(L, pr.look ?? 'illuminated', this.ctx.asset);

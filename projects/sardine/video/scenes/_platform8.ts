@@ -14,6 +14,7 @@ import type { Line } from '@pve/engine/lyrics';
 import { Mask, type PixelFont } from '@pve/engine/type';
 import { Builder, allFaces, at, col, instanced, litMesh, point, v3, type Face, type LitAtlas } from '@pve/engine/lit';
 import { smooth } from '@pve/engine/util';
+import { lampDots } from './_lamptext';
 import type { VerseNote } from './_versefx';
 
 /** The corridor: the floor (y), the height, the middle (z), half the width, and its ends (x). */
@@ -179,18 +180,7 @@ export class Platform8 {
     // the signs of the line: each glyph is a group of dark lamps on the plate
     const m4 = new THREE.Matrix4(), sc = new THREE.Matrix4().makeScale(LAMP, LAMP, 0.03);
     for (const ph of spec.signs) {
-      const units = ph.line.written!.units.slice(ph.from, ph.to);
-      const pts: { x: number; y: number; start: number }[] = [];
-      let pen = 0;
-      for (const u of units) {
-        for (const ch of u.glyph) {
-          const g = font.glyph(ch);
-          for (let yy = 0; yy < g.h; yy++) for (let xx = 0; xx < g.w; xx++) if (g.bits[yy * g.w + xx]) pts.push({ x: pen + g.x0 + xx, y: -(g.y0 + yy), start: u.start });
-          pen += g.adv;
-        }
-        pen += 1;
-      }
-      pts.sort((p, q) => p.start - q.start);
+      const { dots: pts, width: pen } = lampDots(font, ph.line.written!.units.slice(ph.from, ph.to));
       const w = Math.max(4, (pen + 8) * LAMP);
       const pb = new Builder();
       hang(ph.x, w, pb);

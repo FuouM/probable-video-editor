@@ -111,18 +111,6 @@ export function planeSeed(seed: number, o: PlaneOpts = {}): Uint8Array {
   return b;
 }
 
-/** One toroidal Life step on the CPU (tests and offline checks; the video steps on the GPU). */
-export function stepTorus(a: Uint8Array, n: Uint8Array, w = MACHINE_W, h = MACHINE_H) {
-  for (let y = 0; y < h; y++) {
-    const ym = ((y + h - 1) % h) * w, y0 = y * w, yp = ((y + 1) % h) * w;
-    for (let x = 0; x < w; x++) {
-      const xm = (x + w - 1) % w, xp = (x + 1) % w;
-      const s = a[ym + xm]! + a[ym + x]! + a[ym + xp]! + a[y0 + xm]! + a[y0 + xp]! + a[yp + xm]! + a[yp + x]! + a[yp + xp]!;
-      n[y0 + x] = s === 3 || (a[y0 + x] === 1 && s === 2) ? 1 : 0;
-    }
-  }
-}
-
 /**
  * A GPU Game of Life board with exact toroidal wrapping and integer texelFetch, started from a fixed seed.
  * `at(g)` steps forward; a seek back re-uploads the seed and replays, so the board is a function of g.

@@ -8,6 +8,7 @@ import type { TimelineEntry } from '@pve/engine/engine';
 import { carriedUse, searchAssets, USE_RANK, type Asset, type AssetKind, type AssetUse, type Library } from '@pve/core/library';
 import { progressBar, segmented, splitter } from 'soulwindow/vanilla';
 import { apiUrl } from './api';
+import { factGrid, h } from './dom';
 import { trackDialog } from './track-dialog';
 
 /** Where an asset is used (packages/cli/src/library.ts AssetUsage). */
@@ -106,13 +107,6 @@ const WIDTH = 520, BINS_WIDTH = 132, INSPECTOR_HEIGHT = 220;
 /** Names in natural order: `take 9` before `take 10`, case ignored. */
 const NAMES = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const isUsed = (u: AssetUsage | undefined) => !!u && (u.refs.length > 0 || u.engine === true);
-
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
 
 function bytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -1227,13 +1221,7 @@ export class LibraryPane {
       };
       for (const f of a.derived.from) walk(f, 0, new Set([a.id]));
       root.append(tree);
-      const grid = h('dl', 'sw-facts nle-lib-fields');
-      const field = (label: string, value: HTMLElement | string) => {
-        grid.append(h('dt', '', label));
-        const dd = h('dd');
-        dd.append(value);
-        grid.append(dd);
-      };
+      const { grid, field } = factGrid('sw-facts nle-lib-fields');
       field('Tool', `${a.derived.tool} ${a.derived.version}`);
       field('Command', h('code', 'nle-lib-code', a.derived.command.join(' ')));
       if (Object.keys(a.derived.params).length) field('Params', h('code', 'nle-lib-code', JSON.stringify(a.derived.params)));
@@ -1301,13 +1289,7 @@ export class LibraryPane {
     if (a.linked && missing) {
       root.append(h('p', 'nle-lib-note', 'The linked file is not on this machine. Relink searches folders for it.'), this.relinkBox());
     }
-    const grid = h('dl', 'sw-facts nle-lib-fields');
-    const field = (label: string, value: HTMLElement | string) => {
-      grid.append(h('dt', '', label));
-      const dd = h('dd');
-      dd.append(value);
-      grid.append(dd);
-    };
+    const { grid, field } = factGrid('sw-facts nle-lib-fields');
     const name = h('input', 'input-field nle-lib-input');
     name.dataset.field = 'name';
     name.value = a.name ?? '';

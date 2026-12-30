@@ -18,7 +18,7 @@ Use: find the module and the export here, then read only that range (`file:line`
 | `over_drills.ts` | 76 | _print2d, _rig3d, _flood3d, _type2d |
 | `over_outro.ts` | 86 | _print2d, _kit, _time |
 | `pre.ts` | 978 | _print2d, _cast, _kit, _type2d, _time |
-| `radiance-lab.ts` | 148 | - |
+| `radiance-lab.ts` | 142 | - |
 | `thumbnail.ts` | 327 | _print2d, _cast |
 | `verse1.ts` | 1409 | _print2d, _textmask, _cast, _kit, _type2d, _time, _bury, _papers |
 | `verse2.ts` | 1135 | _print2d, _rig3d, _kit, _type2d, _ranges, _cast, _time, _news, _roulette |
@@ -121,20 +121,21 @@ Imported by: _versus, chorus.
 - `idol(o)` (_chorus2.ts:232) — 人が→偽りに集まる: the crowd walks to the 偽 idol.
 - `ears(o)` (_chorus2.ts:393) — 塞がってしまえよ耳 ..
 
-### _clothcases.ts (209 lines)
+### _clothcases.ts (211 lines)
 
 The cases of the cloth lab, from the simplest to the full figure. The lab board (`cloth-board.ts`) draws them and the numeric check (`.scratch/igaku/lab/lab_check.ts`) measures them, so the pictures and the numbers use the same cases. Units and axes as Teto's figure: y goes down (gravity is +y), z comes toward the cam…
 
-Imported by: cloth-board.
+Imported by: cloth-board, torso-board.
 
 - type `SkirtOpts` (_clothcases.ts:13)
 - `restSkirt(o)` (_clothcases.ts:33) — A rest skirt: a lathe ring from the waist to the hem, with knife pleats as real folds.
 - `restStrap(a, b, n, w)` (_clothcases.ts:55) — A strap: an open strip of `n` points from a to b (two columns, `w` wide along x).
 - const `BODY` (_clothcases.ts:72) — Hip joints, thigh and shin lengths and radii of the lab body (Teto's actual waist-to-hip offset: 36).
-- `legCaps(s, lift, spread, bend)` (_clothcases.ts:76) — A leg: the hip at side s (-1 her right, +1 her left), the thigh raised `lift` rad toward the camera, spread `…
-- const `HIPS` (_clothcases.ts:90) — The hips: a capsule across the pelvis under the waist, so the cloth has a body to hang from.
-- type `ClothCase` (_clothcases.ts:94)
-- const `CASES` (_clothcases.ts:105)
+- `slerp(d0, d1, t)` (_clothcases.ts:75) — The bone `d0` swung to `d1`, by `t` of the angle between them and of the difference of their lengths.
+- `legCaps(s, lift, spread, bend)` (_clothcases.ts:87) — A leg: the hip at side s (-1 her right, +1 her left), the thigh raised `lift` rad toward the camera, spread `…
+- const `HIPS` (_clothcases.ts:101) — The hips: a capsule across the pelvis under the waist, so the cloth has a body to hang from.
+- type `ClothCase` (_clothcases.ts:105)
+- const `CASES` (_clothcases.ts:116)
 
 ### _flood3d.ts (218 lines)
 
@@ -238,11 +239,11 @@ Imported by: verse1.
 - type `PapersCtx` (_papers.ts:232) — The inputs of the checkpoint scene: the canvas, the song, the lyrics, the photo backdrop, the clocks and the …
 - `drawPapersPlease(pc)` (_papers.ts:269) — Draw the Papers, Please checkpoint scene across the first four bars of Verse 1 (b10 ..
 
-### _print2d.ts (783 lines)
+### _print2d.ts (772 lines)
 
 The 2D print of igaku: one Canvas2D sheet per page, drawn flat in tones, then printed on the GPU with a grungy print (boiling ink edges, halftone screens, mottled spot inks, sparse grain and scratches).
 
-Imported by: _bellcurve, _blackbox, _bury, _cast, _chorus, _chorus1, _chorus2, _flood3d, _gamelab, _kit, _lines3d, _news, _papers, _ranges, _roulette, _type2d, _versus, arm-board, board-court, board-pill, boot-board, chorus, cloth-board, cloth-lab, hand-board, head-board, interlude, intro, outro, over_drills, over_outro, pre, rig, teto-proof-board, teto2d-board, tetogl-board, thumbnail, torso-board, verse1, verse2.
+Imported by: _bellcurve, _blackbox, _bury, _cast, _chorus, _chorus1, _chorus2, _flood3d, _gamelab, _kit, _lines3d, _news, _papers, _ranges, _roulette, _tiles, _type2d, _versus, arm-board, board-court, board-pill, boot-board, chorus, cloth-board, cloth-lab, hand-board, head-board, interlude, intro, outro, over_drills, over_outro, pre, rig, teto-proof-board, teto2d-board, tetogl-board, thumbnail, torso-board, verse1, verse2.
 
 - const `P` (_print2d.ts:34) — The inks of the sheet (CSS colours for fillStyle and strokeStyle).
 - `tone(v)` (_print2d.ts:42) — A grey that prints as a halftone screen: v is how much paper shows (0 solid ink ..
@@ -250,20 +251,20 @@ Imported by: _bellcurve, _blackbox, _bury, _cast, _chorus, _chorus1, _chorus2, _
 - const `FONT` (_print2d.ts:53) — Font families of the sheet: Noto Sans JP and Noto Serif JP (variable weight), Fusion Pixel 12 px Japanese (th…
 - type `PrintOpts` (_print2d.ts:191)
 - type `SheetFigures` (_print2d.ts:222) — Figures drawn on the GPU between two layers of the sheet (the lead, `DRAWER` of `_cast.ts`).
-- const `sheetOf` (_print2d.ts:351) — The print whose sheet a context draws on, if it is a sheet's.
-- class `Print2D` (_print2d.ts:355) — The print sheet.
+- const `sheetOf` (_print2d.ts:343) — The print whose sheet a context draws on, if it is a sheet's.
+- class `Print2D` (_print2d.ts:347) — The print sheet.
   - sheet, pass, printTex, gpu, sync(), cut(figures, crisp), again(owner, t, out), begin(), ctx(), surface(gpu), print(out, t, o, reuse)
-- class `CanvasFigure` (_print2d.ts:623) — A Canvas2D drawing as a figure layer of the sheet (`Print2D.cut`): it is drawn on a canvas of its own and goe…
+- class `CanvasFigure` (_print2d.ts:612) — A Canvas2D drawing as a figure layer of the sheet (`Print2D.cut`): it is drawn on a canvas of its own and goe…
   - crisp, if(v), fragColor
-- const `frameT` (_print2d.ts:695) — The frame time of song time t: t held on the 30 fps output grid, not before the clip's `start`.
-- `warmPrint(fn)` (_print2d.ts:704) — Do `fn` once on each print: `_kit.ts` compiles the programs of the GPU figures there, so the first frame with…
-- const `print2d` (_print2d.ts:710) — The print of this page (one per renderer, shared by all clips), with the sheet fonts loaded.
-- class `Plate` (_print2d.ts:729) — A plate of the video: a clip that draws one Canvas2D page on the shared print sheet.
+- const `frameT` (_print2d.ts:684) — The frame time of song time t: t held on the 30 fps output grid, not before the clip's `start`.
+- `warmPrint(fn)` (_print2d.ts:693) — Do `fn` once on each print: `_kit.ts` compiles the programs of the GPU figures there, so the first frame with…
+- const `print2d` (_print2d.ts:699) — The print of this page (one per renderer, shared by all clips), with the sheet fonts loaded.
+- class `Plate` (_print2d.ts:718) — A plate of the video: a clip that draws one Canvas2D page on the shared print sheet.
   - init(), render(f, out)
-- const `hold` (_print2d.ts:758) — Step a layer's time to its own rate (24 type, 12 objects, 8 boil): t held on the 1/fps grid.
-- type `Pt` (_print2d.ts:762)
-- type `LabelOpts` (_print2d.ts:766)
-- `label(c, text, x, y, o)` (_print2d.ts:778) — Plain type at x, y (`fillLabel` of `@pve/engine/draw2d`) in a sheet face (default mono) and a sheet colour (d…
+- const `hold` (_print2d.ts:747) — Step a layer's time to its own rate (24 type, 12 objects, 8 boil): t held on the 1/fps grid.
+- type `Pt` (_print2d.ts:751)
+- type `LabelOpts` (_print2d.ts:755)
+- `label(c, text, x, y, o)` (_print2d.ts:767) — Plain type at x, y (`fillLabel` of `@pve/engine/draw2d`) in a sheet face (default mono) and a sheet colour (d…
 
 ### _ranges.ts (255 lines)
 
@@ -323,7 +324,7 @@ Imported by: _print2d, _rig3d.
 - const `FONT_IDS` (_stage.ts:108) — The font assets of the video (video/library.json): the sheet (`print2d`) and the stage load the first three; …
 - const `stage` (_stage.ts:111) — The stage of this page (one per renderer, shared by all clips).
 
-### _tetoprops.ts (317 lines)
+### _tetoprops.ts (311 lines)
 
 Igaku's props in the hands of the cast (`@pve/engine/figure/part`; the slots of her character, `heldProps`): phone    a 3D smartphone held in both hands at her chest (`propR`/`propL: 'phone'`): placed between the reach targets of her wrists, its screen turned to her eyes (`phoneFrame`); her hands grip its sides (`phon…
 
@@ -333,11 +334,10 @@ Imported by: _cast, _news, rig.
 - type `PropPlaces` (_tetoprops.ts:25) — Sheet px of the last held 3D prop's center (`R` right hand, `L` left hand), written on each GPU build of a fi…
 - const `PHONE_GRIP` (_tetoprops.ts:44) — Her right hand's grip on the phone (phone space, see `phoneFrame`; her left hand is its mirror in x): the mid…
 - const `PHONE_HAND` (_tetoprops.ts:49) — The shape of a hand on the phone (`handR`, `handL` of a pose that holds it): the thumb on the screen (less cu…
-- `phoneHand(thumb)` (_tetoprops.ts:52) — `PHONE_HAND` with its thumb curled `thumb` more (a thumb that scrolls or taps).
-- `phoneFrame(b, p)` (_tetoprops.ts:74) — The phone's frame (figure space) for a pose that holds it, else null: the origin at its middle, +x across it …
-- const `MIC_HAND` (_tetoprops.ts:176) — The fist round the handle (`handR`, `handL` of a pose that holds the mic): the fingers curled round it, the t…
-- `micFrame(H, s, k)` (_tetoprops.ts:181) — The mic's frame (figure space) in the hand of side s at hand frame H (`HandOut.frame`, the wrist turn in it),…
-- `heldProps(hand, seen)` (_tetoprops.ts:314) — The slots of the props in the hands of a character (`TetoSlots`) whose hand is `hand` (the mic's grip is in i…
+- `phoneFrame(b, p)` (_tetoprops.ts:68) — The phone's frame (figure space) for a pose that holds it, else null: the origin at its middle, +x across it …
+- const `MIC_HAND` (_tetoprops.ts:170) — The fist round the handle (`handR`, `handL` of a pose that holds the mic): the fingers curled round it, the t…
+- `micFrame(H, s, k)` (_tetoprops.ts:175) — The mic's frame (figure space) in the hand of side s at hand frame H (`HandOut.frame`, the wrist turn in it),…
+- `heldProps(hand, seen)` (_tetoprops.ts:308) — The slots of the props in the hands of a character (`TetoSlots`) whose hand is `hand` (the mic's grip is in i…
 
 ### _textmask.ts (636 lines)
 
@@ -352,6 +352,17 @@ Imported by: _chorus2, _print2d, _rig3d, verse1.
 - `maskTextureOf(tex, cv, cut)` (_textmask.ts:195) — Name the canvas whose text texture `tex` shows (rows top down, as the canvas): the 3D rig takes its mask.
 - `maskOfTexture(tex)` (_textmask.ts:201) — The text mask of a surface's texture, and how the surface reads it (`flip` its rows, `cut` under half cover);…
 - `coverMask(c)` (_textmask.ts:306) — Make what `c` draws over its text take that text out of the mask: each fill, stroke, rect and image drawn aft…
+
+### _tiles.ts (65 lines)
+
+The sheet of the part boards (arm, boot, hand, head, torso): two rows of five tiles on paper, each with a label and one 3D view.
+
+Imported by: arm-board, boot-board, hand-board, head-board, torso-board.
+
+- type `Tile` (_tiles.ts:8) — One 3D view of the sheet.
+- `tileCamera(z, far)` (_tiles.ts:19) — The camera of the tiles: `z` in front of the part.
+- `printSheet(p, out, t, rows, sizes)` (_tiles.ts:27) — Prints the paper, the lines between the tiles and a label for each tile (`rows[row][col]`) into `out`.
+- `drawTiles(r, out, cam, tiles)` (_tiles.ts:40) — Draws each tile over the sheet in `out`.
 
 ### _time.ts (25 lines)
 

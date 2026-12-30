@@ -114,7 +114,7 @@ export default class Forme extends Scene {
 
     // the pops: the last kick before the drums drop out, the sung onsets of the line after it, then 16ths to its end
     const us = units(last);
-    const kick = au.events('kick', last.start, this.g0).map(([t]) => t).pop() ?? last.start;
+    const kick = au.times('kick', last.start, this.g0).pop() ?? last.start;
     const waves = [kick, ...us.map((u) => u.start).filter((t) => t > kick + 0.05)];
     const tail = waves[waves.length - 1]! + 0.05;
     for (let b = Math.ceil(au.beatAt(tail) * 4) / 4; au.timeOfBeat(b) < this.g0 - 0.03; b += 0.25) waves.push(au.timeOfBeat(b));

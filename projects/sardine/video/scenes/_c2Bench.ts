@@ -5,13 +5,13 @@
 //   checker  the things without a texture, the first copies of the jellyfish (121.0-128.0 s)
 //   crowd    the towers and the pit, twelve copies, the ERR boxes (128.0-134.6 s)
 //   sink     everything is pulled into the point (134.6-135.1 s)
-import * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from '@pve/engine/scene';
 import Chorus2 from './chorus2';
+import { SpanBench, type Span } from './_spanBench';
 
 export type C2Mode = 'seam' | 'fields' | 'checker' | 'crowd' | 'sink';
 
-const SPAN: Record<C2Mode, readonly [number, number]> = {
+const PLAY: Record<C2Mode, readonly [number, number]> = {
   seam: [106.7, 110.4],
   fields: [110.0, 120.0],
   checker: [121.0, 128.0],
@@ -19,24 +19,10 @@ const SPAN: Record<C2Mode, readonly [number, number]> = {
   sink: [134.6, 135.1],
 };
 
-export abstract class C2Bench extends Scene {
+export abstract class C2Bench extends SpanBench {
   protected abstract readonly mode: C2Mode;
-  private inner!: Chorus2;
-
-  override async init() {
-    const ctx: SceneCtx = Object.create(this.ctx, { start: { value: 106.667 }, end: { value: 135.111 } });
-    this.inner = new Chorus2(ctx);
-    await this.inner.init();
-  }
-
-  render(f: Frame, out: THREE.WebGLRenderTarget) {
-    const [a, b] = SPAN[this.mode];
-    return this.inner.render({ ...f, t: a + (f.lt % (b - a)) }, out);
-  }
-
-  override dispose() {
-    this.inner?.dispose();
-  }
+  protected get span(): Span { return { window: [106.667, 135.111], play: PLAY[this.mode] }; }
+  protected make(ctx: SceneCtx) { return new Chorus2(ctx); }
 }
 
 export class KitBenchC2Checker extends C2Bench { protected readonly mode = 'checker'; }

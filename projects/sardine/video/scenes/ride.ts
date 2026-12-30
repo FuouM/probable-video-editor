@@ -35,7 +35,7 @@ import { Scissors } from './_scissors';
 import { carriedPass, type Ticket } from './_ticket';
 import { bigText, type Mask } from '@pve/engine/type';
 import {
-  FULL, TOOLBAR, centreOf, clickAt, toolButton, viewButton, winButtons,
+  FULL, centreOf, clickAt, toolButton, viewButton, winButtons,
   type CarryState, type PlayerInput, type PlayerState, type Rect, type Vec2, type WinSpec, type WinState,
 } from './_playerTypes';
 import { PlayerTrack } from './_playerTrack';
@@ -193,14 +193,13 @@ function dotRing(l: TextLayer, cx: number, cy: number, r: number, c: string) {
 
 export default class Ride extends Scene {
   private world!: GameWorld;
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private fonts!: Fonts;
   private lines: Line[] = [];
   private fish!: Fish;
   private pass!: Ticket;
   private fishPath!: SwimPath;
-  private route!: { tex: THREE.DataTexture; data: Uint8Array };
   private led!: PaintedText;
   private arrow = new HoverArrow(5);
   private scissors!: Scissors;
@@ -247,7 +246,7 @@ export default class Ride extends Scene {
     const midi = (await (await fetch(this.ctx.asset('midi'))).json()) as { notes: { track: number; start: number }[] };
     const kicks = midi.notes.filter((n) => n.track === 19).map((n) => n.start).sort((a, b) => a - b);
     this.kicks = kicks;
-    this.world = new GameWorld(this.fonts, { lit: ['iwashi'] });
+    this.world = this.own(new GameWorld(this.fonts, { lit: ['iwashi'] }));
     this.world.setLamps(true);
     // the train has one car until the bridge: the interlude reads the second one in as a bad copy
     this.world.cars[1].root.visible = false;
@@ -341,7 +340,7 @@ export default class Ride extends Scene {
     q.position.copy(STRIP_AT);
     q.rotation.y = Math.PI;
     car.root.add(q);
-    this.route = { tex, data };
+    this.own(tex);
     const put = (x: number, y: number, r: number, g: number, b: number) => {
       if (x < 0 || y < 0 || x >= STRIP_W || y >= STRIP_H) return;
       const o = ((STRIP_H - 1 - y) * STRIP_W + x) * 4;
@@ -353,9 +352,9 @@ export default class Ride extends Scene {
     f.draw({ put: (x, y) => put(x, y, 255, 172, 40) }, text, Math.round((STRIP_W - f.width(text)) / 2), 25, 1);
     tex.needsUpdate = true;
     // line 0 on the board: the full line dim on the dark panel, each syllable lights amber on its start (the dot panel of a route board)
-    this.led = new PaintedText(this.fonts, this.lines[0]!, {
+    this.led = this.own(new PaintedText(this.fonts, this.lines[0]!, {
       px: [STRIP_W, STRIP_H], size: STRIP_SIZE, layout: { n: 1 }, ground: '#0e0a08', ink: '#ffb42a', edge: '#b86a10', outer: '#0e0a08', ghost: '#4a2c0c', hot: '#fff0b0', emit: 2.4, hold: 0.4,
-    });
+    }));
     this.led.mesh.position.copy(STRIP_AT);
     this.led.mesh.rotation.y = Math.PI;
     car.root.add(this.led.mesh);
@@ -424,7 +423,7 @@ export default class Ride extends Scene {
     const track = new PlayerTrack(inputs, { cursor: [612, 330], speed: 'play' });
     this.track = track;
     this.mapCam = new MapCam(track, MAP_OPTS);
-    this.rig = new PlayerRig({ track, fonts: this.fonts, tools: true, ticker: (t) => `${this.ticker(t)}  ZOOM ${(this.mapCam.view(t).ppm / MAP_PPM).toFixed(1)}x`, counter: (t) => this.counter(t) });
+    this.rig = this.own(new PlayerRig({ track, fonts: this.fonts, tools: true, ticker: (t) => `${this.ticker(t)}  ZOOM ${(this.mapCam.view(t).ppm / MAP_PPM).toFixed(1)}x`, counter: (t) => this.counter(t) }));
   }
 
   /** The car window: maximized from the start, the cursor with the sardine, the view cycles, and the click on [o] that shrinks it when line 0 has ended. */
@@ -899,14 +898,5 @@ export default class Ride extends Scene {
     const pop = g < 0.12 ? 1.25 * smooth(g / 0.12) : 1.25 - 0.25 * smooth((g - 0.12) / 0.2);
     const beat = 0.07 * Math.exp(-((t / SPB) % 1) * 6);
     this.halo.scale.setScalar(0.55 * Math.max(size.x, size.y, size.z) * (pop + beat) * (1 - out));
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.route.tex.dispose();
-    this.led.dispose();
-    this.rig.dispose();
-    this.world.dispose();
   }
 }

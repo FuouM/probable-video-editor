@@ -48,12 +48,6 @@ export const PHONE_GRIP = { at: [-35.2, 34, -5.3] as V3, up: [0.14, -0.89, 0.44]
  *  little more than the one before it to lie on the back. */
 export const PHONE_HAND: HandPose = { curl: [0.62, 0.14, 0.24, 0.31, 0.39], spread: [0.25, 0.03, 0, 0, 0] };
 
-/** `PHONE_HAND` with its thumb curled `thumb` more (a thumb that scrolls or taps). */
-export function phoneHand(thumb: number): HandPose {
-  const [t, ...f] = PHONE_HAND.curl;
-  return { ...PHONE_HAND, curl: [t + thumb, ...f] };
-}
-
 /** The middle of the palm from the wrist (units along the hand's +y): 9 hand units at her hand's 2.3. */
 const PALM_MID = 9 * 2.3;
 

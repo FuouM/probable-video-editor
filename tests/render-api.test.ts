@@ -5,9 +5,9 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { Readable } from 'node:stream';
 import { REPO } from '../packages/core/src/projects';
 import { renderApi, type RenderApiDeps } from '../app/scripts/api-render';
+import { callRoute, type Reply } from './route';
 
 const SONG = path.join(import.meta.dir, '../packages/core/test/fixtures/song');
 const ID = 'song';
@@ -24,18 +24,8 @@ function ffmpeg(...args: string[]) {
   if (r.exitCode !== 0) throw new Error(r.stderr.toString());
 }
 
-type Reply = { status: number; body: any };
-/** Calls the route handler as the dev server does. */
-function call(handler: ReturnType<typeof renderApi>, sub: string, body?: string | Uint8Array): Promise<Reply> {
-  const url = `/api/project/${ID}/render${sub ? `/${sub}` : ''}`;
-  const req: any = Readable.from(body === undefined ? [] : [body]);
-  req.method = body === undefined ? 'GET' : 'POST';
-  req.url = url;
-  return new Promise((resolve, reject) => {
-    const res: any = { statusCode: 200, setHeader() {}, end(s: string) { resolve({ status: res.statusCode, body: JSON.parse(s) }); } };
-    handler(req, res, url).then((handled) => { if (!handled) reject(new Error(`no route for ${url}`)); }, reject);
-  });
-}
+const call = (handler: ReturnType<typeof renderApi>, sub: string, body?: string | Uint8Array): Promise<Reply> =>
+  callRoute(handler, `/api/project/${ID}/render${sub ? `/${sub}` : ''}`, body);
 const api = (deps: RenderApiDeps = {}) => renderApi({ ws: { send() {} } } as never, { dirOf: () => dir, ...deps });
 
 beforeAll(() => {

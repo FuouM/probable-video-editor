@@ -1,6 +1,7 @@
 // The knotwork initial and the marginalia (vine, bird) that plate 0 (original-illuminated.ts) and the reborn plate 10
 // (new-looks.ts) share. Each plate gives its own geometry: the initial's centre and size, the plait's corner radius,
 // the vine's shape.
+import { makeCanvas } from '@pve/engine/gl';
 import { INK, PAPER, RED, tone } from './_page';
 
 type P = [number, number];
@@ -200,6 +201,118 @@ export function strokePts(c: CanvasRenderingContext2D, pts: P[], w: number) {
   c.lineWidth = w;
   polyline(c, pts, 0, pts.length - 1, false);
   c.stroke();
+}
+
+/**
+ * The vine of a plate on its own small layer. It grows one step on every sung syllable, and the bird perches on its top before the last
+ * three. `box`: x, y, width and height of the layer (logical px). `birdY`: where the bird sits. `joints`: a square node where each
+ * tendril leaves the stem.
+ */
+export class Vine {
+  private readonly shape: ReturnType<typeof buildVine>;
+  private layer: { c: CanvasRenderingContext2D; sung: number } | null = null;
+  constructor(v: VineShape, private readonly box: readonly [number, number, number, number], private readonly o: { birdY: number; joints?: boolean }) {
+    this.shape = buildVine(v);
+  }
+
+  /** The vine at `sung` of `total` syllables. */
+  draw(c: CanvasRenderingContext2D, sung: number, total: number) {
+    const [x, y, w, h] = this.box;
+    if (this.layer?.sung !== sung) {
+      const l = (this.layer ??= { c: makeCanvas(w, h).c, sung: -1 });
+      l.sung = sung;
+      l.c.clearRect(0, 0, w, h);
+      l.c.save();
+      l.c.translate(-x, -y);
+      this.paint(l.c, sung, Math.max(1, total - 3));
+      l.c.restore();
+    }
+    c.drawImage(this.layer.c.canvas, x, y, w, h);
+  }
+
+  private paint(c: CanvasRenderingContext2D, sung: number, full: number) {
+    const { stem, sprigs } = this.shape;
+    const grown = Math.min(1, sung / full) * stem.length * 3;
+    if (grown <= 0) return;
+    c.strokeStyle = INK;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    strokePts(c, stem.slice(0, Math.max(2, Math.floor(grown / 3))), 2.4);
+    for (const sp of sprigs) {
+      if (sp.at > grown) break;
+      strokePts(c, sp.pts, 1.5);
+      if (sp.leaf) {
+        c.fillStyle = tone(0.9);
+        polyline(c, sp.leaf, 0, sp.leaf.length - 1, false);
+        c.closePath();
+        c.fill();
+        c.lineWidth = 1.3;
+        c.stroke();
+        const n = sp.leaf.length >> 1;
+        strokePts(c, [sp.leaf[0]!, sp.leaf[n - 1]!], 0.9);
+      }
+      c.fillStyle = RED;
+      for (const b of sp.berries) {
+        c.beginPath();
+        c.arc(b[0], b[1], 4, 0, Math.PI * 2);
+        c.fill();
+      }
+      if (this.o.joints) {
+        c.fillStyle = INK;
+        c.fillRect(sp.pts[0]![0] - 2.5, sp.pts[0]![1] - 2.5, 5, 5);
+      }
+    }
+    if (sung >= full) drawBird(c, stem[stem.length - 1]![0] - 8, this.o.birdY);
+  }
+}
+
+/** The snail at the root of the vine: a coiled shell over a soft foot, the head raised with two feelers. `eye`: the ink and size of its eyes. With `onePath`
+ *  both are one shape, which leaves a hairline between them (plate 10 was approved with it). */
+export function drawSnail(c: CanvasRenderingContext2D, x: number, y: number, eye: { ink: string; r: number; onePath?: boolean }) {
+  c.strokeStyle = INK;
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  // the foot: a soft body from the pointed tail on the left, under the shell, up the neck to the raised head
+  c.fillStyle = tone(0.88);
+  c.beginPath();
+  c.moveTo(x - 52, y + 11);
+  c.quadraticCurveTo(x - 20, y + 1, x + 10, y);
+  c.quadraticCurveTo(x + 30, y - 2, x + 38, y - 12);
+  c.quadraticCurveTo(x + 48, y - 20, x + 54, y - 8);
+  c.quadraticCurveTo(x + 58, y + 2, x + 50, y + 8);
+  c.quadraticCurveTo(x + 40, y + 13, x + 10, y + 13);
+  c.quadraticCurveTo(x - 25, y + 13, x - 52, y + 11);
+  c.closePath();
+  c.fill();
+  c.lineWidth = 1.8;
+  c.stroke();
+  // the feelers, each with an eye at its tip
+  strokePts(c, [[x + 42, y - 14], [x + 42, y - 26], [x + 39, y - 36]], 1.6);
+  strokePts(c, [[x + 49, y - 14], [x + 54, y - 25], [x + 58, y - 33]], 1.6);
+  c.fillStyle = eye.ink;
+  c.beginPath();
+  c.arc(x + 39, y - 37, eye.r, 0, Math.PI * 2);
+  if (!eye.onePath) {
+    c.fill();
+    c.beginPath();
+  }
+  c.arc(x + 58.5, y - 34, eye.r, 0, Math.PI * 2);
+  c.fill();
+  // the shell: a pale disc with the coil drawn in, tighter towards its centre
+  const sx = x - 6, sy = y - 18, R = 26;
+  c.fillStyle = tone(0.94);
+  c.beginPath();
+  c.arc(sx, sy, R, 0, Math.PI * 2);
+  c.fill();
+  c.lineWidth = 2;
+  c.stroke();
+  const coil: P[] = [];
+  const turns = 2.6;
+  for (let a = 0; a <= turns * Math.PI * 2; a += 0.08) {
+    const r = R * (1 - a / (turns * Math.PI * 2)) ** 1.15;
+    coil.push([sx + 2 + Math.cos(a + 1.2) * r * 0.98, sy - 1 + Math.sin(a + 1.2) * r * 0.98]);
+  }
+  strokePts(c, coil, 1.4);
 }
 
 /** A perched marginalia bird on the top of the vine, filled and outlined with red plumage accents. */

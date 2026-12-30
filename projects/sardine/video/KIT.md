@@ -8,15 +8,15 @@ Use: find the module and the export here, then read only that range (`file:line`
 
 | Scene | Lines | Imports |
 |---|---|---|
-| `bridge.ts` | 472 | _fonts, _ticket, _playerTypes, _playerTrack, _playerChrome, _playerWindows, _playerRig, _playerCams, _bridgepath, _time, _bridgeworld, _bridgelights, _bassheave, _bridgeletters, _oob, _sceneKit |
-| `chorus2.ts` | 380 | _time, _fonts, _c2shared, _fish, _gameWorld, _c2world, _buddy, _bsod, _playerTypes, _playerTrack, _playerRig, _playerCams, _sceneKit, _c2script, _c2clock |
-| `chorus3.ts` | 584 | _time, _fonts, _jelly, _fish, _station, _route, _c2shared, _c2apps, _c3fall, _c3unload, _playerChrome, _outro, _c3stage, _versefx, _c3lights, _playerTypes, _playerTrack, _playerWindows, _playerRig, _playerCams, _sceneKit, _c3ride, _c3games, _c3hud, _c3map, _c3mosh, _c3copy |
-| `day.ts` | 778 | _time, _fonts, _captionCarriers, _jelly, _home, _homeBoxes, _padSheets, _gameWorld, _station, _fish, _duckboard, _ticket, ride, _playerTypes, _playerTrack, _playerRig, _playerCams |
-| `interlude.ts` | 421 | _time, _fonts, _wreck, _playerTypes, _playerTrack, _playerWindows, _playerRig, _playerCams, _gameWorld, _station, _versefx, _sceneKit, _interludeClock, _interludeTrain, _interludeRoom, _interludeVerse, _interludeMap |
-| `night.ts` | 618 | day, _time, _fonts, _captionCarriers, _fish, _ticket, _playerTypes, _playerTrack, _playerChrome, _playerWindows, _playerRig, _playerCams, _gameWorld, _route, _pit, _paint |
-| `opening.ts` | 163 | _time, _fonts, _home, _homeFurniture, _playerCams, _crt |
-| `ride.ts` | 913 | _time, _fonts, _captionCarriers, _fish, _editor, _scissors, _ticket, _playerTypes, _playerTrack, _playerChrome, _playerRig, _playerCams, _rideMusic, _gameWorld, _route, _carry |
-| `thumbnail.ts` | 228 | _fonts, _playerChrome, _fish, _jelly, _gameWorld, ride |
+| `bridge.ts` | 460 | _fonts, _ticket, _playerTypes, _playerTrack, _playerChrome, _playerWindows, _playerRig, _playerCams, _bridgepath, _time, _bridgeworld, _bridgelights, _bassheave, _bridgeletters, _oob, _sceneKit |
+| `chorus2.ts` | 376 | _time, _fonts, _c2shared, _fish, _gameWorld, _c2world, _buddy, _bsod, _playerTypes, _playerTrack, _playerRig, _playerCams, _sceneKit, _c2script, _c2clock |
+| `chorus3.ts` | 574 | _time, _fonts, _jelly, _fish, _station, _route, _c2shared, _c2apps, _c3fall, _c3unload, _playerChrome, _outro, _c3stage, _versefx, _c3lights, _playerTypes, _playerTrack, _playerWindows, _playerRig, _playerCams, _sceneKit, _c3ride, _c3games, _c3hud, _c3map, _c3mosh, _c3copy |
+| `day.ts` | 767 | _time, _fonts, _captionCarriers, _jelly, _home, _homeBoxes, _padSheets, _gameWorld, _station, _fish, _duckboard, _ticket, ride, _playerTypes, _playerTrack, _playerRig, _playerCams |
+| `interlude.ts` | 412 | _time, _fonts, _wreck, _playerTypes, _playerTrack, _playerWindows, _playerRig, _playerCams, _gameWorld, _station, _versefx, _sceneKit, _interludeClock, _interludeTrain, _interludeRoom, _interludeVerse, _interludeMap |
+| `night.ts` | 609 | day, _time, _fonts, _captionCarriers, _fish, _ticket, _playerTypes, _playerTrack, _playerChrome, _playerWindows, _playerRig, _playerCams, _gameWorld, _route, _pit, _paint |
+| `opening.ts` | 155 | _time, _fonts, _home, _homeFurniture, _playerCams, _crt |
+| `ride.ts` | 903 | _time, _fonts, _captionCarriers, _fish, _editor, _scissors, _ticket, _playerTypes, _playerTrack, _playerChrome, _playerRig, _playerCams, _rideMusic, _gameWorld, _route, _carry |
+| `thumbnail.ts` | 220 | _fonts, _playerChrome, _fish, _jelly, _gameWorld, ride |
 
 - `bridge.ts`: Bridge (clip bridge, 56.889-85.333 s, bars 33-48; it also renders [56.0, 56.889), which `night.ts` shows through `ctx.renderClip('bridge', t, rt)`; treatment v8 "Plate 5").
 - `chorus2.ts`: Chorus 2 (clip chorus_2, 106.667-135.111 s, bars 61-76); treatment v9 "Plate 8". The player keeps playing on the broken save. The main view is the ride on the twisted loop of the one game world (`_gameWorld.ts`), and the lines of chorus 1 happen to that world for real (`_c2world.ts`). The jellyfish is the desktop budd…
@@ -38,6 +38,16 @@ Imported by: bridge.
 
 - class `BassHeave` (_bassheave.ts:30)
   - mat, if(h)
+
+### _boardpaint.ts (7 lines)
+
+The paints that the lit boards share (`lit-board.ts`, `kit-train-board.ts`, `kit-fish-board.ts`). Each call paints a new cell of the atlas.
+
+Imported by: kit-fish-board, kit-train-board, lit-board.
+
+- const `grassPaint` (_boardpaint.ts:4)
+- const `concretePaint` (_boardpaint.ts:5)
+- const `woodPaint` (_boardpaint.ts:6)
 
 ### _bridgeLooks.ts (33 lines)
 
@@ -179,7 +189,7 @@ Imported by: _c3mosh, chorus2.
 - `paintBsod(l, f, t)` (_bsod.ts:21) — Paints the full blue screen at t into `l`: the grey label, the lines of the fatal exception, and the key that…
 - `crashBanners(l, f, lines)` (_bsod.ts:32) — The message of the crash over the text mode: each line in the chrome font on a full-width blue banner (the ba…
 
-### _buddy.ts (578 lines)
+### _buddy.ts (570 lines)
 
 The jellyfish as the desktop buddy of 1999 (treatment v9 "The jellyfish", "Plate 8"). It lives at the bottom right of the screen, over the interface (`LitView.renderOver`), and it is in the way. This module holds the mechanics. The scene gives it a plan (`BuddyPlan`):
 
@@ -402,7 +412,7 @@ Imported by: _c3copy, _c3games, chorus3.
 - class `UnloadMeter` (_c3unload.ts:45) — The progress of the unloading as the game would count it: the share of the triangles of the world (and of its…
   - share(t)
 
-### _captionCarriers.ts (440 lines)
+### _captionCarriers.ts (429 lines)
 
 The v7 lyric carriers of sardine (treatment "Lyric carriers"), drawn with the big kana of _kana.ts. Each carrier shows its full line and lands each unit on its calibrated start with ONE motion. Kana never fade in. carrier                    kit                            landing motion tooltip at the cursor tip  `tip`…
 
@@ -412,19 +422,18 @@ Imported by: _buddy, _c2apps, _c3hud, day, night, ride.
 - type `FlapBoardOpts` (_captionCarriers.ts:45)
 - `drawFlapBoard(l, fonts, line, t, o)` (_captionCarriers.ts:60) — A split-flap board (the flap board of a station): a dark housing with one empty flap for every unit of the li…
 - type `PaintedTextOpts` (_captionCarriers.ts:83)
-- `layoutAtUnit(fonts, line, k, n, cx, y)` (_captionCarriers.ts:117) — The layout options (`PaintedTextOpts.layout`) that put the glyph of unit `k` at the middle `cx` of a small su…
-- class `PaintedText` (_captionCarriers.ts:130) — Text painted on a surface in the world: a calendar header, road markings, a slat, a banner, the sky dome.
+- class `PaintedText` (_captionCarriers.ts:119) — Text painted on a surface in the world: a calendar header, road markings, a slat, a banner, the sky dome.
   - mesh, layout, update(t), dispose()
-- type `GateSpot` (_captionCarriers.ts:180) — Where one letter gate stands: the centre of the glyph, its heading about y (0 faces +z, so a train that runs …
-- type `LetterGatesOpts` (_captionCarriers.ts:182)
-- `glyphGeometry(fonts, ch, cell, depth, part)` (_captionCarriers.ts:202) — One glyph as a block letter: its font pixels merged by row into boxes, centred on the middle of the glyph, y …
-- class `LetterGates` (_captionCarriers.ts:248) — Big 3D letters that stand along a path (the bridge: the train flies through each syllable as it is sung).
+- type `GateSpot` (_captionCarriers.ts:169) — Where one letter gate stands: the centre of the glyph, its heading about y (0 faces +z, so a train that runs …
+- type `LetterGatesOpts` (_captionCarriers.ts:171)
+- `glyphGeometry(fonts, ch, cell, depth, part)` (_captionCarriers.ts:191) — One glyph as a block letter: its font pixels merged by row into boxes, centred on the middle of the glyph, y …
+- class `LetterGates` (_captionCarriers.ts:237) — Big 3D letters that stand along a path (the bridge: the train flies through each syllable as it is sung).
   - root, update(t), dispose()
-- `drawNewsTicker(l, fonts, line, t, o)` (_captionCarriers.ts:307) — The game's news ticker: a dark strip with a red `NEWS` block, and the line in 16 px kana.
-- type `BalloonOpts` (_captionCarriers.ts:329)
-- `drawBalloon(l, fonts, line, t, o)` (_captionCarriers.ts:346) — A speech balloon of a 1999 desktop assistant: a pale yellow box with a dark border, a drop shadow and a pixel…
-- type `DivaOpts` (_captionCarriers.ts:386)
-- `drawDivaBar(l, fonts, line, t, o)` (_captionCarriers.ts:402) — The lyric bar of the DIVA game (Project DIVA): a dark strip over the lower picture with the full line dim.
+- `drawNewsTicker(l, fonts, line, t, o)` (_captionCarriers.ts:296) — The game's news ticker: a dark strip with a red `NEWS` block, and the line in 16 px kana.
+- type `BalloonOpts` (_captionCarriers.ts:318)
+- `drawBalloon(l, fonts, line, t, o)` (_captionCarriers.ts:335) — A speech balloon of a 1999 desktop assistant: a pale yellow box with a dark border, a drop shadow and a pixel…
+- type `DivaOpts` (_captionCarriers.ts:375)
+- `drawDivaBar(l, fonts, line, t, o)` (_captionCarriers.ts:391) — The lyric bar of the DIVA game (Project DIVA): a dark strip over the lower picture with the full line dim.
 
 ### _carry.ts (44 lines)
 
@@ -468,42 +477,50 @@ Imported by: _construction, _pit, _playerCams, _playerTrack.
 - const `easeOut3` (_ease.ts:5) — Cubic ease-out: 1 - (1 - u)^3.
 - `dragEase(u)` (_ease.ts:8) — The ease of drags (the cursor and the window it holds use the same one): half smoothstep, half linear.
 
-### _editor.ts (834 lines)
+### _editor.ts (815 lines)
 
 The map editor of the interlude and the Möbius loop of verse 2 and chorus 2 (treatment "Interlude").
 
 Imported by: kit-editor-board, ride.
 
-- class `LoopCurve` (_editor.ts:34) — The flat track: a stadium with elliptic ends (two straights of 22 m, two half ellipses 11 m by 13 m), about 1…
+- class `LoopCurve` (_editor.ts:33) — The flat track: a stadium with elliptic ends (two straights of 22 m, two half ellipses 11 m by 13 m), about 1…
   - S, RX, RZ, getPoint(t, target)
-- type `LoopFrame` (_editor.ts:70) — A point, the unit tangent, and the side and up vectors (side = tangent x up) of a strip at a place on the loo…
-- class `Loop` (_editor.ts:85) — The closed loop with its Möbius frames.
+- type `LoopFrame` (_editor.ts:69) — A point, the unit tangent, and the side and up vectors (side = tangent x up) of a strip at a place on the loo…
+- class `Loop` (_editor.ts:84) — The closed loop with its Möbius frames.
   - curve, length, LIFT, HALF_W, HALF_T, lift(u), roll(u), pointAt(u, twist, target), upAt(u, twist), frameAt(u, twist), strip(b, c, u0, u1, twist, origin)
-- class `MobiusCurve` (_editor.ts:167) — The Möbius centre line as a THREE.Curve (t = arc length fraction), for cameras and trains that follow it.
+- class `MobiusCurve` (_editor.ts:166) — The Möbius centre line as a THREE.Curve (t = arc length fraction), for cameras and trains that follow it.
   - getPoint(t, target)
-- type `EditorUi` (_editor.ts:190) — What the palette shows.
-- type `StationSpec` (_editor.ts:208) — One station of the map: the name on its board (null: no board) and the second board it shows in a bad read (`…
-- type `EditorOpts` (_editor.ts:210)
-- class `Editor` (_editor.ts:235) — The map editor: the loop, 8 stations, the scenery, the bad read and the Möbius strip.
+- type `EditorUi` (_editor.ts:189) — What the palette shows.
+- type `StationSpec` (_editor.ts:207) — One station of the map: the name on its board (null: no board) and the second board it shows in a bad read (`…
+- type `EditorOpts` (_editor.ts:209)
+- class `Editor` (_editor.ts:234) — The map editor: the loop, 8 stations, the scenery, the bad read and the Möbius strip.
   - root, lights, atlas, mat, loop, cam, mobiusCurve, PPM, view(target, ppm), project(world, cam), stationPosition(k, target), setNight(n), scramble(k, seed), settleMobius(k), drawUi(layer, s), dispose()
-- `trainMarker()` (_editor.ts:785) — The train on the map: a small RollerCoaster-Tycoon train icon (an orange body with a roof stripe and windows,…
-- `placeTrainMarker(m, f, lift)` (_editor.ts:800) — Puts a train marker on the loop frame `f`: `lift` m above the track, long axis along the tangent.
-- class `HoverArrow` (_editor.ts:809) — The Sims-style marker over a map object: a green diamond that bobs and spins.
+- `placeTrainMarker(m, f, lift)` (_editor.ts:781) — Puts a train marker on the loop frame `f`: `lift` m above the track, long axis along the tangent.
+- class `HoverArrow` (_editor.ts:790) — The Sims-style marker over a map object: a green diamond that bobs and spins.
   - pose(t, base, lift)
 
-### _fish.ts (471 lines)
+### _fish.ts (461 lines)
 
 The avatar sardine in the lit renderer (treatment "The sardine"): the player's character. About 0.7 m long, a fusiform body (deeper than wide), a dark blue-green back, silver flanks, a pale belly, a row of black spots, an eye, two pectoral fins, a pelvic and an anal fin, a dorsal fin and a forked tail. It does not glo…
 
 Imported by: _bridgeworld, _c2shared, _c2world, _carry, _interludeRoom, _interludeVerse, _outro, _ticket, chorus2, chorus3, day, kit-fish-board, night, ride, thumbnail.
 
-- class `Fish` (_fish.ts:139)
+- class `Fish` (_fish.ts:129)
   - root, passMount, PASS_SCALE, hold(card), pose(t, p, v, turn), swim(path, t), dangle(anchor, swing, wriggle, amp, o)
-- class `Shoal` (_fish.ts:282) — Small sardines that grow tail first out of the soil: one InstancedMesh of one simple fish.
+- class `Shoal` (_fish.ts:272) — Small sardines that grow tail first out of the soil: one InstancedMesh of one simple fish.
   - root, scatter(w, d), setGrowth(k), place(i), pose(t, rise)
-- type `SwimKey` (_fish.ts:367) — A key of a swim path: a time (s, song time) and a place.
-- class `SwimPath` (_fish.ts:379) — A smooth path through timed keys (cubic Hermite in time).
+- type `SwimKey` (_fish.ts:357) — A key of a swim path: a time (s, song time) and a place.
+- class `SwimPath` (_fish.ts:369) — A smooth path through timed keys (cubic Hermite in time).
   - at(t)
+
+### _fishparts.ts (29 lines)
+
+The parts that the sardine (`_fish.ts`) and the tuna (`_tuna.ts`) share: the section of the body and the flat fins.
+
+Imported by: _fish, _tuna.
+
+- `bodyRing(x, up, dn, hw, dx)` (_fishparts.ts:9) — The eight corners of a body section at x, `up` high, `dn` deep and 2 x `hw` wide (local to a joint at x = dx)…
+- `finPlate(b, pts, f, half)` (_fishparts.ts:21) — A flat convex plate seen from both sides (a fin).
 
 ### _fonts.ts (71 lines)
 
@@ -540,14 +557,14 @@ Imported by: _c2shared, _c2world, _interludeMap, _interludeTrain, _interludeVers
 - class `GameWorld` (_gameWorld.ts:80)
   - scene, atlas, mat, groundMat, cars, joint, stations, far, pitGround, houses, windows, lamps, spans, playerHouse, sun, fog, faces, crossTrack, loadTown(load), pose(st), loopPieces(), sinkLoop(depth), placeTrain(s, looped), light(view, night, focus, dim, half), lightLoad(u, focus, half), mapLod(far), lightScale(k), setLamps(on), buildTwist(o), poseTwist(st), placeTrainTwist(d), dispose()
 
-### _gantry.ts (162 lines)
+### _gantry.ts (151 lines)
 
 The carrier of lines 17-20 (treatment v8 "Plate 7", "Lyric carriers"): LED boards in steel hoops round the track. The train runs through each one without a stop. A board carries one phrase of a line. Each syllable is a group of lamps that light on its time: bright for 2 frames, then steady. The hoop is fixed. The boar…
 
 Imported by: _interludeVerse.
 
-- type `GantryPhrase` (_gantry.ts:15)
-- class `LedGantries` (_gantry.ts:44)
+- type `GantryPhrase` (_gantry.ts:16)
+- class `LedGantries` (_gantry.ts:45)
   - root, pose(t, upAt), dispose()
 
 ### _home.ts (279 lines)
@@ -765,6 +782,15 @@ Imported by: _buddy, _c2apps, _c3hud, _captionCarriers, _typing.
 - type `PrintStyle` (_kana.ts:238)
 - `printKana(l, lay, t, s)` (_kana.ts:253) — Act 1 type: kana that a tool prints, one unit per click or stamp.
 
+### _lamptext.ts (23 lines)
+
+Written lines as rows of lamps, one lamp for each font pixel: the LED gantries (`_gantry.ts`) and the signs of Platform 8 (`_platform8.ts`).
+
+Imported by: _gantry, _platform8.
+
+- type `LampDot` (_lamptext.ts:6) — A lamp: its place in font px from the left end of the row and up from the baseline, and the time that it ligh…
+- `lampDots(font, units)` (_lamptext.ts:9) — The lamps of `units` in a row, in the order that they light, and the width of the row (font px).
+
 ### _oob.ts (558 lines)
 
 The world of the `[MAP: OUT OF BOUNDS]` window of the bridge (treatment v9 "Plate 5"): what is past the edge of a map. the edge      the last tiles of the game map with the tunnel hill, the line and the unfinished ramp. They end in a cliff with red and white posts. the terrain   past the cliff, the ground of a map app…
@@ -818,16 +844,16 @@ Imported by: _c2world, night.
 - class `Pit` (_pit.ts:46)
   - root, radius(t), bake(), pose(t, look), dispose()
 
-### _platform8.ts (301 lines)
+### _platform8.ts (291 lines)
 
 Platform 8 (treatment v9 "Plate 7", lines 20-21 and the failed loads): what is under Station もと. A white tiled corridor of an underground station, far too long: cold tubes of light, posters, and yellow signs that hang from the ceiling. The first sign reads `8番のりば`. The others carry line 21, a phrase on each: a glyph s…
 
 Imported by: _interludeTrain, _interludeVerse.
 
-- const `P8` (_platform8.ts:20) — The corridor: the floor (y), the height, the middle (z), half the width, and its ends (x).
-- type `SignPhrase` (_platform8.ts:34)
-- type `Platform8Spec` (_platform8.ts:36)
-- class `Platform8` (_platform8.ts:52)
+- const `P8` (_platform8.ts:21) — The corridor: the floor (y), the height, the middle (z), half the width, and its ends (x).
+- type `SignPhrase` (_platform8.ts:35)
+- type `Platform8Spec` (_platform8.ts:37)
+- class `Platform8` (_platform8.ts:53)
   - root, light, shell, pose(t, variant), dispose()
 
 ### _playerCams.ts (539 lines)
@@ -860,7 +886,7 @@ Imported by: _bridgeBench, _c3ride, _interludeMap, _interludeRoom, _outro, _scen
 - class `FishCam` (_playerCams.ts:503) — The camera of the `[FISH CAM]` window (treatment "Framing"): a tight lens on the sardine in the car, looking …
   - apply(cam, t)
 
-### _playerChrome.ts (113 lines)
+### _playerChrome.ts (80 lines)
 
 The chrome of the sardine player on the 640x360 `TextLayer`: the palette, the chrome text (Silkscreen and kana), the tool handle, the snap banner, the ghost arc and the arrow cursor. `PlayerRig` (`_playerRig.ts`) draws the windows with them.
 
@@ -871,9 +897,7 @@ Imported by: _bsod, _buddy, _c2apps, _c3hud, _captionCarriers, _playerRig, _play
 - `chromeWidth(fonts, s, n, wide)` (_playerChrome.ts:25) — The width of `s` in px: latin in Silkscreen, everything else in `wide` (the 10 px kana of the chrome by defau…
 - `chromeText(l, fonts, s, x, y, ink, edge, o)` (_playerChrome.ts:35) — Draws `s` with the pen at x and the baseline at y.
 - `drawHandle(l, h, size)` (_playerChrome.ts:60) — The yellow end-node handle of a tool (a rail end, a zone corner), centred on `h.pos`.
-- `drawSnapBanner(l, fonts, text, at, age, hold)` (_playerChrome.ts:73) — The snap flash banner, for example `[LINKED: あした ⇔ きのう]`: a box centred on `at` that shows inverted (white) f…
-- `drawGhostArc(l, a, b, t, bow)` (_playerChrome.ts:88) — A glowing ghost arc from `a` to `b`, bowed sideways by `bow` px (the preview of the bend tool).
-- `drawCursor(ui, x, y, tool, down)` (_playerChrome.ts:103) — The arrow cursor at `(x, y)`, and when a tool is selected its icon on a plate at the tip (RollerCoaster Tycoo…
+- `drawCursor(ui, x, y, tool, down)` (_playerChrome.ts:70) — The arrow cursor at `(x, y)`, and when a tool is selected its icon on a plate at the tip (RollerCoaster Tycoo…
 
 ### _playerRig.ts (486 lines)
 
@@ -895,7 +919,7 @@ Imported by: _bridgeBench, _interludeMap, _playerCams, _playerRig, bridge, choru
 - class `PlayerTrack` (_playerTrack.ts:323) — The player's inputs, compiled once.
   - inputs, map, cursorAt(t), restAt(t), toolAt(t), speedAt(t), clicksAt(t, within), handleAt(id, t), handlesAt(t), tipAt(t), commandTime(cmd), commandsAt(t), consoleAt(t), carryAt(t), stateAt(t)
 
-### _playerTypes.ts (295 lines)
+### _playerTypes.ts (292 lines)
 
 The input model and the state types of the sardine player (treatment "The player", "Windows inside windows"), and the rectangle helpers of the window chrome: the title bar buttons, the toolbars and the content rectangle. `PlayerTrack` (`_playerTrack.ts`) compiles the inputs, `PlayerRig` (`_playerRig.ts`) draws the sta…
 
@@ -923,23 +947,22 @@ Imported by: _buddy, _c2apps, _c2script, _c3hud, _c3map, _captionCarriers, _carr
 - `contentRect(rect, maximized)` (_playerTypes.ts:146) — The content rectangle of a window: the area between its title bar and its status bar.
 - `winButtons(rect, maximized)` (_playerTypes.ts:153) — The title bar buttons of a window: minimize, maximize and close.
 - `viewButton(rect, maximized)` (_playerTypes.ts:160) — The view button of a window with several cameras: left of the title bar buttons.
-- `titleGrab(rect)` (_playerTypes.ts:167) — A point on the title bar to press for a window drag.
-- `camButtons(rect, maximized, count)` (_playerTypes.ts:173) — The cam buttons of a security-cam window, left of the title bar buttons.
-- const `TOOLBAR` (_playerTypes.ts:179) — The buttons of the toolbars, for the cursor to aim at.
-- `toolButton(tool)` (_playerTypes.ts:197) — The button of any tool, for the cursor to aim at: the four of v5 in the bottom bar, the ten of v6 in the top …
-- type `CursorState` (_playerTypes.ts:204)
-- type `CamState` (_playerTypes.ts:207) — The state of a security-cam window at time t.
-- type `WinState` (_playerTypes.ts:218)
-- type `ClickState` (_playerTypes.ts:250) — A click that is recent at time t.
-- type `HandleState` (_playerTypes.ts:253) — A tool handle at time t.
-- type `TipState` (_playerTypes.ts:256) — A tooltip at time t: the part of the text that has shown, the full text (the box has its size), the anchor (t…
-- type `ConsoleState` (_playerTypes.ts:259) — The developer console at time t.
-- type `CommandState` (_playerTypes.ts:262) — A command that has been entered (Enter) by time t: the scene reads it to let the world react in the same fram…
-- type `CarryState` (_playerTypes.ts:269) — The pick-up hand with an object at time t.
-- type `ConsoleTimes` (_playerTypes.ts:272) — The times of one console input: the `~` press, each key, Enter and the start of the rise.
-- type `PlayerState` (_playerTypes.ts:274)
+- `camButtons(rect, maximized, count)` (_playerTypes.ts:170) — The cam buttons of a security-cam window, left of the title bar buttons.
+- const `TOOLBAR` (_playerTypes.ts:176) — The buttons of the toolbars, for the cursor to aim at.
+- `toolButton(tool)` (_playerTypes.ts:194) — The button of any tool, for the cursor to aim at: the four of v5 in the bottom bar, the ten of v6 in the top …
+- type `CursorState` (_playerTypes.ts:201)
+- type `CamState` (_playerTypes.ts:204) — The state of a security-cam window at time t.
+- type `WinState` (_playerTypes.ts:215)
+- type `ClickState` (_playerTypes.ts:247) — A click that is recent at time t.
+- type `HandleState` (_playerTypes.ts:250) — A tool handle at time t.
+- type `TipState` (_playerTypes.ts:253) — A tooltip at time t: the part of the text that has shown, the full text (the box has its size), the anchor (t…
+- type `ConsoleState` (_playerTypes.ts:256) — The developer console at time t.
+- type `CommandState` (_playerTypes.ts:259) — A command that has been entered (Enter) by time t: the scene reads it to let the world react in the same fram…
+- type `CarryState` (_playerTypes.ts:266) — The pick-up hand with an object at time t.
+- type `ConsoleTimes` (_playerTypes.ts:269) — The times of one console input: the `~` press, each key, Enter and the start of the rise.
+- type `PlayerState` (_playerTypes.ts:271)
 
-### _playerWindows.ts (96 lines)
+### _playerWindows.ts (86 lines)
 
 The text windows of the sardine player: the layout of their lines and buttons (shared by `PlayerRig` and by the cursor's aim) and the window factories: the CONTINUE / DAY 1 modal, the LOAD ERROR modal, the ERR and WARNING windows and the `[FISH CAM]` window.
 
@@ -950,8 +973,7 @@ Imported by: _c2script, _playerRig, bridge, chorus3, interlude, night.
 - `textSize(fonts, lines, buttons, icon)` (_playerWindows.ts:50) — The outer size [w, h] a text window needs for its lines and buttons.
 - `continueModal(fonts, o)` (_playerWindows.ts:59) — The modal that opens in the interlude: `CONTINUE / DAY 1`.
 - `loadErrorModal(fonts, o)` (_playerWindows.ts:68) — The red modal of a load that fails: `LOAD ERROR: SECTOR CORRUPT` and `CANNOT RETURN TO もと`.
-- `alertWindow(fonts, o)` (_playerWindows.ts:80) — An ERR (`error`) or WARNING (`warn`) window with lines of text.
-- `fishCamWindow(o)` (_playerWindows.ts:90) — The `[FISH CAM]` window (treatment "Framing"): a security-cam style window (REC dot, corner brackets, time st…
+- `fishCamWindow(o)` (_playerWindows.ts:80) — The `[FISH CAM]` window (treatment "Framing"): a security-cam style window (REC dot, corner brackets, time st…
 
 ### _propKit.ts (32 lines)
 
@@ -1076,7 +1098,7 @@ Imported by: _editor, _playerChrome, _playerRig.
 - `gameIcons(ui)` (_toolIcons.ts:8) — The toolbar icons (film, grid, home, ..., the v5 tools, the speed keys, rotate).
 - `toolIcons(ui)` (_toolIcons.ts:121) — Draws the icon of a tool (the four of v5 and the ten of v6) at (cx, cy).
 
-### _train.ts (650 lines)
+### _train.ts (649 lines)
 
 A Japanese rural diesel car (KiHa 40 style) for the lit renderer: about 20 m long, a cream body with a maroon band under the windows, a grey roof with vents, a cab at each end with two headlights and a destination box.
 
@@ -1084,22 +1106,20 @@ Imported by: _bridgeworld, _gameWorld, _outro, _route, _wreck, kit-train-board.
 
 - const `CAR_LENGTH` (_train.ts:17) — The body is 20 m long and 2.8 m wide, the roof peak is 3.66 m over the rail.
 - const `CAR_GAP` (_train.ts:19) — The gap between two coupled cars (the gangway).
-- const `GAUGE` (_train.ts:20)
-- `carJoint(atlas, mat)` (_train.ts:70) — The joint between two single cars that each follow the track by themselves: a folding gangway (rubber bellows…
-- `poseCarJoint(joint, front, rear)` (_train.ts:110) — Puts a `carJoint` between the rear end of `front` and the front end of `rear` (the world matrices of two sing…
-- class `Train` (_train.ts:123)
+- `carJoint(atlas, mat)` (_train.ts:69) — The joint between two single cars that each follow the track by themselves: a folding gangway (rubber bellows…
+- `poseCarJoint(joint, front, rear)` (_train.ts:109) — Puts a `carJoint` between the rear end of `front` and the front end of `rear` (the world matrices of two sing…
+- class `Train` (_train.ts:122)
   - root, lights, route, anchors, setDoors(side, open), setInterior(on), setHeadlights(on), setSteadyGlow(on)
 
-### _tuna.ts (188 lines)
+### _tuna.ts (171 lines)
 
 The bluefin tuna of sardine v3 (treatment: the tuna front of chorus 2 and 3, the sky of the outro). About 2.5 m long, low-poly: a fat torpedo, dark blue back, silver flank, white belly, two dorsal fins, a row of yellow finlets to a crescent tail. Local frame: +x forward (nose at +1.25), y up, z right. The tail is its …
 
 Imported by: _bridgelights, _bridgeworld, _c2world, _c3fall.
 
-- const `TUNA_LENGTH` (_tuna.ts:15) — Length of a tuna (m) and the x of the tail hinge.
-- class `Tuna` (_tuna.ts:118) — One bluefin tuna.
+- class `Tuna` (_tuna.ts:101) — One bluefin tuna.
   - root, pose(t, p, v, wag)
-- class `TunaSchool` (_tuna.ts:145) — Many tuna: two InstancedMeshes (body and tail) with `count` instances.
+- class `TunaSchool` (_tuna.ts:128) — Many tuna: two InstancedMeshes (body and tail) with `count` instances.
   - root, pose(t, pos, vel, wag, size)
 
 ### _typing.ts (108 lines)
@@ -1123,7 +1143,7 @@ Imported by: _interludeVerse, _platform8, chorus3, interlude.
 - class `VerseFx` (_versefx.ts:45)
   - root, pose(t), dispose()
 
-### _wreck.ts (545 lines)
+### _wreck.ts (544 lines)
 
 Station もと and its wreck (treatment plate 7, lines 20-21 and the failed loads). The scene stands on its own ground: the station (platform of 12 blocks, shelter, bench, board, lamps, bins, fence, vending machine), the track with its sleepers, five utility poles with wires, and the car that comes in from the left at 30 …
 
@@ -1143,4 +1163,4 @@ Imported by: _interludeClock, _interludeMap, _interludeTrain, _interludeVerse, i
 
 ## Benchmarks
 
-`_bridgeBench.ts`, `_c2Bench.ts`, `_c3Bench.ts`, `_interludeBench.ts`
+`_bridgeBench.ts`, `_c2Bench.ts`, `_c3Bench.ts`, `_interludeBench.ts`, `_spanBench.ts`

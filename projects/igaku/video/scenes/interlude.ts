@@ -169,7 +169,7 @@ function risingSteps(a: AudioData, u: number): number {
 
 /** The two snares of bar 57 beat 3 (s). */
 function snaresOf(a: AudioData): number[] {
-  return a.events('snare', barAt(a, 56) + 2 * BEAT - 0.05, barAt(a, 56) + 3 * BEAT - 0.1).map(([at]) => at);
+  return a.times('snare', barAt(a, 56) + 2 * BEAT - 0.05, barAt(a, 56) + 3 * BEAT - 0.1);
 }
 
 /** The ユ！ that cuts off the wonky notes and the two snares at the end (s, as it shows on the picture). */
@@ -187,7 +187,7 @@ const WONKS: Wonk[] = [
 
 /** The onsets of the wonky notes (s). */
 function wonkNotes(a: AudioData): number[] {
-  return a.events('melody', barAt(a, 55) - 0.02, YU_CUT).map(([at]) => at);
+  return a.times('melody', barAt(a, 55) - 0.02, YU_CUT);
 }
 
 /** The wonky state at u: each note jumps to its target on a jelly spring (it overshoots and wobbles in). */

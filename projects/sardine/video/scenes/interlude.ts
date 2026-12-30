@@ -55,7 +55,7 @@ import { GROUND_Y } from './_station';
 import type { VerseNote } from './_versefx';
 import { MAP_SKY, RIDE_RECT, aimRide, rideWindow, warmFrames } from './_sceneKit';
 import {
-  LOAD_GROW, LOAD_WAVE, PEEK, T_CLICK, T_HANG, T_INSIDE, T_JELLY, T_LOADERR, T_MODAL, T_SKIP0, T_SKIP1, T_SLIDE, T_START, T_VERSE, TRIES,
+  LOAD_GROW, LOAD_WAVE, PEEK, T_CLICK, T_HANG, T_INSIDE, T_JELLY, T_LOADERR, T_MODAL, T_SKIP0, T_SKIP1, T_START, T_VERSE, TRIES,
   loadFlash,
 } from './_interludeClock';
 import { InterludeTrain } from './_interludeTrain';
@@ -84,8 +84,8 @@ export default class Interlude extends Scene {
 
   private fonts!: Fonts;
   private lines: Line[] = [];
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private persp = new BlendCamera(40, LW / LH, 0.2, 6000);
   private scratch = camera(40, 0.2, 6000);
   private ortho = new THREE.OrthographicCamera(-1, 1, 1, -1);
@@ -122,7 +122,7 @@ export default class Interlude extends Scene {
       under: { sky: voice(VOICE_SKY, T_HIT, T_LOADERR), ground: voice(VOICE_GROUND, T_HIT, T_LOADERR) },
     };
 
-    this.world = new GameWorld(this.fonts);
+    this.world = this.own(new GameWorld(this.fonts));
     this.world.buildTwist();
     this.world.pose(LOOPED);
     this.world.setLamps(true);
@@ -134,10 +134,10 @@ export default class Interlude extends Scene {
     });
     if (this.ctx.start < T_VERSE - 1e-6) {
       if (this.freezeBridge) await this.ctx.ensureClip('bridge');
-      this.room = new InterludeRoom(this.fonts);
+      this.room = this.own(new InterludeRoom(this.fonts));
     }
     if (this.ctx.end > T_VERSE + 1e-6) {
-      this.verse = new VerseWorld();
+      this.verse = this.own(new VerseWorld());
       await this.verse.build(this.world, this.fonts, this.lines, this.voices, this.train);
     }
     // the move down to the train (from the click) shows the world of verse 2, with its hoops and its station: the verse clip draws it
@@ -185,7 +185,7 @@ export default class Interlude extends Scene {
       { at: T_JELLY, kind: 'open', win: lastModal },
     ];
     const track = new PlayerTrack(inputs, { cursor: [LW + 6, LH + 6], speed: 'play' });
-    this.rig = new PlayerRig({ track, fonts: f, bars: false, ticker: '', counter: '' });
+    this.rig = this.own(new PlayerRig({ track, fonts: f, bars: false, ticker: '', counter: '' }));
     this.maps = new InterludeMaps(this.text, f, this.ortho, this.train);
   }
 
@@ -407,14 +407,5 @@ export default class Interlude extends Scene {
     }
     this.room.render(r, out, t);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.rig?.dispose();
-    this.room?.dispose();
-    this.verse?.dispose();
-    this.world?.dispose();
   }
 }

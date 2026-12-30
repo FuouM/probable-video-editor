@@ -125,9 +125,16 @@ function latheDist(v: NonNullable<Vol['lathe']>, px: number, py: number, pz: num
   const gl = Math.sqrt(gx * gx + gz * gz) || 1;
   gx /= gl; gz /= gl;
   const sl = Math.sqrt(1 + slope * slope);
-  let nx = gx / sl, ny = -slope / sl, nz = gz / sl;
-  let d = (rho - rs) / sl;
-  // the caps: above the top ring and below the bottom one
+  return capped(v.X.m, gx / sl, -slope / sl, gz / sl, (rho - rs) / sl, y, y0, y1, n) + sink;
+}
+
+/**
+ * Closes the side of a volume with its caps, above the top ring (y1) and below the bottom one (y0). `d` is the distance to the side and
+ * (nx, ny, nz) its normal, both in the frame of the volume. Returns the distance, with the normal turned by `X` into n.
+ * Inside, a hand leaves the shortest way out to the side: the top and the bottom of a body volume meet the next one (the jacket the neck
+ * and the peplum, the peplum the skirt), so an exit through them is no exit.
+ */
+function capped(X: readonly number[], nx: number, ny: number, nz: number, d: number, y: number, y0: number, y1: number, n: number[]): number {
   const dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0, sy = y < y0 ? -1 : 1;
   if (dy > 0) {
     if (d > 0) {
@@ -136,13 +143,10 @@ function latheDist(v: NonNullable<Vol['lathe']>, px: number, py: number, pz: num
       d = l;
     } else { d = dy; nx = 0; ny = sy; nz = 0; }
   }
-  // inside, a hand leaves the shortest way out to the side: the top and the bottom of a body volume meet the next
-  // one (the jacket the neck and the peplum, the peplum the skirt), so an exit through them is no exit
-  const X = v.X.m;
   const wx = X[0]! * nx + X[1]! * ny + X[2]! * nz, wy = X[3]! * nx + X[4]! * ny + X[5]! * nz, wz = X[6]! * nx + X[7]! * ny + X[8]! * nz;
   const wl = Math.sqrt(wx * wx + wy * wy + wz * wz) || 1;
   n[0] = wx / wl; n[1] = wy / wl; n[2] = wz / wl;
-  return d + sink;
+  return d;
 }
 
 /** Signed distance of (x, y, z) to capsule volume v; its outward normal into n. */
@@ -175,23 +179,9 @@ function polarDist(v: NonNullable<Vol['polar']>, px: number, py: number, pz: num
   const dRy = (hullR(H, f + 0.25, g) - hullR(H, f - 0.25, g)) / (0.5 * H.dy);
   const dRp = ((hullR(H, f, g + 0.25) - hullR(H, f, g - 0.25)) / 0.5) * (H.ns / (2 * Math.PI));
   const ux = rho > 1e-6 ? x / rho : 0, uz = rho > 1e-6 ? z / rho : 1, tg = dRp / Math.max(rho, R, 1);
-  let nx = ux - tg * uz, ny = -dRy, nz = uz + tg * ux;
+  const nx = ux - tg * uz, ny = -dRy, nz = uz + tg * ux;
   const gl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-  nx /= gl; ny /= gl; nz /= gl;
-  let d = (rho - R) / gl;
-  const dy = y < H.y0 ? H.y0 - y : y > y1 ? y - y1 : 0, sy = y < H.y0 ? -1 : 1;
-  if (dy > 0) {
-    if (d > 0) {
-      const l = Math.sqrt(d * d + dy * dy);
-      nx = (nx * d) / l; ny = (ny * d + sy * dy) / l; nz = (nz * d) / l;
-      d = l;
-    } else { d = dy; nx = 0; ny = sy; nz = 0; }
-  }
-  const X = v.X.m;
-  const wx = X[0]! * nx + X[1]! * ny + X[2]! * nz, wy = X[3]! * nx + X[4]! * ny + X[5]! * nz, wz = X[6]! * nx + X[7]! * ny + X[8]! * nz;
-  const wl = Math.sqrt(wx * wx + wy * wy + wz * wz) || 1;
-  n[0] = wx / wl; n[1] = wy / wl; n[2] = wz / wl;
-  return d;
+  return capped(v.X.m, nx / gl, ny / gl, nz / gl, (rho - R) / gl, y, H.y0, y1, n);
 }
 
 const NV = [0, 0, 0];

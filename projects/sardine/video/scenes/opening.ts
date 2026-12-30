@@ -37,15 +37,15 @@ export default class Opening extends Scene {
   private A = new LitAtlas(2048);
   private mat = litMaterial(this.A);
   private scene = new THREE.Scene();
-  private view = new LitView();
+  private view = this.own(new LitView());
   private cam = camera(32, 0.02, 200);
-  private title = new TextLayer();
-  private clear = new TextLayer();
+  private title = this.own(new TextLayer());
+  private clear = this.own(new TextLayer());
   private fonts!: Fonts;
   private home!: Home;
   private head!: HeadCam;
-  private game = makeRT(W, H);
-  private tube = new CrtTube();
+  private game = this.own(makeRT(W, H));
+  private tube = this.own(new CrtTube());
   /** Where the eye is when the screen fills the frame, and what it looks at. */
   private fill!: FillPose;
   private logo!: TitleLogo;
@@ -150,13 +150,5 @@ export default class Opening extends Scene {
     this.view.render(r, this.scene, this.cam, this.home.sky);
     this.view.present(r, out, { exposure: EXPOSURE_ROOM + (EXPOSURE_GAME - EXPOSURE_ROOM) * k, bloom: BLOOM_ROOM * (1 - k) }, this.clear);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.title.dispose();
-    this.clear.dispose();
-    this.game.dispose();
-    this.tube.dispose();
   }
 }

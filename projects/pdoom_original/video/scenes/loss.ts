@@ -16,6 +16,7 @@ import { Lyrics, norm, type Line, type Word } from '@pve/engine/lyrics';
 import { GLSL_COMMON } from '@pve/engine/glsl/common';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
+import { aim, orbit, projected, type AimCam as Cam, type P3, type Proj } from './_cams';
 import { clamp, lerp, ease, prog, pulse, noise1, smoothstep, TAU } from '@pve/engine/util';
 
 // ------------------------------------------------------------------ terrain (JS + GLSL twins)
@@ -169,10 +170,6 @@ const TXT = 0.8; // chart lyric size (world units)
 const TXT3 = 0.62; // canyon lyric size (world units)
 const SPACE_EM = 0.14; // extra word spacing (em)
 
-type P3 = { x: number; y: number; z: number };
-type Proj = { x: number; y: number; s: number; w: number };
-type Cam = { pos: P3; tgt: P3; roll: number; fov: number };
-
 function findWord(line: Line, q: string, from = 0): Word {
   const n = norm(q);
   for (let i = from; i < line.words.length; i++) if (norm(line.words[i]!.w) === n) return line.words[i]!;
@@ -189,11 +186,6 @@ function spacedLayout(text: string, fam: string, extraEm: number): TextLayout {
   lay.width += shift;
   return lay;
 }
-const orbit = (tgt: P3, yaw: number, pitch: number, dist: number): P3 => ({
-  x: tgt.x + Math.sin(yaw) * Math.cos(pitch) * dist,
-  y: tgt.y + Math.sin(pitch) * dist,
-  z: tgt.z + Math.cos(yaw) * Math.cos(pitch) * dist,
-});
 const lerp3 = (a: P3, b: P3, k: number): P3 => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) });
 
 interface PathGlyph { ch: string; s: number; w: number; t0: number; t1: number; word: Word }
@@ -499,21 +491,8 @@ export default class LossScene extends Scene {
     return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), z: lerp(a.z, b.z, u) };
   }
 
-  setCam(c0: Cam) {
-    const c = this.cam;
-    c.fov = c0.fov; c.updateProjectionMatrix();
-    c.position.set(c0.pos.x, c0.pos.y, c0.pos.z);
-    c.up.set(0, 1, 0);
-    c.lookAt(c0.tgt.x, c0.tgt.y, c0.tgt.z);
-    c.rotateZ(c0.roll);
-    c.updateMatrixWorld(true);
-    this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-  }
   proj(x: number, y: number, z: number): Proj | null {
-    const v = this.v4.set(x, y, z, 1).applyMatrix4(this.vp);
-    if (v.w <= 0.05) return null;
-    const P11 = this.cam.projectionMatrix.elements[5]!;
-    return { x: (v.x / v.w * 0.5 + 0.5) * W, y: (0.5 - v.y / v.w * 0.5) * H, s: 0.5 * H * P11 / v.w, w: v.w };
+    return projected(this.cam, this.vp, this.v4, x, y, z);
   }
 
   // ---------------------------------------------------------------- camera
@@ -597,7 +576,7 @@ export default class LossScene extends Scene {
     const tens = prog(t, this.tRoll + 0.25, this.T1, ease.inQuad);
     const shakeA = 7 * pulse(t, this.tSudden, 0.09) + 12 * pulse(t, this.tIn, 0.12) + 9 * pulse(t, this.tCut2, 0.1) + 7 * tens;
     const shake: [number, number] = [shakeA * noise1(t * 37, 1), shakeA * noise1(t * 41, 2)];
-    this.setCam(cm);
+    aim(this.cam, cm, this.vp);
 
     clearRT(renderer, out, LIN.ink);
     // ------------------------------------------------ terrain

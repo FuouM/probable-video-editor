@@ -2,6 +2,7 @@
 // dashed lines, stitches and halftone fills (`shape`, `polys`, `line`, `lines`, `stitch`, `within`, `dots`) at sizes
 // that cross the line level of detail, into a Layer2D, then uploaded and sampled. Engine modules load with import()
 // in setup (bun test imports this file).
+import { benchStyle } from '../bench/figures';
 import { defineBench } from '../bench/kit';
 import type { EffectBench } from '../bench/types';
 
@@ -10,13 +11,7 @@ export const bench: EffectBench[] = [
     id: 'figure.paint2d',
     kind: 'helper',
     async setup() {
-      const [{ Layer2D, makeRT }, { FigureStyle }, ink, k2] = await Promise.all([import('../gl'), import('./style'), import('./ink'), import('./paint2d')]);
-      const style = new FigureStyle({
-        ink: '#000000', paper: '#ffffff', accent: '#e8283c', tone: (v) => `rgb(${Math.round(255 * v)},${Math.round(255 * v)},${Math.round(255 * v)})`,
-        lw: 2.5, lt: 1.35, stitch: { dash: [5, 4], w: 1.55 },
-        halftone: { cell: 6, r: 1.15, shade: 0.22, from: 0.35, span: 0.25 },
-        sheet: { ink: 0.0035, paper: 0.89 },
-      });
+      const [{ Layer2D, makeRT }, style, ink, k2] = await Promise.all([import('../gl'), benchStyle(), import('./ink'), import('./paint2d')]);
       // a body outline (soft corners) and a panel (sharp corners), in figure units
       const body: [number, number][] = Array.from({ length: 24 }, (_, i) => {
         const a = (i / 24) * Math.PI * 2;

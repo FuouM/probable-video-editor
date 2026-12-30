@@ -41,7 +41,7 @@ export default class NativeUiBoard extends Scene {
 
   override async init() {
     const start = this.ctx.start;
-    this.ui = await nativeUi(this.ctx, {
+    this.ui = this.own(await nativeUi(this.ctx, {
       html: HTML, css: [CSS], width: 960, height: 480, fps: FPS * SECONDS,
       surfaces: { app: { el: '#app', res: 2.4 }, card: { el: '#card', res: 2.4 } },
       set(d, t) {
@@ -55,7 +55,7 @@ export default class NativeUiBoard extends Scene {
         d.$('path').setAttribute('d', `M${wave.join('L')}`);
         d.invalidate();
       },
-    });
+    }));
     const { app, card } = this.ui.surfaces;
     app.object.scale.setScalar(2.1);
     app.object.position.set(100, 180, 0);
@@ -74,6 +74,4 @@ export default class NativeUiBoard extends Scene {
     r.render(this.stage, this.cam);
     return NO_FILM_POST;
   }
-
-  override dispose() { this.ui.dispose(); }
 }

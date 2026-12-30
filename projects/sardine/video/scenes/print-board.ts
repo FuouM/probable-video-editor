@@ -15,12 +15,12 @@ const GROUND = '#e8e4da';
 const FILLS = ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#32ade6', '#5856d6', '#af52de', '#8a5a34', '#ffffff', '#000000'];
 
 export default class PrintBoard extends Scene {
-  private layer = new Layer2D();
-  private rt = makeRT();
+  private layer = this.own(new Layer2D());
+  private rt = this.own(makeRT());
   private prints: { p: PrintPass; look: PrintLook }[] = [];
 
   override init() {
-    const set = (names: (keyof typeof RISO)[], look: PrintLook = {}) => ({ p: new PrintPass({ inks: names.map((n) => ({ color: RISO[n] })) }), look: { white: hexToLinear(GROUND), ...look } });
+    const set = (names: (keyof typeof RISO)[], look: PrintLook = {}) => ({ p: this.own(new PrintPass({ inks: names.map((n) => ({ color: RISO[n] })) })), look: { white: hexToLinear(GROUND), ...look } });
     this.prints = [
       set(['pink', 'yellow', 'blue', 'black']), set(['red', 'teal']), set(['blue']), set(['black'], { cell: 14, register: 0, bleed: 0, wear: 0 }),
     ];
@@ -58,11 +58,5 @@ export default class PrintBoard extends Scene {
     const s = this.prints[Math.min(k, 3)];
     s?.p.render(renderer, this.rt.texture, out, f.t, s.look);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.layer.dispose();
-    this.rt.dispose();
-    for (const s of this.prints) s.p.dispose();
   }
 }

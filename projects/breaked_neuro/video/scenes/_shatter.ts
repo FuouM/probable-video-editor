@@ -34,58 +34,35 @@ function forkNode(k: number, r: number, cx = IMPACT[0], cy = IMPACT[1]): [number
   return [x, y];
 }
 
-
 /** The pieces between the rays, rings and fork cracks, clipped strictly to [0..W, 0..H]. */
 export const SHARDS: Shard[] = (() => {
   const out: Shard[] = [];
+  /** Adds the piece with corners `p`, unless almost nothing of it is in the frame. */
+  const add = (p: [number, number][], id: number) => {
+    const pts = clipPolygon(p);
+    if (pts.length < 3 || polyArea(pts) < 40) return;
+    let cx = 0, cy = 0;
+    for (const [x, y] of pts) { cx += x; cy += y; }
+    cx /= pts.length; cy /= pts.length;
+    out.push({ pts, cx, cy, r: Math.hypot(cx - IMPACT[0], cy - IMPACT[1]), id });
+  };
   for (let k = 0; k < RAYS; k++) {
     const hasFork = k < 16;
     for (let r = 0; r < RINGS.length - 1; r++) {
+      const id = k * 32 + r * 2, n0 = nodeAt(k, r), n1 = nodeAt(k, r + 1), n2 = nodeAt(k + 1, r + 1);
       if (r === 0) {
         if (hasFork) {
           const m1 = forkNode(k, 1);
-          const polyA = [nodeAt(k, 0), nodeAt(k, 1), m1];
-          const polyB = [nodeAt(k, 0), m1, nodeAt(k + 1, 1)];
-          for (const [sub, p] of [[0, polyA], [1, polyB]] as const) {
-            const pts = clipPolygon(p);
-            if (pts.length < 3 || polyArea(pts) < 40) continue;
-            let cx = 0, cy = 0;
-            for (const [x, y] of pts) { cx += x; cy += y; }
-            cx /= pts.length; cy /= pts.length;
-            out.push({ pts, cx, cy, r: Math.hypot(cx - IMPACT[0], cy - IMPACT[1]), id: k * 32 + r * 2 + sub });
-          }
-        } else {
-          const p = [nodeAt(k, 0), nodeAt(k, 1), nodeAt(k + 1, 1)];
-          const pts = clipPolygon(p);
-          if (pts.length < 3 || polyArea(pts) < 40) continue;
-          let cx = 0, cy = 0;
-          for (const [x, y] of pts) { cx += x; cy += y; }
-          cx /= pts.length; cy /= pts.length;
-          out.push({ pts, cx, cy, r: Math.hypot(cx - IMPACT[0], cy - IMPACT[1]), id: k * 32 + r * 2 });
-        }
+          add([n0, n1, m1], id);
+          add([n0, m1, n2], id + 1);
+        } else add([n0, n1, n2], id);
       } else {
-        const n0 = nodeAt(k, r), n1 = nodeAt(k, r + 1), n2 = nodeAt(k + 1, r + 1), n3 = nodeAt(k + 1, r);
+        const n3 = nodeAt(k + 1, r);
         if (hasFork) {
           const m0 = forkNode(k, r), m1 = forkNode(k, r + 1);
-          const polyLeft = [n0, n1, m1, m0];
-          const polyRight = [m0, m1, n2, n3];
-          for (const [sub, p] of [[0, polyLeft], [1, polyRight]] as const) {
-            const pts = clipPolygon(p);
-            if (pts.length < 3 || polyArea(pts) < 40) continue;
-            let cx = 0, cy = 0;
-            for (const [x, y] of pts) { cx += x; cy += y; }
-            cx /= pts.length; cy /= pts.length;
-            out.push({ pts, cx, cy, r: Math.hypot(cx - IMPACT[0], cy - IMPACT[1]), id: k * 32 + r * 2 + sub });
-          }
-        } else {
-          const p = [n0, n1, n2, n3];
-          const pts = clipPolygon(p);
-          if (pts.length < 3 || polyArea(pts) < 40) continue;
-          let cx = 0, cy = 0;
-          for (const [x, y] of pts) { cx += x; cy += y; }
-          cx /= pts.length; cy /= pts.length;
-          out.push({ pts, cx, cy, r: Math.hypot(cx - IMPACT[0], cy - IMPACT[1]), id: k * 32 + r * 2 });
-        }
+          add([n0, n1, m1, m0], id);
+          add([m0, m1, n2, n3], id + 1);
+        } else add([n0, n1, n2, n3], id);
       }
     }
   }
@@ -234,7 +211,6 @@ export function traceCrackEdges(c: CanvasRenderingContext2D, s: Shard) {
     c.lineTo(p2[0], p2[1]);
   }
 }
-
 
 /** Whether shard s is still on screen `a` seconds in (until it has fallen out the bottom). */
 export function shardOn(s: Shard, a: number) {

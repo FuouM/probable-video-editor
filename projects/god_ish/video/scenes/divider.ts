@@ -94,13 +94,10 @@ class Room extends PageScene {
     await this.warm([PARROT]);
     const L = this.ctx.lyrics;
     this.copies = copyTimes(L);
-    this.hats = this.ctx.audio.events('hat', this.t0 - 1, this.ctx.end + 1).map(([t]) => t);
+    this.hats = this.ctx.audio.times('hat', this.t0 - 1, this.ctx.end + 1);
 
     // the glyph after the sermon, which the parrot expects, and the cursor it opens from
-    const model = new Bigram(L.lines.map((l) => {
-      if (!l.written) throw new Error(`line ${l.i} has no written form`);
-      return l.written.jp;
-    }));
+    const model = Bigram.of(L);
     const lay = placeSermon(L, FIRST, LAST);
     const tail = lay[lay.length - 1]!.cells.at(-1)!;
     const tailU = units(lineNo(L, LAST)).at(-1)!;

@@ -24,10 +24,7 @@ import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { clamp, lerp, ease, prog, pulse, hash, noise1, smoothstep, springStep, TAU, type V2, polylineLengths, pointAtLength } from '@pve/engine/util';
 import { LensPass, MipLayer } from './spacetime-lens';
-
-type P3 = { x: number; y: number; z: number };
-type Proj = { x: number; y: number; s: number; w: number };
-type Cam = { pos: P3; tgt: P3; roll: number; fov: number };
+import { aim, orbit, projected, type AimCam as Cam, type P3, type Proj } from './_cams';
 
 const GN = 20; // sheet half-size (grid lines at integers -GN..GN)
 const SIG = 9; // well falloff
@@ -41,11 +38,6 @@ function findWord(line: Line, q: string): Word {
   if (!w) throw new Error(`word not found: ${q}`);
   return w;
 }
-const orbit = (tgt: P3, yaw: number, pitch: number, dist: number): P3 => ({
-  x: tgt.x + Math.sin(yaw) * Math.cos(pitch) * dist,
-  y: tgt.y + Math.sin(pitch) * dist,
-  z: tgt.z + Math.cos(yaw) * Math.cos(pitch) * dist,
-});
 
 /** Per-char [start,end] times for a line of words joined by single spaces. */
 function charTimes(words: Word[]): [number, number][] {
@@ -426,7 +418,6 @@ export default class SpacetimeScene extends Scene {
 
   // ================================================================ II: the singularity
   lensAt(t: number, f: Frame): Lens {
-    const au = this.ctx.audio;
     const C0 = this.lensCentre0();
     // the collapse starts to pull: a faint lens before the hole opens
     let thE = 22 * prog(t, this.tBut + 0.05, this.tNow, ease.inQuad);
@@ -688,21 +679,8 @@ export default class SpacetimeScene extends Scene {
     const i = clamp(Math.floor(x), 0, this.flowT.length - 2);
     return lerp(this.flowT[i]!, this.flowT[i + 1]!, clamp(x - i, 0, 1));
   }
-  setCam(c0: Cam) {
-    const c = this.cam;
-    c.fov = c0.fov; c.updateProjectionMatrix();
-    c.position.set(c0.pos.x, c0.pos.y, c0.pos.z);
-    c.up.set(0, 1, 0);
-    c.lookAt(c0.tgt.x, c0.tgt.y, c0.tgt.z);
-    c.rotateZ(c0.roll);
-    c.updateMatrixWorld(true);
-    this.vp.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
-  }
   proj(p: P3): Proj | null {
-    const v = this.v4.set(p.x, p.y, p.z, 1).applyMatrix4(this.vp);
-    if (v.w <= 0.05) return null;
-    const P11 = this.cam.projectionMatrix.elements[5]!;
-    return { x: (v.x / v.w * 0.5 + 0.5) * W, y: (0.5 - v.y / v.w * 0.5) * H, s: 0.5 * H * P11 / v.w, w: v.w };
+    return projected(this.cam, this.vp, this.v4, p.x, p.y, p.z);
   }
   sheetCam(t: number): Cam {
     const spin = this.flow(t) * 0.35;
@@ -734,7 +712,7 @@ export default class SpacetimeScene extends Scene {
   renderSheet(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
     const { renderer } = this.ctx;
     const t = f.t;
-    this.setCam(this.sheetCam(t));
+    aim(this.cam, this.sheetCam(t), this.vp);
     const K = this.K(t), e = this.eps(t);
     this.bg.draw(out, { uKick: f.a.kick });
     renderer.setRenderTarget(out);

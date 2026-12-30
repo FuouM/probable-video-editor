@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Frame, PostOverrides } from '@pve/engine/scene';
 import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
 import { hash } from '@pve/engine/util';
-import { copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, POST, rebate, SANS, SERIF, statusLine, tone, VOICE, type EraDef, type SurfaceOpts } from './_page';
+import { copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, POST, SANS, SERIF, tone, VOICE, type EraDef, type SurfaceOpts } from './_page';
 import { MODERN } from './_era_modern';
 import { TEXTISH } from './_era_textish';
 import { closeAt, fitCall, type CallSet } from './voice-call';

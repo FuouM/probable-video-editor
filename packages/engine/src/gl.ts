@@ -373,7 +373,7 @@ export function scaleContext2D(c: CanvasRenderingContext2D, s: number) {
 }
 
 /** The drawing state of a 2D context, without its transform, its clip and its line dash. */
-const STATE_2D = [
+export const STATE_2D = [
   'fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset', 'font', 'textAlign',
   'textBaseline', 'direction', 'letterSpacing', 'wordSpacing', 'fontKerning', 'fontStretch', 'fontVariantCaps',
   'textRendering', 'globalAlpha', 'globalCompositeOperation', 'imageSmoothingEnabled', 'imageSmoothingQuality',

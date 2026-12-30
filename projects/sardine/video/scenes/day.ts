@@ -57,8 +57,7 @@ const SPROUT_LEAD = 4 * FR;
 const T0 = 16 * BAR;
 /** The maximized content rectangle (the picture of a maximized window). */
 const CONTENT: Rect = [0, 10, 640, 340];
-/** The small windows: the platform (top right) and the feed of CAM 01 while CAM 02 is on (top left). */
-const SMALL: Rect = [404, 26, 232, 150];
+/** The small window: the feed of CAM 01 while CAM 02 is on (top left). */
 const CORNER: Rect = [6, 26, 172, 114];
 
 // ---- the sardine in the copy room
@@ -86,8 +85,8 @@ const T_TAKE = 38.3;
 export default class Day extends Scene {
   private A = new LitAtlas(2048);
   private mat = litMaterial(this.A);
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private fonts!: Fonts;
   private lines: Line[] = [];
   private rig!: PlayerRig;
@@ -187,7 +186,7 @@ export default class Day extends Scene {
 
   /** The room kit at dusk, packed for the move but lived in. */
   private buildHome() {
-    this.home = new Home(this.A, this.mat, this.fonts.kana, this.fonts.latin);
+    this.home = this.own(new Home(this.A, this.mat, this.fonts.kana, this.fonts.latin));
     this.home.setHour(18.7);
     // the ceiling lamp is on, dimmed: the shade reads as a lamp and does not bloom into a white blob. The header of line 5 hangs over the
     // balcony door, away from it
@@ -207,7 +206,7 @@ export default class Day extends Scene {
 
   /** The world outside: the loop is joined, the lamps are on, the room kit stands where the house of the world stood. */
   private buildWorld() {
-    const W = (this.world = new GameWorld(this.fonts));
+    const W = (this.world = this.own(new GameWorld(this.fonts)));
     W.pose(LOOPED);
     W.setLamps(true);
     W.playerHouse.visible = false;
@@ -286,10 +285,10 @@ export default class Day extends Scene {
   private buildCarriers() {
     const Z0 = -1.35, X0 = -1.8;
     // the sign is 1.16 x 0.35 m on a 124 x 40 texel cell: the header paints over it with the same paper
-    this.header = new PaintedText(this.fonts, this.lines[0]!, {
+    this.header = this.own(new PaintedText(this.fonts, this.lines[0]!, {
       px: [124, 40], size: [1.16, 0.35], layout: { n: 1, rows: [7, 5], y: 17, gap: 2 },
       ground: '#e6dfc8', ghost: '#c4bca4', ink: '#8a1212', edge: '#241010', outer: '#241010', lit: true, hold: 14,
-    });
+    }));
     // over the middle of the balcony door (x 0.1-1.6, top 1.9 m), under the ceiling (2.4 m): the sign of the room kit moves there with it
     this.home.sign.position.x = 0.85;
     this.header.mesh.position.set(0.85, 2.125, Z0 + 0.012);
@@ -302,9 +301,9 @@ export default class Day extends Scene {
     this.roomScene.add(this.clockHand);
     // the road markings: a strip on the street of the world below the balcony, 1 m a glyph, stretched 2x across the street as road paint is.
     // It reads from the balcony: left to right toward -x, its top toward +z
-    this.road = new PaintedText(this.fonts, this.lines[1]!, {
+    this.road = this.own(new PaintedText(this.fonts, this.lines[1]!, {
       px: [256, 22], size: [16, 2.2], layout: { n: 1 }, ink: '#f2f2ea', edge: '#3a3a40', outer: '#3a3a40', emit: 0.85, hold: 12,
-    });
+    }));
     this.road.mesh.rotation.set(-Math.PI / 2, 0, Math.PI);
     this.road.mesh.position.set(HOUSE.x - 0.75 - 2.4, GROUND_Y + 0.09, STREET.z);
     this.world.scene.add(this.road.mesh);
@@ -625,7 +624,7 @@ export default class Day extends Scene {
 
   private buildPlayer() {
     const inputs = this.playerInputs(this.toolClicks());
-    this.rig = new PlayerRig({ track: new PlayerTrack(inputs, { cursor: dropPlan().grab, tool: 'pickup', speed: 'play' }), fonts: this.fonts, ticker: '', counter: '' });
+    this.rig = this.own(new PlayerRig({ track: new PlayerTrack(inputs, { cursor: dropPlan().grab, tool: 'pickup', speed: 'play' }), fonts: this.fonts, ticker: '', counter: '' }));
   }
 
   /**
@@ -763,15 +762,5 @@ export default class Day extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: 1.1, bloom: 0.4, top: this.rig.top }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.home.dispose();
-    this.world.dispose();
-    this.header.dispose();
-    this.road.dispose();
-    this.view.dispose();
-    this.text.dispose();
-    this.rig.dispose();
   }
 }

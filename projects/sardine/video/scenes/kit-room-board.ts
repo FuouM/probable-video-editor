@@ -45,9 +45,9 @@ function testPicture(): THREE.CanvasTexture {
 export default class KitRoomBoard extends Scene {
   private atlas = new LitAtlas();
   private scene = new THREE.Scene();
-  private view = new LitView();
+  private view = this.own(new LitView());
   private cam = camera(50);
-  private text = new TextLayer();
+  private text = this.own(new TextLayer());
   private home!: Home;
   private pic!: THREE.CanvasTexture;
 
@@ -55,10 +55,10 @@ export default class KitRoomBoard extends Scene {
     enableShadows(this.ctx.renderer);
     const kana = await PixelFont.load('DotGothic16', this.ctx.asset('dot-gothic16-regular'), 16, 'あイワシAbg');
     const latin = await PixelFont.load('Silkscreen', this.ctx.asset('silkscreen-regular'), 8, 'ABGabg');
-    this.home = new Home(this.atlas, litMaterial(this.atlas), kana, latin);
+    this.home = this.own(new Home(this.atlas, litMaterial(this.atlas), kana, latin));
     this.scene.add(this.home.root);
     this.scene.fog = this.home.fog;
-    this.pic = testPicture();
+    this.pic = this.own(testPicture());
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
@@ -97,12 +97,5 @@ export default class KitRoomBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.home.dispose();
-    this.view.dispose();
-    this.text.dispose();
-    this.pic.dispose();
   }
 }

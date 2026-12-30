@@ -16,7 +16,7 @@ const RAIL = { x0: 360, x1: 1160, y: 560 };
 const over = (b: { x: number; y: number; w: number; h: number }, x: number, y: number) => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h;
 
 export default class CursorBoard extends Scene {
-  private layer = new Layer2D();
+  private layer = this.own(new Layer2D());
   private cursor = cursorTrack([
     { at: 0.8, to: [520, 264], click: 'left' },
     { at: 4.4, to: [RAIL.x0, RAIL.y] },
@@ -50,6 +50,4 @@ export default class CursorBoard extends Scene {
     comp.draw(renderer, this.layer.upload(), out);
     return NO_FILM_POST;
   }
-
-  override dispose() { this.layer.dispose(); }
 }

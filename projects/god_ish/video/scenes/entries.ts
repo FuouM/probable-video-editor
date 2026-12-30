@@ -52,8 +52,6 @@ export function entriesGrid(c: CanvasRenderingContext2D, neg = false) {
   c.fillRect(W - M - 1, TOP - 24, 1, FOOT - TOP + 24);
   for (let i = 1; i < 12; i++) c.fillRect(colX(i) - GUT / 2, TOP - 24, 1, FOOT - TOP + 24);
 }
-/** The baseline of the rebates (generation, time) at the foot of the page. */
-export const FOOT_TEXT_Y = H - 72;
 /** The kami ring is pumped full from here on and leaks after LEAK_AT (note 728f). */
 const PUMP_FROM = 65.49;
 const LEAK_AT = 75.3;
@@ -182,7 +180,7 @@ export default class Entries extends PageScene {
     this.g0 = genAt(this.times, L, this.starts.get(18)!);
     this.gEnd = Math.max(this.g0 + 1, genAt(this.times, L, this.ctx.end - 0.01));
     const au = this.ctx.audio;
-    const ev = (k: string) => au.events(k, this.ctx.start - 1, this.ctx.end + 1).map(([t]) => t);
+    const ev = (k: string) => au.times(k, this.ctx.start - 1, this.ctx.end + 1);
     this.kicks = ev('kick');
     this.snares = ev('snare');
     this.hats = ev('hat');

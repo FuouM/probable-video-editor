@@ -17,7 +17,6 @@ import { Builder, type BoxFaces, type Cell, type Face, type LitAtlas, type Paint
 export const CAR_LENGTH = 20;
 /** The gap between two coupled cars (the gangway). */
 export const CAR_GAP = 0.9;
-export const GAUGE = 1.067;
 
 const FL = 1.1; // floor top
 const SILL = 1.975; // window sill

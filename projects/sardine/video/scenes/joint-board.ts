@@ -14,14 +14,14 @@ import { CAR_PITCH, STATIONS, carPose } from './_route';
 const DAY: Sky = { zenith: '#3a78d8', horizon: '#a8d0f0', ground: '#6a8a5a' };
 
 export default class JointBoard extends Scene {
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private world!: GameWorld;
   private persp = camera(40, 0.1, 3000);
 
   override async init() {
     enableShadows(this.ctx.renderer);
-    this.world = new GameWorld(await loadFonts(this.ctx.asset));
+    this.world = this.own(new GameWorld(await loadFonts(this.ctx.asset)));
     this.world.pose(LOOPED);
     this.world.setLamps(false);
   }
@@ -44,11 +44,5 @@ export default class JointBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: 1.05 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.world.dispose();
   }
 }

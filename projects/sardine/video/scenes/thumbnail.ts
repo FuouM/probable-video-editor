@@ -181,18 +181,18 @@ void main() {
 }`;
 
 export default class Thumbnail extends Scene {
-  private ride = new Ride(this.ctx);
+  private ride = this.own(new Ride(this.ctx));
   private logo!: TextLayer;
-  private over = new Compositor();
-  private pic = makeRT();
-  private grade = new FSPass(GRADE_FRAG, { uSrc: { value: this.pic.texture } });
+  private over = this.own(new Compositor());
+  private pic = this.own(makeRT());
+  private grade = this.own(new FSPass(GRADE_FRAG, { uSrc: { value: this.pic.texture } }));
   private fill = new THREE.PointLight(FILL.colour, FILL.power, FILL.range);
   private glow = new THREE.PointLight(GLOW.colour, GLOW.power, GLOW.range);
   private jelly: Jellyfish | null = null;
 
   override async init() {
     await this.ride.init();
-    this.logo = logoLayer(await loadFonts(this.ctx.asset));
+    this.logo = this.own(logoLayer(await loadFonts(this.ctx.asset)));
   }
 
   /** Makes the picture of the car a cover: the sardine large from the bottom left corner (`HERO`), its light, the jellyfish and the light of the seat. */
@@ -212,16 +212,8 @@ export default class Thumbnail extends Scene {
 
   render(_f: Frame, out: THREE.WebGLRenderTarget) {
     this.ride.cover(T, this.pic, (W, eye, sardine) => this.dress(W, eye, sardine));
-    this.grade.render(this.ctx.renderer, out);
+    this.grade.draw(out);
     this.over.draw(this.ctx.renderer, this.logo.tex, out);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.ride.dispose();
-    this.logo?.dispose();
-    this.over.dispose();
-    this.pic.dispose();
-    this.grade.dispose();
   }
 }

@@ -9,24 +9,24 @@ Use: find the module and the export here, then read only that range (`file:line`
 | Scene | Lines | Imports |
 |---|---|---|
 | `bored.ts` | 891 | _page, _era_screen, bored-fx |
-| `broadsheet.ts` | 420 | _page, _era_press, broadsheet-body, broadsheet-type |
-| `carbons.ts` | 358 | _page, _era_typewriter, carbons-tray, carbons-sheet |
-| `divider.ts` | 371 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
-| `drums.ts` | 134 | _page, _era_riso, riso-drums, riso |
-| `entries.ts` | 982 | _page, _era_modern, voice-call |
-| `epigone.ts` | 912 | _page, _era_textish, epigone-ish, epigone-page |
-| `feed.ts` | 387 | _page, original, feed-plan, carbons-tray |
-| `forme.ts` | 488 | _page, carbons-sheet, carbons-tray, carbons, broadsheet, broadsheet-body, forme-gl |
+| `broadsheet.ts` | 419 | _page, _era_press, broadsheet-body, broadsheet-type |
+| `carbons.ts` | 357 | _page, _era_typewriter, carbons-tray, carbons-sheet |
+| `divider.ts` | 362 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
+| `drums.ts` | 130 | _page, _era_riso, riso-drums, riso |
+| `entries.ts` | 980 | _page, _era_modern, voice-call |
+| `epigone.ts` | 910 | _page, _era_textish, epigone-ish, epigone-page |
+| `feed.ts` | 377 | _page, original, feed-plan, carbons-tray |
+| `forme.ts` | 489 | _page, carbons-sheet, carbons-tray, carbons, broadsheet, broadsheet-body, forme-gl |
 | `last.ts` | 459 | _page, _era_textish, epigone-ish, last-stamps |
-| `new.ts` | 471 | _page, _era_script, new-script, new-hand, _knot, new-looks |
-| `original.ts` | 315 | _page, _era_manuscript, voice-call, new-script, _era_script, original-shakyo, original-illuminated, feed-plan |
-| `parrot.ts` | 616 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
-| `peel.ts` | 433 | _page, epigone-ish |
-| `riso.ts` | 348 | _page, _era_riso, riso-drums |
-| `theme.ts` | 72 | _page |
+| `new.ts` | 458 | _page, _era_script, new-script, new-hand, _knot, new-looks |
+| `original.ts` | 314 | _page, _era_manuscript, voice-call, new-script, _era_script, original-shakyo, original-illuminated, feed-plan |
+| `parrot.ts` | 611 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
+| `peel.ts` | 419 | _page, epigone-ish |
+| `riso.ts` | 347 | _page, _era_riso, riso-drums |
+| `theme.ts` | 60 | _page |
 | `thumbnail.ts` | 71 | _page, _era_modern |
 | `tiny.ts` | 372 | _page, _era_screen, tiny-chrome, tiny-pops, tiny-post |
-| `voice.ts` | 268 | _page, _era_modern, _era_textish, voice-call |
+| `voice.ts` | 256 | _page, _era_modern, _era_textish, voice-call |
 
 - `bored.ts`: Plate 6 · Bored (screen). A chat app in the dark: a server rail, a channel sidebar, the message list, an input bar, the members. The sermon (lines 37-40) is the history at the top of the channel; each sung line arrives as messages from the users, with a typing indicator before each one, and every message is a reply th…
 - `broadsheet.ts`: Plate 2 · Broadsheet (movable type). A Japanese newspaper front page: masthead with the 神 seal, tiers (段) of vertical body text, ruled. Each sung line is set as a headline on its onsets, with ruby read from the sung syllables and a small EN gloss. The press runs faster than the type: every syllable pulls an impression…
@@ -82,7 +82,7 @@ Imported by: broadsheet.
 
 - const `PRESS` (_era_press.ts:9)
 
-### _era_riso.ts (94 lines)
+### _era_riso.ts (100 lines)
 
 Era · risograph: four spot drums (fluorescent pink, yellow, medium blue, black) of soy ink on off-white paper. The riso plate is the one plate with colours beyond red; red keeps its meaning: it is only ever the substrate, seen through holes. The page code (see riso-drums.ts), where alpha > 0.5: r = pink coverage, g = …
 
@@ -122,30 +122,33 @@ Imported by: carbons.
 
 - const `TYPEWRITER` (_era_typewriter.ts:9)
 
-### _knot.ts (245 lines)
+### _knot.ts (354 lines)
 
 The knotwork initial and the marginalia (vine, bird) that plate 0 (original-illuminated.ts) and the reborn plate 10 (new-looks.ts) share. Each plate gives its own geometry: the initial's centre and size, the plait's corner radius, the vine's shape.
 
 Imported by: new-looks, new, original-illuminated.
 
-- type `Band` (_knot.ts:8)
-- type `Crossing` (_knot.ts:12)
-- type `Knot` (_knot.ts:17)
-- `roundSquare(cx, cy, r, q, h)` (_knot.ts:23) — Evenly spaced points (step h) around a rounded square of half side r and corner radius q, with outward normal…
-- `buildKnot(ini, q)` (_knot.ts:55) — The initial's bands: a two-strand plait round the square (centre `ini.x, ini.y`, half side `ini.r`, plait cor…
-- `polyline(c, pts, from, to, closed)` (_knot.ts:102)
-- `drawKnot(c, k)` (_knot.ts:114)
-- type `Sprig` (_knot.ts:143)
-- type `VineShape` (_knot.ts:152) — The vine's shape: its stem meanders `amp` px either side of `x` (one radian per `wave` px) from `bottom` up t…
-- `buildVine(v)` (_knot.ts:166) — The vine: a meandering stem up the margin and, every `step` px, a curling tendril with a leaf or red berries.
-- `strokePts(c, pts, w)` (_knot.ts:199)
-- `drawBird(c, x, y)` (_knot.ts:206) — A perched marginalia bird on the top of the vine, filled and outlined with red plumage accents.
+- type `Band` (_knot.ts:9)
+- type `Crossing` (_knot.ts:13)
+- type `Knot` (_knot.ts:18)
+- `roundSquare(cx, cy, r, q, h)` (_knot.ts:24) — Evenly spaced points (step h) around a rounded square of half side r and corner radius q, with outward normal…
+- `buildKnot(ini, q)` (_knot.ts:56) — The initial's bands: a two-strand plait round the square (centre `ini.x, ini.y`, half side `ini.r`, plait cor…
+- `polyline(c, pts, from, to, closed)` (_knot.ts:103)
+- `drawKnot(c, k)` (_knot.ts:115)
+- type `Sprig` (_knot.ts:144)
+- type `VineShape` (_knot.ts:153) — The vine's shape: its stem meanders `amp` px either side of `x` (one radian per `wave` px) from `bottom` up t…
+- `buildVine(v)` (_knot.ts:167) — The vine: a meandering stem up the margin and, every `step` px, a curling tendril with a leaf or red berries.
+- `strokePts(c, pts, w)` (_knot.ts:200)
+- class `Vine` (_knot.ts:211) — The vine of a plate on its own small layer.
+  - draw(c, sung, total)
+- `drawSnail(c, x, y, eye)` (_knot.ts:270) — The snail at the root of the vine: a coiled shell over a soft foot, the head raised with two feelers.
+- `drawBird(c, x, y)` (_knot.ts:315) — A perched marginalia bird on the top of the vine, filled and outlined with red plumage accents.
 
-### _page.ts (524 lines)
+### _page.ts (521 lines)
 
 The page of god_ish (treatment.md): every plate draws one clean page in Canvas2D, and the surface pass prints it in the material of its era. The canvas is a code, not a picture: alpha 0          a hole in the page: the red substrate shows (rule "Red") pure red #ff0000 red ink (rubric, a seal drawn in ink) gray (r = g …
 
-Imported by: _era_manuscript, _era_modern, _era_parrot, _era_press, _era_riso, _era_screen, _era_script, _era_textish, _era_typewriter, _knot, bored-fx, bored, broadsheet-body, broadsheet-type, broadsheet, carbons-sheet, carbons-tray, carbons, divider, drums, entries, epigone-ish, epigone-page, epigone, feed-plan, feed, forme-gl, forme, last-stamps, last, new-looks, new, original-illuminated, original-shakyo, original, parrot-ui, parrot, peel, riso, script-board, theme, thumbnail, tiny-chrome, tiny-pops, tiny-post, tiny, voice-call, voice.
+Imported by: _era_manuscript, _era_modern, _era_parrot, _era_press, _era_riso, _era_screen, _era_script, _era_textish, _era_typewriter, _knot, bored-fx, bored, broadsheet-body, broadsheet-type, broadsheet, carbons-sheet, carbons-tray, carbons, divider, drums, entries, epigone-ish, epigone, feed-plan, feed, forme-gl, forme, last-stamps, last, new-looks, new, original-illuminated, original-shakyo, original, parrot-ui, parrot, peel, riso, script-board, theme, thumbnail, tiny-chrome, tiny-pops, tiny-post, tiny, voice-call, voice.
 
 - const `INK` (_page.ts:20)
 - const `PAPER` (_page.ts:21)
@@ -176,11 +179,10 @@ Imported by: _era_manuscript, _era_modern, _era_parrot, _era_press, _era_riso, _
 - `statusLine(c, gen, t, leftExtra, rightExtra, fill, paperSlip)` (_page.ts:161) — Standard status line across every scene of god_ish: Left: `GEN xx [· extra]`, Right: `[extra · ]xx.xx s`.
 - `seal(c, x, y, r, mode, family)` (_page.ts:188) — The round 神 seal: a ring and the glyph, as holes onto the red (`hole`) or in red ink.
 - type `EraDef` (_page.ts:210) — One era's material: `glsl` defines `vec3 surface(vec2 p, vec2 warp)`, which returns the sRGB colour at logica…
-- type `SurfaceOpts` (_page.ts:321)
-- const `CUT1` (_page.ts:342) — Canvas code of a hole cut after the first second impression (see SurfaceOpts.imp).
-- const `CUT2` (_page.ts:344) — Canvas code of a hole cut after the second one.
-- `keepOnce(ctx, draw)` (_page.ts:350) — Renders a picture of another clip that a clip keeps (`draw`) before the first frame of the clip, not at the l…
-- class `PageScene` (_page.ts:382) — A plate of god_ish: `draw` lays out the page in canvas codes (see the top of this file) and returns how to pr…
+- type `SurfaceOpts` (_page.ts:332)
+- const `CUT1` (_page.ts:353) — Canvas code of a hole cut after the first second impression (see SurfaceOpts.imp).
+- const `CUT2` (_page.ts:355) — Canvas code of a hole cut after the second one.
+- class `PageScene` (_page.ts:378) — A plate of god_ish: `draw` lays out the page in canvas codes (see the top of this file) and returns how to pr…
   - init(), render(f, out), dispose()
 
 ### bored-fx.ts (101 lines)
@@ -263,40 +265,35 @@ Imported by: carbons, feed, forme.
 - class `Tray` (carbons-tray.ts:19)
   - s, cellOf(glyph), draw(c, sel, struck)
 
-### epigone-ish.ts (189 lines)
+### epigone-ish.ts (197 lines)
 
 Text-ish glyphs (treatment rule 5): pseudo-kanji made of real parts of the song's kanji. One kanji is clipped to its left (or top) part and joined to the right (or bottom) part of another, sometimes across faces. They are texture in the outer margins only. Never lyrics, never inside the page.
 
 Imported by: epigone, last-stamps, last, peel.
 
-- const `LR` (epigone-ish.ts:8) — Song kanji with a left/right build (偏 + 旁), and with a top/bottom build (冠 + 脚).
-- const `TB` (epigone-ish.ts:9)
-- type `Chimera` (epigone-ish.ts:31)
-- `chimera(seed, k)` (epigone-ish.ts:43) — The chimera number k of a seed: deterministic.
-- `drawChimera(c, g, x, y, size, weight)` (epigone-ish.ts:62) — Draw a chimera centred on (x, y) at `size` px with the current fillStyle.
-- type `HalfPose` (epigone-ish.ts:90) — A half of a chimera: its offset [dx, dy] px and turn (rad) about the centre of the glyph.
-- `drawSplit(c, g, x, y, size, weight, pa, pb)` (epigone-ish.ts:147)
-- `atlas(seed, n, cell, cols)` (epigone-ish.ts:168) — An atlas of n chimeras in black on clear, cell px square, laid out in cols columns (cached by parameters).
+- const `LR` (epigone-ish.ts:9) — Song kanji with a left/right build (偏 + 旁), and with a top/bottom build (冠 + 脚).
+- const `TB` (epigone-ish.ts:10)
+- type `Chimera` (epigone-ish.ts:32)
+- `chimera(seed, k)` (epigone-ish.ts:44) — The chimera number k of a seed: deterministic.
+- `drawChimera(c, g, x, y, size, weight)` (epigone-ish.ts:63) — Draw a chimera centred on (x, y) at `size` px with the current fillStyle.
+- type `HalfPose` (epigone-ish.ts:91) — A half of a chimera: its offset [dx, dy] px and turn (rad) about the centre of the glyph.
+- `drawSplit(c, g, x, y, size, weight, pa, pb)` (epigone-ish.ts:148)
+- `offBand(k, y, size, band)` (epigone-ish.ts:167) — The height of chimera k, `size` px large, that wants to stand at y: it moves over or under the `band` (from, …
+- `atlas(seed, n, cell, cols)` (epigone-ish.ts:176) — An atlas of n chimeras in black on clear, cell px square, laid out in cols columns (cached by parameters).
 
-### epigone-page.ts (81 lines)
+### epigone-page.ts (51 lines)
 
 The shared margin cells, pseudo-kanji atlas parameters and footer drawing of the epigone plate (epigone.ts, voice.ts).
 
 Imported by: epigone.
 
-- const `ATLAS_N` (epigone-page.ts:8) — The atlas of pseudo-kanji.
-- const `ATLAS_CELL` (epigone-page.ts:9)
-- const `ATLAS_COLS` (epigone-page.ts:10)
-- const `ATLAS_SEED` (epigone-page.ts:11)
-- const `DENS0` (epigone-page.ts:13) — Density of the margins on the first frame of epigone, 0..1.
-- type `Cell` (epigone-page.ts:16) — A margin cell of pseudo-kanji.
-- `marginCells()` (epigone-page.ts:28) — The margins: bands of 6 columns at the sides (the inner ones only when dense), two rows top and bottom.
-- `cellGlyph(c, src, g, x, y, s)` (epigone-page.ts:51) — Glyph g of the atlas `src`, centred on (x, y) at size s.
-- `drawMargins(c, src, cells, dens, gen)` (epigone-page.ts:56) — Pseudo-kanji in the margins: denser as the plate builds (`dens` 0..1); each cell changes glyph every few copi…
-- const `FOOT` (epigone-page.ts:69) — The small true marks at the foot: where they stand and the text on the right at t.
-- const `footLeft` (epigone-page.ts:70)
-- `footRight(lyr, t)` (epigone-page.ts:71)
-- `drawFoot(c, lyr, t, gen)` (epigone-page.ts:77) — The marks at the foot, each on a patch of paper.
+- const `ATLAS_N` (epigone-page.ts:6) — The atlas of pseudo-kanji.
+- const `ATLAS_CELL` (epigone-page.ts:7)
+- const `ATLAS_COLS` (epigone-page.ts:8)
+- const `ATLAS_SEED` (epigone-page.ts:9)
+- type `Cell` (epigone-page.ts:12) — A margin cell of pseudo-kanji.
+- `marginCells()` (epigone-page.ts:24) — The margins: bands of 6 columns at the sides (the inner ones only when dense), two rows top and bottom.
+- `cellGlyph(c, src, g, x, y, s)` (epigone-page.ts:47) — Glyph g of the atlas `src`, centred on (x, y) at size s.
 
 ### feed-plan.ts (70 lines)
 
@@ -343,33 +340,30 @@ Imported by: new, script-board.
 - `constructed(ch)` (new-hand.ts:368) — The constructed skeleton of a glyph (after loadScript).
 - `placeHand(sk, ox, oy, em, weight, nodes)` (new-hand.ts:394) — Place the constructed glyph with the box's top left at (ox, oy), the box `em` px wide.
 
-### new-looks.ts (629 lines)
+### new-looks.ts (546 lines)
 
 Plate 10 looks & apparatus (clip params.look). The full codex folio: - Right (`x = 800..1850`): Reborn Plate 0 codex with geometric knotwork initial (holding 愛), red rubricated headwords (別れ, 死ぬ, 患, 踊), ruled dictionary columns, Fraktur glosses, and a geometric marginalia vine with snail and bird. - Left (`x = 100..62…
 
 Imported by: new.
 
-- const `CODEX_TOP` (new-looks.ts:40)
-- const `CODEX_BOTTOM` (new-looks.ts:41)
-- const `CODEX_XS` (new-looks.ts:42)
-- const `CODEX_BLOCK` (new-looks.ts:43)
-- const `INI` (new-looks.ts:44)
-- const `VINE_X` (new-looks.ts:45)
-- const `VINE_BOX` (new-looks.ts:46)
-- const `SPEC_BOX` (new-looks.ts:49) — Left Typefounder's Proportion Square (`x = 138..522, y = 132..516`), centered above the (330, 800) seal.
-- const `SPEC_FIELD` (new-looks.ts:50)
-- `drawInitial(c, k)` (new-looks.ts:53) — The initial: an inner 12x12 modernist snap grid under the knot.
-- `drawSnail(c, x, y)` (new-looks.ts:71)
-- `drawMarginalia(c, vine, sung, total)` (new-looks.ts:111)
-- `drawSpecimenBase(c)` (new-looks.ts:151) — Static architectural frame of the left Typefounder's Square (baked onto the base layer).
-- type `SpecimenGlyph` (new-looks.ts:236)
-- `drawSpecimenLive(c, active, jinsei, t)` (new-looks.ts:254) — Draw the active glyph inside the Specimen Box with its 4 era synthesis callouts, or punch the monumental `人生`…
-- type `Written` (new-looks.ts:383) — One stroke written so far: `frac` of its length; `g` a stable index for its scrape marks.
-- class `Palimpsest` (new-looks.ts:453)
+- const `CODEX_TOP` (new-looks.ts:38)
+- const `CODEX_BOTTOM` (new-looks.ts:39)
+- const `CODEX_XS` (new-looks.ts:40)
+- const `CODEX_BLOCK` (new-looks.ts:41)
+- const `INI` (new-looks.ts:42)
+- const `VINE_X` (new-looks.ts:43)
+- const `VINE_BOX` (new-looks.ts:44)
+- const `SPEC_FIELD` (new-looks.ts:47) — Left Typefounder's Proportion Square (`x = 138..522, y = 132..516`), centered above the (330, 800) seal.
+- `drawInitial(c, k)` (new-looks.ts:50) — The initial: an inner 12x12 modernist snap grid under the knot.
+- `drawSpecimenBase(c)` (new-looks.ts:69) — Static architectural frame of the left Typefounder's Square (baked onto the base layer).
+- type `SpecimenGlyph` (new-looks.ts:154)
+- `drawSpecimenLive(c, active, jinsei, t)` (new-looks.ts:172) — Draw the active glyph inside the Specimen Box with its 4 era synthesis callouts, or punch the monumental `人生`…
+- type `Written` (new-looks.ts:301) — One stroke written so far: `frac` of its length; `g` a stable index for its scrape marks.
+- class `Palimpsest` (new-looks.ts:371)
   - draw(c, written, share, em)
-- type `Built` (new-looks.ts:518)
-- `assemble(strokes, spans, t0, dur, em)` (new-looks.ts:532) — Plan the snakes of one unit.
-- class `Assembly` (new-looks.ts:573)
+- type `Built` (new-looks.ts:436)
+- `assemble(strokes, spans, t0, dur, em)` (new-looks.ts:450) — Plan the snakes of one unit.
+- class `Assembly` (new-looks.ts:491)
   - draw(c, strokes, b, t, color)
 
 ### new-script.ts (320 lines)
@@ -403,13 +397,13 @@ Imported by: feed-plan, original-illuminated, original-shakyo.
 - `brushGlyph(ch, ox, oy, em, seed, weight)` (original-brush.ts:48) — Strokes of one glyph, the box's top left at (ox, oy), `em` px wide.
 - `writeBrush(c, strokes, p, em)` (original-brush.ts:201) — Write strokes in order to progress p (0..1 of the writing time), time in proportion to length, lifts between.
 
-### original-illuminated.ts (290 lines)
+### original-illuminated.ts (192 lines)
 
 Plate 0, look 'illuminated': a European illuminated page set in Japanese. A knotwork initial (woven bands, over and under, red and ink, dotted round in red) holds the first glyph 愛. The text block is ruled; the headwords are rubricated, the gloss is in Fraktur. All the Japanese is written by the copyist's brush (origi…
 
 Imported by: original.
 
-- class `Illuminated` (original-illuminated.ts:86)
+- class `Illuminated` (original-illuminated.ts:40)
   - cells, ink, draw(c, t)
 
 ### original-shakyo.ts (115 lines)
@@ -432,17 +426,17 @@ Imported by: divider, parrot-ui, parrot.
 - const `WINDOW` (parrot-ime.ts:43) — Most candidates a window shows; the sung glyph is always among them.
 - `candidates(model, prev, read, sung)` (parrot-ime.ts:49) — The window for `reading` after the glyph `prev`: the table's homophones, the reading in hiragana and katakana…
 
-### parrot-ngram.ts (70 lines)
+### parrot-ngram.ts (79 lines)
 
 The parrot's ear: a character bigram over the written Japanese of the song's 74 lyric lines, interpolated with the unigram by Witten-Bell (a context seen n times with T distinct followers keeps n / (n + T) of its own counts and gives the rest to the unigram). Every probability on the plate comes from here.
 
 Imported by: divider, parrot-ime, parrot-ui, parrot.
 
-- const `clean` (parrot-ngram.ts:7)
-- const `START` (parrot-ngram.ts:9) — The context of the first glyph of a line.
-- type `Cand` (parrot-ngram.ts:11)
-- class `Bigram` (parrot-ngram.ts:13)
-  - next(prev), seq(prev, s)
+- const `clean` (parrot-ngram.ts:9)
+- const `START` (parrot-ngram.ts:11) — The context of the first glyph of a line.
+- type `Cand` (parrot-ngram.ts:13)
+- class `Bigram` (parrot-ngram.ts:15)
+  - of(L), next(prev), seq(prev, s)
 
 ### parrot-ui.ts (194 lines)
 

@@ -76,16 +76,6 @@ export function loadErrorModal(fonts: Fonts, o: { id?: string; where?: string; s
   };
 }
 
-/** An ERR (`error`) or WARNING (`warn`) window with lines of text. `rect` is the place; its size is `textSize`. */
-export function alertWindow(fonts: Fonts, o: { id: string; level: 'warn' | 'error'; title?: string; lines: TextLine[]; at: Vec2; buttons?: string[] }): WinSpec {
-  const size = textSize(fonts, o.lines, o.buttons ?? ['OK'], true);
-  return {
-    id: o.id, title: o.title ?? (o.level === 'error' ? '[ERR]' : '[WARNING]'), rect: [o.at[0], o.at[1], size[0], size[1]], alert: o.level,
-    status: o.level === 'error' ? 'ERR' : 'WARNING',
-    body: { kind: 'text', lines: o.lines, buttons: o.buttons ?? ['OK'], icon: o.level },
-  };
-}
-
 /** The `[FISH CAM]` window (treatment "Framing"): a security-cam style window (REC dot, corner brackets, time stamp) whose view is a `FishCam`. The scene renders its view. */
 export function fishCamWindow(o: { id?: string; rect: Rect; clock?: number }): WinSpec {
   return {

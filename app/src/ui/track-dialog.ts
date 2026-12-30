@@ -5,6 +5,7 @@
 // the job in the line of the asset jobs (POST .../assets/jobs/track); its progress shows in the pane's status line.
 import type { Asset } from '@pve/core/library';
 import { apiUrl } from './api';
+import { h } from './dom';
 
 /** The answer of the people route (packages/cli/src/track.ts TrackPeople). */
 interface People {
@@ -32,13 +33,6 @@ type Modal = <T>(title: string, body: HTMLElement, buttons: { text: string; valu
 
 /** A track name: lower-case letters, digits and single dashes (the asset id of the header). */
 const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
 
 /** A labelled field of the dialog. */
 function field(label: string, control: HTMLElement, hint?: string): HTMLElement {

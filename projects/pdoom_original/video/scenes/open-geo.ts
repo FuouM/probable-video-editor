@@ -47,20 +47,22 @@ export function cubic(p0: P, p1: P, p2: P, p3: P, n = 32): P[] {
   return out;
 }
 
+/** The n points of the Catmull-Rom span from p1 to p2 (without p2), added to `out`. */
+function span(out: P[], p0: P, p1: P, p2: P, p3: P, n: number) {
+  for (let k = 0; k < n; k++) {
+    const t = k / n, t2 = t * t, t3 = t2 * t;
+    out.push({
+      x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+      y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+    });
+  }
+}
+
 /** Catmull-Rom through points (open), n samples per span. */
 export function spline(ps: P[], n = 12): P[] {
-  const out: P[] = [];
-  for (let i = 0; i < ps.length - 1; i++) {
-    const p0 = ps[Math.max(0, i - 1)]!, p1 = ps[i]!, p2 = ps[i + 1]!, p3 = ps[Math.min(ps.length - 1, i + 2)]!;
-    for (let k = 0; k < n; k++) {
-      const t = k / n, t2 = t * t, t3 = t2 * t;
-      out.push({
-        x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-        y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
-      });
-    }
-  }
-  out.push(ps[ps.length - 1]!);
+  const out: P[] = [], last = ps.length - 1;
+  for (let i = 0; i < last; i++) span(out, ps[Math.max(0, i - 1)]!, ps[i]!, ps[i + 1]!, ps[Math.min(last, i + 2)]!, n);
+  out.push(ps[last]!);
   return out;
 }
 
@@ -68,16 +70,7 @@ export function spline(ps: P[], n = 12): P[] {
 export function splineClosed(ps: P[], n = 12): P[] {
   const m = ps.length;
   const out: P[] = [];
-  for (let i = 0; i < m; i++) {
-    const p0 = ps[(i - 1 + m) % m]!, p1 = ps[i]!, p2 = ps[(i + 1) % m]!, p3 = ps[(i + 2) % m]!;
-    for (let k = 0; k < n; k++) {
-      const t = k / n, t2 = t * t, t3 = t2 * t;
-      out.push({
-        x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
-        y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
-      });
-    }
-  }
+  for (let i = 0; i < m; i++) span(out, ps[(i - 1 + m) % m]!, ps[i]!, ps[(i + 1) % m]!, ps[(i + 2) % m]!, n);
   out.push(out[0]!);
   return out;
 }
@@ -113,7 +106,6 @@ export const mix = (a: P[], b: P[], k: number): P[] => a.map((p, i) => ({ x: ler
 // ------------------------------------------------------------------ the unicorn
 // Parts share their point count across checkpoints so the drawing can morph ("train").
 export interface Part { id: string; closed: boolean; pts: P[] }
-export const PART_N: Record<string, number> = {};
 const N_CLOSED = 72, N_OPEN = 28;
 
 /** Tapered limb outline around a centreline (closed, starts top-left, clockwise-ish). */
@@ -255,8 +247,3 @@ export function offset(ps: P[], d: number, closed: boolean): P[] {
 }
 function norm(a: P, b: P) { const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1; return { x: -dy / l, y: dx / l }; }
 
-export function centroid(ps: P[]): P {
-  let x = 0, y = 0;
-  for (const p of ps) { x += p.x; y += p.y; }
-  return { x: x / ps.length, y: y / ps.length };
-}

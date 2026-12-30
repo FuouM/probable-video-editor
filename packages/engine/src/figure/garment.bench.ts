@@ -5,11 +5,14 @@
 // its ink hull) between the cuts of a `FigureLayer`, composited into a target. `figure.garmentpin`: the cloth alone of
 // 4 crowd figures that kick (`pinGarments`: a 24x6 pleated skirt turned with the thighs, no solve). Engine modules
 // load with import() in setup (bun test imports this file).
+import { figureBench, fourFigures } from '../bench/figures';
 import { defineBench } from '../bench/kit';
 import type { EffectBench } from '../bench/types';
 
 const N = 4;
 const ACTS = ['walk', 'crouch', 'idle', 'walk'] as const;
+
+const poseOf = (i: number, t: number) => ({ act: ACTS[i]!, actT: t + i * 0.1, yaw: 0.4 * i, dress: 'skirt' as const });
 
 export const bench: EffectBench[] = [
   defineBench({
@@ -23,8 +26,7 @@ export const bench: EffectBench[] = [
       s.t += 1 / 60;
       s.layer.clear('#f4f1ea');
       for (let i = 0; i < N; i++) {
-        const p = { act: ACTS[i]!, actT: s.t + i * 0.1, yaw: 0.4 * i, dress: 'skirt' as const };
-        const { ch, S } = s.m.solveMannequin(p), j = ch.parts.findIndex((x) => x.name === 'skirt'), c = s.layer.ctx;
+        const { ch, S } = s.m.solveMannequin(poseOf(i, s.t)), j = ch.parts.findIndex((x) => x.name === 'skirt'), c = s.layer.ctx;
         c.save();
         c.translate(240 + i * 460, 1000);
         c.scale(0.8, 0.8);
@@ -37,29 +39,7 @@ export const bench: EffectBench[] = [
       s.layer.dispose();
     },
   }),
-  defineBench({
-    id: 'figure.garmentgl',
-    kind: 'stage',
-    async setup({ renderer }) {
-      const [THREE, gl, m, { FigureLayer }] = await Promise.all([import('three'), import('../gl'), import('./mannequin'), import('./layer')]);
-      const layer = new FigureLayer(renderer);
-      const out = new THREE.WebGLRenderTarget(gl.PW, gl.PH, { type: THREE.HalfFloatType });
-      return { layer, out, m, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      const c = s.layer.begin();
-      for (let i = 0; i < N; i++) {
-        const p = { act: ACTS[i]!, actT: s.t + i * 0.1, yaw: 0.4 * i, dress: 'skirt' as const };
-        s.m.drawMannequin(c, 240 + i * 460, 1000, 0.8, p, undefined, 'gpu');
-      }
-      s.layer.end(s.out);
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-      s.out.dispose();
-    },
-  }),
+  figureBench('figure.garmentgl', fourFigures(poseOf)),
   defineBench({
     id: 'figure.garmentpin',
     kind: 'helper',

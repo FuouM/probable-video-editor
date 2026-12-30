@@ -22,7 +22,7 @@ import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
 import { lineNo } from '@pve/engine/lyrics';
 import { clamp, hash, stepN } from '@pve/engine/util';
 import { INK, POST } from './_page';
-import { chimera, drawSplit, type Chimera, type HalfPose } from './epigone-ish';
+import { chimera, drawSplit, offBand, type Chimera, type HalfPose } from './epigone-ish';
 /** Steps of the type layer (24 fps). */
 const FPS = 24;
 /** The grid of tiles. */
@@ -193,11 +193,11 @@ export default class Peel extends Scene {
     this.cut = pr.at;
 
     // the sets: the kicks before the cut; the sung text goes when its line is over
-    const waves = this.ctx.audio.events('kick', this.cut - WAVES_FROM, this.cut - WAVES_TO).map(([t]) => t);
+    const waves = this.ctx.audio.times('kick', this.cut - WAVES_FROM, this.cut - WAVES_TO);
     if (waves.length < 2) throw new Error(`peel: ${waves.length} kicks before the cut, want at least 2`);
     // the rest of the line goes just before the cut: the last hat at least 0.05 s before it, so the card of the last
     // syllable has hovered a step with its glyph on it when it starts to fall
-    const lyricEnd = this.ctx.audio.events('hat', this.cut - 0.15, this.cut - 0.05).map(([t]) => t).at(-1) ?? this.cut - 0.1;
+    const lyricEnd = this.ctx.audio.times('hat', this.cut - 0.15, this.cut - 0.05).at(-1) ?? this.cut - 0.1;
     // the last beat of epigone: the last kick before the cut (the kick on the cut is already last's)
     const beat = waves.at(-1)!;
     for (let iy = 0; iy < ROWS; iy++) {
@@ -217,7 +217,7 @@ export default class Peel extends Scene {
       }
     }
     // the kick chimeras of epigone: the kicks of its list, with the hold of kickers() in epigone.ts
-    const ks = this.ctx.audio.events('kick', this.ctx.audio.timeOfBeat(pr.epigone) - 1, this.cut + 1).map(([t]) => t);
+    const ks = this.ctx.audio.times('kick', this.ctx.audio.timeOfBeat(pr.epigone) - 1, this.cut + 1);
     ks.forEach((tk, k) => {
       // the kicks of epigone only: the kick on the cut is already last's
       if (tk < this.cut - WAVES_FROM - 1 || tk >= this.cut) return;
@@ -335,9 +335,7 @@ export default class Peel extends Scene {
       let y = 200 + hash(k, 4) * 680;
       // the row of line 61 (epigone: band) is kept free, pinned by tk
       const band: [number, number] | null = tk >= this.l61 ? [280, 740] : null;
-      if (band && y > band[0] - size / 2 && y < band[1] + size / 2) {
-        y = hash(k, 6) < 0.5 || band[1] + size / 2 > H - 120 ? Math.max(130, band[0] - size / 2) : band[1] + size / 2;
-      }
+      if (band) y = offBand(k, y, size, band);
       const [ax, ay] = g.mode === 'lr' ? [1, 0] : [0, 1];
       const w = hash(k, 5) < 0.5 ? 500 : 800;
       let pa: HalfPose = [0, 0, 0], pb: HalfPose = [0, 0, 0];

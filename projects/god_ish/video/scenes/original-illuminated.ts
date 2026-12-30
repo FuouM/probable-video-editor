@@ -4,13 +4,11 @@
 // KanjiVG stroke order across each unit's sung time: 愛 in the initial, the sung lines in ink, the headwords in red.
 // In the margin a vine grows one step per sung syllable, with a snail at its root and a bird at its top.
 import { H, makeCanvas, W } from '@pve/engine/gl';
-import { GLOSS, fnt, INK, PAPER, RED, tone } from './_page';
-import { buildKnot, buildVine, drawBird, drawKnot, polyline, roundSquare, strokePts } from './_knot';
+import { GLOSS, fnt, INK, RED, tone } from './_page';
+import { buildKnot, drawKnot, drawSnail, roundSquare, Vine } from './_knot';
 import { brushGlyph, writeBrush, type BStroke } from './original-brush';
 import type { Entry } from './original';
 import type { Ink } from './feed-plan';
-
-type P = [number, number];
 
 const TOP = 130;
 const BOTTOM = 960;
@@ -21,50 +19,6 @@ const INI_EM = 168;
 const VINE_X = 800;
 /** The vine's layer: stem, tendrils, leaves, berries and the bird at its top (logical px). */
 const VINE_BOX = [VINE_X - 120, TOP - 80, 240, BOTTOM + 30 - (TOP - 80)] as const;
-
-// ---------- marginalia ----------
-/** The snail at the root of the vine: a coiled shell over a soft foot, the head raised with two feelers. */
-function snail(c: CanvasRenderingContext2D, x: number, y: number) {
-  // the foot: a soft body from the pointed tail on the left, under the shell, up the neck to the raised head
-  c.fillStyle = tone(0.88);
-  c.beginPath();
-  c.moveTo(x - 52, y + 11);
-  c.quadraticCurveTo(x - 20, y + 1, x + 10, y);
-  c.quadraticCurveTo(x + 30, y - 2, x + 38, y - 12);
-  c.quadraticCurveTo(x + 48, y - 20, x + 54, y - 8);
-  c.quadraticCurveTo(x + 58, y + 2, x + 50, y + 8);
-  c.quadraticCurveTo(x + 40, y + 13, x + 10, y + 13);
-  c.quadraticCurveTo(x - 25, y + 13, x - 52, y + 11);
-  c.closePath();
-  c.fill();
-  c.lineWidth = 1.8;
-  c.stroke();
-  // the feelers, each with an eye at its tip
-  strokePts(c, [[x + 42, y - 14], [x + 42, y - 26], [x + 39, y - 36]], 1.6);
-  strokePts(c, [[x + 49, y - 14], [x + 54, y - 25], [x + 58, y - 33]], 1.6);
-  c.fillStyle = INK;
-  c.beginPath();
-  c.arc(x + 39, y - 37, 2.6, 0, Math.PI * 2);
-  c.fill();
-  c.beginPath();
-  c.arc(x + 58.5, y - 34, 2.6, 0, Math.PI * 2);
-  c.fill();
-  // the shell: a pale disc with the coil drawn in, tighter towards its centre
-  const sx = x - 6, sy = y - 18, R = 26;
-  c.fillStyle = tone(0.94);
-  c.beginPath();
-  c.arc(sx, sy, R, 0, Math.PI * 2);
-  c.fill();
-  c.lineWidth = 2;
-  c.stroke();
-  const coil: P[] = [];
-  const turns = 2.6;
-  for (let a = 0; a <= turns * Math.PI * 2; a += 0.08) {
-    const r = R * (1 - a / (turns * Math.PI * 2)) ** 1.15;
-    coil.push([sx + 2 + Math.cos(a + 1.2) * r * 0.98, sy - 1 + Math.sin(a + 1.2) * r * 0.98]);
-  }
-  strokePts(c, coil, 1.4);
-}
 
 /** Strokes written from t0 over dur, in ink or red. */
 interface Writing {
@@ -85,7 +39,7 @@ const SMALL = 'ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ';
 
 export class Illuminated {
   private knot = buildKnot(INI, 34);
-  private vine = buildVine({ x: VINE_X, top: TOP, bottom: BOTTOM, amp: 13, wave: 52, first: 40, step: 64, splay: 1.1 });
+  private vine = new Vine({ x: VINE_X, top: TOP, bottom: BOTTOM, amp: 13, wave: 52, first: 40, step: 64, splay: 1.1 }, VINE_BOX, { birdY: TOP - 44 });
   private title: BStroke[] = [];
   private writing: Writing[] = [];
   private onsets: number[];
@@ -99,8 +53,6 @@ export class Illuminated {
    * drawn on each frame.
    */
   private base: { c: CanvasRenderingContext2D; done: boolean[] };
-  /** The vine at `sung` syllables, on its own small layer. */
-  private vineL: { c: CanvasRenderingContext2D; sung: number } | null = null;
 
   constructor(private entries: Entry[]) {
     const first = entries[0]!.us[0]!;
@@ -184,17 +136,7 @@ export class Illuminated {
     });
 
     this.entries.forEach((e, k) => this.entry(c, e, k, t));
-    const sung = this.onsets.filter((s) => s <= t).length;
-    if (this.vineL?.sung !== sung) {
-      const v = (this.vineL ??= { c: makeCanvas(VINE_BOX[2], VINE_BOX[3]).c, sung: -1 });
-      v.sung = sung;
-      v.c.clearRect(0, 0, VINE_BOX[2], VINE_BOX[3]);
-      v.c.save();
-      v.c.translate(-VINE_BOX[0], -VINE_BOX[1]);
-      this.marginalia(v.c, sung);
-      v.c.restore();
-    }
-    c.drawImage(this.vineL.c.canvas, VINE_BOX[0], VINE_BOX[1], VINE_BOX[2], VINE_BOX[3]);
+    this.vine.draw(c, this.onsets.filter((s) => s <= t).length, this.onsets.length);
   }
 
   /** What never changes: the ruled text block, the title column, the initial (dots and knot) and the snail. */
@@ -226,11 +168,7 @@ export class Illuminated {
     drawKnot(c, this.knot);
 
     // the snail waits at the root of the vine
-    c.strokeStyle = INK;
-    c.fillStyle = INK;
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    snail(c, VINE_X - 70, BOTTOM + 34);
+    drawSnail(c, VINE_X - 70, BOTTOM + 34, { ink: INK, r: 2.6 });
   }
 
   /** The Fraktur gloss along an entry, phrase by phrase as sung. */
@@ -249,41 +187,5 @@ export class Illuminated {
     c.textBaseline = 'middle';
     c.fillText(gloss, 0, 0);
     c.restore();
-  }
-
-  /** The vine grows one step on every sung syllable of lines 0-3; the bird perches at the top before the final strikes. */
-  private marginalia(c: CanvasRenderingContext2D, sung: number) {
-    const { stem, sprigs } = this.vine;
-    const fullSteps = Math.max(1, this.onsets.length - 3);
-    const grown = Math.min(1, sung / fullSteps) * stem.length * 3;
-    c.strokeStyle = INK;
-    c.fillStyle = INK;
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    if (grown <= 0) return;
-    strokePts(c, stem.slice(0, Math.max(2, Math.floor(grown / 3))), 2.4);
-    for (const sp of sprigs) {
-      if (sp.at > grown) break;
-      c.strokeStyle = INK;
-      strokePts(c, sp.pts, 1.5);
-      if (sp.leaf) {
-        c.fillStyle = tone(0.9);
-        polyline(c, sp.leaf, 0, sp.leaf.length - 1, false);
-        c.closePath();
-        c.fill();
-        c.lineWidth = 1.3;
-        c.stroke();
-        const n = sp.leaf.length >> 1;
-        strokePts(c, [sp.leaf[0]!, sp.leaf[n - 1]!], 0.9);
-      }
-      c.fillStyle = RED;
-      for (const b of sp.berries) {
-        c.beginPath();
-        c.arc(b[0], b[1], 4, 0, Math.PI * 2);
-        c.fill();
-      }
-    }
-    c.fillStyle = INK;
-    if (sung >= fullSteps) drawBird(c, stem[stem.length - 1]![0] - 8, TOP - 44);
   }
 }

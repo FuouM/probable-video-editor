@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { col, glowMaterial, instanced } from '@pve/engine/lit';
 import { hashSin } from '@pve/engine/util';
-import { SPB, bar, BAR } from './_time';
+import { bar, BAR } from './_time';
 
 export interface LightNote { track: number; start: number; pitch: number }
 

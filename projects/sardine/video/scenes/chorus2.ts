@@ -87,8 +87,8 @@ export default class Chorus2 extends Scene {
   private fonts!: Fonts;
   /** Lead lines 22-30: `lead[k]` pairs with `ko[k]` and `ca[k]`. */
   private lead: Line[] = [];
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private persp = camera(52, 0.2, 6000);
   private fishLens = camera(36, 0.03, 400);
   private ortho = new THREE.OrthographicCamera(-1, 1, 1, -1);
@@ -102,7 +102,7 @@ export default class Chorus2 extends Scene {
   private ride!: RideCam;
   private fishCam!: FishCam;
   private buddy!: Buddy;
-  private textMode = new TextMode(FR);
+  private textMode = this.own(new TextMode(FR));
   /** From あ this clip shows chorus 3 (`render`): true when that clip is loaded. */
   private c3 = false;
   private sky: Sky = { ...SKY_DAY };
@@ -153,11 +153,11 @@ export default class Chorus2 extends Scene {
     const f = this.fonts;
     const script = new C2Script(f, this.lead, ko, ca, snares), inputs = script.inputs;
     // the plan is complete: the jellyfish can say where the buttons of its offer are
-    this.buddy = new Buddy(f, script.plan, (t) => { const c = this.track.cursorAt(t); return [c.x, c.y]; });
+    this.buddy = this.own(new Buddy(f, script.plan, (t) => { const c = this.track.cursorAt(t); return [c.x, c.y]; }));
     const offer = script.offer;
     for (const p of offer.presses) inputs.push(...clickAt(p.at, centreOf(this.buddy.offerButton(offer.line, p.i, p.at)), { dur: 0.3 }));
     this.track = new PlayerTrack(inputs, { cursor: script.cursor0, speed: 'play' });
-    this.rig = new PlayerRig({ track: this.track, fonts: f, bars: false, ticker: '', counter: '' });
+    this.rig = this.own(new PlayerRig({ track: this.track, fonts: f, bars: false, ticker: '', counter: '' }));
     this.miniCam = new MapCam(new PlayerTrack([]), { center: [-4, -100], zoom: 0, notches: [0.58] });
   }
 
@@ -357,11 +357,7 @@ export default class Chorus2 extends Scene {
   }
 
   override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.rig?.dispose();
-    this.buddy?.dispose();
-    this.textMode.dispose();
+    super.dispose();
     if (this.shared) releaseC2();
   }
 }

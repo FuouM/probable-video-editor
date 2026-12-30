@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { Scene, type Frame } from '@pve/engine/scene';
 import { NO_FILM_POST } from '@pve/engine/post';
-import { label, print2d, type Print2D } from './_print2d';
+import { print2d, type Print2D } from './_print2d';
+import { drawTiles, printSheet, tileCamera } from './_tiles';
 import { makeHead, poseHead, type CastPose } from './_cast';
 
 const TURN_YAWS = [0, 0.5, 1.0, 1.48, 2.0];
@@ -24,7 +25,7 @@ export default class HeadBoard extends Scene {
   private scene!: THREE.Scene;
   private rig!: THREE.Group;
   private head!: THREE.Group;
-  private cam!: THREE.OrthographicCamera;
+  private cam = tileCamera();
 
   override async init() {
     this.p = await print2d(this.ctx);
@@ -49,56 +50,22 @@ export default class HeadBoard extends Scene {
     this.rig.add(neck);
 
     this.scene.add(this.rig);
-
-    this.cam = new THREE.OrthographicCamera(-150, 150, 150, -150, 1, 2000);
-    this.cam.position.set(0, 0, 800);
-    this.cam.lookAt(0, 0, 0);
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
-    const c = this.p.begin();
-    c.fillStyle = '#f2f0ea';
-    c.fillRect(0, 0, 1920, 1080);
-    const cols = 5, rows = 2, tw = 1920 / cols, th = 1080 / rows;
-    c.strokeStyle = '#c8c4bc';
-    c.lineWidth = 2;
-    for (let i = 1; i < cols; i++) { c.beginPath(); c.moveTo(i * tw, 0); c.lineTo(i * tw, 1080); c.stroke(); }
-    c.beginPath(); c.moveTo(0, th); c.lineTo(1920, th); c.stroke();
-
-    TURN_YAWS.forEach((yaw, i) => label(c, `yaw=${yaw.toFixed(2)} (${Math.round(yaw * 90)}°)`, i * tw + 12, 28, { size: 20, font: 'mono' }));
-    EXPR_CASES.forEach((ec, i) => label(c, ec.title, i * tw + 12, th + 28, { size: 19, font: 'mono' }));
-    this.p.print(out, f.t, { clean: true });
-
-    const r = this.ctx.renderer, sx = out.width / 1920, sy = out.height / 1080, auto = r.autoClear;
-    r.autoClear = false;
-    r.setRenderTarget(out);
-    r.setScissorTest(true);
-
-    const drawTile = (rowIdx: number, col: number, yaw: number, pose: CastPose) => {
-      const vx = col * tw * sx, vy = (rows - 1 - rowIdx) * th * sy, vw = tw * sx, vh = th * sy;
-      out.viewport.set(vx, vy, vw, vh);
-      out.scissor.set(vx, vy, vw, vh);
-      r.setRenderTarget(out);
-      r.clearDepth();
-      const halfH = 138, aspect = tw / th;
-      this.cam.left = -halfH * aspect;
-      this.cam.right = halfH * aspect;
-      this.cam.top = halfH;
-      this.cam.bottom = -halfH;
-      this.cam.updateProjectionMatrix();
-      poseHead(this.head, pose);
-      // yaw in quarter-turns (0 = front, 0.5 = 45° 3/4, 1.0 = 90° side, 2.0 = 180° back)
-      this.rig.rotation.set(0, yaw * (Math.PI / 2), 0);
-      r.render(this.scene, this.cam);
-    };
-
-    TURN_YAWS.forEach((yaw, col) => drawTile(0, col, yaw, {}));
-    EXPR_CASES.forEach((ec, col) => drawTile(1, col, ec.yaw, ec.pose));
-
-    out.viewport.set(0, 0, out.width, out.height);
-    out.scissor.set(0, 0, out.width, out.height);
-    r.setScissorTest(false);
-    r.autoClear = auto;
+    printSheet(this.p, out, f.t, [TURN_YAWS.map((yaw) => `yaw=${yaw.toFixed(2)} (${Math.round(yaw * 90)}°)`), EXPR_CASES.map((ec) => ec.title)], [20, 19]);
+    const tile = (row: number, col: number, yaw: number, pose: CastPose) => ({
+      row, col, scene: this.scene, halfH: 138,
+      pose: () => {
+        poseHead(this.head, pose);
+        // yaw in quarter-turns (0 = front, 0.5 = 45° 3/4, 1.0 = 90° side, 2.0 = 180° back)
+        this.rig.rotation.set(0, yaw * (Math.PI / 2), 0);
+      },
+    });
+    drawTiles(this.ctx.renderer, out, this.cam, [
+      ...TURN_YAWS.map((yaw, col) => tile(0, col, yaw, {})),
+      ...EXPR_CASES.map((ec, col) => tile(1, col, ec.yaw, ec.pose)),
+    ]);
     return { ...NO_FILM_POST };
   }
 }

@@ -13,7 +13,7 @@ import { Scene, perRenderer, type Frame, type PostOverrides } from '@pve/engine/
 import type { Line } from '@pve/engine/lyrics';
 import { NO_FILM_POST } from '@pve/engine/post';
 import type { FigureSurface } from '@pve/engine/figure/show';
-import { FSPass, H, Layer2D, SCALE, W, makeRT } from '@pve/engine/gl';
+import { FSPass, H, Layer2D, SCALE, STATE_2D, W, makeRT } from '@pve/engine/gl';
 import { Jpeg, type JpegOpts } from '@pve/engine/jpeg';
 import { clamp01, stepN, stepT } from '@pve/engine/util';
 import { fillLabel } from '@pve/engine/draw2d';
@@ -300,14 +300,6 @@ function trackSheet(c: CanvasRenderingContext2D): SheetTrack {
   };
 }
 
-/** The drawing state of a context that `save` keeps (without the clip): `clearUnder` sets it again. */
-const STATE_KEYS = [
-  'fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset', 'font', 'textAlign',
-  'textBaseline', 'direction', 'letterSpacing', 'wordSpacing', 'fontKerning', 'fontStretch', 'fontVariantCaps',
-  'textRendering', 'globalAlpha', 'globalCompositeOperation', 'imageSmoothingEnabled', 'imageSmoothingQuality',
-  'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'filter',
-] as const;
-
 interface CtxState {
   props: unknown[];
   dash: number[];
@@ -322,7 +314,7 @@ interface CtxState {
  */
 function clearUnder(c: CanvasRenderingContext2D, t: SheetTrack) {
   const o = c as unknown as Record<string, unknown>;
-  const snap = (): CtxState => ({ props: STATE_KEYS.map((k) => o[k]), dash: c.getLineDash(), m: c.getTransform(), box: t.state.box });
+  const snap = (): CtxState => ({ props: STATE_2D.map((k) => o[k]), dash: c.getLineDash(), m: c.getTransform(), box: t.state.box });
   const levels: CtxState[] = [snap()];
   while (t.stack.length) {
     c.restore();
@@ -339,7 +331,7 @@ function clearUnder(c: CanvasRenderingContext2D, t: SheetTrack) {
       c.rect(s.box[0], s.box[1], s.box[2] - s.box[0], s.box[3] - s.box[1]);
       c.clip();
     }
-    STATE_KEYS.forEach((k, j) => { o[k] = s.props[j]; });
+    STATE_2D.forEach((k, j) => { o[k] = s.props[j]; });
     c.setLineDash(s.dash);
     c.setTransform(s.m);
   }

@@ -351,7 +351,6 @@ export default class Carbons extends PageScene {
       c.restore();
     }
     c.restore();
-    const gen = genAt(this.copies, this.ctx.lyrics, f.t);
     rebate(c, `${f.t.toFixed(2)} s`, W - 50, SY + SH + 22, 'right');
   }
 }

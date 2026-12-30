@@ -266,14 +266,6 @@ export class Buddy {
 
   // ---------------------------------------------------------------- the 2D parts
 
-  /** A disc of colour `c`. */
-  private disc(l: TextLayer, cx: number, cy: number, r: number, c: string) {
-    for (let dy = -r; dy <= r; dy++) {
-      const w = Math.floor(Math.sqrt(r * r - dy * dy));
-      l.rect(cx - w, cy + dy, 2 * w + 1, 1, c);
-    }
-  }
-
   /**
    * The balloon at t: a round yellow box at a fixed offset up and to the right of the bell, on the bell of this frame (no lag), so it
    * follows the jellyfish 1 to 1; only the frame edges push it in. The stem aims straight at the top right of the bell's rim, in any

@@ -41,8 +41,8 @@ export abstract class BridgeBench extends Scene {
   protected abstract readonly mode: BridgeMode;
   private A = new LitAtlas(2048);
   private mat = litMaterial(this.A);
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private path = new TrainPath();
   private world!: BridgeWorld;
   private frost = new Frost(640, 340, 80);
@@ -58,7 +58,7 @@ export abstract class BridgeBench extends Scene {
 
   override async init() {
     enableShadows(this.ctx.renderer);
-    this.world = new BridgeWorld(this.A, this.mat, this.path);
+    this.world = this.own(new BridgeWorld(this.A, this.mat, this.path));
     await this.world.init([70.222, 70.444, 70.667, 70.741, 70.815, 70.889, 70.963]);
     this.ride = bridgeRide(this.path);
     const mode = this.mode;
@@ -69,18 +69,18 @@ export abstract class BridgeBench extends Scene {
     const lights = new BridgeLights(this.A, this.mat, this.path, midi, camAt, this.world.peaks);
     const lines = this.ctx.lyrics.lines;
     if (mode === 'lights') {
-      this.lights = lights;
+      this.lights = this.own(lights);
       this.world.scene.add(lights.root);
     } else if (mode === 'letters') {
-      this.row = new FarLine(fonts.kana, { line: lines[14]!, kind: 'bird', ndc: [0.14, 0.58], px: 1.8, dist: 1300, viewH: 330 }, camAt, lights.arpTimes, lights.kicks);
+      this.row = this.own(new FarLine(fonts.kana, { line: lines[14]!, kind: 'bird', ndc: [0.14, 0.58], px: 1.8, dist: 1300, viewH: 330 }, camAt, lights.arpTimes, lights.kicks));
       this.world.scene.add(this.row.mesh);
     } else if (mode === 'ring') {
       const line = lines[16]!;
       const units = line.written!.units;
-      this.ring = new MoonRing(fonts.kana, { line, radius: this.path.moon.radius, places: arcPlaces(units.length, 0, 0, 0.62, 170, -170, 10), starts: units.map((u) => u.start) }, lights.arpTimes);
+      this.ring = this.own(new MoonRing(fonts.kana, { line, radius: this.path.moon.radius, places: arcPlaces(units.length, 0, 0, 0.62, 170, -170, 10), starts: units.map((u) => u.start) }, lights.arpTimes));
       this.world.moonFrame.add(this.ring.mesh);
     } else {
-      this.oob = new OobWorld(this.A, this.mat, this.world.shared, this.path, lights.kicks, lights.snares);
+      this.oob = this.own(new OobWorld(this.A, this.mat, this.world.shared, this.path, lights.kicks, lights.snares));
       const follow = (t: number) => { const p = this.path.at(t).p, lift = 1.2247 * (p.y + 1.9); return new THREE.Vector3(p.x + lift, 0, -lift); };
       this.mapCam = new MapCam(new PlayerTrack([{ at: 0, kind: 'follow', on: true }]), { center: [0, 0], zoom: 0, notches: [2.6], yaw: -1, lag: 0.3, follow });
     }
@@ -107,16 +107,6 @@ export abstract class BridgeBench extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: 1.05, bloom: 0.5 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.world.dispose();
-    this.lights?.dispose();
-    this.row?.dispose();
-    this.ring?.dispose();
-    this.oob?.dispose();
   }
 }
 

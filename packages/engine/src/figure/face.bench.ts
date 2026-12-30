@@ -3,10 +3,9 @@
 // with a new expression and a sung viseme every few frames. `figure.facegl`: each solved (`solveFace`) and drawn on
 // the GPU (the eye and mouth patches with their shaders, posed by `poseFace`) between the cuts of a `FigureLayer`, composited into a target. Engine modules
 // load with import() in setup (bun test imports this file).
-import { defineBench } from '../bench/kit';
+import { figureBench, fourFigures } from '../bench/figures';
 import type { EffectBench } from '../bench/types';
 
-const N = 4;
 const ACTS = ['walk', 'reach', 'crouch', 'idle'] as const;
 const EXPRS = ['neutral', 'happy', 'angry', 'sad', 'shock', 'sing'] as const;
 const VISEMES = ['a', 'i', 'u', 'e', 'o', 'closed'] as const;
@@ -16,25 +15,4 @@ const poseOf = (i: number, t: number) => ({
   expr: EXPRS[Math.floor(t * 2 + i) % EXPRS.length]!, viseme: VISEMES[Math.floor(t * 6 + i) % VISEMES.length]!, vocal: 0.7, look: [Math.sin(t), 0] as [number, number],
 });
 
-export const bench: EffectBench[] = [
-  defineBench({
-    id: 'figure.facegl',
-    kind: 'stage',
-    async setup({ renderer }) {
-      const [THREE, gl, m, { FigureLayer }] = await Promise.all([import('three'), import('../gl'), import('./mannequin'), import('./layer')]);
-      const layer = new FigureLayer(renderer);
-      const out = new THREE.WebGLRenderTarget(gl.PW, gl.PH, { type: THREE.HalfFloatType });
-      return { layer, out, m, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      const c = s.layer.begin();
-      for (let i = 0; i < N; i++) s.m.drawMannequin(c, 240 + i * 460, 1000, 0.8, poseOf(i, s.t), undefined, 'gpu');
-      s.layer.end(s.out);
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-      s.out.dispose();
-    },
-  }),
-];
+export const bench: EffectBench[] = [figureBench('figure.facegl', fourFigures(poseOf))];

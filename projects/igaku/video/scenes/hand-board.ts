@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { Scene, type Frame } from '@pve/engine/scene';
 import { NO_FILM_POST } from '@pve/engine/post';
 import type { HandPreset } from '@pve/engine/puppet';
-import { label, print2d, type Print2D } from './_print2d';
+import { print2d, type Print2D } from './_print2d';
+import { drawTiles, printSheet, tileCamera, type Tile } from './_tiles';
 import { makeHand } from '@pve/engine/figure/hand';
 import { TETO_HAND } from './_cast';
 
@@ -36,8 +37,8 @@ const BOT_ROW: TileSpec[] = [
 
 export default class HandBoard extends Scene {
   private p!: Print2D;
-  private tiles: { scene: THREE.Scene; row: number; col: number }[] = [];
-  private cam!: THREE.OrthographicCamera;
+  private tiles: Tile[] = [];
+  private cam = tileCamera(400, 1000);
 
   override async init() {
     this.p = await print2d(this.ctx);
@@ -51,55 +52,16 @@ export default class HandBoard extends Scene {
       h.position.set(0, -24, 0);
       rig.add(h);
       scene.add(rig);
-      this.tiles.push({ scene, row, col });
+      this.tiles.push({ scene, row, col, halfH: 44 });
     };
 
     TOP_ROW.forEach((s, col) => addTile(s, 0, col));
     BOT_ROW.forEach((s, col) => addTile(s, 1, col));
-
-    this.cam = new THREE.OrthographicCamera(-50, 50, 50, -50, 1, 1000);
-    this.cam.position.set(0, 0, 400);
-    this.cam.lookAt(0, 0, 0);
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
-    const c = this.p.begin();
-    c.fillStyle = '#f2f0ea';
-    c.fillRect(0, 0, 1920, 1080);
-    const cols = 5, rows = 2, tw = 1920 / cols, th = 1080 / rows;
-    c.strokeStyle = '#c8c4bc';
-    c.lineWidth = 2;
-    for (let i = 1; i < cols; i++) { c.beginPath(); c.moveTo(i * tw, 0); c.lineTo(i * tw, 1080); c.stroke(); }
-    c.beginPath(); c.moveTo(0, th); c.lineTo(1920, th); c.stroke();
-    TOP_ROW.forEach((s, i) => label(c, s.title, i * tw + 12, 28, { size: 20, font: 'mono' }));
-    BOT_ROW.forEach((s, i) => label(c, s.title, i * tw + 12, th + 28, { size: 20, font: 'mono' }));
-    this.p.print(out, f.t, { clean: true });
-
-    const r = this.ctx.renderer, sx = out.width / 1920, sy = out.height / 1080, auto = r.autoClear;
-    r.autoClear = false;
-    r.setRenderTarget(out);
-    r.setScissorTest(true);
-    const aspect = tw / th;
-    const halfH = 44;
-    this.cam.left = -halfH * aspect;
-    this.cam.right = halfH * aspect;
-    this.cam.top = halfH;
-    this.cam.bottom = -halfH;
-    this.cam.updateProjectionMatrix();
-
-    for (const t of this.tiles) {
-      const vx = t.col * tw * sx, vy = (rows - 1 - t.row) * th * sy, vw = tw * sx, vh = th * sy;
-      out.viewport.set(vx, vy, vw, vh);
-      out.scissor.set(vx, vy, vw, vh);
-      r.setRenderTarget(out);
-      r.clearDepth();
-      r.render(t.scene, this.cam);
-    }
-
-    out.viewport.set(0, 0, out.width, out.height);
-    out.scissor.set(0, 0, out.width, out.height);
-    r.setScissorTest(false);
-    r.autoClear = auto;
+    printSheet(this.p, out, f.t, [TOP_ROW.map((s) => s.title), BOT_ROW.map((s) => s.title)]);
+    drawTiles(this.ctx.renderer, out, this.cam, this.tiles);
     return { ...NO_FILM_POST };
   }
 }

@@ -65,7 +65,7 @@ const SETTLED = 0.05;
 
 /** The point of the axis of capsule `o` in buffer C nearest to p, into q (q[3]: its place along the axis, 0..1).
  *  Returns the squared distance to it. */
-function nearAxis(C: Float64Array, o: number, px: number, py: number, pz: number, q: Float64Array): number {
+export function nearAxis(C: Float64Array, o: number, px: number, py: number, pz: number, q: Float64Array): number {
   const ax = C[o]!, ay = C[o + 1]!, az = C[o + 2]!, bx = C[o + 3]! - ax, by = C[o + 4]! - ay, bz = C[o + 5]! - az;
   const L = bx * bx + by * by + bz * bz;
   let t = L > 1e-12 ? ((px - ax) * bx + (py - ay) * by + (pz - az) * bz) / L : 0;

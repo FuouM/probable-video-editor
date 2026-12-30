@@ -694,7 +694,6 @@ export default class Stack extends Scene {
     c.letterSpacing = '0px';
 
     // misalignment dimension after the stop
-    const s = t - this.stopT;
     if (t > this.rotT0) {
       const d = this.disobeyAngles(t);
       const by = -this.stopBlock * P;

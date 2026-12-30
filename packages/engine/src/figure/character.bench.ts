@@ -3,34 +3,18 @@
 // grids with ink hulls) between the cuts of a `FigureLayer`, composited into a target. `figure.charactergl.held`: the
 // same figures held (`CharacterGL.draw` with a key that changes on twos at 12 fps): a frame between two keys only
 // places them again. Engine modules load with import() in setup (bun test imports this file).
+import { figureBench } from '../bench/figures';
 import { defineBench } from '../bench/kit';
 import type { EffectBench } from '../bench/types';
 
 const N = 8;
 
 export const bench: EffectBench[] = [
-  defineBench({
-    id: 'figure.charactergl',
-    kind: 'stage',
-    async setup({ renderer }) {
-      const [THREE, gl, m, { FigureLayer }] = await Promise.all([import('three'), import('../gl'), import('./mannequin'), import('./layer')]);
-      const layer = new FigureLayer(renderer);
-      const out = new THREE.WebGLRenderTarget(gl.PW, gl.PH, { type: THREE.HalfFloatType });
-      return { layer, out, m, t: 0 };
-    },
-    run(_ctx, s) {
-      s.t += 1 / 60;
-      const c = s.layer.begin();
-      for (let i = 0; i < N; i++) {
-        const p = { act: (['walk', 'run', 'idle', 'reach'] as const)[i % 4], actT: s.t + i * 0.1, yaw: 0.25 * i };
-        s.m.drawMannequin(c, 120 + i * 230, 1000, 0.7, p, undefined, 'gpu');
-      }
-      s.layer.end(s.out);
-    },
-    dispose(_ctx, s) {
-      s.layer.dispose();
-      s.out.dispose();
-    },
+  figureBench('figure.charactergl', (m, c, t) => {
+    for (let i = 0; i < N; i++) {
+      const p = { act: (['walk', 'run', 'idle', 'reach'] as const)[i % 4], actT: t + i * 0.1, yaw: 0.25 * i };
+      m.drawMannequin(c, 120 + i * 230, 1000, 0.7, p, undefined, 'gpu');
+    }
   }),
   defineBench({
     id: 'figure.charactergl.held',

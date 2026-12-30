@@ -20,9 +20,9 @@ import { F, font, measure, layout, glyphX } from '@pve/engine/type';
 import { strokeText, drawStrokeText, writtenLength, type StrokeText } from '@pve/engine/stroke';
 import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, frameIdx } from '@pve/engine/util';
 import { PDoom, formatPDoom } from './pdoom';
+import { apply, camXf, invXf, lerpCam, type PageCam as Cam, type Xf } from './_cams';
 
 type Ctx2 = CanvasRenderingContext2D;
-interface Cam { x: number; y: number; z: number; r: number }
 
 // channel-coded inks (drawn with 'lighter' onto opaque black)
 const TYPE = (a = 1) => `rgba(255,0,0,${a})`;
@@ -161,7 +161,6 @@ void main() {
   fragColor = vec4(col, sheet);
 }`;
 
-
 const BURN_FRAG = /* glsl */ `
 uniform sampler2D page;
 uniform float on;          // 0: the page as it is (opaque); 1: the hand-off, composited over the next plate
@@ -247,23 +246,6 @@ void main() {
   float al = a.a + b.a;
   fragColor = vec4((a.rgb * a.a + b.rgb * b.a) / max(al, 1e-4), sat(al));
 }`;
-
-type Xf = { a: number; b: number; c: number; d: number; e: number; f: number };
-/** Affine that maps page px -> screen px for a camera (+ shake). */
-function camXf(cam: Cam, shx = 0, shy = 0): Xf {
-  const cs = Math.cos(cam.r) * cam.z, sn = Math.sin(cam.r) * cam.z;
-  const a = cs, b = sn, c = -sn, d = cs;
-  const e = W / 2 + shx - (a * cam.x + c * cam.y);
-  const f = H / 2 + shy - (b * cam.x + d * cam.y);
-  return { a, b, c, d, e, f };
-}
-function invXf(m: Xf): Xf {
-  const det = m.a * m.d - m.b * m.c;
-  const ia = m.d / det, ib = -m.b / det, ic = -m.c / det, id = m.a / det;
-  return { a: ia, b: ib, c: ic, d: id, e: -(ia * m.e + ic * m.f), f: -(ib * m.e + id * m.f) };
-}
-const apply = (m: Xf, x: number, y: number) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
-const lerpCam = (p: Cam, q: Cam, k: number): Cam => ({ x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), z: Math.exp(lerp(Math.log(p.z), Math.log(q.z), k)), r: lerp(p.r, q.r, k) });
 
 interface TypeChar { ch: string; t: number; x: number; y: number; dens: number; jx: number; jy: number; rot: number }
 

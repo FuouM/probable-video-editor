@@ -140,7 +140,7 @@ export default class Shoggoth extends Scene {
   private over = this.own(new Layer2D());
 
   private L1!: Line; private L2!: Line; private shroomsW: Word | null = null; private tSee = 0;
-  private tS = 0; private tE = 0; private tThrough = 0; private tLies = 0; private tBack = 0; private tCut2 = 0; private tWith = 0; private tClose0 = 0; private tCollapse = 0;
+  private tS = 0; private tE = 0; private tLies = 0; private tBack = 0; private tCut2 = 0; private tWith = 0; private tCollapse = 0;
   private openT: number[] = []; private closeT: number[] = [];
   private pdoom!: PDoom;
   // per-frame derived state (for the overlay)
@@ -163,7 +163,6 @@ export default class Shoggoth extends Scene {
     const sh = ly.find('bag of shrooms')[0];
     const sw = sh?.words[sh.words.length - 1];
     this.shroomsW = sw && sw.end > this.tS ? sw : null;
-    this.tThrough = this.L1.words[1]!.start;
     this.tLies = this.L1.words[this.L1.words.length - 1]!.start;
     this.tBack = this.tLies; // pull back starts with "lies,"
     // hard reframe on the first downbeat after the pull back has landed
@@ -173,7 +172,6 @@ export default class Shoggoth extends Scene {
     // flatline); the eyes close over the 4 beats before it
     const bC = Math.round(au.beatAt(this.tE)) - 1;
     this.tCollapse = au.timeOfBeat(bC);
-    this.tClose0 = au.timeOfBeat(bC - 4);
     // eyes open: eighths from "with", then sixteenths
     let b = Math.ceil(au.beatAt(this.tWith - 0.03) * 2) / 2;
     for (let i = 0; i < NE; i++) {

@@ -125,23 +125,32 @@ export class AudioData {
     return (this.onsets[kind] ?? []).filter(([t]) => t >= t0 && t < t1);
   }
 
-  /** The last onset of a kind at or before t with strength >= min: [time, strength], or null. */
-  lastHit(kind: string, t: number, min = 0.15): [number, number] | null {
-    const list = this.onsets[kind];
-    if (!list || list.length === 0) return null;
+  /** The times of the onsets of a kind in [t0, t1), with strength >= min when it is given. */
+  times(kind: string, t0: number, t1: number, min = -Infinity): number[] {
+    const out: number[] = [];
+    for (const [t, s] of this.onsets[kind] ?? []) if (t >= t0 && t < t1 && !(s < min)) out.push(t);
+    return out;
+  }
+
+  /** The onsets of a kind, and the index of the first one after t. */
+  private from(kind: string, t: number): [list: [number, number][], i: number] {
+    const list = this.onsets[kind] ?? [];
     let lo = 0, hi = list.length;
     while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]![0] <= t) lo = m + 1; else hi = m; }
-    for (let i = lo - 1; i >= 0; i--) if (list[i]![1] >= min) return list[i]!;
+    return [list, lo];
+  }
+
+  /** The last onset of a kind at or before t with strength >= min: [time, strength], or null. */
+  lastHit(kind: string, t: number, min = 0.15): [number, number] | null {
+    const [list, n] = this.from(kind, t);
+    for (let i = n - 1; i >= 0; i--) if (list[i]![1] >= min) return list[i]!;
     return null;
   }
 
   /** The next onset of a kind after t with strength >= min: [time, strength], or null. */
   nextHit(kind: string, t: number, min = 0.15): [number, number] | null {
-    const list = this.onsets[kind];
-    if (!list || list.length === 0) return null;
-    let lo = 0, hi = list.length;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (list[m]![0] <= t) lo = m + 1; else hi = m; }
-    for (let i = lo; i < list.length; i++) if (list[i]![1] >= min) return list[i]!;
+    const [list, n] = this.from(kind, t);
+    for (let i = n; i < list.length; i++) if (list[i]![1] >= min) return list[i]!;
     return null;
   }
 

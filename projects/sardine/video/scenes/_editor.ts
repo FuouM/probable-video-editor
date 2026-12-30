@@ -13,10 +13,9 @@
 // Every state is a pure function of the arguments of the setters: no state carries from frame to frame.
 import * as THREE from 'three';
 import { clamp01, mulberry32, smoothstep } from '@pve/engine/util';
-import { Builder, LH, LW, LitAtlas, allFaces, at, litMaterial, litMesh, point, v3, type Col, type Face } from '@pve/engine/lit';
+import { Builder, LH, LW, LitAtlas, allFaces, at, litMaterial, litMesh, point, v3, type Face } from '@pve/engine/lit';
 import type { TextLayer } from '@pve/engine/textlayer';
 import type { Fonts } from './_fonts';
-import type { PixelFont } from '@pve/engine/type';
 import { Ui } from '@pve/engine/ui';
 import { gameIcons } from './_toolIcons';
 
@@ -777,24 +776,6 @@ function scissorsCursor(ui: Ui, x: number, y: number, open: number) {
 }
 
 // ================================================================ map markers
-
-/**
- * The train on the map: a small RollerCoaster-Tycoon train icon (an orange body with a roof stripe and windows, a darker
- * nose). Its long axis is local X. `placeTrainMarker` lays that axis along the track tangent.
- */
-export function trainMarker(): THREE.Group {
-  const g = new THREE.Group();
-  const part = (l: number, h: number, d: number, x: number, y: number, c: number, z = 0) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(l, h, d), new THREE.MeshBasicMaterial({ color: c }));
-    m.position.set(x, y, z);
-    g.add(m);
-  };
-  part(4.4, 1.6, 3, -0.8, 0, 0xffa020);
-  part(1.6, 1.2, 2.4, 2.2, -0.2, 0x8a3c0c);
-  part(3.6, 0.3, 2.2, -0.8, 0.95, 0xffd890);
-  for (const z of [-1.53, 1.53]) for (const x of [-2.4, -0.8, 0.8]) part(0.9, 0.5, 0.1, x, 0.2, 0x2a3a5a, z);
-  return g;
-}
 
 /** Puts a train marker on the loop frame `f`: `lift` m above the track, long axis along the tangent. */
 export function placeTrainMarker(m: THREE.Object3D, f: LoopFrame, lift = 0.9) {

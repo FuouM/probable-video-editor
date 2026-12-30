@@ -9,14 +9,14 @@ Use: find the module and the export here, then read only that range (`file:line`
 | Scene | Lines | Imports |
 |---|---|---|
 | `atone.ts` | 161 | _kit, _motifs |
-| `broken.ts` | 725 | _kit, _ascii, _motifs, _broken_calendar, _broken_doom, _broken_trans, _broken_hotel |
+| `broken.ts` | 724 | _kit, _ascii, _motifs, _broken_calendar, _broken_doom, _broken_trans, _broken_hotel |
 | `build_up.ts` | 68 | _kit, _droste |
-| `ceiling.ts` | 226 | _kit, _ceiling, _motifs |
+| `ceiling.ts` | 222 | _kit, _ceiling, _motifs |
 | `cnn.ts` | 19 | _kit, _cnn |
-| `dust.ts` | 605 | _kit, _motifs, _cardfold |
+| `dust.ts` | 596 | _kit, _motifs, _cardfold |
 | `flock.ts` | 444 | _kit, _cardfold, _droste |
 | `intro.ts` | 176 | _kit, _motifs |
-| `mirror.ts` | 153 | _kit, _mirror, _wall |
+| `mirror.ts` | 152 | _kit, _mirror, _wall |
 | `outro.ts` | 235 | _kit, _motifs |
 | `over_laser.ts` | 64 | _kit, _dialog |
 | `over_shards.ts` | 37 | _kit, _mirror |
@@ -25,7 +25,7 @@ Use: find the module and the export here, then read only that range (`file:line`
 | `room.ts` | 329 | _kit, _motifs, _room_squeeze |
 | `thumbnail.ts` | 163 | _kit |
 | `walls.ts` | 31 | _kit, _wall |
-| `without.ts` | 338 | _kit, _dialog, _droste, _crane, _without_cells |
+| `without.ts` | 336 | _kit, _dialog, _droste, _crane, _without_cells |
 
 - `atone.ts`: atone ("what i have done i can't atone" to the end of Chorus 1). Paper field, ruled like a ledger. Every syllable is set crisp in ink while it is sung; when it ends it becomes part of a Game of Life board and goes on living: what is done can't be taken back. The board steps two generations a beat, constant, held at 15…
 - `broken.ts`: broken (Final chorus), the apex: the fabric of reality tears and the world is shown as what it is made of. The screen cnn shattered falls away under gravity as dark glass and behind it there are no bricks any more, only character cells (12x18, the whole frame, no bars): the blue substrate shows in the gaps. Every line…
@@ -117,29 +117,30 @@ Imported by: dust, flock.
 - class `CardFold` (_cardfold.ts:121)
   - t0, landT(s), reveal(c, tr, tEnd), draw(c, tr, iso)
 
-### _ceiling.ts (168 lines)
+### _ceiling.ts (176 lines)
 
 The ceiling of Verse 2, shared by the ceiling plate and the Over transition that drops its tiles into dust: tiles drawn in the ceiling's perspective (a word or a 1-bit pictogram on each), and the fall (from "ceiling" a tile every eighth comes loose, tilts and drops at the camera).
 
 Imported by: ceiling, over_tiles.
 
-- const `SYMBOLS` (_ceiling.ts:13) — 1-bit pictograms, 8x8: what a tile shows when a word of the line names a thing.
-- const `WORD_SYMBOL` (_ceiling.ts:26) — words of Verse 2 and the pictogram each one brings
-- type `Tile` (_ceiling.ts:32)
-- `quad(c, proj, tx, tz, u0, v0, u1, v1, drop)` (_ceiling.ts:35) — A quad of the tile (tx, tz), sub-rect [u0..u1] x [v0..v1], each corner `drop(u, v)` below the plane.
-- `tileWord(c, proj, tx, tz, word, inverse, drop)` (_ceiling.ts:52) — A word laid on the ceiling tile (tx, tz), in the tile's own perspective.
-- `tileSymbol(c, proj, tx, tz, sym, squash)` (_ceiling.ts:67) — A pictogram on the ceiling tile (tx, tz): paper cells on ink, folded like tileWord.
-- class `CeilingFall` (_ceiling.ts:80) — The fall of the ceiling: from "ceiling" a tile every eighth, in hashed order; the last bar takes the rest.
+- type `FallingBrick` (_ceiling.ts:13) — A brick of a lyric on its way down, `len` cells long.
+- `drawBricks(c, drawn, cell)` (_ceiling.ts:16) — The bricks in cells of `cell` px: the boxes, then the hard shadows, then the bricks.
+- const `SYMBOLS` (_ceiling.ts:25) — 1-bit pictograms, 8x8: what a tile shows when a word of the line names a thing.
+- const `WORD_SYMBOL` (_ceiling.ts:38) — words of Verse 2 and the pictogram each one brings
+- type `Tile` (_ceiling.ts:44)
+- `quad(c, proj, tx, tz, u0, v0, u1, v1, drop)` (_ceiling.ts:47) — A quad of the tile (tx, tz), sub-rect [u0..u1] x [v0..v1], each corner `drop(u, v)` below the plane.
+- `tileWord(c, proj, tx, tz, word, inverse, drop)` (_ceiling.ts:64) — A word laid on the ceiling tile (tx, tz), in the tile's own perspective.
+- `tileSymbol(c, proj, tx, tz, sym, squash)` (_ceiling.ts:79) — A pictogram on the ceiling tile (tx, tz): paper cells on ink, folded like tileWord.
+- class `CeilingFall` (_ceiling.ts:92) — The fall of the ceiling: from "ceiling" a tile every eighth, in hashed order; the last bar takes the rest.
   - tiles, words, lastLines, proj(tc), gone(tx, tz, tc), draw(c, tc), drawFallingLyrics(c, t)
 
-### _cnn.ts (445 lines)
+### _cnn.ts (444 lines)
 
 _cnn: The convolutional network diagram and its shatter snapshot, shared by cnn and over_shatter.
 
 Imported by: cnn, over_shatter.
 
-- const `SHATTER` (_cnn.ts:14)
-- class `CnnDiagram` (_cnn.ts:60)
+- class `CnnDiagram` (_cnn.ts:59)
   - start, end, camAt(btc), frame(c, t, cracks, skew), ensureSnap(), drawShards(c, t), draw(c, t)
 
 ### _crane.ts (286 lines)
@@ -183,7 +184,7 @@ Imported by: build_up, flock, without.
 - `arc(x0, y0, x1, y1, i, u)` (_droste.ts:316) — A flight from (x0, y0) to (x1, y1) on a ballistic arc (it climbs, then curves round down into the target), u …
 - `drawWarhead(c, x, y, a, s)` (_droste.ts:326) — A war-map warhead glyph pointing along angle a: a solid arrowhead on a short tail.
 
-### _kit.ts (690 lines)
+### _kit.ts (653 lines)
 
 Shared kit for breaked: the brick letters, the print pass (blue ground + binarized layers), the letterbox walls and the syllable timeline. Every plate draws its layers with Canvas2D in paper / ink / grays with alpha, then runs Print over them.
 
@@ -229,11 +230,11 @@ Imported by: _ascii, _broken_calendar, _broken_doom, _broken_hotel, _broken_tran
 - const `NOISE_FPS` (_kit.ts:593) — Noise layers (scratches, clumps) step at 17 fps; the grain at 8.
 - const `GRAIN_FPS` (_kit.ts:594)
 - class `Print` (_kit.ts:596)
-  - render(renderer, src, out, t, o, layers)
-- class `OverScene` (_kit.ts:645) — An Over transition of this video (video.json `transitions`): it draws its own layer and prints it over the cl…
-  - handlesTransition, drawKey(f), render(f, out), dispose()
+  - render(renderer, src, out, t, o, layers), dispose()
+- class `OverScene` (_kit.ts:646) — An Over transition of this video (video.json `transitions`): it draws its own layer and prints it over the cl…
+  - handlesTransition, render(f, out)
 
-### _machine.ts (216 lines)
+### _machine.ts (203 lines)
 
 Imported by: _kit.
 
@@ -244,8 +245,7 @@ Imported by: _kit.
 - const `SLOT_H` (_machine.ts:78)
 - type `PlaneOpts` (_machine.ts:80)
 - `planeSeed(seed, o)` (_machine.ts:91) — A scene's plane board (generation 0), deterministic in `seed`.
-- `stepTorus(a, n, w, h)` (_machine.ts:115) — One toroidal Life step on the CPU (tests and offline checks; the video steps on the GPU).
-- class `GPULife` (_machine.ts:130) — A GPU Game of Life board with exact toroidal wrapping and integer texelFetch, started from a fixed seed.
+- class `GPULife` (_machine.ts:118) — A GPU Game of Life board with exact toroidal wrapping and integer texelFetch, started from a fixed seed.
   - at(renderer, targetGen), dispose()
 
 ### _mirror.ts (320 lines)
@@ -295,7 +295,7 @@ Imported by: room.
 - type `SqueezeCtx` (_room_squeeze.ts:14) — What room gives each frame.
 - `squeezedLetters(c, t, x)` (_room_squeeze.ts:38) — Draw the squeezed letters on the walls.
 
-### _shatter.ts (244 lines)
+### _shatter.ts (220 lines)
 
 The cracks and the shatter at the end of cnn, shared with broken: one spiderweb mesh of radial rays and cross-rings from the output cell out past the frame (bars too). In cnn's last bars the cracks grow along those same rays and rings (`drawCracks`); on the last beat the screen breaks along those same lines into its s…
 
@@ -303,14 +303,14 @@ Imported by: _cnn.
 
 - const `IMPACT` (_shatter.ts:11) — the point the screen breaks from: the output cell of the network at its final camera
 - type `Shard` (_shatter.ts:17)
-- const `SHARDS` (_shatter.ts:39) — The pieces between the rays, rings and fork cracks, clipped strictly to [0..W, 0..H].
-- `drawCracks(c, p, nCracks, cx, cy)` (_shatter.ts:100) — Draw the cracks at progress `p` (0..1): the rays grow out from the impact, each at its own speed, and each cr…
-- `flashPieces(c, hb)` (_shatter.ts:167) — A set of pieces flashes solid on 8th-note beats (2 times per beat) without fading out.
-- `shardFlight(s, a)` (_shatter.ts:188) — Shard s, `a` seconds into the shatter: it lets go a moment after the break (inner pieces first), drops straig…
-- `shardPath(c, s, a)` (_shatter.ts:207) — Trace shard s at flight `a` into c's current path (in screen px).
-- `isBoundaryEdge(p1, p2)` (_shatter.ts:218) — Check whether a polygon segment lies on the original outer screen boundary.
-- `traceCrackEdges(c, s)` (_shatter.ts:228) — Trace only the internal crack edges of shard s (never the outer screen boundary).
-- `shardOn(s, a)` (_shatter.ts:240) — Whether shard s is still on screen `a` seconds in (until it has fallen out the bottom).
+- const `SHARDS` (_shatter.ts:38) — The pieces between the rays, rings and fork cracks, clipped strictly to [0..W, 0..H].
+- `drawCracks(c, p, nCracks, cx, cy)` (_shatter.ts:77) — Draw the cracks at progress `p` (0..1): the rays grow out from the impact, each at its own speed, and each cr…
+- `flashPieces(c, hb)` (_shatter.ts:144) — A set of pieces flashes solid on 8th-note beats (2 times per beat) without fading out.
+- `shardFlight(s, a)` (_shatter.ts:165) — Shard s, `a` seconds into the shatter: it lets go a moment after the break (inner pieces first), drops straig…
+- `shardPath(c, s, a)` (_shatter.ts:184) — Trace shard s at flight `a` into c's current path (in screen px).
+- `isBoundaryEdge(p1, p2)` (_shatter.ts:195) — Check whether a polygon segment lies on the original outer screen boundary.
+- `traceCrackEdges(c, s)` (_shatter.ts:205) — Trace only the internal crack edges of shard s (never the outer screen boundary).
+- `shardOn(s, a)` (_shatter.ts:216) — Whether shard s is still on screen `a` seconds in (until it has fallen out the bottom).
 
 ### _wall.ts (425 lines)
 

@@ -19,8 +19,8 @@ const MAP_SKY: Sky = { zenith: '#3a6a34', horizon: '#3a6a34', ground: '#3a6a34' 
 const DAY: Sky = { zenith: '#3a78d8', horizon: '#a8d0f0', ground: '#6a8a5a' };
 
 export default class ScaleBoard extends Scene {
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private world!: GameWorld;
   private ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
   private persp = camera(48, 0.2, 3000);
@@ -28,7 +28,7 @@ export default class ScaleBoard extends Scene {
 
   override async init() {
     enableShadows(this.ctx.renderer);
-    const W = new GameWorld(await loadFonts(this.ctx.asset));
+    const W = this.own(new GameWorld(await loadFonts(this.ctx.asset)));
     W.pose(LOOPED);
     W.setLamps(false);
     W.placeTrain(STATIONS.home.s + 6, true);
@@ -63,11 +63,5 @@ export default class ScaleBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: 1.05 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.world.dispose();
   }
 }

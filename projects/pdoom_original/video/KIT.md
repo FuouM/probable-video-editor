@@ -8,24 +8,24 @@ Use: find the module and the export here, then read only that range (`file:line`
 
 | Scene | Lines | Imports |
 |---|---|---|
-| `ascent.ts` | 858 | ascent-eye, ascent-note, _motifs, ascent-odo, pdoom |
-| `bureau.ts` | 1207 | leftturn, pdoom |
-| `dense.ts` | 144 | dense-gpu, dense-askew, dense-press, stack-kit, pdoom |
-| `fuse.ts` | 1080 | _motifs, pdoom, fuse-pitch |
+| `ascent.ts` | 849 | ascent-eye, ascent-note, _motifs, ascent-odo, pdoom |
+| `bureau.ts` | 1172 | leftturn, pdoom, _cams |
+| `dense.ts` | 143 | dense-gpu, dense-askew, dense-press, stack-kit, pdoom |
+| `fuse.ts` | 1053 | _motifs, pdoom, fuse-pitch, _cams |
 | `hook.ts` | 828 | pdoom, _motifs |
 | `hud.ts` | 56 | pdoom |
 | `ilya.ts` | 206 | _motifs, ilya-room, ilya-glsl |
 | `leftturn.ts` | 534 | _motifs, leftturn-map, leftturn-gantt, pdoom |
-| `loom.ts` | 457 | _motifs, loom-glsl, loom-tree, ilya-room, pdoom |
-| `loss.ts` | 1049 | _motifs, pdoom |
-| `open.ts` | 1176 | _motifs, open-geo |
-| `outro.ts` | 873 | _motifs, pdoom, open |
-| `paperclips.ts` | 455 | _motifs, pdoom, paperclips-geo, paperclips-glsl |
+| `loom.ts` | 450 | _motifs, loom-glsl, loom-tree, ilya-room, pdoom |
+| `loss.ts` | 1028 | _motifs, pdoom, _cams |
+| `open.ts` | 1174 | _motifs, open-geo |
+| `outro.ts` | 871 | _motifs, pdoom, open |
+| `paperclips.ts` | 452 | _motifs, pdoom, paperclips-geo, paperclips-glsl |
 | `prompt.ts` | 805 | _motifs, prompt-data, pdoom |
-| `room.ts` | 1462 | _motifs, pdoom, room-geo, room-shrooms |
-| `shoggoth.ts` | 840 | pdoom, shoggoth-glsl, room-shrooms |
-| `spacetime.ts` | 989 | _motifs, pdoom, spacetime-lens |
-| `stack.ts` | 752 | _motifs, stack-kit, pdoom |
+| `room.ts` | 1454 | _motifs, pdoom, room-geo, room-shrooms |
+| `shoggoth.ts` | 837 | pdoom, shoggoth-glsl, room-shrooms |
+| `spacetime.ts` | 966 | _motifs, pdoom, spacetime-lens, _cams |
+| `stack.ts` | 748 | _motifs, stack-kit, pdoom |
 
 - `ascent.ts`: FIG. 6 — "Ascent (log scale)". Chorus 2 after the hook, four quick movements: A. "I hear the basilisk boom": an engraved serpent eye snaps open (shockwave, shake). B. "NVDA to the moon": the slit pupil match-cuts to a candle; the price (the spark) goes vertical, the camera tilts up to an engraved moon in banknote guil…
 - `bureau.ts`: FIG. 7 `bureau` — "Paperwork". Inverted palette: bone paper, ink, orange accents. One long printed document seen by a restless camera: A. Form 7-B (safety evaluation): the lyric is typewritten into the fields; SAFE ENOUGH stamp slams on "reckoned". B. Annex B (MLP schematic): the pulse sweeps forward on "Forward M-L-P…
@@ -47,6 +47,25 @@ Use: find the module and the export here, then read only that range (`file:line`
 - `stack.ts`: FIG. 11 — "Architecture (recursive)". The bridge, part 1: “Just transformers all the way!” / Till you learned to disobey An infinite vertical stack of transformer blocks drawn as technical line diagrams. The camera falls through it one block per beat; the quote sits one word (group) per block. On "disobey" the fall st…
 
 ## Modules
+
+### _cams.ts (58 lines)
+
+The cameras that several plates share: the flat camera over a page (bureau, fuse) and the camera on a target (loss, spacetime).
+
+Imported by: bureau, fuse, loss, spacetime.
+
+- type `PageCam` (_cams.ts:8) — A camera over a page: it looks at page px (x, y) with zoom z and roll r.
+- type `Xf` (_cams.ts:10) — An affine transform, as a canvas has it.
+- `camXf(cam, shx, shy)` (_cams.ts:13) — Affine that maps page px -> screen px for a camera (+ shake).
+- `invXf(m)` (_cams.ts:17)
+- const `apply` (_cams.ts:22)
+- const `lerpCam` (_cams.ts:24) — From camera p to q: the zoom goes in equal ratios.
+- type `P3` (_cams.ts:27)
+- type `AimCam` (_cams.ts:29) — A camera at `pos` that looks at `tgt`.
+- type `Proj` (_cams.ts:31) — A point on the screen (px), the px of one world unit there, and its depth.
+- const `orbit` (_cams.ts:34) — The place `dist` from `tgt` in the direction (yaw, pitch).
+- `aim(c, to, vp)` (_cams.ts:41) — Puts `c` where `to` says, and its view-projection into `vp`.
+- `projected(c, vp, v, x, y, z)` (_cams.ts:52) — World (x, y, z) on the screen of `c`, or null behind it.
 
 ### _motifs.ts (115 lines)
 
@@ -155,21 +174,20 @@ Imported by: ilya-room, ilya.
 - const `ILYA` (ilya-glsl.ts:9)
 - const `FRAG_ILYA` (ilya-glsl.ts:21)
 
-### ilya-room.ts (401 lines)
+### ilya-room.ts (396 lines)
 
 FIG. 14's world as a function of song time: the timings (from the lyrics and the beat grid), the camera path, the lid, the lights, and the screen's contents (withheld). Rendered by ilya.ts, and by loom.ts as the bottom level of its Droste recursion (so the dive lands exactly on our first frame).
 
 Imported by: ilya, loom.
 
-- type `V3` (ilya-room.ts:15)
-- type `Cam` (ilya-room.ts:16)
-- `lookAt(pos, target, fovDeg, roll)` (ilya-room.ts:26)
-- `project(c, p)` (ilya-room.ts:37) — World point -> screen px (y down); z = depth along the view axis.
-- `lidPoint(a, x, u)` (ilya-room.ts:47) — World position of a point on the lid's inner face: x across, u along the lid from the hinge.
-- class `IlyaTimes` (ilya-room.ts:54)
+- type `Cam` (ilya-room.ts:17)
+- `lookAt(pos, target, fovDeg, roll)` (ilya-room.ts:21)
+- `project(c, p)` (ilya-room.ts:32) — World point -> screen px (y down); z = depth along the view axis.
+- `lidPoint(a, x, u)` (ilya-room.ts:42) — World position of a point on the lid's inner face: x across, u along the lid from the hinge.
+- class `IlyaTimes` (ilya-room.ts:49)
   - start, l1, what, was, slam
-- type `RoomState` (ilya-room.ts:85)
-- class `IlyaRoom` (ilya-room.ts:95)
+- type `RoomState` (ilya-room.ts:80)
+- class `IlyaRoom` (ilya-room.ts:90)
   - pass, T, screenCv, screenTex, stickerCv, stickerTex, state(t), dust(lb, t, st, gain), render(renderer, target, t, st)
 
 ### leftturn-gantt.ts (340 lines)
@@ -183,7 +201,7 @@ Imported by: leftturn.
 - class `Schedule` (leftturn-gantt.ts:36)
   - ms, X(t), slot(), playX(t), tSkip(), draw(c, t, px, o), daysAt(t)
 
-### leftturn-map.ts (544 lines)
+### leftturn-map.ts (545 lines)
 
 "Trajectory, revised": the drawing sheet. One big map drawn once into a canvas (y down, north up), rendered by a shader with a 2D camera (pan, rotation, zoom, a keystone tilt for depth) and true multi-tap motion blur over the camera path. On top of the static drawing the shader adds a procedural drafting grid (crisp a…
 
@@ -202,9 +220,9 @@ Imported by: leftturn.
 - `mapTextures()` (leftturn-map.ts:234)
 - `canvasTex(cv, srgb)` (leftturn-map.ts:239)
 - class `WorldLayer` (leftturn-map.ts:257) — A world-space overlay: a canvas holding the *flat* camera view (before the keystone) at a density of S texels…
-  - S, cv, c, tex, cam, begin(cam), world(), px(), upload()
-- const `MAP_FRAG` (leftturn-map.ts:293)
-- `makeMapPass(map, marks, ov)` (leftturn-map.ts:532)
+  - S, cv, c, tex, cam, dispose(), begin(cam), world(), px(), upload()
+- const `MAP_FRAG` (leftturn-map.ts:294)
+- `makeMapPass(map, marks, ov)` (leftturn-map.ts:533)
 
 ### loom-glsl.ts (83 lines)
 
@@ -226,7 +244,7 @@ Imported by: loom.
 - class `LoomTree` (loom-tree.ts:46)
   - words, nodes, tokX, tokW, tokSize, loomSize, branches, famTok, famMono, famLoom, bounds, tSample, flat(list, out), tipX(t), draw(c, t, z)
 
-### open-geo.ts (263 lines)
+### open-geo.ts (250 lines)
 
 B1 `open` — geometry for the unicorn construction plate: primitive builders, resampling, the unicorn at three training checkpoints (crude TikZ primitives → refined), and an octilinear "autorouter" that turns any stroke into PCB traces with vias. World units are TikZ units, y UP.
 
@@ -239,19 +257,17 @@ Imported by: ilya-room, open.
 - const `poly` (open-geo.ts:32) — Closed polygon through the given corners (repeats the first point at the end).
 - const `rect` (open-geo.ts:35) — Rectangle from its top-left corner, clockwise (as seen with y up: TL → TR → BR → BL).
 - `cubic(p0, p1, p2, p3, n)` (open-geo.ts:38)
-- `spline(ps, n)` (open-geo.ts:51) — Catmull-Rom through points (open), n samples per span.
-- `splineClosed(ps, n)` (open-geo.ts:68) — Closed Catmull-Rom through points.
-- `lengths(ps)` (open-geo.ts:85)
-- `at(ps, L, s)` (open-geo.ts:91)
-- `resample(ps, n)` (open-geo.ts:103) — Resample a polyline to exactly n points evenly spaced by arc length.
-- const `mix` (open-geo.ts:111)
-- type `Part` (open-geo.ts:115)
-- const `PART_N` (open-geo.ts:116)
-- `unicorn(k)` (open-geo.ts:140) — The unicorn at checkpoint k ∈ {1,2,3} (2 has a fifth leg, as early checkpoints do).
-- const `EYE` (open-geo.ts:195)
-- `octilinear(ps, step, grid, closed)` (open-geo.ts:203) — Route a polyline octilinearly (0/45/90°) on a grid: resample every `step`, snap to `grid`, then connect conse…
-- `offset(ps, d, closed)` (open-geo.ts:241) — Offset a polyline sideways by d (miter joins, clamped).
-- `centroid(ps)` (open-geo.ts:258)
+- `spline(ps, n)` (open-geo.ts:62) — Catmull-Rom through points (open), n samples per span.
+- `splineClosed(ps, n)` (open-geo.ts:70) — Closed Catmull-Rom through points.
+- `lengths(ps)` (open-geo.ts:78)
+- `at(ps, L, s)` (open-geo.ts:84)
+- `resample(ps, n)` (open-geo.ts:96) — Resample a polyline to exactly n points evenly spaced by arc length.
+- const `mix` (open-geo.ts:104)
+- type `Part` (open-geo.ts:108)
+- `unicorn(k)` (open-geo.ts:132) — The unicorn at checkpoint k ∈ {1,2,3} (2 has a fifth leg, as early checkpoints do).
+- const `EYE` (open-geo.ts:187)
+- `octilinear(ps, step, grid, closed)` (open-geo.ts:195) — Route a polyline octilinearly (0/45/90°) on a grid: resample every `step`, snap to `grid`, then connect conse…
+- `offset(ps, d, closed)` (open-geo.ts:233) — Offset a polyline sideways by d (miter joins, clamped).
 
 ### paperclips-geo.ts (111 lines)
 
@@ -351,33 +367,31 @@ Imported by: shoggoth.
 - const `GBUF_FRAG` (shoggoth-glsl.ts:133)
 - const `COMP_FRAG` (shoggoth-glsl.ts:192)
 
-### spacetime-lens.ts (183 lines)
+### spacetime-lens.ts (185 lines)
 
 `spacetime` helper: the phosphor graticule and the point-mass gravitational lens. One fullscreen pass renders the scope glass of movement 1 (lens off) and the singularity of movement 2 (lens on): every pixel is traced back through the thin-lens equation beta = theta * (1 - thetaE^2 / |theta|^2) to the source plane, wh…
 
 Imported by: spacetime.
 
 - class `LensPass` (spacetime-lens.ts:133)
-  - pass, u(), set(o), render(renderer, out)
-- class `MipLayer` (spacetime-lens.ts:158) — A 1920x1080 (logical; SCALE x backing like Layer2D) Canvas2D layer uploaded with mipmaps and premultiplied al…
-  - canvas, ctx, texture, clear(), upload()
+  - pass, u(), set(o), render(renderer, out), dispose()
+- class `MipLayer` (spacetime-lens.ts:159) — A 1920x1080 (logical; SCALE x backing like Layer2D) Canvas2D layer uploaded with mipmaps and premultiplied al…
+  - canvas, ctx, texture, clear(), upload(), dispose()
 
-### stack-kit.ts (215 lines)
+### stack-kit.ts (194 lines)
 
 Shared helpers for the bridge plates (stack, dense) by A8: - TextPlane: a word rendered to a high-res canvas texture on a 3D plane, with a karaoke wipe (direction selectable), dim outline for unsung, fill for sung, crisp at any scale. - strokeSegs: single-stroke technical lettering as 2D polylines (for LineBatch). - b…
 
 Imported by: dense-askew, dense-press, dense, stack.
 
-- type `RGB` (stack-kit.ts:14)
-- const `lin` (stack-kit.ts:15)
-- type `TextPlaneOpts` (stack-kit.ts:50)
-- class `TextPlane` (stack-kit.ts:70) — A single line of text on a plane in 3D.
+- type `RGB` (stack-kit.ts:13)
+- const `lin` (stack-kit.ts:14)
+- type `TextPlaneOpts` (stack-kit.ts:49)
+- class `TextPlane` (stack-kit.ts:69) — A single line of text on a plane in 3D.
   - mesh, mat, tex, w, h, em, inkX, text, u(), set(o)
-- `strokeLines(text, fontName, size, tracking)` (stack-kit.ts:169) — Single-stroke lettering as 2D polylines (y DOWN, origin left-baseline), in px at `size`.
-- `beatsIn(au, t0, t1)` (stack-kit.ts:177) — Beat times (from the analysed grid) in [t0, t1).
-- `cutBeat(au, wordStart, tol)` (stack-kit.ts:190) — Cut time for a line: the last beat at/before its first word (+ tolerance), like the timeline's cut().
-- `snaresIn(au, t0, t1)` (stack-kit.ts:195) — Snare events in a range if the analysis has them, else backbeats (beats 2 & 4) from the grid.
-- const `GLSL_COMMON_VS` (stack-kit.ts:210) — GLSL_COMMON without the fragment-only (fwidth) helpers, usable in vertex shaders.
+- `strokeLines(text, fontName, size, tracking)` (stack-kit.ts:168) — Single-stroke lettering as 2D polylines (y DOWN, origin left-baseline), in px at `size`.
+- `beatsIn(au, t0, t1)` (stack-kit.ts:176) — Beat times (from the analysed grid) in [t0, t1).
+- `cutBeat(au, wordStart, tol)` (stack-kit.ts:189) — Cut time for a line: the last beat at/before its first word (+ tolerance), like the timeline's cut().
 
 ## Boards
 

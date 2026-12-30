@@ -32,11 +32,11 @@ import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
 import { drawV } from '@pve/engine/type';
 import { clamp, hash, stepN } from '@pve/engine/util';
 import {
-  copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, rebate, SANS, seal, SERIF, statusLine, tone,
+  copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, SANS, seal, SERIF, statusLine, tone,
   VOICE, type SurfaceOpts,
 } from './_page';
 import { TEXTISH } from './_era_textish';
-import { atlas, chimera, drawSplit, LR, TB, type Chimera, type HalfPose } from './epigone-ish';
+import { atlas, chimera, drawSplit, LR, offBand, TB, type Chimera, type HalfPose } from './epigone-ish';
 import { ATLAS_CELL, ATLAS_COLS, ATLAS_N, ATLAS_SEED, marginCells, type Cell } from './epigone-page';
 
 /** One その〇〇 entry: the その units, the headword units and the English of its syllables. */
@@ -154,9 +154,9 @@ export default class Epigone extends PageScene {
 
     const a = this.ctx.audio;
     const t0 = this.ctx.start - 1, t1 = this.ctx.end + 1;
-    this.kicks = a.events('kick', t0, t1).map(([t]) => t);
-    this.snares = a.events('snare', t0, t1).map(([t]) => t);
-    this.hats = a.events('hat', t0, t1).map(([t]) => t);
+    this.kicks = a.times('kick', t0, t1);
+    this.snares = a.times('snare', t0, t1);
+    this.hats = a.times('hat', t0, t1);
 
     const L = this.L;
     const s54 = L[54]!.start;
@@ -383,9 +383,7 @@ export default class Epigone extends PageScene {
       // so a chimera never jumps position across a line boundary; in red they keep to the upper corners
       const band: [number, number] | null = tk >= L[54]!.start && tk < L[55]!.start ? [320, 720] : tk >= L[61]!.start ? [280, 740] : null;
       let y = red ? 160 + hash(k, 4) * 160 : 200 + hash(k, 4) * 680;
-      if (band && y > band[0] - size / 2 && y < band[1] + size / 2) {
-        y = hash(k, 6) < 0.5 || band[1] + size / 2 > H - 120 ? Math.max(130, band[0] - size / 2) : band[1] + size / 2;
-      }
+      if (band) y = offBand(k, y, size, band);
       const [ax, ay] = g.mode === 'lr' ? [1, 0] : [0, 1];
       const w = hash(k, 5) < 0.5 ? 500 : 800;
       let pa: HalfPose = [0, 0, 0], pb: HalfPose = [0, 0, 0];

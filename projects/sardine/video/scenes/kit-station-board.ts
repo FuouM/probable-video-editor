@@ -14,9 +14,9 @@ import { buildTrack } from '@pve/engine/track';
 export default class KitStationBoard extends Scene {
   private atlas = new LitAtlas();
   private scene = new THREE.Scene();
-  private view = new LitView();
+  private view = this.own(new LitView());
   private cam = camera(30);
-  private text = new TextLayer();
+  private text = this.own(new TextLayer());
   private station!: Station;
   private line!: LineSide;
   private moon = sun('#9fb4ff', 0.5, 36);
@@ -101,11 +101,6 @@ export default class KitStationBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { crt: 0 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
   }
 }
 

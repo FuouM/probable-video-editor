@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
-import { searchAssets, type Asset, type Library } from '../packages/core/src/library';
+import { searchAssets, type Library } from '../packages/core/src/library';
 import { adoptAssets, deriveAsset } from '../packages/cli/src/library';
 import { assetsApi } from '../app/scripts/api-assets';
 

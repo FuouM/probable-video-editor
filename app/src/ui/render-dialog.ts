@@ -76,6 +76,22 @@ function statusBadge(c: ClipProgressItem, hasOnDisk: boolean, pct: number): stri
   return '<span class="daw-chip daw-chip--ok" title="Rendered from the current code and data">✓ Rendered</span>';
 }
 
+/** What the cells of a clip row show. */
+function clipCells(c: ClipProgressItem) {
+  const onDisk = !!c.hasSegment && (c.sizeBytes ?? 0) > 0, done = c.status === 'done', pct = c.percent ?? (done ? 100 : 0);
+  return {
+    onDisk, done, pct,
+    badge: statusBadge(c, onDisk, pct),
+    disk: onDisk
+      ? `<span class="nle-disk-size" title="${c.segFile ?? 'Segment on disk'}">${((c.sizeBytes ?? 0) / (1024 * 1024)).toFixed(1)} MB</span>`
+      : '<span class="nle-disk-none">—</span>',
+    actions: `
+              <button class="win-button ds-btn-xs" data-render-clip="${c.id}" title="Render only ${c.id}">Render</button>
+              ${onDisk ? `<button class="win-button ds-btn-xs daw-btn-err daw-btn-ghost" data-delete-clip="${c.id}" title="Delete ${c.id} segment from disk">✕</button>` : ''}
+            `,
+  };
+}
+
 const STORAGE_KEY_PIPELINE = 'pve:render-pipeline';
 const STORAGE_KEY_QUALITY = 'pve:render-quality';
 const STORAGE_KEY_SCALE = 'pve:render-scale';
@@ -707,85 +723,45 @@ export class RenderDialog {
       this.syncSelectAllCheckbox();
     }
 
-    let renderedCount = 0;
-    let staleCount = 0;
+    const rows = clips.map((c) => ({ c, cells: clipCells(c) }));
+    const renderedCount = rows.filter(({ cells }) => cells.onDisk && cells.done).length;
+    const staleCount = clips.filter((c) => c.isStale || c.isUnknown).length;
 
     // If rows already exist in DOM, update cells in-place so checkbox selections are NEVER reset by polling
     if (this.clipTableBody.children.length === clips.length) {
-      for (const c of clips) {
-        const hasOnDisk = !!c.hasSegment && (c.sizeBytes ?? 0) > 0;
-        if (hasOnDisk && c.status === 'done') renderedCount++;
-        if (c.isStale || c.isUnknown) staleCount++;
-
-        const isDone = c.status === 'done';
-        const pct = c.percent ?? (isDone ? 100 : 0);
-
+      for (const { c, cells } of rows) {
         const row = this.clipTableBody.querySelector(`#row-clip-${c.id}`);
         if (row) {
           const diskEl = row.querySelector('.nle-col-disk');
-          if (diskEl) {
-            diskEl.innerHTML = hasOnDisk
-              ? `<span class="nle-disk-size" title="${c.segFile ?? 'Segment on disk'}">${((c.sizeBytes ?? 0) / (1024 * 1024)).toFixed(1)} MB</span>`
-              : '<span class="nle-disk-none">—</span>';
-          }
+          if (diskEl) diskEl.innerHTML = cells.disk;
           const fill = row.querySelector<HTMLElement>(`#fill-clip-${c.id}`);
           if (fill) {
-            fill.style.width = `${pct}%`;
-            fill.classList.toggle('nle-fill-done', isDone);
+            fill.style.width = `${cells.pct}%`;
+            fill.classList.toggle('nle-fill-done', cells.done);
           }
           const badge = row.querySelector(`#badge-clip-${c.id}`);
-          if (badge) {
-            badge.innerHTML = statusBadge(c, hasOnDisk, pct);
-          }
+          if (badge) badge.innerHTML = cells.badge;
           const actionsEl = row.querySelector('.nle-col-actions');
-          if (actionsEl) {
-            const deleteBtn = hasOnDisk
-              ? `<button class="win-button ds-btn-xs daw-btn-err daw-btn-ghost" data-delete-clip="${c.id}" title="Delete ${c.id} segment from disk">✕</button>`
-              : '';
-            actionsEl.innerHTML = `
-              <button class="win-button ds-btn-xs" data-render-clip="${c.id}" title="Render only ${c.id}">Render</button>
-              ${deleteBtn}
-            `;
-          }
+          if (actionsEl) actionsEl.innerHTML = cells.actions;
         }
       }
       this.bindTableActionButtons();
     } else {
       let html = '';
-      for (const c of clips) {
-        const hasOnDisk = !!c.hasSegment && (c.sizeBytes ?? 0) > 0;
-        if (hasOnDisk && c.status === 'done') renderedCount++;
-        if (c.isStale || c.isUnknown) staleCount++;
-
-        const isDone = c.status === 'done';
-        const pct = c.percent ?? (isDone ? 100 : 0);
-
-        const badgeHtml = statusBadge(c, hasOnDisk, pct);
-
-        const diskSizeText = hasOnDisk
-          ? `<span class="nle-disk-size" title="${c.segFile ?? 'Segment on disk'}">${((c.sizeBytes ?? 0) / (1024 * 1024)).toFixed(1)} MB</span>`
-          : '<span class="nle-disk-none">—</span>';
-
-        const deleteBtn = hasOnDisk
-          ? `<button class="win-button ds-btn-xs daw-btn-err daw-btn-ghost" data-delete-clip="${c.id}" title="Delete ${c.id} segment from disk">✕</button>`
-          : '';
-
+      for (const { c, cells } of rows) {
         html += `
           <tr class="nle-scene-row" id="row-clip-${c.id}">
             <td style="text-align:center"><input type="checkbox" class="nle-clip-cb" data-clip="${c.id}" ${this.selectedClipIds.has(c.id) ? 'checked' : ''}></td>
             <td class="nle-col-clip"><strong>${c.id}</strong></td>
             <td class="nle-col-frames">${c.f0}–${c.f1} (${c.total}f)</td>
-            <td class="nle-col-disk">${diskSizeText}</td>
+            <td class="nle-col-disk">${cells.disk}</td>
             <td class="nle-col-prog">
               <div class="ds-progress-track ds-progress-track--thin">
-                <div class="ds-progress-fill ${isDone ? 'nle-fill-done' : ''}" id="fill-clip-${c.id}" style="width:${pct}%"></div>
+                <div class="ds-progress-fill ${cells.done ? 'nle-fill-done' : ''}" id="fill-clip-${c.id}" style="width:${cells.pct}%"></div>
               </div>
             </td>
-            <td class="nle-col-status" id="badge-clip-${c.id}">${badgeHtml}</td>
-            <td class="nle-col-actions" style="text-align:right">
-              <button class="win-button ds-btn-xs" data-render-clip="${c.id}" title="Render only ${c.id}">Render</button>
-              ${deleteBtn}
-            </td>
+            <td class="nle-col-status" id="badge-clip-${c.id}">${cells.badge}</td>
+            <td class="nle-col-actions" style="text-align:right">${cells.actions}</td>
           </tr>
         `;
       }
@@ -877,6 +853,26 @@ export class RenderDialog {
     this.pillTextEl.textContent = s.pill;
     if (!this.isOpen) this.showFloatingPill();
     this.opts.onRenderStateChange?.({ active: true, stage: s.stage, percent: s.percent });
+  }
+
+  /** The dialog, the pill and the studio at the end of a run that made its file. `pill`: the text of the floating pill. */
+  private completeRun(text: string, pill: string, shown: Parameters<RenderDialog['showResult']>, outputFile: string | undefined) {
+    this.isRendering = false;
+    this.webCodecsActive = false;
+    this.updateControls();
+    this.statusText.className = 'daw-chip daw-chip--ok';
+    this.statusText.textContent = 'COMPLETE';
+    this.overallBar.style.width = '100%';
+    this.overallText.textContent = text;
+    this.showResult(...shown);
+
+    this.floatingPillEl.className = 'nle-render-floating-pill nle-render-floating-pill--done';
+    this.pillTextEl.textContent = pill;
+    if (!this.isOpen) this.showFloatingPill();
+    this.pillDismissTimer = window.setTimeout(() => this.hideFloatingPill(), 8000);
+
+    this.opts.onRenderStateChange?.({ active: false, stage: 'complete', percent: 100, outputFile });
+    void this.fetchStatus();
   }
 
   /** Ends a run that failed: error chip and error state. Returns the message of `err`. */
@@ -1094,33 +1090,15 @@ export class RenderDialog {
         return;
       }
 
-      this.isRendering = false;
-      this.webCodecsActive = false;
-      this.updateControls();
-      this.statusText.className = 'daw-chip daw-chip--ok';
-      this.statusText.textContent = 'COMPLETE';
-      this.overallBar.style.width = '100%';
-      this.overallText.textContent = `Rendered & encoded in ${((performance.now() - tStart) / 1000).toFixed(1)}s`
-        + (outputs.length > 1 ? ` · ${outputs.length} separate preview files (one per span)` : ' · preview file')
-        + (outputs.some((o) => o.silent) ? ' · no sound: the mix file is missing' : '');
-
-      const bytes = outputs.reduce((n, o) => n + o.size, 0);
-      const mb = (bytes / (1024 * 1024)).toFixed(1);
-      this.showResult(outputs.map((o) => `${o.outputFile} (${(o.size / (1024 * 1024)).toFixed(1)} MB)`).join('\n'), outputs[0]?.outputFile ?? null, outputs[0]?.read);
-
-      // Update floating pill for completed state
-      this.floatingPillEl.className = 'nle-render-floating-pill nle-render-floating-pill--done';
-      this.pillTextEl.textContent = `✓ Export ready (${mb} MB)`;
-      if (!this.isOpen) this.showFloatingPill();
-      this.pillDismissTimer = window.setTimeout(() => this.hideFloatingPill(), 8000);
-
-      this.opts.onRenderStateChange?.({
-        active: false,
-        stage: 'complete',
-        percent: 100,
-        outputFile: outputs[0]?.outputFile,
-      });
-      void this.fetchStatus();
+      const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1), first = outputs[0];
+      this.completeRun(
+        `Rendered & encoded in ${((performance.now() - tStart) / 1000).toFixed(1)}s`
+          + (outputs.length > 1 ? ` · ${outputs.length} separate preview files (one per span)` : ' · preview file')
+          + (outputs.some((o) => o.silent) ? ' · no sound: the mix file is missing' : ''),
+        `✓ Export ready (${mb(outputs.reduce((n, o) => n + o.size, 0))} MB)`,
+        [outputs.map((o) => `${o.outputFile} (${mb(o.size)} MB)`).join('\n'), first?.outputFile ?? null, first?.read],
+        first?.outputFile,
+      );
     } catch (err) {
       if (encoder && encoder.state !== 'closed') encoder.close();
       void sink?.cancel();
@@ -1238,30 +1216,8 @@ export class RenderDialog {
     }
 
     if (data.status === 'complete') {
-      this.isRendering = false;
-      this.webCodecsActive = false;
-      this.updateControls();
-      this.statusText.className = 'daw-chip daw-chip--ok';
-      this.statusText.textContent = 'COMPLETE';
-      this.overallBar.style.width = '100%';
-      this.overallText.textContent = 'All frames rendered and encoded.';
-
       const file = data.outputFile ?? this.lastOutputFile;
-      this.showResult(file ?? '', file);
-
-      this.floatingPillEl.className = 'nle-render-floating-pill nle-render-floating-pill--done';
-      this.pillTextEl.textContent = '✓ Render Complete';
-      if (!this.isOpen) this.showFloatingPill();
-      this.pillDismissTimer = window.setTimeout(() => this.hideFloatingPill(), 8000);
-
-      this.opts.onRenderStateChange?.({
-        active: false,
-        stage: 'complete',
-        percent: 100,
-        outputFile: data.outputFile,
-      });
-
-      void this.fetchStatus();
+      this.completeRun('All frames rendered and encoded.', '✓ Render Complete', [file ?? '', file], data.outputFile);
       return;
     }
 

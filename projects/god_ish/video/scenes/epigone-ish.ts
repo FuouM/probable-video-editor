@@ -1,6 +1,7 @@
 // Text-ish glyphs (treatment rule 5): pseudo-kanji made of real parts of the song's kanji. One kanji is clipped
 // to its left (or top) part and joined to the right (or bottom) part of another, sometimes across faces. They are
 // texture in the outer margins only. Never lyrics, never inside the page.
+import { H } from '@pve/engine/gl';
 import { fnt, SANS, SERIF } from './_page';
 import { hash } from '@pve/engine/util';
 
@@ -160,6 +161,13 @@ export function drawSplit(
   };
   drawOne(a, pa);
   drawOne(b, pb);
+}
+
+/** The height of chimera k, `size` px large, that wants to stand at y: it moves over or under the `band` (from, to) that is kept free. */
+export function offBand(k: number, y: number, size: number, band: readonly [number, number]): number {
+  const over = band[0] - size / 2, under = band[1] + size / 2;
+  if (y <= over || y >= under) return y;
+  return hash(k, 6) < 0.5 || under > H - 120 ? Math.max(130, over) : under;
 }
 
 const atlasCache = new Map<string, HTMLCanvasElement>();

@@ -13,7 +13,7 @@ import type { Frame } from '@pve/engine/scene';
 import { H, W } from '@pve/engine/gl';
 import { lineNo, units, type Line, type Lyrics, type WrittenUnit } from '@pve/engine/lyrics';
 import { clamp, hash, lastTime } from '@pve/engine/util';
-import { copyTimes, FRAKTUR, GLOSS, fnt, genAt, INK, MONO, PageScene, PAPER, RED, seal, SERIF, statusLine, tone, VOICE, type SurfaceOpts } from './_page';
+import { copyTimes, FRAKTUR, GLOSS, fnt, genAt, INK, PageScene, PAPER, RED, seal, SERIF, statusLine, tone, VOICE, type SurfaceOpts } from './_page';
 import { MANUSCRIPT } from './_era_manuscript';
 import { closeAt, drawCall, fitCall } from './voice-call';
 import { loadScript } from './new-script';

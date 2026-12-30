@@ -2,6 +2,8 @@
 // with the unigram by Witten-Bell (a context seen n times with T distinct followers keeps n / (n + T) of its
 // own counts and gives the rest to the unigram). Every probability on the plate comes from here.
 
+import type { Lyrics } from '@pve/engine/lyrics';
+
 /** Punctuation and quotes are not glyphs of the language: they are left out of the counts. */
 const PUNCT = /[「」『』"'？！?!、。…・\s]/g;
 export const clean = (s: string) => s.replace(PUNCT, '');
@@ -11,6 +13,13 @@ export const START = '^';
 export interface Cand { ch: string; p: number }
 
 export class Bigram {
+  /** The model of the whole song: its written lines. */
+  static of(L: Lyrics): Bigram {
+    return new Bigram(L.lines.map((l) => {
+      if (!l.written) throw new Error(`line ${l.i} has no written form`);
+      return l.written.jp;
+    }));
+  }
   private uni = new Map<string, number>();
   private bi = new Map<string, Map<string, number>>();
   private n = 0;

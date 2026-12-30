@@ -34,14 +34,11 @@ export class Frost {
   private readonly px: Uint16Array;
   private readonly py: Uint16Array;
   private readonly word: Uint32Array;
-  private readonly w: number;
-  private readonly h: number;
   /** The key of sorted pixel k (ascending). */
   private readonly keys: Float32Array;
 
   /** `w`, `h`: the size of the picture in px. `reach`: how deep the frost goes at full growth, px. */
   constructor(w: number, h: number, reach = 118, { colours = FROST_ICE, noise = valueNoise }: FrostOpts = {}) {
-    this.w = w; this.h = h;
     const key = keysOf(w, h, reach, noise);
     const order = Array.from({ length: w * h }, (_, i) => i).filter((i) => key[i]! < 1.02);
     order.sort((a, b) => key[a]! - key[b]!);

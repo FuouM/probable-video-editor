@@ -16,7 +16,7 @@ import { H, makeCanvas, SCALE, scaleContext2D, W } from '@pve/engine/gl';
 import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
 import { hash, lastTime, r2 } from '@pve/engine/util';
 import {
-  changesOf, copyTimes, fnt, genAt, genReset, INK, PageScene, PAPER, rebate, RED, SANS, seal, SERIF, statusLine, tone,
+  changesOf, copyTimes, fnt, genAt, genReset, INK, PageScene, PAPER, RED, SANS, seal, SERIF, statusLine, tone,
   type SurfaceOpts,
 } from './_page';
 import { TEXTISH } from './_era_textish';
@@ -161,8 +161,8 @@ export default class Last extends PageScene {
     this.changes = changesOf(lyr, [62, 63, 64, 65, 66, 67, 68, 69], [...this.copies, genReset(lyr)]);
     this.changes = [...this.changes, ...this.stamps.map((s) => s.u.start + LAND)].sort((a, b) => a - b);
     const a = this.ctx.audio;
-    this.kicks = a.events('kick', this.ctx.start, this.ctx.end).map(([t]) => t);
-    this.hats = a.events('hat', this.ctx.start, this.ctx.end).filter(([, s]) => s >= 0.3).map(([t]) => t);
+    this.kicks = a.times('kick', this.ctx.start, this.ctx.end);
+    this.hats = a.times('hat', this.ctx.start, this.ctx.end, 0.3);
     for (const s of this.stamps) {
       this.sprite(s, false);
       if (s.kind !== 'hanko') this.sprite(s, true);

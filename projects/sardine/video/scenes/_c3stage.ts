@@ -14,7 +14,7 @@ import { Mask, type PixelFont } from '@pve/engine/type';
 import { Builder, allFaces, at, col, glowMaterial, instanced, litMesh, v3, type Face, type LitAtlas } from '@pve/engine/lit';
 import type { Sky } from '@pve/engine/litview';
 import { TextLayer } from '@pve/engine/textlayer';
-import { DEG, hashSin, smooth } from '@pve/engine/util';
+import { hashSin, smooth } from '@pve/engine/util';
 import { SPB, bar } from './_time';
 import { buildTrack } from '@pve/engine/track';
 import { GROUND_Y } from './_station';

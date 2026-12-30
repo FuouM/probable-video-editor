@@ -302,19 +302,7 @@ export class StudioAudioEngine {
   private playAt(offsetSec: number) {
     if (!this.ctx || !this.buffer || !this.gainNode) return;
 
-    // Fast 3ms anti-pop ramp down on previous source
-    if (this.source) {
-      try {
-        const now = this.ctx.currentTime;
-        this.gainNode.gain.cancelScheduledValues(now);
-        this.gainNode.gain.setValueAtTime(this.gainNode.gain.value, now);
-        this.gainNode.gain.linearRampToValueAtTime(0, now + 0.003);
-        const old = this.source;
-        setTimeout(() => {
-          try { old.stop(); old.disconnect(); } catch {}
-        }, 5);
-      } catch {}
-    }
+    this.stopBufferSource();
 
     // Create fresh gain node for the new source to ramp in
     this.gainNode = this.ctx.createGain();
@@ -334,6 +322,7 @@ export class StudioAudioEngine {
     this.source.start(0, offsetSec);
   }
 
+  /** Stops the source with a 3 ms ramp down, so it does not pop. */
   private stopBufferSource() {
     if (this.source && this.ctx && this.gainNode) {
       try {

@@ -19,7 +19,7 @@ The assets of a project as a scene asks for them. The project lists its files in
 Music analysis of the song (beats from generated/timing.ai.json, envelopes and onsets from generated/features.json, sections from user_input/lyrics.calibrated.json) sampled at arbitrary song time.
 
 - class `class AudioData` audio.ts:27
-  - duration, bpm, beats, downbeats, sections, onsets, env(), envPeak(), hit(), events(), lastHit(), nextHit(), hitCount(), sample(), beatAt(), timeOfBeat(), barAt(), nearestBeat(), section()
+  - duration, bpm, beats, downbeats, sections, onsets, env(), envPeak(), hit(), events(), times(), lastHit(), nextHit(), hitCount(), sample(), beatAt(), timeOfBeat(), barAt(), nearestBeat(), section()
 - types: `AudioInput` :4, `AudioSample` :18
 
 ## @pve/engine/bake
@@ -30,6 +30,14 @@ Noise that stays, on a software renderer (software.ts). Paper, ink wear and the 
 - class `class Bakes` bake.ts:111 — The textures of one pass.
   - update()
 - types: `BakePart` :13, `BakeGroup` :16, `BakeDeps` :103
+
+## @pve/engine/bench/figures
+
+The parts that the benchmarks of the figure modules (`figure/*.bench.ts`) share. As in `kit.ts`, engine modules load only with import() inside the functions, because `bun test` imports the bench files without a DOM.
+
+- fn `figureBench(id: string, draw: (m: Mannequin, c: CanvasRenderingContext2D, t: number) => void): EffectBench` bench/figures.ts:14 — A benchmark of figures on the GPU: each frame, `draw` draws the figures at time t between the cuts of a `Figu…
+- fn `fourFigures(pose: (i: number, t: number) => MannequinPose)` bench/figures.ts:37 — Four mannequins in a row across the picture, figure i in `pose(i, t)`: the `draw` of most figure benchmarks.
+- fn `benchStyle()` bench/figures.ts:42 — A plain figure style, black on white with a red accent.
 
 ## @pve/engine/bench/kit
 
@@ -103,11 +111,11 @@ cloth: XPBD cloth solver for garments (skirts, coat tails) and straps. Determini
 
 - fn `latheMesh(base: Lathe, o: LatheMeshOpts = {}): ClothMesh` cloth.ts:55 — Build a rest ClothMesh in bone space from a Lathe surface.
 - fn `ribbonMesh(pts: readonly V3[], w: number, pinEnd = false): ClothMesh` cloth.ts:98 — Build a 2-column ribbon ClothMesh along a rest polyline `pts` of width `w` (bone space).
-- fn `solveCloth(restMesh: ClothMesh, motion: (u: number) => readonly Capsule[], o: SolveOpts = {}): ClothMesh` cloth.ts:441 — Deterministic XPBD cloth solve: replays `motion(u)` from u = 0 to u = 1 in small substeps and returns the sol…
-- fn `solveLayers(layers: readonly ClothMesh[], motion: (u: number) => readonly Capsule[], o: SolveOpts = {}, /** Options of single layers over the shared …` cloth.ts:792 — Solve a stack of garment layers (inside first, e.g. underskirt -> skirt -> coat tail -> straps).
-- fn `clearOf(inner: readonly ClothMesh[], m: ClothMesh, gap: number, depth = 40)` cloth.ts:833 — Push the points of `m` below its first row out of the meshes `inner`, to `gap` units outside them, in one pas…
-- fn `offsetCloth(inner: ClothMesh, offset: number, dropRows = 0, extendLen = 0, caps?: readonly Capsule[], capMargin = 2): ClothMesh` cloth.ts:843 — Derive a nested garment layer from a solved mesh by offsetting each vertex along its smooth outward surface n…
-- class `class ClothLathe extends Lathe` cloth.ts:956 — A solved ClothMesh wrapped as a `Lathe` so GPU renderers that bake art in rest (phi, y) space (`L.local(phi, …
+- fn `solveCloth(restMesh: ClothMesh, motion: (u: number) => readonly Capsule[], o: SolveOpts = {}): ClothMesh` cloth.ts:423 — Deterministic XPBD cloth solve: replays `motion(u)` from u = 0 to u = 1 in small substeps and returns the sol…
+- fn `solveLayers(layers: readonly ClothMesh[], motion: (u: number) => readonly Capsule[], o: SolveOpts = {}, /** Options of single layers over the shared …` cloth.ts:774 — Solve a stack of garment layers (inside first, e.g. underskirt -> skirt -> coat tail -> straps).
+- fn `clearOf(inner: readonly ClothMesh[], m: ClothMesh, gap: number, depth = 40)` cloth.ts:815 — Push the points of `m` below its first row out of the meshes `inner`, to `gap` units outside them, in one pas…
+- fn `offsetCloth(inner: ClothMesh, offset: number, dropRows = 0, extendLen = 0, caps?: readonly Capsule[], capMargin = 2): ClothMesh` cloth.ts:825 — Derive a nested garment layer from a solved mesh by offsetting each vertex along its smooth outward surface n…
+- class `class ClothLathe extends Lathe` cloth.ts:925 — A solved ClothMesh wrapped as a `Lathe` so GPU renderers that bake art in rest (phi, y) space (`L.local(phi, …
   - mesh, y0, y1, local()
 - types: `ClothMesh` :24, `LatheMeshOpts` :42, `ClothWind` :121, `SolveOpts` :128
 
@@ -363,6 +371,7 @@ A view into pages of dots on the GPU: a zoom or a flight that no page can draw, 
 drape: a garment (a `Lathe` of puppet.ts: a skirt, a coat tail, a dress) that hangs over the limbs of a figure, solved for one pose at a time. No time steps and no state: the same pose always gives the same cloth, in any render order. Moti…
 
 - fn `taper(a: V3, b: V3, ra: number, rb: number, n = 1, name?: string): Capsule[]` drape.ts:39 — A tapered limb a..b (radius ra at a, rb at b) as `n` tapered capsules (default 1: one capsule).
+- fn `nearAxis(C: Float64Array, o: number, px: number, py: number, pz: number, q: Float64Array): number` drape.ts:68 — The point of the axis of capsule `o` in buffer C nearest to p, into q (q[3]: its place along the axis, 0..1).
 - fn `capsuleDist(p: V3, c: Capsule): number` drape.ts:82 — The distance from p to the surface of capsule c (below 0: inside, by that depth).
 - class `class DrapedLathe extends Lathe` drape.ts:386 — A lathe garment draped over colliders for one pose.
   - grid, cols, rows, y0, y1, rest, push, local(), facing(), facingMiddle(), points(), cells()
@@ -779,11 +788,11 @@ The sleeves of a figure's top: a definition (`SleeveDef`: the sizes of the sleev
 - fn `sleeveFrag(d: SleeveShader): string` figure/sleeve.ts:76 — The sleeve's cel shader: both sides in one (`uRight` 1 the right side).
 - fn `sleeveMat(d: SleeveShader, s: -1 | 1): THREE.ShaderMaterial` figure/sleeve.ts:145 — The sleeve material of side s.
 - fn `buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, chestFwd: V3 = [0, 0, 1]): SleeveGeos` figure/sleeve.ts:214 — The geometry of a sleeve of side s (chest space): the tube welded to the armhole on the bodice (`outer`), the…
-- fn `makeSleeve(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, chestFwd: V3 = [0, 0, 1]): THREE.Group` figure/sleeve.ts:394 — One cel-shaded sleeve of side s (chest space): the tube, the inside of the cuff, the wrist.
-- fn `sleevePiece(def: SleeveDef, s: -1 | 1, style: FigureStyle, hull: readonly [THREE.ShaderMaterial, THREE.ShaderMaterial]): THREE.Group` figure/sleeve.ts:409 — A sleeve of `def` for a figure layer: `makeSleeve` at the definition's rest arm, each mesh in the sheet mater…
-- fn `sleeveGeos(def: SleeveDef, g: THREE.Group, s: -1 | 1, S: V3, E: V3, W: V3)` figure/sleeve.ts:425 — Put the sleeve of S, E, W (chest space) into the meshes of a `sleevePiece` (the grids keep their size, so onl…
-- fn `sleevePart<P extends FigurePose>(def: SleeveDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]>` figure/sleeve.ts:456 — The sleeves of `def` as a part (`figure/part`) : `sleevePiece` and `sleeveGeos`, the ink hull 2 lines wide.
-- types: `SleeveShader` :25, `SleeveCrest` :44, `SleeveGpu` :50, `SleeveDef` :71, `SleeveGeos` :200, `SleeveState` :443, `SleevePartOpts` :447
+- fn `makeSleeve(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, chestFwd: V3 = [0, 0, 1]): THREE.Group` figure/sleeve.ts:393 — One cel-shaded sleeve of side s (chest space): the tube, the inside of the cuff, the wrist.
+- fn `sleevePiece(def: SleeveDef, s: -1 | 1, style: FigureStyle, hull: readonly [THREE.ShaderMaterial, THREE.ShaderMaterial]): THREE.Group` figure/sleeve.ts:408 — A sleeve of `def` for a figure layer: `makeSleeve` at the definition's rest arm, each mesh in the sheet mater…
+- fn `sleeveGeos(def: SleeveDef, g: THREE.Group, s: -1 | 1, S: V3, E: V3, W: V3)` figure/sleeve.ts:424 — Put the sleeve of S, E, W (chest space) into the meshes of a `sleevePiece` (the grids keep their size, so onl…
+- fn `sleevePart<P extends FigurePose>(def: SleeveDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]>` figure/sleeve.ts:455 — The sleeves of `def` as a part (`figure/part`) : `sleevePiece` and `sleeveGeos`, the ink hull 2 lines wide.
+- types: `SleeveShader` :25, `SleeveCrest` :44, `SleeveGpu` :50, `SleeveDef` :71, `SleeveGeos` :200, `SleeveState` :442, `SleevePartOpts` :446
 
 ## @pve/engine/figure/stairs
 
@@ -836,9 +845,9 @@ The volumes of a figure body and its clothes (`Vol`): lathes in a bone frame (a 
 - fn `polarVol(name: string, mask: number, H: PolarHull, X: Xf, pad = 0): Vol` figure/volumes.ts:50 — A polar hull volume of `H` in bone frame X.
 - fn `latheVol(name: string, mask: number, L: Lathe, X: Xf, pad = 0, phi?: readonly [number, number], y1?: number): Vol` figure/volumes.ts:55 — A lathe volume of `L` in bone frame X.
 - fn `capVol(name: string, mask: number, a: V3, b: V3, ra: number, rb = ra, pad = 0): Vol` figure/volumes.ts:60 — A tapered capsule volume a..b (radius ra at a, rb at b).
-- fn `bodyDist(vols: readonly Vol[], mask: number, x: number, y: number, z: number, hit: Hit = HIT): number` figure/volumes.ts:206 — The signed distance (units) of figure point (x, y, z) to the volumes in `mask` (their smooth union, `BLEND`),…
-- fn `deepest(vols: readonly Vol[], mask: number, w: Float64Array, from: number, to: number, gap: number, hit: Hit, out: Hit, push: V3, k = 1): number` figure/volumes.ts:229 — The deepest sphere `from..to` of `w` (figure space; x, y, z, r each) in the volumes of `mask`: its depth (rad…
-- class `class SkinnedLathe extends Lathe` figure/volumes.ts:245 — A lathe on two bones (linear blend skinning): rings above `y0` follow `upper`, rings below `y1` follow `lower…
+- fn `bodyDist(vols: readonly Vol[], mask: number, x: number, y: number, z: number, hit: Hit = HIT): number` figure/volumes.ts:196 — The signed distance (units) of figure point (x, y, z) to the volumes in `mask` (their smooth union, `BLEND`),…
+- fn `deepest(vols: readonly Vol[], mask: number, w: Float64Array, from: number, to: number, gap: number, hit: Hit, out: Hit, push: V3, k = 1): number` figure/volumes.ts:219 — The deepest sphere `from..to` of `w` (figure space; x, y, z, r each) in the volumes of `mask`: its depth (rad…
+- class `class SkinnedLathe extends Lathe` figure/volumes.ts:235 — A lathe on two bones (linear blend skinning): rings above `y0` follow `upper`, rings below `y1` follow `lower…
   - place(), local(), facingMiddle(), facing(), frame()
 - types: `Vol` :15, `PolarHull` :29, `Hit` :65
 
@@ -924,6 +933,7 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
 - class `class GlitchPass` gl.ts:303 — Fullscreen digital glitch, slice displacement, and RGB split post-effect.
   - render(), dispose()
 - fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:348 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
+- const `STATE_2D = [ 'fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit'…` gl.ts:376 — The drawing state of a 2D context, without its transform, its clip and its line dash.
 - fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:393 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
 - fn `allowGpuLayers()` gl.ts:411 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
 - fn `deviceTransform(c: CanvasRenderingContext2D): DOMMatrix` gl.ts:419 — The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU.

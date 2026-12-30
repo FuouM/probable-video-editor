@@ -92,10 +92,10 @@ export default class Chorus3 extends Scene {
   private fonts!: Fonts;
   private lead: Line[] = [];
   private ko: Line[] = [];
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   /** The datamosh of あ (`_c3mosh.ts`). */
-  private moshClip = new C3Mosh();
+  private moshClip = this.own(new C3Mosh());
   /** The camera of the minimap (`mapAt`). */
   private ortho = new THREE.OrthographicCamera(-1, 1, 1, -1);
   private persp = camera(52, 0.2, 6000);
@@ -171,13 +171,13 @@ export default class Chorus3 extends Scene {
     const town: Target[] = this.shared.world.houses.map((h) => ({ p: v3(h.x, GROUND_Y + h.h + 0.5 * h.rise, h.z).applyMatrix4(GW_TO_STAGE), roof: true, what: 'house' }));
     const games = schedule(this.ko, [...this.line.targets, ...town], this.ride);
     this.meta = games.meta;
-    this.falls = new Falls(this.A, this.mat, games.falls);
+    this.falls = this.own(new Falls(this.A, this.mat, games.falls));
     await this.falls.bake();
     this.scales = instanced(new THREE.PlaneGeometry(0.5, 0.3), glowMaterial(), 4 * SCALES, { color: true });
     this.hud = new C3Hud(this.text, this.fonts, this.ko, this.meta, this.falls);
 
     // ---- the wall, the stars, the jellyfish, the lights of the music, the school of the outro
-    this.wall = new Wall({ latin: this.fonts.latin, kana: this.fonts.kana });
+    this.wall = this.own(new Wall({ latin: this.fonts.latin, kana: this.fonts.kana }));
     // lines 30-37: line 30 started on the last beat of chorus 2; its stars come with the cut. Lines 35 and 36 move to the left: the camera
     // turns right while they are sung, and at their anchor they ran out of the picture on the right. Line 35 is smaller and lower and may
     // come nearer to the eclipse (0.15 rad, the edge of the corona that shows): with the full clearance the eclipse pushed it back right
@@ -190,14 +190,14 @@ export default class Chorus3 extends Scene {
       this.scene.add(j.root);
     }
     this.chords = times(14);
-    this.lights = new C3Lights({ notes: midi.notes.filter(inside), from: T0, camAt: (t) => this.ride.camAt(t), eclipse: ECL_DIR });
+    this.lights = this.own(new C3Lights({ notes: midi.notes.filter(inside), from: T0, camAt: (t) => this.ride.camAt(t), eclipse: ECL_DIR }));
     this.scene.add(this.lights.root);
     this.buildSchool();
     this.warm.position.set(0, 60, 170);
     this.scene.add(this.falls.root, this.scales, this.wall.root, this.hemi, this.key, this.key.target, this.warm, this.warm.target);
 
     this.buildPlayer();
-    if (this.ctx.end > T_CUT) this.room = new OutroRoom(this.fonts);
+    if (this.ctx.end > T_CUT) this.room = this.own(new OutroRoom(this.fonts));
     this.warmUp();
   }
 
@@ -210,7 +210,8 @@ export default class Chorus3 extends Scene {
     this.scene.add(this.mount);
     this.scene.fog = this.shared.world.fog;
     this.un = c3Unload();
-    this.unMatWorld = unloadMaterial(this.shared.world.atlas, this.un, v3(0, 0, 0));
+    this.own(this.un.tex);
+    this.unMatWorld = this.own(unloadMaterial(this.shared.world.atlas, this.un, v3(0, 0, 0)));
     const copy = await copyWorld(this.shared, this.unMatWorld, (key, make) => this.ctx.memo(key, make));
     this.originals = copy.originals;
     this.loose = copy.loose;
@@ -222,10 +223,10 @@ export default class Chorus3 extends Scene {
     const world = new THREE.Group();
     this.line = new C3Line(this.A, this.mat, this.fonts.kana);
     const frame = (d: number): TrackFrame => ({ ...FRAME, pos: v3(X_EXIT - d, 0, 0) });
-    this.fx = new VerseFx(this.A, this.mat, { frame, len: X_EXIT - X_WALL + 20, dAt: (t) => SPEED * (t - T_EXIT), speed: SPEED, pitch: CAR_PITCH, t0: T_EXIT, t1: T_HIT, sky: [], ground: [] });
+    this.fx = this.own(new VerseFx(this.A, this.mat, { frame, len: X_EXIT - X_WALL + 20, dAt: (t) => SPEED * (t - T_EXIT), speed: SPEED, pitch: CAR_PITCH, t0: T_EXIT, t1: T_HIT, sky: [], ground: [] }));
     world.add(this.line.root, this.line.track, this.fx.root);
     this.scene.add(world);
-    this.unMat = unloadMaterial(this.A, this.un, v3(X_EXIT + 6, T_OPEN, OPEN_SPEED));
+    this.unMat = this.own(unloadMaterial(this.A, this.un, v3(X_EXIT + 6, T_OPEN, OPEN_SPEED)));
     chunkTree(C3_GRID, world, world, this.unMat, (m) => (m === this.line.track ? 1 : 0));
   }
 
@@ -344,7 +345,7 @@ export default class Chorus3 extends Scene {
     inputs.sort((a, b) => a.at - b.at);
     // the cursor lies where it fell in chorus 2: the hand is on the keys
     const track = new PlayerTrack(inputs, { cursor: CURSOR_REST, speed: 'play' });
-    this.rig = new PlayerRig({ track, fonts: this.fonts, bars: false, ticker: '', counter: '' });
+    this.rig = this.own(new PlayerRig({ track, fonts: this.fonts, bars: false, ticker: '', counter: '' }));
   }
 
   private warmUp() {
@@ -557,18 +558,7 @@ export default class Chorus3 extends Scene {
   }
 
   override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.moshClip.dispose();
-    this.rig?.dispose();
-    this.falls?.dispose();
-    this.fx?.dispose();
-    this.wall?.dispose();
-    this.lights?.dispose();
-    this.room?.dispose();
-    this.un?.tex.dispose();
-    this.unMat?.dispose();
-    this.unMatWorld?.dispose();
+    super.dispose();
     this.A.tex.dispose();
     if (this.shared) {
       // the world goes back to chorus 2 as it was

@@ -12,7 +12,7 @@ import { LineBatch } from '@pve/engine/lines';
 import { LIN, rgba } from '@pve/engine/palette';
 import { F, font, layout, plain } from '@pve/engine/type';
 import { Lyrics, type Line } from '@pve/engine/lyrics';
-import { clamp, ease, lerp, prog, keys, hash, noise1, smoothstep, type Key } from '@pve/engine/util';
+import { clamp, ease, lerp, prog, keys, noise1, type Key } from '@pve/engine/util';
 import { cross3, dot3, sub3, type V3 } from '@pve/engine/puppet';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';

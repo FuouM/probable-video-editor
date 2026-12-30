@@ -994,7 +994,7 @@ export default class Verse1 extends Plate {
 
     // pure physical camera push-in (1 -> 2.4x, zero alpha fade): coil, σ readout, and 簡単になれば fly cleanly off-frame
     const camK = 1 + uPrep * 1.4;
-    const snares = a.events('snare', T.flat - 0.02, T.bury - 0.56).filter(([, v]) => v >= 0.05).map(([at]) => at);
+    const snares = a.times('snare', T.flat - 0.02, T.bury - 0.56, 0.05);
     zoom(c, lerp(960, 1320, uPrep), lerp(540, 910, uPrep), camK, () => drawIroning(c, L, t, T, snares));
 
     // the floor of 埋まった grows out from under her boots during the push-in (no alpha fade), to its place and size at
@@ -1312,7 +1312,7 @@ export default class Verse1 extends Plate {
     this.openDrill(c, openU, spX, spY, spinPhase);
     // the orchestral hits of bar 24 and of メタ, up to ユ！ (35.2): paper focus lines over the spiral (it is ink and
     // red), behind all that falls in. On their frames the speed lines of the slams stay off, so the two take turns
-    const stab = stabLines(c, t, a.events('hits', barAt(a, 23) - 0.05, 35.2).filter(([, v]) => v >= 0.3).map(([at]) => at), P.paper);
+    const stab = stabLines(c, t, a.times('hits', barAt(a, 23) - 0.05, 35.2, 0.3), P.paper);
 
     stickers(false);
 

@@ -8,7 +8,6 @@ import { F, font } from '@pve/engine/type';
 import { strokeText, type StrokeFontName } from '@pve/engine/stroke';
 import type { AudioData } from '@pve/engine/audio';
 import { LIN } from '@pve/engine/palette';
-import { GLSL_COMMON } from '@pve/engine/glsl/common';
 import { SCALE } from '@pve/engine/scale';
 
 export type RGB = [number, number, number];
@@ -191,24 +190,4 @@ export function cutBeat(au: AudioData, wordStart: number, tol = 0.12) {
   return au.timeOfBeat(Math.floor(au.beatAt(wordStart + tol)));
 }
 
-/** Snare events in a range if the analysis has them, else backbeats (beats 2 & 4) from the grid. */
-export function snaresIn(au: AudioData, t0: number, t1: number): number[] {
-  const ev = au.events('snare', t0, t1).map((e) => e[0]);
-  if (ev.length >= 2) return ev;
-  const out: number[] = [];
-  for (const b of beatsIn(au, t0, t1)) {
-    const bar = au.barAt(b + 1e-3);
-    const pos = Math.round((bar - Math.floor(bar)) * 4) % 4;
-    if (pos === 1 || pos === 3) out.push(b);
-  }
-  return out;
-}
-
 export { F };
-
-/** GLSL_COMMON without the fragment-only (fwidth) helpers, usable in vertex shaders. */
-export const GLSL_COMMON_VS = (() => {
-  const a = GLSL_COMMON.indexOf('/** Anti-aliased coverage');
-  const b = GLSL_COMMON.indexOf('// ---- colour ----');
-  return a > 0 && b > a ? GLSL_COMMON.slice(0, a) + GLSL_COMMON.slice(b) : GLSL_COMMON;
-})();

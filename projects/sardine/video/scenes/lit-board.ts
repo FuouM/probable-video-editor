@@ -4,27 +4,27 @@ import * as THREE from 'three';
 import { Scene, type Frame } from '@pve/engine/scene';
 import { NO_FILM_POST } from '@pve/engine/post';
 import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, spot, sun } from '@pve/engine/lit';
+import { concretePaint, grassPaint, woodPaint } from './_boardpaint';
 import { LitView } from '@pve/engine/litview';
 import { TextLayer } from '@pve/engine/textlayer';
 
 export default class LitBoard extends Scene {
   private atlas = new LitAtlas();
   private scene = new THREE.Scene();
-  private view = new LitView();
+  private view = this.own(new LitView());
   private cam = camera(42);
-  private text = new TextLayer();
+  private text = this.own(new TextLayer());
 
   override init() {
     enableShadows(this.ctx.renderer);
     const A = this.atlas;
     const mat = litMaterial(A);
-    const grass = { cell: A.paint(16, 16, (p) => { p.fill('#2f5a2a'); p.speckle('#3d6e33', 0.25, 7); p.speckle('#244a22', 0.2, 9); }) };
-    const conc = { cell: A.paint(16, 16, (p) => { p.fill('#8a8a86'); p.speckle('#7a7a76', 0.3, 3); p.rect(0, 0, 16, 1, '#6c6c68'); }) };
+    const grass = grassPaint(A), conc = concretePaint(A);
     const yellow = { cell: A.solid('#e0b020') };
     const cream = { cell: A.solid('#e8e0c8') };
     const red = { cell: A.solid('#9a2a24') };
     const glass = { cell: A.paint(1, 1, (p) => p.fill('#ffd890', 3)) };
-    const wood = { cell: A.paint(8, 8, (p) => { p.fill('#7a5232'); p.rect(0, 3, 8, 1, '#5e3e24'); }) };
+    const wood = woodPaint(A);
     const dark = { cell: A.solid('#3a3a40') };
     const g = new Builder();
     g.box(80, 0.1, 80, { py: grass }, at(0, -0.1, 0));
@@ -70,10 +70,5 @@ export default class LitBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { crt: f.t > 0.7 ? 1 : 0 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
   }
 }

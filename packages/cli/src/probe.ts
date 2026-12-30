@@ -3,14 +3,13 @@
 // - list the marks at some times (what is on screen, where, cut off by the frame or not),
 // - track one object across times (its box and how far it moved) and save a zoomed strip of crops,
 // - check the lyrics of clips: at every sung syllable, is it (or its word) marked on screen?
-import { mkdirSync } from 'node:fs';
-import path from 'node:path';
 import type { Page } from 'playwright-core';
 import type { CamRecord, Mark, Metric } from '@pve/engine/marks';
 import { consoleTime, deadline, FRAME_MS, type PveWindow } from './browser';
 import { isGhostSyllable } from '@pve/core';
 import type { View } from './project';
 import type { StillOptions } from './render';
+import { openSheet, saveSheet, type SheetWindow } from './tilesheet';
 
 export type Rect = [number, number, number, number];
 
@@ -18,16 +17,7 @@ const FW = 1920, FH = 1080;
 
 /** Render each time and return its marks. Each frame has the frame deadline. */
 export async function marksAt(page: Page, times: number[], o: Omit<StillOptions, 'scale'>): Promise<Mark[][]> {
-  const out: Mark[][] = [];
-  for (const t of times) {
-    consoleTime(t);
-    out.push(await deadline(page.evaluate(async ({ t, samples, shutter, fps }) => {
-      const P = (window as unknown as PveWindow).__pve!;
-      await P.still(t, samples, shutter, fps);
-      return P.marks();
-    }, { t, samples: o.samples, shutter: o.shutter, fps: o.fps }), FRAME_MS, `the frame at ${t} s`));
-  }
-  return out;
+  return (await framesAt(page, times, o, false)).map((f) => f.marks);
 }
 
 /** `first-i` matches only itself; `syl:*` and `*shard*` are globs. */
@@ -53,9 +43,6 @@ export function frameState(r: Rect): 'in' | 'cut' | 'off' {
   return 'in';
 }
 
-/** The strip canvas lives on the page between tile calls, so each tile has its own frame deadline. */
-type StripWindow = PveWindow & { __strip?: HTMLCanvasElement };
-
 /**
  * A strip of zoomed crops, one per time, each labelled. `rects[i]` null draws an empty tile ("not drawn").
  * Every tile has the size of the largest crop times `zoom`. Writes the PNG to `out`.
@@ -65,19 +52,12 @@ export async function cropStrip(page: Page, tiles: { t: number; rect: Rect | nul
   const ch = Math.round(Math.max(64, ...tiles.map((t) => (t.rect ? t.rect[3] : 0))) * zoom);
   const pad = 4, lab = 20, cols = Math.max(1, Math.min(tiles.length, Math.floor(3840 / (cw + pad))));
   const rows = Math.ceil(tiles.length / cols);
-  await page.evaluate(({ w, h }) => {
-    const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const c = cv.getContext('2d')!;
-    c.imageSmoothingEnabled = false;
-    c.fillStyle = '#222'; c.fillRect(0, 0, w, h);
-    (window as unknown as StripWindow).__strip = cv;
-  }, { w: cols * (cw + pad) + pad, h: rows * (ch + lab + pad) + pad });
+  await openSheet(page, cols * (cw + pad) + pad, rows * (ch + lab + pad) + pad);
   for (const [i, tile] of tiles.entries()) {
     const x = pad + (i % cols) * (cw + pad), y = pad + Math.floor(i / cols) * (ch + lab + pad);
     await deadline(page.evaluate(async ({ tile, x, y, cw, lab, zoom, samples, shutter, fps }) => {
-      const w = window as unknown as StripWindow;
-      const c = w.__strip!.getContext('2d')!;
+      const w = window as unknown as SheetWindow;
+      const c = w.__sheet!.getContext('2d')!;
       c.imageSmoothingEnabled = false;
       c.save(); c.beginPath(); c.rect(x, y, cw, lab); c.clip();
       c.fillStyle = '#ddd'; c.font = '12px monospace'; c.fillText(tile.label, x + 2, y + 14);
@@ -90,9 +70,7 @@ export async function cropStrip(page: Page, tiles: { t: number; rect: Rect | nul
       c.drawImage(src, rx * k, ry * k, rw * k, rh * k, x, y + lab, rw * zoom, rh * zoom);
     }, { tile, x, y, cw, lab, zoom, samples: o.samples, shutter: o.shutter, fps: o.fps }), FRAME_MS, `the crop at ${tile.t} s`);
   }
-  const dataUrl: string = await page.evaluate(() => { const w = window as unknown as StripWindow; const u = w.__strip!.toDataURL('image/png'); delete w.__strip; return u; });
-  mkdirSync(path.dirname(out), { recursive: true });
-  await Bun.write(out, Buffer.from(dataUrl.split(',')[1]!, 'base64'));
+  await saveSheet(page, out);
 }
 
 /** Lowercase letters, digits and apostrophes only: how syllable and word marks are compared. */

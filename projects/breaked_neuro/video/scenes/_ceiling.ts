@@ -9,6 +9,18 @@ import { ceilingProj, headOffset, type CeilProj } from './_motifs';
 
 const GRAVITY = 7; // tile units / s², down from the ceiling
 
+/** A brick of a lyric on its way down, `len` cells long. `box`: it stands on a black box. */
+export interface FallingBrick { x: number; y: number; len: number; box: boolean }
+
+/** The bricks in cells of `cell` px: the boxes, then the hard shadows, then the bricks. */
+export function drawBricks(c: CanvasRenderingContext2D, drawn: readonly FallingBrick[], cell: number) {
+  c.fillStyle = INK;
+  for (const d of drawn) if (d.box) c.fillRect(d.x - cell, d.y - cell, (d.len + 2) * cell, 3 * cell);
+  for (const d of drawn) c.fillRect(d.x + cell * 0.5, d.y + cell * 0.5, d.len * cell, cell);
+  c.fillStyle = PAPER;
+  for (const d of drawn) brickRect(c, d.x, d.y, d.len, cell);
+}
+
 /** 1-bit pictograms, 8x8: what a tile shows when a word of the line names a thing. */
 export const SYMBOLS: Record<string, string[]> = {
   eye: ['........', '..####..', '.#....#.', '#..##..#', '#..##..#', '.#....#.', '..####..', '........'],
@@ -141,7 +153,7 @@ export class CeilingFall {
   drawFallingLyrics(c: CanvasRenderingContext2D, t: number) {
     const CELL = 7, YTOP = 780, HEAD = 1180;
     const tick = stepT(t, 12);
-    const drawn: { x: number; y: number; len: number; box: boolean }[] = [];
+    const drawn: FallingBrick[] = [];
     const sl = this.lastLines[this.lastLines.length - 1];
     if (!sl) return;
     const x0 = headOffset(sl, sl.line.end, HEAD, CELL);
@@ -158,10 +170,6 @@ export class CeilingFall {
       if (x > W || x + br.len * CELL < 0) return;
       drawn.push({ x, y, len: br.len, box: isReason });
     });
-    c.fillStyle = INK;
-    for (const d of drawn) if (d.box) c.fillRect(d.x - CELL, d.y - CELL, (d.len + 2) * CELL, 3 * CELL);
-    for (const d of drawn) c.fillRect(d.x + CELL * 0.5, d.y + CELL * 0.5, d.len * CELL, CELL);
-    c.fillStyle = PAPER;
-    for (const d of drawn) brickRect(c, d.x, d.y, d.len, CELL);
+    drawBricks(c, drawn, CELL);
   }
 }

@@ -2,33 +2,42 @@
 // upload happens. Engine modules load with import() in setup (bun test imports this file).
 import { defineBench, longestLine } from './bench/kit';
 import { mulberry32 } from './util';
+import type { Engine } from './engine';
+import type { Layer2D } from './gl';
 import type { EffectBench } from './bench/types';
+
+/** A layer, a target for it, and what `drawBoxes` draws: 40 boxes and the longest line of the song. */
+async function boxLayer(engine: Engine, gpu: boolean) {
+  const [{ Layer2D, makeRT, W, H }, { F, font }] = await Promise.all([import('./gl'), import('./type')]);
+  const r = mulberry32(7);
+  return {
+    layer: gpu ? new Layer2D(W, H, undefined, { gpu: true }) : new Layer2D(),
+    rt: makeRT(),
+    line: longestLine(engine),
+    font: font(F.archivo(100, 700), 72),
+    y: H / 2,
+    boxes: Array.from({ length: 40 }, () => [r() * W, r() * H, 20 + r() * 300, 20 + r() * 200] as const),
+  };
+}
+
+function drawBoxes(s: { layer: Layer2D; line: string; font: string; y: number; boxes: readonly (readonly [number, number, number, number])[] }) {
+  const c = s.layer.ctx;
+  c.fillStyle = 'rgba(232, 226, 212, 0.5)';
+  for (const [x, y, w, h] of s.boxes) c.fillRect(x, y, w, h);
+  c.font = s.font;
+  c.fillStyle = '#e8e2d4';
+  c.fillText(s.line, 80, s.y);
+}
 
 export const bench: EffectBench[] = [
   defineBench({
     id: 'layer2d.upload',
     kind: 'helper',
-    async setup({ engine }) {
-      const [{ Layer2D, makeRT, W, H }, { F, font }] = await Promise.all([import('./gl'), import('./type')]);
-      const r = mulberry32(7);
-      return {
-        layer: new Layer2D(),
-        rt: makeRT(),
-        line: longestLine(engine),
-        font: font(F.archivo(100, 700), 72),
-        y: H / 2,
-        boxes: Array.from({ length: 40 }, () => [r() * W, r() * H, 20 + r() * 300, 20 + r() * 200] as const),
-      };
-    },
+    setup: ({ engine }) => boxLayer(engine, false),
     run({ engine, renderer }, s) {
-      const L = s.layer, c = L.ctx;
-      L.clear();
-      c.fillStyle = 'rgba(232, 226, 212, 0.5)';
-      for (const [x, y, w, h] of s.boxes) c.fillRect(x, y, w, h);
-      c.font = s.font;
-      c.fillStyle = '#e8e2d4';
-      c.fillText(s.line, 80, s.y);
-      engine.comp.draw(renderer, L.upload(), s.rt);
+      s.layer.clear();
+      drawBoxes(s);
+      engine.comp.draw(renderer, s.layer.upload(), s.rt);
     },
     dispose(_, s) {
       s.layer.texture.dispose();
@@ -39,27 +48,11 @@ export const bench: EffectBench[] = [
   defineBench({
     id: 'layer2d.upload.gpu',
     kind: 'helper',
-    async setup({ engine }) {
-      const [{ Layer2D, makeRT, W, H }, { F, font }] = await Promise.all([import('./gl'), import('./type')]);
-      const r = mulberry32(7);
-      return {
-        layer: new Layer2D(W, H, undefined, { gpu: true }),
-        rt: makeRT(),
-        line: longestLine(engine),
-        font: font(F.archivo(100, 700), 72),
-        y: H / 2,
-        boxes: Array.from({ length: 40 }, () => [r() * W, r() * H, 20 + r() * 300, 20 + r() * 200] as const),
-      };
-    },
+    setup: ({ engine }) => boxLayer(engine, true),
     run({ engine, renderer }, s) {
-      const L = s.layer, c = L.ctx;
-      L.clear();
-      c.fillStyle = 'rgba(232, 226, 212, 0.5)';
-      for (const [x, y, w, h] of s.boxes) c.fillRect(x, y, w, h);
-      c.font = s.font;
-      c.fillStyle = '#e8e2d4';
-      c.fillText(s.line, 80, s.y);
-      engine.comp.draw(renderer, L.upload(), s.rt);
+      s.layer.clear();
+      drawBoxes(s);
+      engine.comp.draw(renderer, s.layer.upload(), s.rt);
     },
     dispose(_, s) {
       s.layer.dispose();
@@ -70,27 +63,11 @@ export const bench: EffectBench[] = [
   defineBench({
     id: 'layer2d.drawto.gpu',
     kind: 'helper',
-    async setup({ engine }) {
-      const [{ Layer2D, makeRT, W, H }, { F, font }] = await Promise.all([import('./gl'), import('./type')]);
-      const r = mulberry32(7);
-      return {
-        layer: new Layer2D(W, H, undefined, { gpu: true }),
-        rt: makeRT(),
-        line: longestLine(engine),
-        font: font(F.archivo(100, 700), 72),
-        y: H / 2,
-        boxes: Array.from({ length: 40 }, () => [r() * W, r() * H, 20 + r() * 300, 20 + r() * 200] as const),
-      };
-    },
+    setup: ({ engine }) => boxLayer(engine, true),
     run(_, s) {
-      const L = s.layer, c = L.ctx;
-      L.clear('#100f14');
-      c.fillStyle = 'rgba(232, 226, 212, 0.5)';
-      for (const [x, y, w, h] of s.boxes) c.fillRect(x, y, w, h);
-      c.font = s.font;
-      c.fillStyle = '#e8e2d4';
-      c.fillText(s.line, 80, s.y);
-      L.drawTo(s.rt);
+      s.layer.clear('#100f14');
+      drawBoxes(s);
+      s.layer.drawTo(s.rt);
     },
     dispose(_, s) {
       s.layer.dispose();

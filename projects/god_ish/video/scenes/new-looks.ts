@@ -11,10 +11,8 @@
 import { H, makeCanvas, W } from '@pve/engine/gl';
 import { lineNo, units, type Lyrics } from '@pve/engine/lyrics';
 import { fnt, INK, MONO, PAPER, RED, SANS, SERIF, tone } from './_page';
-import { segment, strokeSpans, writeStrokes, type PStroke, type Skel } from './new-script';
-import { drawBird, drawKnot, polyline, strokePts, type Knot, type Sprig } from './_knot';
-
-type P = [number, number];
+import { writeStrokes, type PStroke, type Skel } from './new-script';
+import { drawKnot, type Knot } from './_knot';
 
 const hash = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -46,7 +44,6 @@ export const VINE_X = 765;
 export const VINE_BOX = [VINE_X - 120, CODEX_TOP - 80, 240, CODEX_BOTTOM + 36 - (CODEX_TOP - 80)] as const;
 
 /** Left Typefounder's Proportion Square (`x = 138..522, y = 132..516`), centered above the (330, 800) seal. */
-export const SPEC_BOX = { x: 138, y: 132, w: 384, h: 384 };
 export const SPEC_FIELD = { x: 138, y: 132, s: 384 };
 
 /** The initial: an inner 12x12 modernist snap grid under the knot. */
@@ -64,85 +61,6 @@ export function drawInitial(c: CanvasRenderingContext2D, k: Knot) {
     c.stroke();
   }
   drawKnot(c, k);
-}
-
-// ---------- Marginalia Vine, Snail & Bird ----------
-
-export function drawSnail(c: CanvasRenderingContext2D, x: number, y: number) {
-  c.strokeStyle = INK;
-  c.fillStyle = tone(0.88);
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  c.beginPath();
-  c.moveTo(x - 52, y + 11);
-  c.quadraticCurveTo(x - 20, y + 1, x + 10, y);
-  c.quadraticCurveTo(x + 30, y - 2, x + 38, y - 12);
-  c.quadraticCurveTo(x + 48, y - 20, x + 54, y - 8);
-  c.quadraticCurveTo(x + 58, y + 2, x + 50, y + 8);
-  c.quadraticCurveTo(x + 40, y + 13, x + 10, y + 13);
-  c.quadraticCurveTo(x - 25, y + 13, x - 52, y + 11);
-  c.closePath();
-  c.fill();
-  c.lineWidth = 1.8;
-  c.stroke();
-  strokePts(c, [[x + 42, y - 14], [x + 42, y - 26], [x + 39, y - 36]], 1.6);
-  strokePts(c, [[x + 49, y - 14], [x + 54, y - 25], [x + 58, y - 33]], 1.6);
-  c.fillStyle = RED;
-  c.beginPath();
-  c.arc(x + 39, y - 37, 2.8, 0, Math.PI * 2);
-  c.arc(x + 58.5, y - 34, 2.8, 0, Math.PI * 2);
-  c.fill();
-  const sx = x - 6, sy = y - 18, R = 26;
-  c.fillStyle = tone(0.94);
-  c.beginPath();
-  c.arc(sx, sy, R, 0, Math.PI * 2);
-  c.fill();
-  c.lineWidth = 2;
-  c.stroke();
-  const coil: P[] = [];
-  const turns = 2.6;
-  for (let a = 0; a <= turns * Math.PI * 2; a += 0.08) {
-    const r = R * (1 - a / (turns * Math.PI * 2)) ** 1.15;
-    coil.push([sx + 2 + Math.cos(a + 1.2) * r * 0.98, sy - 1 + Math.sin(a + 1.2) * r * 0.98]);
-  }
-  strokePts(c, coil, 1.4);
-}
-
-export function drawMarginalia(c: CanvasRenderingContext2D, vine: { stem: P[]; sprigs: Sprig[] }, sung: number, total: number) {
-  const { stem, sprigs } = vine;
-  const fullSteps = Math.max(1, total - 3);
-  const grown = Math.min(1, sung / fullSteps) * stem.length * 3;
-  if (grown <= 0) return;
-  c.strokeStyle = INK;
-  c.fillStyle = INK;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  strokePts(c, stem.slice(0, Math.max(2, Math.floor(grown / 3))), 2.4);
-  for (const sp of sprigs) {
-    if (sp.at > grown) break;
-    c.strokeStyle = INK;
-    strokePts(c, sp.pts, 1.5);
-    if (sp.leaf) {
-      c.fillStyle = tone(0.9);
-      polyline(c, sp.leaf, 0, sp.leaf.length - 1, false);
-      c.closePath();
-      c.fill();
-      c.lineWidth = 1.3;
-      c.stroke();
-      const n = sp.leaf.length >> 1;
-      strokePts(c, [sp.leaf[0]!, sp.leaf[n - 1]!], 0.9);
-    }
-    c.fillStyle = RED;
-    for (const b of sp.berries) {
-      c.beginPath();
-      c.arc(b[0], b[1], 4, 0, Math.PI * 2);
-      c.fill();
-    }
-    // Modernist joint node at the stem attachment
-    c.fillStyle = INK;
-    c.fillRect(sp.pts[0]![0] - 2.5, sp.pts[0]![1] - 2.5, 5, 5);
-  }
-  if (sung >= fullSteps) drawBird(c, stem[stem.length - 1]![0] - 8, CODEX_TOP - 44);
 }
 
 // ---------- Left Typefounder's Proportion Square (Renaissance / Modernist 12×12 Grid) ----------
@@ -623,6 +541,5 @@ export class Assembly {
     c.stroke();
   }
 }
-
 
 const PLOT = new Assembly();

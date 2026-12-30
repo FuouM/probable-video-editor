@@ -11,8 +11,8 @@ import type { Frame } from '@pve/engine/scene';
 import { H, W } from '@pve/engine/gl';
 import { ease, lastBefore, prog, stepT } from '@pve/engine/util';
 import { sylAt } from '@pve/engine/lyrics';
-import { BAR, BEAT, INK, PAPER, PrintScene, brickRect, drawBars, hashI, readout, sylLine, sylOfChar, type PrintOpts, type SylLine } from './_kit';
-import { CeilingFall, WORD_SYMBOL, quad, tileSymbol, tileWord } from './_ceiling';
+import { BAR, BEAT, INK, PrintScene, drawBars, hashI, readout, sylLine, sylOfChar, type PrintOpts, type SylLine } from './_kit';
+import { CeilingFall, WORD_SYMBOL, drawBricks, quad, tileSymbol, tileWord, type FallingBrick } from './_ceiling';
 import { ceilingGrid, ceilingProj } from './_motifs';
 import { mark } from '@pve/engine/marks';
 
@@ -189,7 +189,7 @@ export default class Ceiling extends PrintScene {
     const tapeHead = this.getTapeHead(tl);
     const xs = this.lineX.map((lx) => HEAD - tapeHead + lx);
     const ci = this.lines.indexOf(cur);
-    const drawn: { x: number; y: number; len: number; box: boolean }[] = [];
+    const drawn: FallingBrick[] = [];
     this.lines.forEach((sl, li) => {
       if (li > ci) return;
       const next = this.lines[li + 1];
@@ -214,11 +214,7 @@ export default class Ceiling extends PrintScene {
         if (n === 0) mark(`syl:${s.text}`, x, y, br.len * CELL, CELL);
       });
     });
-    c.fillStyle = INK;
-    for (const d of drawn) if (d.box) c.fillRect(d.x - CELL, d.y - CELL, (d.len + 2) * CELL, 3 * CELL);
-    for (const d of drawn) c.fillRect(d.x + CELL * 0.5, d.y + CELL * 0.5, d.len * CELL, CELL);
-    c.fillStyle = PAPER;
-    for (const d of drawn) brickRect(c, d.x, d.y, d.len, CELL);
+    drawBricks(c, drawn, CELL);
     // no Conway floaters on the ceiling: no Life plane, no clumps
     return { view: { x: tc * 20, y: 0 }, plane: 0, clumps: 0 };
   }

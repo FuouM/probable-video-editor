@@ -11,7 +11,7 @@ import { LineBatch } from '@pve/engine/lines';
 import { LIN, rgba } from '@pve/engine/palette';
 import { F, font, glyphX, layout, textPath2D } from '@pve/engine/type';
 import { Lyrics, norm, type Line, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, hash, keys, lerp, mulberry32, prog, pulse, TAU, frameIdx } from '@pve/engine/util';
+import { clamp, ease, hash, lerp, mulberry32, prog, pulse, TAU, frameIdx } from '@pve/engine/util';
 import { makeEyePass, EYE } from './ascent-eye';
 import { makeNotePass, makeCompPass, makeCandles, DEC, MOON, NOTE, type Candle } from './ascent-note';
 import { sparkHead, sparkParticles } from './_motifs';

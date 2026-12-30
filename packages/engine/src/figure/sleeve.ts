@@ -279,7 +279,6 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
   const uv: number[] = [];
   // the axis of the tube at each vertex (the sleeve's rim reads it, `sleeveFrag`)
   const tan: number[] = [];
-  const idx: number[] = [];
 
   for (let j = 0; j < rings; j++) {
     const t = j / (rings - 1);

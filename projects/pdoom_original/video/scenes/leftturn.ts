@@ -210,7 +210,7 @@ export default class LeftTurn extends Scene {
     const [, D, R] = T.cdrSyl as [number, number, number];
     let z = 2.1 * (1 + 0.1 * prog(t, T.cdr, D, ease.inOutQuad)) * (1 + 0.16 * ease.outExpo(prog(t, D, D + 0.14))) * (1 + 0.18 * ease.outExpo(prog(t, R, R + 0.14)));
     // the snare between the syllables nudges the frame: a punch and a small roll
-    const sn = this.ctx.audio.events('snare', T.cdr + 0.2, D - 0.05).map((e) => e[0]);
+    const sn = this.ctx.audio.times('snare', T.cdr + 0.2, D - 0.05);
     let roll = 0;
     for (const s of sn) { z *= 1 + 0.06 * pulse(t, s, 0.1); roll += 0.025 * ease.outBack(prog(t, s, s + 0.25)); }
     const rot = roll + 0.035 * ease.outExpo(prog(t, D, D + 0.14)) - 0.08 * ease.outExpo(prog(t, R, R + 0.14));

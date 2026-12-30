@@ -693,7 +693,7 @@ export default class Room extends Scene {
 
   private buildCards() {
     const au = this.ctx.audio;
-    const times = au.events('kick', this.tb[1]! - 0.04, this.tEnd - 0.05).map(([t]) => t);
+    const times = au.times('kick', this.tb[1]! - 0.04, this.tEnd - 0.05);
     // once the trip starts the slot fires on the off-beat eighths as well
     for (let b = Math.ceil(au.beatAt(this.tShrooms) * 2) / 2; au.timeOfBeat(b) < this.tEnd - 0.05; b += 0.5) if (b % 1 !== 0) times.push(au.timeOfBeat(b));
     times.sort((a, b) => a - b);

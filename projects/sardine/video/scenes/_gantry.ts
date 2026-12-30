@@ -11,6 +11,7 @@ import type { PixelFont } from '@pve/engine/type';
 import { Builder, allFaces, at, col, instanced, litMesh, type Face, type LitAtlas } from '@pve/engine/lit';
 import { smooth } from '@pve/engine/util';
 import type { TrackFrame } from '@pve/engine/track';
+import { lampDots } from './_lamptext';
 
 export interface GantryPhrase {
   line: Line;
@@ -58,19 +59,7 @@ export class LedGantries {
     const steel: Face = { cell: A.solid('#3a3e48') }, plate: Face = { cell: A.solid('#0c0e12') }, hood: Face = { cell: A.solid('#1c1e24') };
     const m = new THREE.Matrix4(), s = new THREE.Matrix4().makeScale(LAMP, LAMP, 0.06);
     for (const ph of phrases) {
-      const units = ph.line.written!.units.slice(ph.from, ph.to);
-      // the lamps of the phrase, in font px from the left end of the row and up from the baseline
-      const pts: { x: number; y: number; start: number }[] = [];
-      let pen = 0;
-      for (const u of units) {
-        for (const ch of u.glyph) {
-          const g = font.glyph(ch);
-          for (let yy = 0; yy < g.h; yy++) for (let xx = 0; xx < g.w; xx++) if (g.bits[yy * g.w + xx]) pts.push({ x: pen + g.x0 + xx, y: -(g.y0 + yy), start: u.start });
-          pen += g.adv;
-        }
-        pen += 1;
-      }
-      pts.sort((a, b) => a.start - b.start);
+      const { dots: pts, width: pen } = lampDots(font, ph.line.written!.units.slice(ph.from, ph.to));
       const w = Math.max(8, (pen + 8) * LAMP), half = w / 2;
       // the hoop: a ring of steel round the axis of the track, wide enough for the board at every angle
       const { pos, tangent } = ph.frame;

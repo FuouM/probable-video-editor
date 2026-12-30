@@ -5,12 +5,12 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { Readable } from 'node:stream';
 import { REPO } from '../packages/core/src/projects';
 import { resolveVideo, segmentName, segmentRecordName, TimingData, type VideoJson } from '../packages/core/src/index';
 import { loadSong } from '../packages/core/src/load';
 import { segmentSignatures } from '../packages/core/src/versions';
 import { renderApi } from '../app/scripts/api-render';
+import { callRoute, type Reply } from './route';
 
 const SONG = path.join(import.meta.dir, '../packages/core/test/fixtures/song');
 const root = mkdtempSync(path.join(tmpdir(), 'pve-render-status-'));
@@ -22,18 +22,10 @@ function ffmpeg(...args: string[]) {
 }
 
 const handlers = new Map<string, ReturnType<typeof renderApi>>();
-/** Calls the route handler of the project in `dir` (one handler a project, as one dev server) as the dev server does. */
-function call(dir: string, sub: string, body?: string | Uint8Array): Promise<{ status: number; body: any }> {
+/** Calls the route handler of the project in `dir` (one handler a project, as one dev server). */
+function call(dir: string, sub: string, body?: string | Uint8Array): Promise<Reply> {
   if (!handlers.has(dir)) handlers.set(dir, renderApi({ ws: { send() {} } } as never, { dirOf: () => dir }));
-  const handler = handlers.get(dir)!;
-  const url = `/api/project/x/render${sub ? `/${sub}` : ''}`;
-  const req: any = Readable.from(body === undefined ? [] : [body]);
-  req.method = body === undefined ? 'GET' : 'POST';
-  req.url = url;
-  return new Promise((resolve, reject) => {
-    const res: any = { statusCode: 200, setHeader() {}, end(s: string) { resolve({ status: res.statusCode, body: JSON.parse(s) }); } };
-    handler(req, res, url).then((handled) => { if (!handled) reject(new Error(`no route for ${url}`)); }, reject);
-  });
+  return callRoute(handlers.get(dir)!, `/api/project/x/render${sub ? `/${sub}` : ''}`, body);
 }
 
 afterAll(() => rmSync(root, { recursive: true, force: true }));

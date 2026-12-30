@@ -16,14 +16,14 @@ import type { Frame } from '@pve/engine/scene';
 import { H, makeCanvas, W } from '@pve/engine/gl';
 import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
 import { clamp, lastTime } from '@pve/engine/util';
-import { copyTimes, GLOSS, fnt, genAt, INK, MONO, PageScene, PAPER, rebate, RED, seal, statusLine, tone, type SurfaceOpts } from './_page';
+import { copyTimes, GLOSS, fnt, genAt, INK, MONO, PageScene, PAPER, RED, seal, statusLine, tone, type SurfaceOpts } from './_page';
 import { SCRIPT } from './_era_script';
 import { advance, loadScript, strokeSpans, writeStrokes, type PStroke } from './new-script';
 import { constructed, placeHand } from './new-hand';
-import { buildKnot, buildVine, roundSquare } from './_knot';
+import { buildKnot, drawSnail, roundSquare, Vine } from './_knot';
 import {
   assemble, Assembly, CODEX_BLOCK, CODEX_BOTTOM, CODEX_TOP, CODEX_XS,
-  drawInitial, drawMarginalia, drawSnail, drawSpecimenBase, drawSpecimenLive, INI,
+  drawInitial, drawSpecimenBase, drawSpecimenLive, INI,
   Palimpsest, SPEC_FIELD, VINE_BOX, VINE_X,
   type Built, type SpecimenGlyph, type Written,
 } from './new-looks';
@@ -68,7 +68,7 @@ const hand = (ch: string, ox: number, oy: number, em: number, weight: number): P
 
 export default class New extends PageScene {
   private knot = buildKnot(INI, 30);
-  private vine = buildVine({ x: VINE_X, top: CODEX_TOP, bottom: CODEX_BOTTOM, amp: 12, wave: 50, first: 38, step: 62, splay: 1.08 });
+  private vine = new Vine({ x: VINE_X, top: CODEX_TOP, bottom: CODEX_BOTTOM, amp: 12, wave: 50, first: 38, step: 62, splay: 1.08 }, VINE_BOX, { birdY: CODEX_TOP - 44, joints: true });
   private titleStrokes: PStroke[] = [];
   private writings: Writing[] = [];
   private entries: CodexEntry[] = [];
@@ -81,7 +81,6 @@ export default class New extends PageScene {
   private assembly: Assembly | null = null;
   private totalLen = 0;
   private base: { c: CanvasRenderingContext2D; done: boolean[] } | null = null;
-  private vineL: { c: CanvasRenderingContext2D; sung: number } | null = null;
 
   override async init() {
     await super.init();
@@ -234,7 +233,6 @@ export default class New extends PageScene {
     if (look === 'palimpsest') this.palimpsest = new Palimpsest(L);
     else this.assembly = new Assembly();
     this.base = this.freshBase();
-    this.vineL = null;
   }
 
   /** Build the static base canvas with the codex frame, title, knotwork initial, snail, and Specimen Box frame. */
@@ -297,7 +295,7 @@ export default class New extends PageScene {
     drawInitial(c, this.knot);
 
     // 4. Snail at the root of the marginalia vine
-    drawSnail(c, VINE_X - 68, CODEX_BOTTOM + 34);
+    drawSnail(c, VINE_X - 68, CODEX_BOTTOM + 34, { ink: RED, r: 2.8, onePath: true });
 
     // 5. Left Specimen Apparatus static frame
     drawSpecimenBase(c);
@@ -385,18 +383,7 @@ export default class New extends PageScene {
       c.restore();
     }
 
-    // Marginalia vine (cached per sung syllable count)
-    const sung = this.onsets.filter((s) => s <= t).length;
-    if (this.vineL?.sung !== sung) {
-      const v = (this.vineL ??= { c: makeCanvas(VINE_BOX[2], VINE_BOX[3]).c, sung: -1 });
-      v.sung = sung;
-      v.c.clearRect(0, 0, VINE_BOX[2], VINE_BOX[3]);
-      v.c.save();
-      v.c.translate(-VINE_BOX[0], -VINE_BOX[1]);
-      drawMarginalia(v.c, this.vine, sung, this.onsets.length);
-      v.c.restore();
-    }
-    c.drawImage(this.vineL.c.canvas, VINE_BOX[0], VINE_BOX[1], VINE_BOX[2], VINE_BOX[3]);
+    this.vine.draw(c, this.onsets.filter((s) => s <= t).length, this.onsets.length);
 
     // Live 4-Era Synthesis Specimen Box on the left
     let activeSpec: SpecimenGlyph | null = null;

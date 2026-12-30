@@ -156,8 +156,8 @@ export function moonImpactPx(path: TrainPath): Vec2 {
 export default class Bridge extends Scene {
   private A = new LitAtlas(2048);
   private mat = litMaterial(this.A);
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private fonts!: Fonts;
   private lines: Line[] = [];
   private path = new TrainPath();
@@ -185,7 +185,7 @@ export default class Bridge extends Scene {
     this.lines = this.ctx.lyrics.lines.slice(13, 17);
     const midi = (await (await fetch(this.ctx.asset('midi'))).json()) as BridgeMidi;
     const kicks = [...new Set(midi.notes.filter((n) => n.track === 19).map((n) => n.start))].sort((a, b) => a - b);
-    this.world = new BridgeWorld(this.A, this.mat, this.path);
+    this.world = this.own(new BridgeWorld(this.A, this.mat, this.path));
     this.world.fish.hold(carriedPass(this.fonts, true).root);
     // the drum fill of bar 40: the hits of the snare from 70.2 to the fall
     const fill = [...new Set(midi.notes.filter((n) => n.track === 18 && n.start >= T_FILL + 0.8 && n.start < T_DROP - 0.01).map((n) => n.start))].sort((a, b) => a - b);
@@ -199,10 +199,10 @@ export default class Bridge extends Scene {
       }));
     }
     const camAt = (t: number) => aim(this.ride, this.scratch, t);
-    this.lights = new BridgeLights(this.A, this.mat, this.path, midi, camAt, this.world.peaks);
+    this.lights = this.own(new BridgeLights(this.A, this.mat, this.path, midi, camAt, this.world.peaks));
     this.world.scene.add(this.lights.root);
     // the bass rumbles the ground and the cloud deck: they take its material
-    this.heave = new BassHeave(this.A, this.path, midi);
+    this.heave = this.own(new BassHeave(this.A, this.path, midi));
     this.world.terrain.material = this.heave.mat;
     this.world.clouds.material = this.heave.mat;
     const viewH = contentRect(FULL, true)[3];
@@ -214,7 +214,7 @@ export default class Bridge extends Scene {
         flock.useBake(await this.ctx.memo(`flock${k}`, () => flock.bake()));
         row = flock;
       } else row = new FarLine(this.fonts.kana, spec, camAt, this.lights.arpTimes, this.lights.kicks);
-      this.rows.push(row);
+      this.rows.push(this.own(row));
       this.world.scene.add(row.mesh);
     }
     // line 16 stands on the part of the disc that the camera sees with nothing in front of it. Each glyph has a place in the frame of
@@ -236,9 +236,9 @@ export default class Bridge extends Scene {
       if (r > 0.86) { x *= 0.86 / r; y *= 0.86 / r; }
       return { x, y, size: px * ((far * 2 * Math.tan(THREE.MathUtils.degToRad(c.fov) / 2)) / viewH) };
     });
-    this.ring = new MoonRing(this.fonts.kana, { line: moonLine, radius: this.path.moon.radius, places, starts }, this.lights.arpTimes);
+    this.ring = this.own(new MoonRing(this.fonts.kana, { line: moonLine, radius: this.path.moon.radius, places, starts }, this.lights.arpTimes));
     this.world.moonFrame.add(this.ring.mesh);
-    this.oob = new OobWorld(this.A, this.mat, this.world.shared, this.path, this.lights.kicks, this.lights.snares);
+    this.oob = this.own(new OobWorld(this.A, this.mat, this.world.shared, this.path, this.lights.kicks, this.lights.snares));
     this.buildPlayer();
     this.warm();
   }
@@ -347,7 +347,7 @@ export default class Bridge extends Scene {
     burst(84.0 + 4 * s16, fishClose, 3, 'fish-ram');
     burst(84.0 + 8 * s16, car(84.0 + 8 * s16), 2, null);
     this.track = new PlayerTrack(inputs, { cursor: CURSOR0, speed: 'play' });
-    this.rig = new PlayerRig({ track: this.track, fonts: this.fonts, ticker: '', counter: '', consoleInset: LW - FISH_RECT[0] + 4 });
+    this.rig = this.own(new PlayerRig({ track: this.track, fonts: this.fonts, ticker: '', counter: '', consoleInset: LW - FISH_RECT[0] + 4 }));
     // The map follows the marker. The view is dimetric (yaw -1, pitch 30 degrees): the ground point is shifted along the screen-up
     // direction by 1.2247 m for each metre of height, so that the marker (not the ground under it) is in the middle of the window.
     const follow = (t: number) => {
@@ -455,17 +455,5 @@ export default class Bridge extends Scene {
     if (t < T_LAUNCH + 0.12 || !onBeat(t)) return;
     const s = this.oob.lost(t) > 0 && t < T_MOON ? 'NO DATA' : 'OUT OF BOUNDS';
     outline(s, x + Math.floor((w - this.fonts.latin.width(s)) / 2), y + h - 5, '#ff3a3a');
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.rig.dispose();
-    this.world.dispose();
-    this.lights.dispose();
-    this.heave.dispose();
-    this.oob.dispose();
-    for (const r of this.rows) r.dispose();
-    this.ring.dispose();
   }
 }

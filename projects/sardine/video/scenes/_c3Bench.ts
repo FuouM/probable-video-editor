@@ -5,14 +5,13 @@
 //   diva     the DIVA game: the notes with their kana and trails, the rings, the judgements, the explosions (150.5-156.0 s)
 //   unload   the world unloads round the train: the checker, the chunks that drop (156.0-163.5 s)
 //   outro    the flight off the loop, the school, the sky wall with the credits, the hit, the cracks (163.6-167.0 s)
-import * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from '@pve/engine/scene';
 import Chorus3 from './chorus3';
+import { SpanBench, type Span } from './_spanBench';
 
 export type C3Mode = 'seam' | 'typing' | 'diva' | 'unload' | 'outro';
 
-/** The window of the scene that each mode builds, and the span of song time it plays. */
-const SPAN: Record<C3Mode, { window: readonly [number, number]; play: readonly [number, number] }> = {
+const SPAN: Record<C3Mode, Span> = {
   seam: { window: [135.1, 138.5], play: [135.12, 137.9] },
   typing: { window: [138.0, 147.0], play: [138.3, 146.0] },
   diva: { window: [149.0, 156.5], play: [150.5, 156.0] },
@@ -20,25 +19,10 @@ const SPAN: Record<C3Mode, { window: readonly [number, number]; play: readonly [
   outro: { window: [163.5, 167.05], play: [163.6, 167.0] },
 };
 
-export abstract class C3Bench extends Scene {
+export abstract class C3Bench extends SpanBench {
   protected abstract readonly mode: C3Mode;
-  private inner!: Chorus3;
-
-  override async init() {
-    const [start, end] = SPAN[this.mode].window;
-    const ctx: SceneCtx = Object.create(this.ctx, { start: { value: start }, end: { value: end } });
-    this.inner = new Chorus3(ctx);
-    await this.inner.init();
-  }
-
-  render(f: Frame, out: THREE.WebGLRenderTarget) {
-    const [a, b] = SPAN[this.mode].play;
-    return this.inner.render({ ...f, t: a + (f.lt % (b - a)) }, out);
-  }
-
-  override dispose() {
-    this.inner?.dispose();
-  }
+  protected get span() { return SPAN[this.mode]; }
+  protected make(ctx: SceneCtx) { return new Chorus3(ctx); }
 }
 
 export class KitBenchC3Diva extends C3Bench { protected readonly mode = 'diva'; }

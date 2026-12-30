@@ -12,6 +12,7 @@
 // them (0) or stands them half out (1). `pose(t)` writes the instances. Put `shoal.root` on the soil surface.
 import * as THREE from 'three';
 import { mulberry32 } from '@pve/engine/util';
+import { bodyRing, finPlate } from './_fishparts';
 import { Builder, allFaces, at, instanced, v3, type Face, type LitAtlas } from '@pve/engine/lit';
 
 // ---------------------------------------------------------------- shape
@@ -47,11 +48,7 @@ function shape(x: number): [number, number, number] {
 /** The eight corners of the body section at x (local to a joint at x = dx): top, upper right, ... going round. */
 function ring(x: number, dx: number): THREE.Vector3[] {
   const [up, dn, hw] = shape(x);
-  const zy: [number, number][] = [
-    [0, up], [0.6 * hw, 0.75 * up], [hw, 0.1 * up], [0.8 * hw, -0.55 * dn],
-    [0, -dn], [-0.8 * hw, -0.55 * dn], [-hw, 0.1 * up], [-0.6 * hw, 0.75 * up],
-  ];
-  return zy.map(([z, y]) => v3(x - dx, y, z));
+  return bodyRing(x, up, dn, hw, dx);
 }
 
 /** Sides of the body ring: 0 back right, 1 upper right, 2 flank right, 3 belly right, then the left side mirrored. */
@@ -114,15 +111,8 @@ function loft(b: Builder, xs: number[], dx: number, sides: Face[], capLo = false
   if (capLo) cap(xs[0]!, false);
 }
 
-/** A flat convex plate seen from both sides (a fin). The two faces stand 2 mm apart: at the same depth the face that is turned away casts its shadow on the face that is seen. */
-function plate(b: Builder, pts: THREE.Vector3[], f: Face) {
-  const n = pts[1]!.clone().sub(pts[0]!).cross(pts[2]!.clone().sub(pts[0]!)).normalize().multiplyScalar(0.001);
-  const a = pts.map((p) => p.clone().add(n)), c = pts.map((p) => p.clone().sub(n));
-  for (let k = 1; k + 1 < pts.length; k++) {
-    b.tri(a[0]!, a[k]!, a[k + 1]!, f);
-    b.tri(c[0]!, c[k + 1]!, c[k]!, f);
-  }
-}
+/** A fin: its two faces stand 2 mm apart. */
+const plate = (b: Builder, pts: THREE.Vector3[], f: Face) => finPlate(b, pts, f, 0.001);
 
 const mesh = (b: Builder, mat: THREE.Material, cast = true) => {
   const m = new THREE.Mesh(b.geometry(), mat);

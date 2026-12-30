@@ -8,7 +8,7 @@
 //   mesh       one flat Float32Array (cols * rows * 3) in bone space is the single source of truth for both Canvas2D
 //              and GPU renderers.
 import { Lathe, type V3 } from './puppet';
-import type { Capsule } from './drape';
+import { nearAxis, type Capsule } from './drape';
 
 const CAP = 8;
 /** The sample points across a cell (each way) that the capsule contact keeps out of the limbs. */
@@ -265,21 +265,10 @@ class MeshCollider {
       // Smooth outward vertex normals (stepK = 2 skips knife-pleat zigzags so the collision surface is smooth).
       const vn = new Float32Array(K * J * 3);
       for (let j = 0; j < J; j++) {
-        const ju = Math.max(0, j - 1), jd = Math.min(J - 1, j + 1);
         for (let k = 0; k < K; k++) {
-          const kl = closed ? (k - stepK + K) % K : Math.max(0, k - stepK);
-          const kr = closed ? (k + stepK) % K : Math.min(K - 1, k + stepK);
-          const il = (j * K + kl) * 3, ir = (j * K + kr) * 3;
-          const iu = (ju * K + k) * 3, id = (jd * K + k) * 3;
-          const tx = pos[ir]! - pos[il]!, ty = pos[ir + 1]! - pos[il + 1]!, tz = pos[ir + 2]! - pos[il + 2]!;
-          const mx = pos[id]! - pos[iu]!, my = pos[id + 1]! - pos[iu + 1]!, mz = pos[id + 2]! - pos[iu + 2]!;
-          // tPhi x tDown points outward (+z on front wall, -y up on horizontal lap).
-          const nx = ty * mz - tz * my;
-          const ny = tz * mx - tx * mz;
-          const nz = tx * my - ty * mx;
-          const nl = Math.hypot(nx, ny, nz) || 1;
+          outward(m, j, k, stepK);
           const vi = (j * K + k) * 3;
-          vn[vi] = nx / nl; vn[vi + 1] = ny / nl; vn[vi + 2] = nz / nl;
+          vn[vi] = OUT[0]!; vn[vi + 1] = OUT[1]!; vn[vi + 2] = OUT[2]!;
         }
       }
       for (let j = 0; j + 1 < J; j++) {
@@ -339,7 +328,21 @@ class MeshCollider {
   pushOut(pos: Float32Array, prev: Float32Array, idx: number, gap: number, maxStep = 6, minSd = -28, own: Float32Array | null = null, steep = 0) {
     const px = pos[idx]!, py = pos[idx + 1]!, pz = pos[idx + 2]!;
     const ox = own ? own[idx]! : 0, oy = own ? own[idx + 1]! : 0, oz = own ? own[idx + 2]! : 0;
-    if (py < this.minY - gap * 2 || py > this.maxY + gap * 2) return;
+    if (!this.pushFrom(px, py, pz, gap, maxStep, minSd, own !== null, ox, oy, oz, steep)) return;
+    const dx = PUSH[0]!, dy = PUSH[1]!, dz = PUSH[2]!;
+    pos[idx] = px + dx;
+    pos[idx + 1] = py + dy;
+    pos[idx + 2] = pz + dz;
+    // Carry prev along so XPBD does not turn a layer separation push into a launch velocity.
+    prev[idx] = prev[idx]! + dx * 0.9;
+    prev[idx + 1] = prev[idx + 1]! + dy * 0.9;
+    prev[idx + 2] = prev[idx + 2]! + dz * 0.9;
+  }
+
+  /** The push (into PUSH) that takes a point out of the inner quad it is deepest in, at most `maxStep` long, or false when it is
+   *  clear of them all. A point more than -`minSd` under a quad is not of that quad. `own`: (ox, oy, oz) is the point's own normal. */
+  private pushFrom(px: number, py: number, pz: number, gap: number, maxStep: number, minSd: number, own: boolean, ox: number, oy: number, oz: number, steep: number): boolean {
+    if (py < this.minY - gap * 2 || py > this.maxY + gap * 2) return false;
     const ph = Math.atan2(px, pz);
     const sec = Math.floor((((ph + Math.PI) % TAU) + TAU) % TAU / TAU * SECTORS) % SECTORS;
     const data = this.sectors[sec]!;
@@ -351,9 +354,8 @@ class MeshCollider {
       const sd = dx * nx + dy * ny + dz * nz;
       if (sd >= gap || sd < minSd) continue;
       const tx = dx - nx * sd, ty = dy - ny * sd, tz = dz - nz * sd;
-      const tan2 = tx * tx + ty * ty + tz * tz;
-      if (tan2 > r * r) continue;
-      const dot = nx * ox + ny * oy + nz * oz, along = own !== null && dot < steep;
+      if (tx * tx + ty * ty + tz * tz > r * r) continue;
+      const dot = nx * ox + ny * oy + nz * oz, along = own && dot < steep;
       const need = along ? (gap - sd) / Math.max(0.25, dot) : gap - sd;
       if (need > bestPush) {
         bestPush = need;
@@ -361,17 +363,12 @@ class MeshCollider {
         bestOwn = along;
       }
     }
-    if (bestQ >= 0) {
-      const push = Math.min(maxStep, bestPush);
-      const dx = (bestOwn ? ox : data[bestQ + 3]!) * push, dy = (bestOwn ? oy : data[bestQ + 4]!) * push, dz = (bestOwn ? oz : data[bestQ + 5]!) * push;
-      pos[idx] = px + dx;
-      pos[idx + 1] = py + dy;
-      pos[idx + 2] = pz + dz;
-      // Carry prev along so XPBD does not turn a layer separation push into a launch velocity.
-      prev[idx] = prev[idx]! + dx * 0.9;
-      prev[idx + 1] = prev[idx + 1]! + dy * 0.9;
-      prev[idx + 2] = prev[idx + 2]! + dz * 0.9;
-    }
+    if (bestQ < 0) return false;
+    const push = Math.min(maxStep, bestPush);
+    PUSH[0] = (bestOwn ? ox : data[bestQ + 3]!) * push;
+    PUSH[1] = (bestOwn ? oy : data[bestQ + 4]!) * push;
+    PUSH[2] = (bestOwn ? oz : data[bestQ + 5]!) * push;
+    return true;
   }
 
   /** Push the midpoint of two vertices (a, b) outside the inner mesh(es) so coarse outer quads never cut across an
@@ -381,57 +378,42 @@ class MeshCollider {
     let ox = own ? own[ia]! + own[ib]! : 0, oy = own ? own[ia + 1]! + own[ib + 1]! : 0, oz = own ? own[ia + 2]! + own[ib + 2]! : 0;
     const ol = Math.hypot(ox, oy, oz) || 1;
     ox /= ol, oy /= ol, oz /= ol;
-    if (py < this.minY - gap * 2 || py > this.maxY + gap * 2) return;
-    const ph = Math.atan2(px, pz);
-    const sec = Math.floor((((ph + Math.PI) % TAU) + TAU) % TAU / TAU * SECTORS) % SECTORS;
-    const data = this.sectors[sec]!;
-    let bestQ = -1, bestPush = 0, bestOwn = false;
-    for (let off = 0; off < data.length; off += 7) {
-      const dx = px - data[off]!, dy = py - data[off + 1]!, dz = pz - data[off + 2]!;
-      const nx = data[off + 3]!, ny = data[off + 4]!, nz = data[off + 5]!;
-      const r = data[off + 6]! + gap;
-      const sd = dx * nx + dy * ny + dz * nz;
-      if (sd >= gap || sd < -28) continue;
-      const tx = dx - nx * sd, ty = dy - ny * sd, tz = dz - nz * sd;
-      if (tx * tx + ty * ty + tz * tz > r * r) continue;
-      const dot = nx * ox + ny * oy + nz * oz, along = own !== null && dot < steep;
-      const need = along ? (gap - sd) / Math.max(0.25, dot) : gap - sd;
-      if (need > bestPush) {
-        bestPush = need;
-        bestQ = off;
-        bestOwn = along;
-      }
-    }
-    if (bestQ >= 0) {
-      const push = Math.min(maxStep, bestPush);
-      const dx = (bestOwn ? ox : data[bestQ + 3]!) * push, dy = (bestOwn ? oy : data[bestQ + 4]!) * push, dz = (bestOwn ? oz : data[bestQ + 5]!) * push;
-      const wSum = wa + wb;
-      if (wa > 0) {
-        const s = (2 * wa) / wSum;
-        pos[ia] = pos[ia]! + dx * s; pos[ia + 1] = pos[ia + 1]! + dy * s; pos[ia + 2] = pos[ia + 2]! + dz * s;
-        prev[ia] = prev[ia]! + dx * s * 0.9; prev[ia + 1] = prev[ia + 1]! + dy * s * 0.9; prev[ia + 2] = prev[ia + 2]! + dz * s * 0.9;
-      }
-      if (wb > 0) {
-        const s = (2 * wb) / wSum;
-        pos[ib] = pos[ib]! + dx * s; pos[ib + 1] = pos[ib + 1]! + dy * s; pos[ib + 2] = pos[ib + 2]! + dz * s;
-        prev[ib] = prev[ib]! + dx * s * 0.9; prev[ib + 1] = prev[ib + 1]! + dy * s * 0.9; prev[ib + 2] = prev[ib + 2]! + dz * s * 0.9;
-      }
-    }
+    if (!this.pushFrom(px, py, pz, gap, maxStep, -28, own !== null, ox, oy, oz, steep)) return;
+    const wSum = wa + wb;
+    if (wa > 0) carry(pos, prev, ia, (2 * wa) / wSum);
+    if (wb > 0) carry(pos, prev, ib, (2 * wb) / wSum);
   }
 }
 
-function nearAxis(buf: Float64Array, off: number, px: number, py: number, pz: number, q: Float64Array): number {
-  const ax = buf[off]!, ay = buf[off + 1]!, az = buf[off + 2]!;
-  const bx = buf[off + 3]! - ax, by = buf[off + 4]! - ay, bz = buf[off + 5]! - az;
-  const L = bx * bx + by * by + bz * bz;
-  let t = L > 1e-12 ? ((px - ax) * bx + (py - ay) * by + (pz - az) * bz) / L : 0;
-  t = t < 0 ? 0 : t > 1 ? 1 : t;
-  q[0] = ax + bx * t;
-  q[1] = ay + by * t;
-  q[2] = az + bz * t;
-  q[3] = t;
-  const dx = px - q[0]!, dy = py - q[1]!, dz = pz - q[2]!;
-  return dx * dx + dy * dy + dz * dz;
+/** Moves the vertex at `i` by `s` of PUSH, and `prev` with it. */
+function carry(pos: Float32Array, prev: Float32Array, i: number, s: number) {
+  for (let a = 0; a < 3; a++) {
+    const d = PUSH[a]!;
+    pos[i + a] = pos[i + a]! + d * s;
+    prev[i + a] = prev[i + a]! + d * s * 0.9;
+  }
+}
+
+/** What `outward` and `pushFrom` found (scratch). */
+const OUT = new Float64Array(3), PUSH = new Float64Array(3);
+
+/** The outward unit normal of vertex (row j, column k) of `m` into OUT. It spans `stepK` columns to each side: 2 skips the zigzags of
+ *  knife pleats. */
+function outward(m: ClothMesh, j: number, k: number, stepK: number) {
+  const { cols: K, rows: J, closed, pos } = m;
+  const ju = Math.max(0, j - 1), jd = Math.min(J - 1, j + 1);
+  const kl = closed ? (k - stepK + K) % K : Math.max(0, k - stepK);
+  const kr = closed ? (k + stepK) % K : Math.min(K - 1, k + stepK);
+  const il = (j * K + kl) * 3, ir = (j * K + kr) * 3;
+  const iu = (ju * K + k) * 3, id = (jd * K + k) * 3;
+  const tx = pos[ir]! - pos[il]!, ty = pos[ir + 1]! - pos[il + 1]!, tz = pos[ir + 2]! - pos[il + 2]!;
+  const mx = pos[id]! - pos[iu]!, my = pos[id + 1]! - pos[iu + 1]!, mz = pos[id + 2]! - pos[iu + 2]!;
+  // tPhi x tDown points outward (+z on front wall, -y up on horizontal lap).
+  const nx = ty * mz - tz * my;
+  const ny = tz * mx - tx * mz;
+  const nz = tx * my - ty * mx;
+  const nl = Math.hypot(nx, ny, nz) || 1;
+  OUT[0] = nx / nl; OUT[1] = ny / nl; OUT[2] = nz / nl;
 }
 
 /**
@@ -855,23 +837,10 @@ export function offsetCloth(
   const out = new Float32Array(K * J * 3);
   const stepK = inner.pleat && K >= 6 ? 2 : 1;
   for (let j = 0; j < baseJ; j++) {
-    const ju = Math.max(0, j - 1), jd = Math.min(J0 - 1, j + 1);
     for (let k = 0; k < K; k++) {
-      const i = j * K + k, idx = i * 3;
-      const kl = closed ? (k - stepK + K) % K : Math.max(0, k - stepK);
-      const kr = closed ? (k + stepK) % K : Math.min(K - 1, k + stepK);
-      const il = (j * K + kl) * 3, ir = (j * K + kr) * 3;
-      const iu = (ju * K + k) * 3, id = (jd * K + k) * 3;
-      const tx = pos[ir]! - pos[il]!, ty = pos[ir + 1]! - pos[il + 1]!, tz = pos[ir + 2]! - pos[il + 2]!;
-      const mx = pos[id]! - pos[iu]!, my = pos[id + 1]! - pos[iu + 1]!, mz = pos[id + 2]! - pos[iu + 2]!;
-      // tPhi x tDown points outward (+z on front wall, -y up on horizontal lap).
-      const nx = ty * mz - tz * my;
-      const ny = tz * mx - tx * mz;
-      const nz = tx * my - ty * mx;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      out[idx] = pos[idx]! + (nx / nl) * offset;
-      out[idx + 1] = pos[idx + 1]! + (ny / nl) * offset;
-      out[idx + 2] = pos[idx + 2]! + (nz / nl) * offset;
+      outward(inner, j, k, stepK);
+      const idx = (j * K + k) * 3;
+      for (let a = 0; a < 3; a++) out[idx + a] = pos[idx + a]! + OUT[a]! * offset;
     }
   }
   if (extra) {

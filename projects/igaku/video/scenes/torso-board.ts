@@ -8,7 +8,9 @@ import { NO_FILM_POST } from '@pve/engine/post';
 import { Lathe, type V3 } from '@pve/engine/puppet';
 import { latheMesh, solveCloth } from '@pve/engine/cloth';
 import type { Capsule } from '@pve/engine/drape';
-import { label, print2d, type Print2D } from './_print2d';
+import { slerp } from './_clothcases';
+import { print2d, type Print2D } from './_print2d';
+import { drawTiles, printSheet, tileCamera } from './_tiles';
 import { clothGeo, makeTop, topHemRest } from '@pve/engine/figure/top';
 import { TETO_TOP } from './_cast';
 
@@ -25,15 +27,6 @@ const SKIRT_LATHE = new Lathe([
 function crouchMotion(u: number): Capsule[] {
   const e = u * u * (3 - 2 * u);
   const hips: Capsule = { a: [-22, -508, 0], b: [22, -508, 0], r: 28 };
-  const slerp = (d0: V3, d1: V3, t: number): V3 => {
-    const l0 = Math.hypot(...d0) || 1, l1 = Math.hypot(...d1) || 1;
-    const a0: V3 = [d0[0] / l0, d0[1] / l0, d0[2] / l0], a1: V3 = [d1[0] / l1, d1[1] / l1, d1[2] / l1];
-    const dot = Math.max(-1, Math.min(1, a0[0] * a1[0] + a0[1] * a1[1] + a0[2] * a1[2]));
-    const L = l0 + (l1 - l0) * t;
-    if (dot > 0.9995) return [a0[0] * L, a0[1] * L, a0[2] * L];
-    const om = Math.acos(dot), so = Math.sin(om), w0 = Math.sin((1 - t) * om) / so, w1 = Math.sin(t * om) / so;
-    return [(a0[0] * w0 + a1[0] * w1) * L, (a0[1] * w0 + a1[1] * w1) * L, (a0[2] * w0 + a1[2] * w1) * L];
-  };
   const legs = ([-1, 1] as const).flatMap((side): Capsule[] => {
     const H: V3 = [side * 34, -500, 0];
     const poseT: V3 = [side * 95, 1, 177];
@@ -51,7 +44,7 @@ export default class TorsoBoard extends Scene {
   private idleRig!: THREE.Group;
   private crouchScene!: THREE.Scene;
   private crouchRig!: THREE.Group;
-  private cam!: THREE.OrthographicCamera;
+  private cam = tileCamera();
 
   override async init() {
     this.p = await print2d(this.ctx);
@@ -90,53 +83,14 @@ export default class TorsoBoard extends Scene {
     }
     this.crouchRig.add(crouchGroup);
     this.crouchScene.add(this.crouchRig);
-
-    this.cam = new THREE.OrthographicCamera(-200, 200, 200, -200, 1, 2000);
-    this.cam.position.set(0, 0, 800);
-    this.cam.lookAt(0, 0, 0);
   }
 
   render(f: Frame, out: THREE.WebGLRenderTarget) {
-    const c = this.p.begin();
-    c.fillStyle = '#f2f0ea';
-    c.fillRect(0, 0, 1920, 1080);
-    const cols = 5, rows = 2, tw = 1920 / cols, th = 1080 / rows;
-    c.strokeStyle = '#c8c4bc';
-    c.lineWidth = 2;
-    for (let i = 1; i < cols; i++) { c.beginPath(); c.moveTo(i * tw, 0); c.lineTo(i * tw, 1080); c.stroke(); }
-    c.beginPath(); c.moveTo(0, th); c.lineTo(1920, th); c.stroke();
-    IDLE_YAWS.forEach((yaw, i) => label(c, `idle 3D  yaw=${yaw}`, i * tw + 12, 28, { size: 20, font: 'mono' }));
-    CROUCH_YAWS.forEach((yaw, i) => label(c, `crouch peplum  yaw=${yaw}`, i * tw + 12, th + 28, { size: 20, font: 'mono' }));
-    this.p.print(out, f.t, { clean: true });
-
-    const r = this.ctx.renderer, sx = out.width / 1920, sy = out.height / 1080, auto = r.autoClear;
-    r.autoClear = false;
-    r.setRenderTarget(out);
-    r.setScissorTest(true);
-    const drawRow = (rowIdx: number, yaws: number[], scene: THREE.Scene, rig: THREE.Group, halfH: number) => {
-      yaws.forEach((yaw, col) => {
-        const vx = col * tw * sx, vy = (rows - 1 - rowIdx) * th * sy, vw = tw * sx, vh = th * sy;
-        out.viewport.set(vx, vy, vw, vh);
-        out.scissor.set(vx, vy, vw, vh);
-        r.setRenderTarget(out);
-        r.clearDepth();
-        const aspect = tw / th;
-        this.cam.left = -halfH * aspect;
-        this.cam.right = halfH * aspect;
-        this.cam.top = halfH;
-        this.cam.bottom = -halfH;
-        this.cam.updateProjectionMatrix();
-        rig.rotation.set(0, yaw, 0);
-        r.render(scene, this.cam);
-      });
-    };
-    drawRow(0, IDLE_YAWS, this.idleScene, this.idleRig, 210);
-    drawRow(1, CROUCH_YAWS, this.crouchScene, this.crouchRig, 235);
-
-    out.viewport.set(0, 0, out.width, out.height);
-    out.scissor.set(0, 0, out.width, out.height);
-    r.setScissorTest(false);
-    r.autoClear = auto;
+    printSheet(this.p, out, f.t, [IDLE_YAWS.map((yaw) => `idle 3D  yaw=${yaw}`), CROUCH_YAWS.map((yaw) => `crouch peplum  yaw=${yaw}`)]);
+    drawTiles(this.ctx.renderer, out, this.cam, [
+      ...IDLE_YAWS.map((yaw, col) => ({ row: 0, col, scene: this.idleScene, halfH: 210, pose: () => this.idleRig.rotation.set(0, yaw, 0) })),
+      ...CROUCH_YAWS.map((yaw, col) => ({ row: 1, col, scene: this.crouchScene, halfH: 235, pose: () => this.crouchRig.rotation.set(0, yaw, 0) })),
+    ]);
     return { ...NO_FILM_POST };
   }
 }

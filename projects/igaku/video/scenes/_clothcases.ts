@@ -71,6 +71,17 @@ export function restStrap(a: V3, b: V3, n = 12, w = 6): ClothMesh {
 /** Hip joints, thigh and shin lengths and radii of the lab body (Teto's actual waist-to-hip offset: 36). */
 export const BODY = { hipX: 26, hipY: 36, thigh: 118, shin: 112, rThigh: 25, rKnee: 18, rAnkle: 12 };
 
+/** The bone `d0` swung to `d1`, by `t` of the angle between them and of the difference of their lengths. */
+export function slerp(d0: V3, d1: V3, t: number): V3 {
+  const l0 = Math.hypot(...d0) || 1, l1 = Math.hypot(...d1) || 1;
+  const a0: V3 = [d0[0] / l0, d0[1] / l0, d0[2] / l0], a1: V3 = [d1[0] / l1, d1[1] / l1, d1[2] / l1];
+  const dot = Math.max(-1, Math.min(1, a0[0] * a1[0] + a0[1] * a1[1] + a0[2] * a1[2]));
+  const L = l0 + (l1 - l0) * t;
+  if (dot > 0.9995) return [a0[0] * L, a0[1] * L, a0[2] * L];
+  const om = Math.acos(dot), so = Math.sin(om), w0 = Math.sin((1 - t) * om) / so, w1 = Math.sin(t * om) / so;
+  return [(a0[0] * w0 + a1[0] * w1) * L, (a0[1] * w0 + a1[1] * w1) * L, (a0[2] * w0 + a1[2] * w1) * L];
+}
+
 /** A leg: the hip at side s (-1 her right, +1 her left), the thigh raised `lift` rad toward the camera, spread
  *  `spread` rad out to the side, the knee bent `bend` rad (the shin hangs back toward the vertical). */
 export function legCaps(s: number, lift: number, spread = 0, bend = lift): Capsule[] {
@@ -179,15 +190,6 @@ export const CASES: ClothCase[] = [
       // H = (+-34, 36, 0), K = (+-129, 37, 177), A = (+-88, 132, 108)
       const s = 0.72, e = smooth(u);
       const hips: Capsule = { a: [-22 * s, 28 * s, 0], b: [22 * s, 28 * s, 0], r: 28 * s, name: 'hips' };
-      const slerp = (d0: V3, d1: V3, t: number): V3 => {
-        const l0 = Math.hypot(...d0) || 1, l1 = Math.hypot(...d1) || 1;
-        const a0: V3 = [d0[0] / l0, d0[1] / l0, d0[2] / l0], a1: V3 = [d1[0] / l1, d1[1] / l1, d1[2] / l1];
-        const dot = Math.max(-1, Math.min(1, a0[0] * a1[0] + a0[1] * a1[1] + a0[2] * a1[2]));
-        const L = l0 + (l1 - l0) * t;
-        if (dot > 0.9995) return [a0[0] * L, a0[1] * L, a0[2] * L];
-        const om = Math.acos(dot), so = Math.sin(om), w0 = Math.sin((1 - t) * om) / so, w1 = Math.sin(t * om) / so;
-        return [(a0[0] * w0 + a1[0] * w1) * L, (a0[1] * w0 + a1[1] * w1) * L, (a0[2] * w0 + a1[2] * w1) * L];
-      };
       const legs = ([-1, 1] as const).flatMap((side): Capsule[] => {
         const H: V3 = [side * 34 * s, 36 * s, 0];
         const poseT: V3 = [side * 95 * s, 1 * s, 177 * s];

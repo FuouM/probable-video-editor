@@ -21,22 +21,9 @@ import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, smoothstep, polyline
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { bluesPitch } from './fuse-pitch';
+import { apply, camXf, invXf, lerpCam, type PageCam as Cam, type Xf } from './_cams';
 
 type Ctx2 = CanvasRenderingContext2D;
-interface Cam { x: number; y: number; z: number; r: number }
-type Xf = { a: number; b: number; c: number; d: number; e: number; f: number };
-
-function camXf(cam: Cam, shx = 0, shy = 0): Xf {
-  const cs = Math.cos(cam.r) * cam.z, sn = Math.sin(cam.r) * cam.z;
-  return { a: cs, b: sn, c: -sn, d: cs, e: W / 2 + shx - (cs * cam.x - sn * cam.y), f: H / 2 + shy - (sn * cam.x + cs * cam.y) };
-}
-function invXf(m: Xf): Xf {
-  const det = m.a * m.d - m.b * m.c;
-  const ia = m.d / det, ib = -m.b / det, ic = -m.c / det, id = m.a / det;
-  return { a: ia, b: ib, c: ic, d: id, e: -(ia * m.e + ic * m.f), f: -(ib * m.e + id * m.f) };
-}
-const apply = (m: Xf, x: number, y: number) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
-const lerpCam = (p: Cam, q: Cam, k: number): Cam => ({ x: lerp(p.x, q.x, k), y: lerp(p.y, q.y, k), z: Math.exp(lerp(Math.log(p.z), Math.log(q.z), k)), r: lerp(p.r, q.r, k) });
 const hexRGB = (h: string) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const mixHex = (a: string, b: string, k: number, al = 1) => { const p = hexRGB(a), q = hexRGB(b); return `rgba(${[0, 1, 2].map((i) => Math.round(lerp(p[i]!, q[i]!, clamp(k)))).join(',')},${al})`; };
 

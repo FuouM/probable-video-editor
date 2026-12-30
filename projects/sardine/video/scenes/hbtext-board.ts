@@ -12,7 +12,7 @@ import { addText, CANVAS_GAMMA, GlyphAtlas, GlyphBatch, loadHb, type HbFont } fr
 const LINE = 'Your AVATAR, “Tokyo” — 1984', SMALL = 'platform 8 last service return ticket ';
 
 export default class HbTextBoard extends Scene {
-  private layer = new Layer2D();
+  private layer = this.own(new Layer2D());
   private batch!: GlyphBatch;
   private sans!: HbFont;
   private serif!: HbFont;
@@ -21,7 +21,9 @@ export default class HbTextBoard extends Scene {
     const hb = await loadHb();
     this.sans = hb.family(F.archivo(100, 700));
     this.serif = hb.family(F.serif(600));
-    this.batch = new GlyphBatch(new GlyphAtlas(), 4000);
+    const atlas = new GlyphAtlas();
+    this.own(atlas.texture);
+    this.batch = this.own(new GlyphBatch(atlas, 4000));
     this.batch.gamma = CANVAS_GAMMA;
   }
 
@@ -52,11 +54,5 @@ export default class HbTextBoard extends Scene {
     c.fillText('hbtext', 80, 330);
     comp.draw(renderer, this.layer.upload(), out);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.layer.dispose();
-    this.batch.dispose();
-    this.batch.atlas.texture.dispose();
   }
 }

@@ -94,7 +94,7 @@ export default class Tiny extends PageScene {
     this.copies = copyTimes(L);
 
     const au = this.ctx.audio;
-    const ev = (kind: string) => au.events(kind, this.ctx.start - 1, this.ctx.end + 1).map(([t]) => t);
+    const ev = (kind: string) => au.times(kind, this.ctx.start - 1, this.ctx.end + 1);
     this.kicks = ev('kick');
     this.snares = ev('snare');
     this.hats = ev('hat');

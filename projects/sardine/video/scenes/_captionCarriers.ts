@@ -111,17 +111,6 @@ export interface PaintedTextOpts {
 }
 
 /**
- * The layout options (`PaintedTextOpts.layout`) that put the glyph of unit `k` at the middle `cx` of a small surface, baseline `y`:
- * the whole line is laid out to the left of it, so a slat shows its own syllable and `only: (g) => g.unit === k` paints it.
- */
-export function layoutAtUnit(fonts: Fonts, line: Line, k: number, n: number, cx: number, y: number): Partial<KanaStyle> {
-  const units = line.written!.units;
-  let pen = 0;
-  for (let i = 0; i < k; i++) pen += fonts.kana.width(units[i]!.glyph) * n;
-  return { x: Math.round(cx - pen - (fonts.kana.width(units[k]!.glyph) * n) / 2), y, align: 'left', n, maxW: 1e6 };
-}
-
-/**
  * Text painted on a surface in the world: a calendar header, road markings, a slat, a banner, the sky dome. The line is laid
  * out on a small texture (`px`) and printed unit by unit with `printKana`. The mesh shows from the first print until the line
  * has ended. `update(t)` repaints the texture once per frame of the video, and only while the mesh shows. Place `mesh` in the

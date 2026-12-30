@@ -65,16 +65,23 @@ export function commitPaths(cwd: string, message: string, paths: string[], dry =
     if (rm.code !== 0) throw new CliError({ rule: 'git', message: `git rm failed: ${rm.out}` });
   }
 
-  // Use a temporary file for the commit message to avoid Windows shell quoting/newline corruption
-  const scratchDir = path.join(cwd, '.scratch');
-  mkdirSync(scratchDir, { recursive: true });
-  const msgFile = path.join(scratchDir, `commit_${Date.now().toString(36)}.tmp`);
-  writeFileSync(msgFile, message, 'utf8');
-  const c = git(cwd, 'commit', '-F', msgFile, '--', ...files);
-  try { unlinkSync(msgFile); } catch {}
+  const c = withMessage(cwd, message, (file) => git(cwd, 'commit', '-F', file, '--', ...files));
   if (c.code !== 0) throw new CliError({ rule: 'git', message: `git commit failed: ${c.out}` });
 
   return { commit: git(cwd, 'rev-parse', '--short', 'HEAD').out, files };
+}
+
+/** Runs `use` with a temporary file that holds the commit message: a message in an argument loses its quotes and newlines in a Windows shell. */
+function withMessage<T>(cwd: string, message: string, use: (file: string) => T): T {
+  const scratchDir = path.join(cwd, '.scratch');
+  mkdirSync(scratchDir, { recursive: true });
+  const file = path.join(scratchDir, `commit_${Date.now().toString(36)}.tmp`);
+  writeFileSync(file, message, 'utf8');
+  try {
+    return use(file);
+  } finally {
+    try { unlinkSync(file); } catch {}
+  }
 }
 
 function gitEnv(cwd: string, env: Record<string, string>, ...args: string[]): { out: string; code: number } {
@@ -112,12 +119,7 @@ export function commitPatch(cwd: string, message: string, patch: string, dry = f
     if (!files.length) throw new CliError({ rule: 'commit', message: 'the patch changes nothing' });
     if (dry) return { commit: 'dry-run', files };
     const tree = gitEnv(cwd, env, 'write-tree').out;
-    const scratchDir = path.join(cwd, '.scratch');
-    mkdirSync(scratchDir, { recursive: true });
-    const msgFile = path.join(scratchDir, `commit_${Date.now().toString(36)}.tmp`);
-    writeFileSync(msgFile, message, 'utf8');
-    const made = git(cwd, 'commit-tree', tree, '-p', old, '-F', msgFile);
-    try { unlinkSync(msgFile); } catch {}
+    const made = withMessage(cwd, message, (file) => git(cwd, 'commit-tree', tree, '-p', old, '-F', file));
     if (made.code !== 0) throw new CliError({ rule: 'git', message: `git commit-tree failed: ${made.out}` });
     // the old value guards against a commit of another process in between
     const moved = git(cwd, 'update-ref', '-m', 'pve commit --patch', 'HEAD', made.out, old);

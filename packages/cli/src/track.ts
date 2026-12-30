@@ -21,11 +21,12 @@ import { modelEntry, MODELS } from '@pve/mocap/models';
 import { gpuProvider, type InferenceDevice } from '@pve/mocap/onnx';
 import { J } from '@pve/mocap/record';
 import { ASSETS_DIR } from './assets';
-import { deadline, FRAME_MS, type PveWindow } from './browser';
+import { deadline, FRAME_MS } from './browser';
 import { loadLibrary, saveLibrary } from './library';
 import { CliError } from './out';
 import type { ProjectRef } from './project';
 import { gitState, machine } from './records';
+import { openSheet, saveSheet, type SheetWindow } from './tilesheet';
 
 /** The version of the recipe of `pve track`: a change of the bake that changes its output takes a new number. */
 export const TRACK_RECIPE = '3';
@@ -309,8 +310,6 @@ const LINKS: [number, number][] = [
 
 export interface SheetItem { t: number; label: string; png: string; points: number[]; w: number; h: number }
 
-type SheetWindow = PveWindow & { __trackSheet?: HTMLCanvasElement };
-
 /**
  * One contact sheet: per song time a tile of the footage frame with the tracked points (right side blue, left red,
  * the face and hands as dots) next to the frame of the video at that time. `crop` ([x, y, w, h] in 1920x1080 px):
@@ -319,17 +318,11 @@ type SheetWindow = PveWindow & { __trackSheet?: HTMLCanvasElement };
 export async function trackSheet(page: Page, items: SheetItem[], cols: number, out: string, o: { samples: unknown; shutter: number; fps: number }, crop: [number, number, number, number], threshold: number) {
   const H = 480, pad = 4, lab = 20, fw = Math.max(...items.map((it) => Math.round((it.w * H) / it.h)));
   const vw = Math.round((crop[2] * H) / crop[3]), tw = fw + vw, rows = Math.ceil(items.length / cols);
-  await page.evaluate(({ w, h }) => {
-    const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const c = cv.getContext('2d')!;
-    c.fillStyle = '#222'; c.fillRect(0, 0, w, h);
-    (window as unknown as SheetWindow).__trackSheet = cv;
-  }, { w: cols * (tw + pad) + pad, h: rows * (H + lab + pad) + pad });
+  await openSheet(page, cols * (tw + pad) + pad, rows * (H + lab + pad) + pad);
   for (const [i, it] of items.entries()) {
     const x = pad + (i % cols) * (tw + pad), y = pad + Math.floor(i / cols) * (H + lab + pad);
     await deadline(page.evaluate(async ({ it, x, y, H, fw, vw, lab, crop, links, thr, samples, shutter, fps }) => {
-      const w = window as unknown as SheetWindow, c = w.__trackSheet!.getContext('2d')!;
+      const w = window as unknown as SheetWindow, c = w.__sheet!.getContext('2d')!;
       const img = new Image();
       img.src = `data:image/png;base64,${it.png}`;
       await img.decode();
@@ -358,7 +351,5 @@ export async function trackSheet(page: Page, items: SheetItem[], cols: number, o
       c.fillStyle = '#ddd'; c.font = '13px monospace'; c.fillText(it.label, x + 2, y + 14);
     }, { it, x, y, H, fw, vw, lab, crop, links: LINKS, thr: threshold, samples: o.samples, shutter: o.shutter, fps: o.fps }), FRAME_MS, `the track sheet tile at ${it.t} s`);
   }
-  const dataUrl: string = await page.evaluate(() => { const w = window as unknown as SheetWindow; const u = w.__trackSheet!.toDataURL('image/png'); delete w.__trackSheet; return u; });
-  mkdirSync(path.dirname(out), { recursive: true });
-  await Bun.write(out, Buffer.from(dataUrl.split(',')[1]!, 'base64'));
+  await saveSheet(page, out);
 }

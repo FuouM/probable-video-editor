@@ -10,9 +10,9 @@
 // A frame depends only on t and the arguments: nothing is kept between frames.
 import * as THREE from 'three';
 import { Builder, allFaces, at, instanced, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { bodyRing, finPlate } from './_fishparts';
 
-/** Length of a tuna (m) and the x of the tail hinge. */
-export const TUNA_LENGTH = 2.5;
+/** The x of the tail hinge (m). A tuna is 2.5 m long. */
 const HINGE = -0.95;
 
 /** Body stations [x, up, down, half width] (m). */
@@ -21,30 +21,13 @@ const SHAPE: [number, number, number, number][] = [
   [-0.3, 0.27, 0.23, 0.21], [-0.7, 0.14, 0.11, 0.1], [-0.95, 0.06, 0.05, 0.05],
 ];
 
-function ring(s: [number, number, number, number], dx: number): THREE.Vector3[] {
-  const [x, up, dn, hw] = s;
-  const zy: [number, number][] = [
-    [0, up], [0.6 * hw, 0.75 * up], [hw, 0.1 * up], [0.8 * hw, -0.55 * dn],
-    [0, -dn], [-0.8 * hw, -0.55 * dn], [-hw, 0.1 * up], [-0.6 * hw, 0.75 * up],
-  ];
-  return zy.map(([z, y]) => v3(x - dx, y, z));
-}
+const ring = ([x, up, dn, hw]: [number, number, number, number], dx: number) => bodyRing(x, up, dn, hw, dx);
 
 interface TunaGeo { body: THREE.BufferGeometry; tail: THREE.BufferGeometry }
 const cache = new WeakMap<LitAtlas, Record<string, TunaGeo>>();
 
-/**
- * A flat fin seen from both sides. The two faces stand 6 mm apart: at the same depth the face that is turned away casts its shadow on the
- * face that is seen, and the fin flickers.
- */
-function plate(b: Builder, pts: THREE.Vector3[], f: Face) {
-  const n = pts[1]!.clone().sub(pts[0]!).cross(pts[2]!.clone().sub(pts[0]!)).normalize().multiplyScalar(0.003);
-  const a = pts.map((p) => p.clone().add(n)), c = pts.map((p) => p.clone().sub(n));
-  for (let k = 1; k + 1 < pts.length; k++) {
-    b.tri(a[0]!, a[k]!, a[k + 1]!, f);
-    b.tri(c[0]!, c[k + 1]!, c[k]!, f);
-  }
-}
+/** A fin: its two faces stand 6 mm apart. */
+const plate = (b: Builder, pts: THREE.Vector3[], f: Face) => finPlate(b, pts, f, 0.003);
 
 function geometry(A: LitAtlas, yellowfin = false, glow = 0): TunaGeo {
   const key = `${yellowfin ? 'yellowfin' : 'bluefin'}|${glow}`;

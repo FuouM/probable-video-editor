@@ -9,12 +9,13 @@ import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMat
 import { LitView } from '@pve/engine/litview';
 import { TextLayer } from '@pve/engine/textlayer';
 import { Fish, Shoal } from './_fish';
+import { grassPaint, woodPaint } from './_boardpaint';
 
 export default class KitFishBoard extends Scene {
   private atlas = new LitAtlas();
-  private view = new LitView();
+  private view = this.own(new LitView());
   private cam = camera(34);
-  private text = new TextLayer();
+  private text = this.own(new TextLayer());
   private night = new THREE.Scene();
   private dusk = new THREE.Scene();
   private fishA!: Fish;
@@ -26,8 +27,7 @@ export default class KitFishBoard extends Scene {
     enableShadows(this.ctx.renderer);
     const A = this.atlas;
     const mat = litMaterial(A);
-    const grass = { cell: A.paint(16, 16, (p) => { p.fill('#2f5a2a'); p.speckle('#3d6e33', 0.25, 7); p.speckle('#244a22', 0.2, 9); }) };
-    const wood = { cell: A.paint(8, 8, (p) => { p.fill('#7a5232'); p.rect(0, 3, 8, 1, '#5e3e24'); }) };
+    const grass = grassPaint(A), wood = woodPaint(A);
     const dark = { cell: A.solid('#3a3a40') };
     const soil = { cell: A.paint(16, 16, (p) => { p.fill('#4a2c1c'); p.speckle('#5c3824', 0.3, 5); p.speckle('#2e1a10', 0.25, 11); }) };
     const planterWood = { cell: A.paint(8, 8, (p) => { p.fill('#5a3320'); p.rect(0, 2, 8, 1, '#44251a'); p.rect(0, 6, 8, 1, '#44251a'); }) };
@@ -118,10 +118,5 @@ export default class KitFishBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, {}, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
   }
 }

@@ -248,7 +248,7 @@ export class IlyaRoom {
   }
 
   state(t: number): RoomState {
-    const T = this.T, au = this.au;
+    const T = this.T;
     const theatre = t >= T.ledOff + 0.12;
     // ---------------------------------------------------------- the room
     // orbit: from straight behind the lid, round the left side, to a front three-quarter view by "see?";

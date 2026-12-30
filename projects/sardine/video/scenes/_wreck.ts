@@ -95,7 +95,6 @@ export class Wreck {
   private readonly q = new THREE.Quaternion();
   private readonly p0 = v3(0, 0, 0);
   private readonly q0 = new THREE.Quaternion();
-  private readonly boardPart: Part;
   /** The three back panels of the shelter (1.6 x 1.0 m) and the six front blocks of the platform (5 x 1.4 m, the face toward the track at local z -1): the banners of lines 20 and 21. Their meshes are centred on their bodies; a child follows the wreck. */
   readonly backs: THREE.Object3D[] = [];
   readonly fronts: THREE.Object3D[] = [];
@@ -117,7 +116,7 @@ export class Wreck {
     this.buildStation();
     this.buildTrack();
     this.buildPoles();
-    this.boardPart = this.buildBoard();
+    this.buildBoard();
     const wb = new Builder();
     wb.box(1, 0.05, 0.05, allFaces(this.face.wire!), at(0, -0.025, 0));
     this.wires = instanced(litMesh(wb, mat).geometry, mat, WIRE_COUNT);

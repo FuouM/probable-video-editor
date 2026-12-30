@@ -7,39 +7,26 @@
 //   ride    the ride on the twisted world: the crossing, the LED gantries, the minimap and the fish cam, the light of the days (93-100.8 s)
 //   wreck   Station もと and its Rapier wreck in the world, the cars under the map, the grid, line 21, the failed loads (101.2-105.1 s)
 // The bridge clip is not loaded in a board, so the CRT of `room` does not hold the last frame of the bridge.
-import * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from '@pve/engine/scene';
 import Interlude from './interlude';
+import { SpanBench, type Span } from './_spanBench';
 
 export type InterludeMode = 'room' | 'twist' | 'ride' | 'wreck';
 
-/** The window of the scene that each mode builds, and the span of song time it plays. */
-const SPAN: Record<InterludeMode, { window: readonly [number, number]; play: readonly [number, number] }> = {
+const SPAN: Record<InterludeMode, Span> = {
   room: { window: [85.4, 88.6], play: [85.5, 87.9] },
   twist: { window: [89.0, 92.4], play: [89.4, 92.4] },
   ride: { window: [93.0, 101.0], play: [93.0, 100.8] },
   wreck: { window: [101.0, 106.0], play: [101.2, 105.1] },
 };
 
-export abstract class InterludeBench extends Scene {
+export abstract class InterludeBench extends SpanBench {
   protected abstract readonly mode: InterludeMode;
-  private inner!: Interlude;
-
-  override async init() {
-    const [start, end] = SPAN[this.mode].window;
-    const ctx: SceneCtx = Object.create(this.ctx, { start: { value: start }, end: { value: end } });
-    this.inner = new Interlude(ctx);
-    this.inner.freezeBridge = false;
-    await this.inner.init();
-  }
-
-  render(f: Frame, out: THREE.WebGLRenderTarget) {
-    const [a, b] = SPAN[this.mode].play;
-    return this.inner.render({ ...f, t: a + (f.lt % (b - a)) }, out);
-  }
-
-  override dispose() {
-    this.inner?.dispose();
+  protected get span() { return SPAN[this.mode]; }
+  protected make(ctx: SceneCtx) {
+    const scene = new Interlude(ctx);
+    scene.freezeBridge = false;
+    return scene;
   }
 }
 

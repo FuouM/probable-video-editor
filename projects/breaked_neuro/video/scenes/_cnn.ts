@@ -11,7 +11,6 @@ const CLASSES = ['wall', 'mirror', 'room', 'ceiling', 'dust', 'shadow', 'bird', 
 const FC_X = 3150, CLS_X = 3420, OUT_X = 4040;
 const FLASHES = 64;
 const STOP = 15.75;
-export const SHATTER = 0.3;
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]];
 type Map2 = { w: number; h: number; v: Float32Array; canvas?: HTMLCanvasElement };
 

@@ -14,8 +14,8 @@ import { Editor } from './_editor';
 
 export default class KitEditorBoard extends Scene {
   private scene = new THREE.Scene();
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private persp = camera(40, 0.1, 400);
   private ed!: Editor;
   private sun = sun('#fff0d0', 2.4, 42);
@@ -25,7 +25,7 @@ export default class KitEditorBoard extends Scene {
   override async init() {
     enableShadows(this.ctx.renderer);
     const fonts = await loadFonts(this.ctx.asset);
-    this.ed = new Editor(fonts);
+    this.ed = this.own(new Editor(fonts));
     const A = this.ed.atlas;
     this.scene.add(this.ed.root, this.sun, this.sun.target, this.amb);
     // stand-in train: 4 boxes with lit windows
@@ -118,11 +118,5 @@ export default class KitEditorBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: night ? 1.1 : 0.95, bloom: 0.45 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.ed?.dispose();
   }
 }

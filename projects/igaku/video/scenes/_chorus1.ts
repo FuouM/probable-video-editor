@@ -294,7 +294,7 @@ export function moles(o: One) {
   const { hit, p } = beatAt(a, L[19]!.start, t), age = hit >= 0 ? p * BEAT : 9;
   // the orchestral hits of bars 40-41 (beats 8..14): the first seven bring the moles back one by one (the last mole
   // first); each one hits as an effect (`orchFx`)
-  const orch = a.events('hits', L[19]!.start + 7.5 * BEAT, L[19]!.start + 14.5 * BEAT).filter(([, v]) => v >= 0.5).map(([at]) => at);
+  const orch = a.times('hits', L[19]!.start + 7.5 * BEAT, L[19]!.start + 14.5 * BEAT, 0.5);
   const mole = lines.moleLine(t, hit, p, orch.slice(0, MOLE.N).map((at) => (at - L[19]!.start) / BEAT));
   specimen(c, vname);
   orchFx(c, t, orch, orch.map((_, i) => (i < MOLE.N ? mole.holes[MOLE.N - 1 - i] : undefined)));
@@ -523,7 +523,7 @@ export function drillFlood(o: One) {
   // the speed lines of the chase decay over the first two beats
   chaseLines(c, frame, 1 - clamp01((t - tB) / (2 * BEAT)));
   // the orchestral hits of bar 48 to bar 49 beat 2, behind her: the focus lines of the moles' hits
-  orchFx(c, t, a.events('hits', barAt(a, 47) - 0.05, barAt(a, 48) + 2 * BEAT).filter(([, v]) => v >= 0.5).map(([at]) => at));
+  orchFx(c, t, a.times('hits', barAt(a, 47) - 0.05, barAt(a, 48) + 2 * BEAT, 0.5));
   // She trips on the second last beat of bar 49 (TRIP): she pitches forward at the lens with her arms thrown out,
   // comes at us and drops out of the picture. Then the pile comes down on the lens (TRIP + 0.3)
   const beat0 = a.downbeats[0]!, q = Math.max(0, h - TRIP), dive = ease(q / 0.5);

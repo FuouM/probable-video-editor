@@ -41,8 +41,6 @@ export class NleStudio {
   private lastTickT = 0;
   private playing = false;
   private loop: StudioLoop;
-  private lastAudioT = 0;
-  private lastPerf = 0;
   private frames = 0;
   private fpsT = performance.now();
   private fps = 60;

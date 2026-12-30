@@ -5,25 +5,31 @@
 import { defineBench } from './bench/kit';
 import type { EffectBench } from './bench/types';
 
+async function skirtLayer() {
+  const [{ Layer2D, makeRT }, pp, dr] = await Promise.all([import('./gl'), import('./puppet'), import('./drape')]);
+  const skirt = new pp.Lathe([{ y: -536, a: 65, b: 43 }, { y: -482, a: 96, b: 68 }, { y: -426, a: 122, b: 88 }]);
+  return { layer: new Layer2D(), rt: makeRT(), skirt, pp, dr, t: 0 };
+}
+
+/** The skirt draped at the time of `s`: a squat that goes down and up, the figure turning. */
+function squat({ pp, dr, skirt, t }: Awaited<ReturnType<typeof skirtLayer>>) {
+  const d = 0.5 - 0.5 * Math.cos(t * 2.4), X = new pp.Xf(pp.euler(0.6 * Math.sin(t * 0.7), 0.1 * d, 0), [0, 150 * d, 0]);
+  const caps = ([-1, 1] as const).flatMap((k) => {
+    const hip = X.apply([k * 58, -505, 0]), knee: [number, number, number] = [k * (110 + 150 * d), -290 + 40 * d, 60 * d], ankle: [number, number, number] = [k * (120 + 40 * d), -60, 0];
+    return [...dr.taper(hip, knee, 26, 18.5), ...dr.taper(knee, ankle, 18.5, 12.8)];
+  });
+  return { X, caps, D: new dr.DrapedLathe(skirt, X, caps, { margin: 8 }) };
+}
+
 export const bench: EffectBench[] = [
   defineBench({
     id: 'drape.skirt',
     kind: 'helper',
-    async setup() {
-      const [{ Layer2D, makeRT }, pp, dr] = await Promise.all([import('./gl'), import('./puppet'), import('./drape')]);
-      const skirt = new pp.Lathe([{ y: -536, a: 65, b: 43 }, { y: -482, a: 96, b: 68 }, { y: -426, a: 122, b: 88 }]);
-      return { layer: new Layer2D(), rt: makeRT(), skirt, pp, dr, t: 0 };
-    },
+    setup: skirtLayer,
     run({ engine, renderer }, s) {
-      const { pp, dr, skirt } = s;
+      const { pp } = s;
       s.t += 1 / 60;
-      // a squat that goes down and up, the figure turning
-      const d = 0.5 - 0.5 * Math.cos(s.t * 2.4), X = new pp.Xf(pp.euler(0.6 * Math.sin(s.t * 0.7), 0.1 * d, 0), [0, 150 * d, 0]);
-      const caps = ([-1, 1] as const).flatMap((k) => {
-        const hip = X.apply([k * 58, -505, 0]), knee: [number, number, number] = [k * (110 + 150 * d), -290 + 40 * d, 60 * d], ankle: [number, number, number] = [k * (120 + 40 * d), -60, 0];
-        return [...dr.taper(hip, knee, 26, 18.5), ...dr.taper(knee, ankle, 18.5, 12.8)];
-      });
-      const D = new dr.DrapedLathe(skirt, X, caps, { margin: 8 });
+      const { X, D } = squat(s);
       const L = s.layer, c = L.ctx;
       L.clear();
       c.save();
@@ -55,20 +61,11 @@ export const bench: EffectBench[] = [
   defineBench({
     id: 'drape.strap',
     kind: 'helper',
-    async setup() {
-      const [{ Layer2D, makeRT }, pp, dr] = await Promise.all([import('./gl'), import('./puppet'), import('./drape')]);
-      const skirt = new pp.Lathe([{ y: -536, a: 65, b: 43 }, { y: -482, a: 96, b: 68 }, { y: -426, a: 122, b: 88 }]);
-      return { layer: new Layer2D(), rt: makeRT(), skirt, pp, dr, t: 0 };
-    },
+    setup: skirtLayer,
     run({ engine, renderer }, s) {
-      const { pp, dr, skirt } = s;
+      const { pp, dr } = s;
       s.t += 1 / 60;
-      const d = 0.5 - 0.5 * Math.cos(s.t * 2.4), X = new pp.Xf(pp.euler(0.6 * Math.sin(s.t * 0.7), 0.1 * d, 0), [0, 150 * d, 0]);
-      const caps = ([-1, 1] as const).flatMap((k) => {
-        const hip = X.apply([k * 58, -505, 0]), knee: [number, number, number] = [k * (110 + 150 * d), -290 + 40 * d, 60 * d], ankle: [number, number, number] = [k * (120 + 40 * d), -60, 0];
-        return [...dr.taper(hip, knee, 26, 18.5), ...dr.taper(knee, ankle, 18.5, 12.8)];
-      });
-      const D = new dr.DrapedLathe(skirt, X, caps, { margin: 8 }), Xi = X.inv();
+      const { X, caps, D } = squat(s), Xi = X.inv();
       const hang = { bodies: [dr.latheBody(D, 3.5)], limbs: caps.map((c) => ({ ...c, a: Xi.apply(c.a), b: Xi.apply(c.b) })), lift: 5 };
       const down = Xi.dir([0.2 * Math.sin(s.t * 3), 1, 0]);
       const strap = dr.hangStrap({ a: [18, -594, 46], length: 189, n: 16, down, ...hang });

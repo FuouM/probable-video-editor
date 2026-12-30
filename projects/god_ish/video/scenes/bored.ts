@@ -190,7 +190,7 @@ export default class Bored extends PageScene {
     this.saves = [sungOnsets(L, 41)[0]!, ...sungOnsets(L, 42), sungOnsets(L, 43)[0]!, sungOnsets(L, 44)[0]!].sort((a, b) => a - b);
 
     const au = this.ctx.audio;
-    const ev = (k: string) => au.events(k, this.ctx.start - 1, this.ctx.end + 1).map(([t]) => t);
+    const ev = (k: string) => au.times(k, this.ctx.start - 1, this.ctx.end + 1);
     this.kicks = ev('kick');
     this.snares = ev('snare');
     this.hats = ev('hat');

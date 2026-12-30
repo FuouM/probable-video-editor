@@ -8,13 +8,14 @@ import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMat
 import { LitView } from '@pve/engine/litview';
 import { TextLayer } from '@pve/engine/textlayer';
 import { Train } from './_train';
+import { concretePaint, grassPaint, woodPaint } from './_boardpaint';
 
 export default class KitTrainBoard extends Scene {
   private atlas = new LitAtlas();
   private scene = new THREE.Scene();
-  private view = new LitView();
+  private view = this.own(new LitView());
   private cam = camera(50);
-  private text = new TextLayer();
+  private text = this.own(new TextLayer());
   private train!: Train;
   private moon!: THREE.DirectionalLight;
   private daySun!: THREE.DirectionalLight;
@@ -25,13 +26,12 @@ export default class KitTrainBoard extends Scene {
     enableShadows(this.ctx.renderer);
     const A = this.atlas;
     const mat = litMaterial(A);
-    const grass = { cell: A.paint(16, 16, (p) => { p.fill('#2f5a2a'); p.speckle('#3d6e33', 0.25, 7); p.speckle('#244a22', 0.2, 9); }) };
-    const conc = { cell: A.paint(16, 16, (p) => { p.fill('#8a8a86'); p.speckle('#7a7a76', 0.3, 3); p.rect(0, 0, 16, 1, '#6c6c68'); }) };
+    const grass = grassPaint(A), conc = concretePaint(A);
     const ballast = { cell: A.paint(8, 8, (p) => { p.fill('#4a4844'); p.speckle('#5c5a54', 0.3, 5); p.speckle('#34322e', 0.3, 9); }) };
     const yellow = { cell: A.solid('#e0b020') };
     const rail = { cell: A.solid('#6a5a50') };
     const sleeper = { cell: A.solid('#4a382a') };
-    const wood = { cell: A.paint(8, 8, (p) => { p.fill('#7a5232'); p.rect(0, 3, 8, 1, '#5e3e24'); }) };
+    const wood = woodPaint(A);
     const dark = { cell: A.solid('#3a3a40') };
     const hill = { cell: A.solid('#1d2a24') };
     const lampGlow = { cell: A.solid('#ffe0a0', 6) };
@@ -124,10 +124,5 @@ export default class KitTrainBoard extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: night ? undefined : 0.9 }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
   }
 }

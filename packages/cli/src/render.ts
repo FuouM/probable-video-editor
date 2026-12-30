@@ -9,6 +9,7 @@ import { chromeVersion, consoleTime, deadline, FRAME_MS, gpuInfo, withPages, typ
 import { newRunId, segmentName, segmentRecordName, tempOutput } from '@pve/core';
 import { clearSegments, promoteOutput } from '@pve/core/renderfiles';
 import { encodePngAsync } from './png';
+import { openSheet, saveSheet, type SheetWindow } from './tilesheet';
 
 export type Samples = number | AdaptiveSampling;
 
@@ -89,9 +90,6 @@ export interface SheetTile {
   box?: [number, number, number, number];
 }
 
-/** The sheet canvas lives on the page between tile calls, so each tile has its own frame deadline. */
-type SheetWindow = PveWindow & { __sheet?: HTMLCanvasElement };
-
 /**
  * A contact sheet: `cols` tiles of 480x270 a row, each with its label. Writes the PNG to `out`. With `crop` ([x, y, w, h] in 1920x1080 px)
  * each tile shows only that part of the frame, zoomed by the largest whole factor that keeps the tile at most 960 px wide, without smoothing.
@@ -102,13 +100,7 @@ export async function sheet(page: Page, tiles: SheetTile[], cols: number, out: s
   const zoom = crop ? Math.max(1, Math.floor(960 / crop[2])) : 1;
   const cw = crop ? crop[2] * zoom : 480, ch = crop ? crop[3] * zoom : 270, pad = 4, lab = 20;
   const rows = Math.ceil(tiles.length / cols);
-  await page.evaluate(({ w, h }) => {
-    const cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    const c = cv.getContext('2d')!;
-    c.fillStyle = '#222'; c.fillRect(0, 0, w, h);
-    (window as unknown as SheetWindow).__sheet = cv;
-  }, { w: cols * (cw + pad) + pad, h: rows * (ch + lab + pad) + pad });
+  await openSheet(page, cols * (cw + pad) + pad, rows * (ch + lab + pad) + pad);
   for (const [i, tile] of tiles.entries()) {
     const x = pad + (i % cols) * (cw + pad), y = pad + Math.floor(i / cols) * (ch + lab + pad);
     consoleTime(tile.t);
@@ -139,9 +131,7 @@ export async function sheet(page: Page, tiles: SheetTile[], cols: number, out: s
       c.fillStyle = tile.head ? '#ffb347' : '#ddd'; c.font = '13px monospace'; c.fillText(tile.label, x + 2, y + 14);
     }, { tile, x, y, cw, ch, lab, samples: o.samples, shutter: o.shutter, fps: o.fps, crop, figures }), FRAME_MS, `the sheet tile at ${tile.t} s`);
   }
-  const dataUrl: string = await page.evaluate(() => { const w = window as unknown as SheetWindow; const u = w.__sheet!.toDataURL('image/png'); delete w.__sheet; return u; });
-  mkdirSync(path.dirname(out), { recursive: true });
-  await Bun.write(out, Buffer.from(dataUrl.split(',')[1]!, 'base64'));
+  await saveSheet(page, out);
 }
 
 // ------------------------------------------------------------------ video

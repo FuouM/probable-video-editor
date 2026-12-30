@@ -100,8 +100,8 @@ function towerFloors(notes: readonly MidiNote[]): number[] {
 export default class Night extends Scene {
   private world!: GameWorld;
   private pit!: Pit;
-  private view = new LitView();
-  private text = new TextLayer();
+  private view = this.own(new LitView());
+  private text = this.own(new TextLayer());
   private fonts!: Fonts;
   private lines: Line[] = [];
   private rig!: PlayerRig;
@@ -154,13 +154,13 @@ export default class Night extends Scene {
     [this.units10, this.units11, this.units12] = this.lines.slice(1).map((l) => l.written!.units.map((u) => u.start)) as [number[], number[], number[]];
 
     const midi = (await (await fetch(this.ctx.asset('midi'))).json()) as { notes: MidiNote[] };
-    this.world = new GameWorld(this.fonts);
+    this.world = this.own(new GameWorld(this.fonts));
     this.world.setLamps(false);
     this.world.pose(LOOPED);
     for (const c of this.world.cars) c.setInterior(0.2);
     // the train has one car until the bridge: the interlude reads the second one in as a bad copy
     this.world.cars[1].root.visible = false;
-    this.pit = new Pit(this.world, towerFloors(midi.notes), this.units12);
+    this.pit = this.own(new Pit(this.world, towerFloors(midi.notes), this.units12));
     await this.pit.bake();
     this.railBreak = this.railBreaks(midi.notes);
     this.railDepth = this.railBreak.map(() => 0);
@@ -233,10 +233,10 @@ export default class Night extends Scene {
     const hb = new Builder();
     hb.box(0.08, BODY + 0.06, FW + 0.06, allFaces({ cell: W.atlas.solid('#06070a') }), at(X + 0.05, Y - BODY / 2 - 0.03, Z));
     local.add(litMesh(hb, W.mat));
-    this.flap = new PaintedText(this.fonts, this.lines[0]!, {
+    this.flap = this.own(new PaintedText(this.fonts, this.lines[0]!, {
       px: [236, 24], size: [FW - 0.08, BODY - 0.04], layout: { n: 1, gap: 1 }, motion: 'flip',
       ground: '#2a2d3a', ink: '#f6efdc', edge: '#2a2d3a', outer: '#2a2d3a', emit: 1.15, hold: 0.25,
-    });
+    }));
     this.flap.mesh.position.set(X - 0.005, Y, Z);
     this.flap.mesh.rotation.y = -Math.PI / 2;
     local.add(this.flap.mesh);
@@ -405,11 +405,11 @@ export default class Night extends Scene {
     inputs.push(...this.mapInputs());
     const track = new PlayerTrack(inputs, { cursor: [320, 120], speed: 'play' });
     this.mapCam = new MapCam(track, mapOpts);
-    this.rig = new PlayerRig({
+    this.rig = this.own(new PlayerRig({
       track, fonts: this.fonts, tools: true,
       ticker: (t) => (t < T10 ? 'STN ？  OK' : t < T11 ? 'ERR  ASSET GONE' : t < T12 - 0.5 ? 'AUTO-ZONE  ON' : `TOOL: CLEAR  R=${Math.round(this.pit.radius(t))}m`),
       counter: (t) => `MISSING ${this.units10.filter((s) => s <= t).length}`,
-    });
+    }));
   }
 
   /**
@@ -604,14 +604,5 @@ export default class Night extends Scene {
     this.text.commit();
     this.view.present(r, out, { exposure: 1.05, bloom: 0.35, top: this.rig.top }, this.text);
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.view.dispose();
-    this.text.dispose();
-    this.rig.dispose();
-    this.flap.dispose();
-    this.pit.dispose();
-    this.world.dispose();
   }
 }
