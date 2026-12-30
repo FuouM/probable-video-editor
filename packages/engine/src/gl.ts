@@ -380,6 +380,12 @@ export const STATE_2D = [
   'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'filter',
 ] as const satisfies readonly (keyof CanvasRenderingContext2D)[];
 
+/** The constants of the timer query extension of WebGL2. The queries themselves are `gl.createQuery` and `gl.beginQuery(TIME_ELAPSED_EXT, q)`. */
+export interface TimerQueryExt { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number }
+/** The extension that measures GPU time, or null. Chrome and Firefox name it differently (Firefox has it only with a preference, which the pve commands set). */
+export const timerQueryExt = (gl: WebGL2RenderingContext): TimerQueryExt | null =>
+  (gl.getExtension('EXT_disjoint_timer_query_webgl2') ?? gl.getExtension('EXT_disjoint_timer_query')) as TimerQueryExt | null;
+
 /** Firefox judges a canvas from its tenth frame on. */
 const RENEW = 8;
 const drawnFrames = new WeakMap<CanvasRenderingContext2D, number>();

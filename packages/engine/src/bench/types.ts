@@ -77,7 +77,8 @@ export interface BenchRecord extends BenchResult {
   ts: string;
   commit: string;
   dirty: boolean;
-  machine: { gpu: string; angle: string; chrome: string; os: string; cpu: string };
+  /** `chrome`: the version of the browser. `browser` names it when it is not Chrome. */
+  machine: { gpu: string; angle: string; chrome: string; browser?: 'firefox'; os: string; cpu: string };
   project: string;
   scale: number;
 }

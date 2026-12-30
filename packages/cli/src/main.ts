@@ -8,7 +8,14 @@ import path from 'node:path';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 import { runBench } from './bench';
 import { angleOf, fromRoot, readServe, ROOT, serveMatches, useReviewAngle, withPage, type FigureCallInfo, type ServeState } from './browser';
-import { chromeId } from './chrome';
+import { browserKind, chromeId, hasFirefox } from './chrome';
+import { baseTree, runBase } from './basetree';
+import { pairSheet } from './pairsheet';
+import { perfRuns } from './perfruns';
+import { comparePrints, formatPrints, printOf, printRange, readPrints, writePrints } from './prints';
+import { checkSite, SITE_URL, waitRuns } from './site';
+import { openPr, squash } from './squash';
+import { changeOf, FlashMeter, smallFrames, type Change, type Small } from './videochange';
 import { addBoard, BOARD_T0, renderBoard } from './board';
 import { checkProject } from './check';
 import { importAup } from './aup';
@@ -101,11 +108,19 @@ interface Command {
    * (REVIEW_ANGLE: gl on Windows) unless PVE_ANGLE names one. A function decides per call (rig regress compares stored pixels).
    */
   review?: boolean | ((a: Args) => boolean);
+  /**
+   * The browsers of a command that opens pages. `any`: Chrome, or Firefox with --browser firefox. `chrome`: always Chrome (it compares with
+   * stored pixels of Chrome, or it uses the DevTools of Chrome). A function decides per call.
+   */
+  pages?: 'any' | 'chrome' | ((a: Args) => 'any' | 'chrome');
   run(a: Args): Promise<number>;
 }
 
 const sOpt = (desc: string): Opt => ({ type: 'string', desc });
 const bOpt = (desc: string): Opt => ({ type: 'boolean', desc });
+/** Options that main() adds to commands. */
+const BROWSER_OPT: Opts = { browser: sOpt('chrome (default) or firefox: the browser that renders. Also PVE_BROWSER for every command. PVE_FIREFOX names the Firefox executable') };
+const QUIET_OPT: Opts = { quiet: bOpt('print only the findings and the last line. A run that fails prints everything. Also PVE_QUIET=1 for every command') };
 const PROJECT_OPT: Opts = { project: { type: 'string', short: 'p', desc: 'project id or folder (default: PVE_PROJECT, else the folder with video/video.json at or above the current folder)' } };
 const JSON_OPT: Opts = { json: bOpt('print JSON') };
 const SAMPLE_OPT: Opts = {
@@ -451,6 +466,32 @@ function gateProject(a: Args): ProjectRef | null {
   return null;
 }
 
+/** True with --quiet or PVE_QUIET. A command that prints JSON is never quiet. */
+const quiet = (a: Args) => (a.values.quiet === true || !!process.env.PVE_QUIET) && a.values.json !== true;
+
+/**
+ * Runs `fn` and holds its lines back. A run that passes prints the lines that name a finding, then the last line. A run that fails prints
+ * every line. Lines on stderr always show.
+ */
+async function quietly(fn: () => Promise<number>): Promise<number> {
+  const log = console.log, held: string[] = [];
+  console.log = (...x: unknown[]) => { held.push(x.map(String).join(' ')); };
+  let code: number | null = null;
+  try {
+    return (code = await fn());
+  } finally {
+    console.log = log;
+    if (code === EXIT.ok) held.splice(0, held.length, ...held.filter((l, i) => i === held.length - 1 || /\b(FAIL|FAILED|DIFFERS|MISSING|CHANGED|OVER BUDGET|warning)\b/.test(l)));
+    for (const l of held) log(l);
+  }
+}
+
+/** The options that main() adds to a command: --quiet to all, --browser to those whose pages run in any browser. */
+function optionsOf(cmd: Command): Opts {
+  if (cmd.raw) return cmd.options ?? {};
+  return { ...cmd.options, ...(cmd.pages && cmd.pages !== 'chrome' ? BROWSER_OPT : {}), ...QUIET_OPT };
+}
+
 /** The options of `gate` that `commit` passes on to its gate. */
 const GATE_OPT: Opts = {
   golden: sOpt('auto (default: when the work tree changes the engine, pdoom_original or tests/golden), always or never'),
@@ -494,6 +535,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   swf: {
+    pages: 'chrome',
     args: 'init <file.swf> | info <file.swf> | import <file.swf> | audio <file.swf> <out.wav> | probe <time|a..b>... | symbols | shots | eject <clip> | oracle <file.swf> | parity <movie>',
     summary: 'read a Flash movie as data: no ActionScript runs and the engine never sees the SWF. init: make projects/<id>/ from the movie: a song folder (the sound stream as the mix, a fixed beat grid at --bpm, no lyrics), the movie folder and one clip that plays it (scene swf, at the movie frame rate). Run Lyric-Sync beatsync on the mix after it for tracked beats and audio features. info: print a JSON summary (stage, fps, frames, characters, sound, the frames to play, the frame scripts read statically). import: write the movie folder video/assets/swf/<name>/ (movie.json, PNG bitmaps, stream.mp3) for the engine player (@pve/engine/swf). audio: write the streamed sound so that it starts at frame --from (default: the first frame to play). probe: the display list of the swf clip at song times as JSON lines, without a browser: depth path (root/12/3), character, kind, name, symbol name, box on the 1920x1080 frame, mask, alpha, filters, fill colours, the text of static text (--depth n opens sprites n levels deep, --step s for ranges). symbols: a contact sheet of the symbols (40 a page, --kinds, --page, --tick) to name them in video/swf/<movie>.names.json. shots: the shots of the one swf clip (cuts where most objects change); --write makes one clip per shot. eject <clip>: write video/scenes/<clip>.ts, a scene that rebuilds the clip from the symbol library with keyframe tracks (plain code to edit), and point the clip at it. oracle <file.swf>: play the movie with the NPAPI Flash plugin in Pale Moon (--browser/PVE_FLASH_BROWSER, --plugins/PVE_FLASH_PLUGINS, outside pve) and write the stage of each tick --from..--to (every --step ticks; every frame still plays) as out/swf-oracle/<name>/<tick>.png with oracle.json; the movie page (swf.html) shows them next to the pve frame. parity <movie>: compare the pve frames with the oracle frames tick by tick (out/swf-parity/: JSON lines and a sheet of the worst ticks; use the --step of the capture). See docs/SWF.md',
     options: {
@@ -912,6 +954,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   track: {
+    pages: 'chrome',
     args: '<footage-id> --name <name> | people <footage-id> [--at s] | sheet <name> <times...> | check <name>',
     summary: 'motion capture from footage (docs/ENGINE.md "Tracks"). <footage-id>: bake the footage asset into the track <name>: decode (ffmpeg), find and follow one person (YOLOX), 133 whole-body points (RTMW) on the GPU (DirectML), fill gaps, smooth, foot contacts, the face, and the pose of each rig (teto, mannequin). Writes video/assets/track/<name>.json and the channels video/assets/<name>.*.f32/f64/u8, registered as derived assets of the footage. Stop the render server first (the models need the GPU memory); run long clips as a job. people: the people of a frame, numbered as --person counts them. sheet: the footage frame with its points next to the video frame at each song time. check: gaps, low-score ranges, front-back flips, contacts',
     options: {
@@ -1204,12 +1247,14 @@ const COMMANDS: Record<string, Command> = {
   still: {
     args: '<time|from..to...> | --transition <id> | --note <id...>',
     summary: 'PNG stills at times (seconds or expressions: @marker, lyric:text, clip:id.start, bar:12+2b, f433) or over ranges from..to (at most 240 stills), across an Over transition, or at review notes',
-    review: true,
+    review: true, pages: 'any',
     options: {
       ...PROJECT_OPT, ...SAMPLE_OPT, ...PRECISION_OPT, ...CONSOLE_OPT,
       note: sOpt('review notes (pve notes lists them): ids, a note file id (e866: each of its notes) or globs, comma-separated. One still per note at its time, and a sheet (default <out>/notes_<ids>.png) with a tile per note: the area of the note with --pad px around it, outlined in red'),
       pad: sOpt('with --note: px of the frame around the area of a note (default 64)'),
       before: sOpt('a folder of earlier stills (such as a copy of out/stills): compare each still with the file of the same name there, print the diff line, and write <still>.diff.png (the difference in red). Exit 1 when a still differs'),
+      base: sOpt('a commit, branch or tag (HEAD: without the changes of the work tree): render the same stills with the code of that commit first, into <out>/base-<commit>/, then compare as --before does. The work tree and the index stay as they are'),
+      pair: sOpt('with --base or --before: this PNG file, a sheet with a row for each time: before, after, and the difference in red (--crop shows a part of the frame)'),
       watch: bOpt('after the stills, render them again each time a file of the project video/, the engine or the app changes, until the process is killed (run it as a job: pve job still ... --watch)'),
       out: sOpt('folder of the PNG files (default <project>/out/stills)'),
       step: sOpt('seconds between the stills of a range (default 0.1)'),
@@ -1224,6 +1269,9 @@ const COMMANDS: Record<string, Command> = {
       const tr = typeof a.values.transition === 'string' ? a.values.transition : undefined;
       const noteSel = typeof a.values.note === 'string' ? a.values.note : undefined;
       if (!a.positionals.length && !tr && !noteSel) throw new UsageError('still needs at least one time (or --transition <id>, or --note <id>)');
+      const baseRef = typeof a.values.base === 'string' ? a.values.base : undefined, pairFile = typeof a.values.pair === 'string' ? path.resolve(a.values.pair) : undefined;
+      if (baseRef && a.values.before !== undefined) throw new UsageError('give --base or --before, not both');
+      if (pairFile && !baseRef && a.values.before === undefined) throw new UsageError('--pair needs --base <commit> or --before <folder>');
       useConsole(a);
       const once = async (): Promise<boolean> => {
         const p = await openProject(projectOf(a));
@@ -1236,14 +1284,28 @@ const COMMANDS: Record<string, Command> = {
         const items = times.map((t) => ({ t, file: figures ? stillFile(dir, t).replace(/\.png$/, '.figures.png') : stillFile(dir, t) }));
         const crop = typeof a.values.crop === 'string' ? cropRect(a.values.crop) : undefined;
         // a default sheet is named by its first time, so two runs at other times do not write the same file
-        const sheetFile = typeof a.values.sheet === 'string' ? path.resolve(a.values.sheet) : crop ? path.join(dir, `sheet_${fileTime(times[0]!)}.png`) : notes.length ? path.join(dir, `notes_${slug(noteSel!)}.png`) : undefined;
+        const sheetFile = typeof a.values.sheet === 'string' ? path.resolve(a.values.sheet) : crop && !pairFile ? path.join(dir, `sheet_${fileTime(times[0]!)}.png`) : notes.length ? path.join(dir, `notes_${slug(noteSel!)}.png`) : undefined;
         const cols = num(a, 'cols', notes.length ? Math.min(3, times.length) : times.length <= 4 ? times.length : 2);
         const precision = hdrOf(a);
+        let before = typeof a.values.before === 'string' ? path.resolve(a.values.before) : undefined;
+        if (baseRef) {
+          const base = await baseTree(baseRef, servedId(p));
+          before = path.join(dir, `base-${base.commit}`);
+          const same = ['samples', 'min-samples', 'max-samples', 'tol', 'refine', 'shutter', 'scale', 'precision'].flatMap((k) => (typeof a.values[k] === 'string' ? [`--${k}`, a.values[k]] : []));
+          const args = ['still', ...times.map(String), '-p', p.id, '--out', before, ...same, ...(figures ? ['--figures'] : []), ...(browserKind() === 'firefox' ? ['--browser', 'firefox'] : [])];
+          await runBase(base.dir, args);
+          if (base.fresh) await runBase(base.dir, args); // (as `again` below: the first run compiled its shaders)
+        }
+        const beforeOf = (file: string) => path.join(before!, path.basename(file));
         // a figure still also gets its record (the figures drawn, the pixels shown), so an empty still says why
         const figs: FigureCallInfo[][] = [];
         let recs: FigureRecord[] = [];
-        const counts = await withPage(servedId(p), { scale: o.scale, only: onlyOf(p, times), hdr: precision, figures, warm: true }, async (page) => {
+        const pageOptions = { scale: o.scale, only: onlyOf(p, times), hdr: precision, figures };
+        const pairs = async (page: Page) => { if (pairFile) await pairSheet(page, items.filter((it) => existsSync(beforeOf(it.file))).map((it) => ({ before: beforeOf(it.file), after: it.file, label: frameLabel(p, it.t) })), pairFile, crop); };
+        let again: typeof items = [];
+        const counts = await withPage(servedId(p), { ...pageOptions, warm: true }, async (page) => {
           const c = await stills(page, items, o, figs);
+          if (before && !figures) again = items.filter((it) => existsSync(beforeOf(it.file)) && diffImages(decodePng(readFileSync(beforeOf(it.file))), decodePng(readFileSync(it.file))).pixels > 0);
           if (figures) {
             recs = items.map((it, i) => ({ t: it.t, figures: figs[i]!, px: figurePx(it.file) }));
             recs.forEach((r, i) => writeFileSync(recordFile(items[i]!.file), JSON.stringify(r) + '\n'));
@@ -1257,14 +1319,17 @@ const COMMANDS: Record<string, Command> = {
             });
             await sheet(page, tiles, cols, sheetFile, o, crop, figures);
           }
+          if (!again.length) await pairs(page);
           return c;
         });
+        // A page that compiles a shader for the first time draws other pixels than a page that takes it from the cache of the browser (seen with
+        // ANGLE over OpenGL): a still that differs renders once more on a new page, and that one counts
+        if (again.length) await withPage(servedId(p), pageOptions, async (page) => { await stills(page, again, o); await pairs(page); });
         let same = true;
-        const before = typeof a.values.before === 'string' ? path.resolve(a.values.before) : undefined;
         items.forEach((it, i) => {
           let cmp = '';
           if (before) {
-            const old = path.join(before, path.basename(it.file));
+            const old = beforeOf(it.file);
             if (!existsSync(old)) cmp = `  before: no ${fromHere(old)}`;
             else {
               const imA = decodePng(readFileSync(old)), imB = decodePng(readFileSync(it.file));
@@ -1278,6 +1343,8 @@ const COMMANDS: Record<string, Command> = {
           console.log(`${fromHere(it.file)}  ${frameLabel(p, it.t)}  ${counts[i]} sub-frame${counts[i] === 1 ? '' : 's'}${figures ? `  ${figureLine(recs[i]!)}` : ''}${cmp}`);
         });
         if (sheetFile) console.log(`${fromHere(sheetFile)}  (${times.length} tiles)`);
+        if (pairFile) console.log(`${fromHere(pairFile)}  (before, after, difference: ${items.length} rows)`);
+        if (quiet(a) && items.length > 1 && !sheetFile && !pairFile) console.log(`${items.length} stills in ${fromHere(dir)}`);
         return same;
       };
       if (!a.values.watch) return (await once()) ? EXIT.ok : EXIT.error;
@@ -1291,7 +1358,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   board: {
-    review: true,
+    review: true, pages: 'any',
     args: '<scene-file>',
     summary: 'one PNG of a scene file under the project folder that video.json does not name (e.g. video/scenes/script-board.ts), an exploratory board: type specimen, layout sketch, contact board of candidates. The scene is added to the page as a one-second clip long after the song. --video makes an MP4 of a board that moves (a lab that compares settings in motion)',
     options: {
@@ -1350,7 +1417,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   props: {
-    review: true,
+    review: true, pages: 'any',
     args: '<props-file> [model...]',
     summary: 'a contact sheet of the models of a scene module: one row per model, one tile per view (front, back, side, top, wire) under a neutral studio light on a grid, each labelled with its size in metres and its triangles. The file exports a PropTable through propBoard() of @pve/engine/props as its default scene (see docs/ENGINE.md)',
     options: {
@@ -1393,6 +1460,7 @@ const COMMANDS: Record<string, Command> = {
   rig: {
     // regress compares with approved PNGs made on the default backend
     review: (a) => a.positionals[0] !== 'regress',
+    pages: (a) => (a.positionals[0] === 'regress' ? 'chrome' : 'any'),
     args: '<list|show|sweep|matrix|film|check|cost|diff|regress> [pose[@t]...]',
     summary: 'the rig of a 2D figure, through its board (a project module whose default export is rigBoard() of @pve/engine/rig; default video/scenes/rig.ts). list: poses, settings, renderers and regression frames. show <pose[@t]...>: one tile each, bones, joints, body volumes, cloth grids (cloth that cuts a body as red dots) and layers drawn over the figure. sweep <pose[@t]> <key=a..b[:n] | key=a|b|c>: one tile per value. matrix <pose[@t]...> [--turns n] [--renderers a,b]: one sheet of poses x renderers (rows) x turns (columns: yaw 0, 4/n, ... wrapped to -2..2), the faults of each cell at its time ringed and counted. show, sweep and matrix work on the figure alone, outside the video: --set changes any setting (numbers or named choices such as eyes=wide), --focus <joints> zooms each tile on a part (a face, the hands), --renderer picks a renderer of the figure, --debug side|layer|part tints each draw piece by its tag. film --range a..b: the figure as the scenes of the video draw it, one tile per frame, at its place and size on the picture, the frames before it as bones (--onion n) and its faults ringed. check <pose[@t]> [--to t] or check --range a..b: the faults (over-stretched limb, bone length, hand in the body, sole under the ground, joint jump, planted sole that slides, layer flicker, cloth that cuts into a limb) of a pose over time, or of every figure the scenes of the video draw (rigCapture). A step where the whole figure switches (a cut of the shot, or a pose switch where a third of the joints or more jump in two limbs or more) gives no jump and no slide: the check counts these steps on a summary line (--json: switches). cost <pose[@t]>: ms of the draw, JS and raster, and of the parts in rigPart. diff <a> <b>: how far each joint moved. regress [--approve]: render the regression frames that the figure declares (RigFigure.regress) and compare each with <project>/video/rig/approved/<board>/<name>.png (max diff 0; exit 1 on a failure), or write them (--approve). Approve and compare on the same GPU backend (run regress without PVE_ANGLE, as pve golden)',
     options: {
@@ -1598,7 +1666,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   look: {
-    review: true,
+    review: true, pages: 'any',
     args: '[clip...|clips|cuts|from..to...] | --transition <id>',
     summary: 'contact sheet of real frames with time, clip and bar.beat on each tile: the whole song, the named clips, `clips` (one tile per clip), `cuts` (both sides of every cut), times and ranges from..to (a time gives one tile, a range gives tiles spread over it), or an Over transition',
     options: {
@@ -1651,7 +1719,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   probe: {
-    review: true,
+    review: true, pages: 'any',
     args: '<time|from..to...> | --lyrics <clip...>',
     summary: 'named objects (scenes call mark from @pve/engine/marks): list them at times, track one, or crop a fixed box; check that sung syllables are on screen; report cameras and metrics per frame',
     options: {
@@ -1802,7 +1870,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   motion: {
-    review: true,
+    review: true, pages: 'any',
     args: '<from..to...>',
     summary: 'motion graphs: render each frame of a range and draw how one thing moves, under the music. Without --of: list the things that move in the range (the camera of the picture, each camera, each marked object, each metric) and what each stem of the song does there. With --of: one PNG with a panel per channel: the value (left axis), its rate of change per second (right axis), the clips, the bars, camera switches and jumps (a step that stands out of its neighbours); audio lanes (env:, onset:, stems) on the same time axis. Read the PNG to judge easing, overshoot, stops and pops, and whether the picture moves with the music',
     options: {
@@ -1897,6 +1965,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   bench: {
+    pages: 'any',
     args: '[clip...|effect...]',
     summary: `GPU benchmarks: every effect and clip, or the named clips and effects; prints scene cost against the ${(1000 / 60).toFixed(1)} ms preview budget; appends to out/bench/results.jsonl (local), or with --record to the tracked bench/results.jsonl`,
     options: {
@@ -1944,6 +2013,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   perf: {
+    pages: 'any',
     args: '[clip...]',
     summary: 'real-time playback: plays the clips (all without names) one frame per animation frame, as the live preview does, with the software 2D canvas of every headless render; prints the CPU time of each render, the interval between frames, frames that missed a display refresh and the fps reached',
     options: {
@@ -1957,6 +2027,8 @@ const COMMANDS: Record<string, Command> = {
       draws: bOpt('add, per frame, the render calls, the draw calls (and those into shadow maps) and the program lookups of three by cause (lightsStateVersion: the set of lights changed between two renders; instancing: one material drew a mesh and an instanced mesh in turn). Also lists the programs that a frame of the walk compiled or used for the first time (the GPU links a program at its first draw), each with its material and the source files of the call: warm these at load. The counters cost time: do not read times from such a run'),
       frames: bOpt('list every frame'),
       slow: sOpt('list only the frames whose CPU time or interval is at least this many ms'),
+      runs: sOpt('play the clips n times: each frame counts with its median over the runs'),
+      base: sOpt('a commit, branch or tag: play it with the code of that commit too, in turn with the runs of the work tree (--runs, default 3), and print both with the change'),
     },
     async run(a) {
       const p = await openProject(projectOf(a));
@@ -1972,11 +2044,29 @@ const COMMANDS: Record<string, Command> = {
       }).filter((c) => c.end > c.start);
       if (!clips.length) throw new UsageError(`no clip active in range ${fromTime ?? 0}..${toTime ?? 'end'}`);
       const showFrames = a.values.frames === true || a.values.slow !== undefined;
-      const res = await runPerf({
+      if (a.values.profile === true && browserKind() === 'firefox') throw new UsageError('--profile uses the profiler of Chrome');
+      const perfOptions = {
         project: servedId(p), clips, fps: p.resolved.fps, step: num(a, 'step', 1),
         profile: a.values.profile === true, gpuCanvas: a.values['gpu-canvas'] === true, draws: a.values.draws === true,
         frames: showFrames, ...(a.values.top !== undefined ? { top: num(a, 'top', 15) } : {}),
-      });
+      };
+      if (a.values.runs !== undefined || typeof a.values.base === 'string') {
+        const runs = num(a, 'runs', 3);
+        if (!Number.isInteger(runs) || runs < 1) throw new UsageError('--runs takes a whole number of at least 1');
+        if (perfOptions.profile || perfOptions.draws || showFrames) throw new UsageError('--runs and --base go without --profile, --draws, --frames and --slow');
+        const base = typeof a.values.base === 'string' ? await baseTree(a.values.base, servedId(p)) : undefined;
+        const r = await perfRuns(perfOptions, runs, base?.dir, (l) => console.error(l));
+        if (a.values.json) { print({ ...r, ...(base ? { baseCommit: base.commit } : {}) }); return EXIT.ok; }
+        const f = (s: { median: number; p90: number; max: number }) => `${s.median.toFixed(2)} / ${s.p90.toFixed(2)} / ${s.max.toFixed(1)}`;
+        const pct = (now: number, old: number) => (old > 0 ? `${now >= old ? '+' : ''}${((100 * (now - old)) / old).toFixed(1)} %` : '-');
+        console.log(table(r.now.map((x, i) => {
+          const b = r.base?.[i];
+          return [x.clip, String(x.frames), f(x.cpu), ...(b ? [f(b.cpu), pct(x.cpu.median, b.cpu.median)] : []), String(x.missed), ...(b ? [String(b.missed)] : []), x.slowest.map((q) => `${fmtTime(q.t)} ${q.cpu.toFixed(1)}`).join(', ')];
+        }), ['clip', 'frames', 'cpu med/p90/max', ...(base ? [`cpu at ${base.commit}`, 'median'] : []), 'missed', ...(base ? [`missed at ${base.commit}`] : []), 'slowest frames']));
+        console.log(`ms, the median of ${runs} run${runs === 1 ? '' : 's'} for each frame; display refresh ${r.refreshMs} ms; ${browserKind()}`);
+        return EXIT.ok;
+      }
+      const res = await runPerf(perfOptions);
       if (a.values.json) print(res);
       else {
         const f = (s: { median: number; p90: number; max: number }) => `${s.median.toFixed(1)} / ${s.p90.toFixed(1)} / ${s.max.toFixed(1)}`;
@@ -2008,6 +2098,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   live: {
+    pages: 'any',
     args: '[time...]',
     summary: 'the cost of the studio as a person sees it: loads the studio page (every clip, timeline, transport, panes) in a headed Chrome with the GPU 2D canvas, plays from each time (default: the start of each clip) and prints the profile of its performance pane (fps, frame time, JS of the render, WebGL GPU time, JS self and total time; saved to <project>/out/perf/). Use it when the studio plays slower than pve perf says',
     options: {
@@ -2027,6 +2118,7 @@ const COMMANDS: Record<string, Command> = {
       const times = a.positionals.length ? a.positionals.map((s) => timeOf(p, s)) : p.resolved.clips.map((c) => c.start + 0.5);
       const seconds = num(a, 'seconds', 5);
       if (!(seconds > 0)) throw new UsageError('--seconds takes a number over 0');
+      if (browserKind() === 'firefox') for (const k of ['trace', 'paint', 'angle', 'flags']) if (a.values[k] !== undefined) throw new UsageError(`--${k} is an option of Chrome`);
       const runs = await runLive({
         project: servedId(p), times, seconds, angle: liveAngle(typeof a.values.angle === 'string' ? a.values.angle : undefined),
         headless: a.values.headless === true, url: typeof a.values.url === 'string' ? a.values.url : undefined,
@@ -2038,6 +2130,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   render: {
+    pages: 'any',
     args: '',
     summary: 'MP4 or WebM of a range or the whole video: lossless segments per clip first, then one encode (H.264 with NVENC on the GPU by default); writes frames.jsonl and a render record (out/bench/results.jsonl)',
     options: {
@@ -2221,21 +2314,90 @@ const COMMANDS: Record<string, Command> = {
       force: bOpt('push over an existing --branch'),
       title: sOpt('the commit and pull request title (default "<id>: publish")'),
       'no-gate': bOpt('skip the gate'),
+      'no-project': bOpt('engine, app, CLI or docs work without a video: only the gate and the commit (the tree of HEAD on origin/<base>), with -m. Needs --branch or --direct'),
+      message: { type: 'string', short: 'm', desc: 'with --no-project: the commit message, its first line is the title' },
+      each: bOpt('with --no-project: not one commit but one for each commit of this branch after the last one that has the files of origin/<base>, each with its own message'),
+      direct: bOpt('with --no-project: push to --base itself, no pull request. Only when the human asks for it'),
+      'allow-private': bOpt('push although an added line holds a machine path or a word of .pveprivate (the check prints the lines)'),
+      wait: bOpt('after the push: wait for the workflow runs of the commit, and fail when one fails'),
     },
     async run(a) {
       if (a.positionals.length) throw new UsageError('publish takes no arguments');
+      const log = (l: string) => console.log(l), allowPrivate = a.values['allow-private'] === true, pushes = a.values.push === true || a.values.pr === true;
+      if (a.values.wait && !pushes) throw new UsageError('--wait needs --push or --pr');
+      if (a.values['no-project']) {
+        if (projectOf(a)) throw new UsageError('give -p or --no-project, not both');
+        const base = str(a, 'base', 'main'), direct = a.values.direct === true, message = str(a, 'message', ''), each = a.values.each === true;
+        if (direct === (typeof a.values.branch === 'string')) throw new UsageError('--no-project takes --branch <name> or --direct');
+        if (direct && a.values.pr) throw new UsageError('--direct makes no pull request');
+        if (direct && a.values.force) throw new UsageError('--direct never pushes with --force');
+        if (!message && (!each || a.values.pr)) throw new UsageError('--no-project takes the commit message with -m');
+        if (!a.values['no-gate']) {
+          const report = await runGate(null, gateOptions(a), porcelain());
+          console.log(formatGate(null, report));
+          if (!report.ok) return EXIT.error;
+        }
+        const branch = direct ? base : str(a, 'branch', '');
+        const commit = squash({ base, branch, message, each, push: pushes, force: a.values.force === true, allowPrivate, log });
+        const [title, ...body] = message.split('\n');
+        if (a.values.pr) openPr({ base, branch, title: title!, body: body.join('\n').trim() || title!, log });
+        if (a.values.wait) await waitRuns(commit, log);
+        return EXIT.ok;
+      }
+      for (const k of ['message', 'each', 'direct']) if (a.values[k] !== undefined) throw new UsageError(`--${k} goes with --no-project`);
       const ref = findProject(projectOf(a));
       if (!a.values['no-gate']) {
         const report = await runGate(ref, gateOptions(a), porcelain());
         console.log(formatGate(ref, report));
         if (!report.ok) return EXIT.error;
       }
-      publish(ref, {
+      const { commit } = publish(ref, {
         data: a.values['no-data'] !== true, keepAudio: a.values['keep-audio'] === true, upload: a.values.upload === true,
         push: a.values.push === true, pr: a.values.pr === true, base: str(a, 'base', 'main'), branch: str(a, 'branch', `release/${ref.id}`),
-        force: a.values.force === true, title: str(a, 'title', `${ref.id}: publish`), log: (l) => console.log(l),
+        force: a.values.force === true, allowPrivate, title: str(a, 'title', `${ref.id}: publish`), log,
       });
+      if (a.values.wait) await waitRuns(commit, log);
       return EXIT.ok;
+    },
+  },
+  site: {
+    args: 'check [id...]',
+    summary: 'check that a video plays on the web player: opens it in headless Chrome and in Firefox (when there is one), presses Play, and fails on a page error, a failed request or a clock that stands. Writes a screenshot to out/site-check/. Default: the live site',
+    options: {
+      ...PROJECT_OPT, ...JSON_OPT,
+      url: sOpt(`another player, such as a local bun run site:preview (http://localhost:4173/). Default ${SITE_URL}`),
+      at: sOpt('seconds of the song where the player starts (default 0)'),
+      seconds: sOpt('seconds of playback between the two reads of the clock (default 4)'),
+      browser: sOpt('only this browser: chrome or firefox (default both)'),
+    },
+    async run(a) {
+      const [sub, ...ids] = a.positionals;
+      if (sub !== 'check') throw new UsageError('site takes check [id...]');
+      if (!ids.length) ids.push(findProject(projectOf(a)).id);
+      if (typeof a.values.browser === 'string') process.env.PVE_BROWSER = a.values.browser;
+      const named = !!process.env.PVE_BROWSER;
+      const kinds = named ? [browserKind()] : (['chrome', ...(hasFirefox() ? ['firefox' as const] : [])] as const);
+      if (!named && kinds.length === 1) console.error('note: no Firefox found (PVE_FIREFOX), only Chrome checks the player');
+      let ok = true;
+      for (const id of ids) for (const kind of kinds) {
+        const r = await checkSite(id, { url: str(a, 'url', SITE_URL), at: num(a, 'at', 0), kind, seconds: num(a, 'seconds', 4) });
+        ok &&= r.ok;
+        if (a.values.json) console.log(JSON.stringify({ id, ...r, shot: fromHere(r.shot) }));
+        else console.log([`${r.ok ? 'ok  ' : 'FAIL'}  ${id}  ${r.browser}  clock ${r.clock.join(' -> ')}  ${fromHere(r.shot)}`, ...r.faults.slice(0, 12).map((f) => `      ${f}`)].join('\n'));
+      }
+      return ok ? EXIT.ok : EXIT.error;
+    },
+  },
+  run: {
+    args: '<script.ts> [args...]',
+    summary: 'run a small script against a project: its default export gets { project, film, roll, at, args } (types: ScriptContext of @pve/cli/run). film(times) and roll(times, got) are the pictures of a video of dots without a browser, at(expression) is a time in seconds. The script can be anywhere (.scratch/ too): imports of @pve/engine, @pve/core and three resolve, so it does not have to stand in video/',
+    options: { ...PROJECT_OPT },
+    async run(a) {
+      const [file, ...args] = a.positionals;
+      if (!file) throw new UsageError('run takes a script file');
+      if (!existsSync(file)) throw new UsageError(`file not found: ${file}`);
+      const { runScript } = await import('./run');
+      return runScript(path.resolve(file), await openProject(projectOf(a)), args);
     },
   },
   doc: {
@@ -2270,6 +2432,7 @@ const COMMANDS: Record<string, Command> = {
       'all-projects': bOpt('every project of projects/, not one'),
       kinds: sOpt(`the kinds, comma-separated (default ${DEFAULT_KINDS.join(',')})`),
       older: sOpt('only items last changed more than this long ago: 7d, 12h (default 0: all)'),
+      keep: sOpt('names or globs of entries that stay, comma-separated (such as covers*.png,refs)'),
       dry: bOpt('print what would move, move nothing'),
     },
     async run(a) {
@@ -2280,7 +2443,7 @@ const COMMANDS: Record<string, Command> = {
       if (!m) throw new UsageError('--older takes a number with d (days) or h (hours), such as 7d');
       const before = Date.now() - Number(m[1]) * (m[2] === 'd' ? 86_400_000 : 3_600_000);
       const kinds = commaList(str(a, 'kinds', DEFAULT_KINDS.join(',')));
-      const items = cleanItems(dirs, kinds, before);
+      const items = cleanItems(dirs, kinds, before, commaList(str(a, 'keep', '')));
       const mb = (b: number) => `${(b / 2 ** 20).toFixed(1)} MB`;
       const groups = new Map<string, { n: number; bytes: number }>();
       for (const it of items) {
@@ -2291,6 +2454,8 @@ const COMMANDS: Record<string, Command> = {
       }
       const total = items.reduce((n, i) => n + i.bytes, 0);
       if (a.values.json) for (const it of items) console.log(JSON.stringify({ ...it, path: fromRoot(it.path) }));
+      // (nobody named the entries of `other`: list each one)
+      else if (a.values.dry && kinds.includes('other')) console.log(table(items.toSorted((x, y) => y.bytes - x.bytes).map((i) => [i.kind, fromRoot(i.path), mb(i.bytes)]), ['kind', 'item', 'size']));
       else if (items.length) console.log(table([...groups].sort((x, y) => y[1].bytes - x[1].bytes).map(([k, g]) => [k, String(g.n), mb(g.bytes)]), ['folder', 'items', 'size']));
       if (a.values.dry || !items.length) { console.log(`${a.values.dry ? 'dry run: would move' : 'nothing to move:'} ${items.length} items, ${mb(total)}`); return EXIT.ok; }
       const failed = recycle(items);
@@ -2300,7 +2465,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   frames: {
-    args: '<video>',
+    args: '<video|folder of PNG files>',
     summary: 'a contact sheet of any video file (a reference video, an earlier export) with ffmpeg alone: one tile every --every seconds or --n tiles over the range, each with its time in the video. No project, no browser',
     options: {
       out: { type: 'string', short: 'o', desc: 'PNG file (default out/frames/<video name>.png)' },
@@ -2310,11 +2475,34 @@ const COMMANDS: Record<string, Command> = {
       to: sOpt('seconds of the video where the sheet ends (default the end)'),
       cols: sOpt('columns (default 4)'),
       width: sOpt('width of a tile in px (default 480)'),
+      changes: bOpt('no sheet: the frames that differ most from the one before (mean difference of the luma, 0 to 255, and the box of the change in 1920x1080 px): cuts, jumps, things that blink. Also takes a folder of PNG files'),
+      flashes: bOpt('no sheet: the spans with more than 3 large light changes in a second (a quarter of the picture or more goes light and dark again). Exit 1 when there is one. Also takes a folder of PNG files'),
+      top: sOpt('with --changes: how many frames (default 12)'),
+      fps: sOpt('a folder of PNG files: frames per second (default 30)'),
     },
     async run(a) {
       if (a.positionals.length !== 1) throw new UsageError('frames takes one video file');
       const video = path.resolve(a.positionals[0]!);
       if (!existsSync(video)) throw new UsageError(`file not found: ${a.positionals[0]}`);
+      if (a.values.changes || a.values.flashes) {
+        const all: Change[] = [], meter = new FlashMeter();
+        let was: Small | null = null, n = 0;
+        for await (const f of smallFrames(video, { ...(a.values.from !== undefined ? { from: num(a, 'from', 0) } : {}), ...(a.values.to !== undefined ? { to: num(a, 'to', 0) } : {}), fps: num(a, 'fps', 30) })) {
+          if (was) all.push(changeOf(was, f));
+          meter.add(f);
+          was = f; n++;
+        }
+        if (a.values.changes) {
+          const mid = all.map((c) => c.mean).sort((x, y) => x - y)[all.length >> 1] ?? 0;
+          console.log(`${n} frames, change from frame to frame in the middle ${mid.toFixed(2)}\n${table(all.toSorted((x, y) => y.mean - x.mean).slice(0, num(a, 'top', 12)).map((c) => [c.label, c.mean.toFixed(2), c.box ? c.box.join(',') : '-']), ['frame', 'change', 'box'])}`);
+        }
+        if (!a.values.flashes) return EXIT.ok;
+        const spans = meter.spans();
+        console.log(`${n} frames, ${meter.changes.length} large light changes${spans.length ? '' : ', never more than 3 flashes in a second: ok'}`);
+        for (const s of spans) console.log(`FAIL  ${fmtTime(s.from)}..${fmtTime(s.to)}  up to ${s.flashes} flashes in a second`);
+        return spans.length ? EXIT.error : EXIT.ok;
+      }
+      if (statSync(video).isDirectory()) throw new UsageError('a folder goes with --changes or --flashes');
       const out = path.resolve(str(a, 'out', path.join(ROOT, 'out/frames', `${slug(path.basename(video, path.extname(video)))}.png`)));
       const r = framesSheet({
         video, out, cols: num(a, 'cols', 4), width: num(a, 'width', 480),
@@ -2421,7 +2609,7 @@ const COMMANDS: Record<string, Command> = {
   },
   doctor: {
     args: '',
-    summary: 'Bun, ffmpeg and a short encode with the encoder of pve render, ffprobe, Chrome (PVE_CHROME), GPU, timer query support, Lyric-Sync link, Vite and the command that starts it',
+    summary: 'Bun, ffmpeg and a short encode with the encoder of pve render, ffprobe, Chrome (PVE_CHROME) and Firefox (PVE_FIREFOX), GPU, timer query support, Lyric-Sync link, Vite and the command that starts it',
     options: { ...JSON_OPT, encoder: sOpt('the encoder to check: nvenc (default, as pve render), x264, av1 or vp9') },
     async run(a) {
       const t0 = performance.now();
@@ -2519,7 +2707,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   seam: {
-    review: true,
+    review: true, pages: 'any',
     args: '',
     summary: 'render the first frame (t = 0) and the last frame (t = duration - 1/fps) and compare them (loop seam check). Exit 0 when the mean diff is at most --tol, else exit 1',
     options: { ...PROJECT_OPT, ...SAMPLE_OPT, tol: sOpt('largest mean channel diff that passes (default 0.28; with --samples auto also the sampling tolerance)') },
@@ -2558,6 +2746,11 @@ const COMMANDS: Record<string, Command> = {
       zoom: sOpt('pixels for each dot of the sheet'),
       columns: sOpt('pictures side by side on the sheet'),
       out: sOpt('PNG file of the sheet (default <project>/out/dots.png)'),
+      prints: sOpt('write a fingerprint of each frame of the range to this file (a range in processes side by side): before a change of the code'),
+      against: sOpt('compare each frame of the range with the fingerprints of this file: after a change. Prints the frames that differ. Exit 1 when one does'),
+      jobs: sOpt('with --prints and --against: processes side by side (default half of the CPU threads, at most 8; 1 with PVE_BUSY)'),
+      part: bOpt('print the fingerprints of the range in this process (--prints starts its parts with it)'),
+      time: bOpt('the CPU time of each frame of the range: middle, slowest frames (no browser: the scene code alone, without the GPU)'),
     },
     async run(a) {
       if (!a.positionals.length) throw new UsageError('what do I draw? A time (99.5, 1:39.5, f5970), a range (98..99), or a thing (rin.walk@0..1). "list" prints the things');
@@ -2585,6 +2778,38 @@ const COMMANDS: Record<string, Command> = {
           continue;
         }
         if (a.values.pops) { console.log(`${what}: ${await film.pops(times)}`); continue; }
+        const wantsPrints = typeof a.values.prints === 'string' || typeof a.values.against === 'string';
+        if (wantsPrints || a.values.part || a.values.time) {
+          const option = a.values.time ? '--time' : '--prints and --against';
+          if (name || a.positionals.length > 1) throw new UsageError(`${option} take one range of the song`);
+          if (a.values.time) {
+            film.cost = [];
+            await film.roll(times, () => {});
+            const cost = film.cost.toSorted((x, y) => y.ms - x.ms), at = (q: number) => cost[Math.floor((1 - q) * (cost.length - 1))]!.ms.toFixed(2);
+            console.log(`${what}: ${cost.length} frames, CPU ms in the middle ${at(0.5)}, p90 ${at(0.9)}, worst ${at(1)}\n  slowest: ${cost.slice(0, 8).map((c) => `${c.t.toFixed(3)} s ${c.ms.toFixed(1)}`).join('   ')}`);
+            continue;
+          }
+          if (a.values.step !== undefined) throw new UsageError(`${option} take every frame of a range, no --step`);
+          const frame = (t: number) => Math.round(t * fps);
+          if (a.values.part) {
+            const out = new Map<number, string>();
+            await film.roll(times, (q, t) => { out.set(frame(t), printOf(q)); });
+            await Bun.write(Bun.stdout, formatPrints(out));
+            continue;
+          }
+          const now = await printRange(p.id, frame(times[0]!), frame(times.at(-1)!), a.values.jobs === undefined ? (process.env.PVE_BUSY ? 1 : undefined) : num(a, 'jobs', 1));
+          if (typeof a.values.prints === 'string') {
+            writePrints(path.resolve(a.values.prints), now);
+            console.log(`${fromHere(path.resolve(a.values.prints))}  ${now.size} frames`);
+          }
+          if (typeof a.values.against !== 'string') continue;
+          const { runs, differ, missing } = comparePrints(readPrints(path.resolve(a.values.against)), now);
+          console.log(`${differ || missing ? 'FAIL' : 'ok'}  ${now.size} frames, ${differ} differ${missing ? `, ${missing} are not in ${a.values.against}` : ''}${runs.length ? `, the first at ${(runs[0]![0] / fps).toFixed(3)} s` : ''}`);
+          for (const [x, y] of runs.slice(0, 30)) console.log(`  f${x}${y > x ? `..f${y}` : ''}  ${(x / fps).toFixed(3)}..${(y / fps).toFixed(3)} s`);
+          if (runs.length > 30) console.log(`  ... ${runs.length - 30} more ranges`);
+          if (differ || missing) return EXIT.error;
+          continue;
+        }
         if (!a.values.changes && times.length > MOST) throw new UsageError(`${what} has ${times.length} pictures, and a sheet has at most ${MOST}: give a longer --step, or --changes`);
         const got = name ? await film.thing(name, times, { way: num(a, 'way', 0), seed: num(a, 'seed', 1) }) : await film.film(times);
         const pictures = box ? got.map((q) => crop(q, box[0]!, box[1]!, box[2]!, box[3]!)) : got;
@@ -2624,6 +2849,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   order: {
+    pages: 'any',
     args: '<target> [time|from..to...]',
     summary: 'find the frame that leaves state behind: render the target on a new page (the reference), then again after other frames, and compare (a frame must be a pure function of its time). The page loads only the clips of these frames. Default: one page, each time then the target. Exit 1 when a trial differs',
     options: {
@@ -2684,6 +2910,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   nan: {
+    pages: 'any',
     args: '<time|from..to...>',
     summary: 'find the draw call that writes NaN or Inf into a float target (it shows as a black dot or block after the next 8-bit pass). Renders each time with a readback after each draw: a draw that adds texels that are not finite is a source; prints its target, material, the box in frame px and where the page called it (file:line). Exit 1 when a frame has such texels',
     options: {
@@ -2709,8 +2936,8 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   serve: {
-    // the server serves the review commands, so it runs their backend
-    review: true,
+    // the server serves the review commands, so it runs their backend. The commands reach its Chrome through the DevTools protocol
+    review: true, pages: 'chrome',
     args: 'start | stop | status | run',
     summary: 'the render server: keeps a dev server and a headless Chrome running between commands. While it runs, every command opens its pages in that Chrome (no start of Vite and Chrome), and still, look, probe, seam and nan reuse a warm page of the same clips (no page boot). A warm page with older sources than the files closes and boots again. start: in the background, prints the state (and returns at once when one runs); stop; status: the state and the pages; run: in this process. It serves the commands of its ANGLE backend (PVE_ANGLE) and Chrome binary (PVE_CHROME) only. PVE_NO_SERVE=1 makes a command start its own',
     options: {
@@ -2864,6 +3091,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   golden: {
+    pages: 'chrome',
     args: '',
     summary: `compare one still of ${GOLDEN_PROJECT} per timeline entry (at its middle, scale 1, 1 sample) with tests/golden/<id>.png. Pass: max diff 0. A still that differs by 1 level in at most 2 pixels renders once more, and that render must have max diff 0. Exit 1 on a failure`,
     options: { capture: bOpt('write tests/golden/<id>.png instead of comparing') },
@@ -2873,6 +3101,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   determinism: {
+    pages: 'any',
     args: '',
     summary: 'seek determinism: render seeded random times in time order, then shuffled, and compare the pixels of each time. A difference at 32-bit HDR precision is an order fault and fails. A difference at 16 bits only is the blend rounding of the GPU: reported, and the check passes (docs/ENGINE.md). Find the cause with pve order --seed',
     options: {
@@ -2916,7 +3145,7 @@ function commandHelp(name: string, cmd: Command): string {
     '',
     `usage: pve ${name}${cmd.args ? ` ${cmd.args}` : ''}`,
   ];
-  const opts = Object.entries(cmd.options ?? {});
+  const opts = Object.entries(optionsOf(cmd));
   if (opts.length) {
     lines.push('', 'options:');
     const flags = opts.map(([k, opt]) => `${opt.short ? `-${opt.short}, ` : '    '}--${k}${opt.type === 'string' ? ' <val>' : ''}`);
@@ -2929,7 +3158,8 @@ function commandHelp(name: string, cmd: Command): string {
 async function main(argv: string[]): Promise<number> {
   const [name, ...rest] = argv;
   // An asset job of the studio: below-normal priority, inherited by the processes it starts (ffmpeg).
-  if (process.env.PVE_LOW_PRIORITY) os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL);
+  // PVE_BUSY: a person works or plays on this computer now (browserLimit then lets one command at a time open a browser).
+  if (process.env.PVE_LOW_PRIORITY || process.env.PVE_BUSY) os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL);
   if (!name || name === '--help' || name === '-h') {
     console.log(usage());
     return name ? EXIT.ok : EXIT.usage;
@@ -2938,6 +3168,17 @@ async function main(argv: string[]): Promise<number> {
     const target = rest[0];
     if (target && COMMANDS[target]) {
       console.log(commandHelp(target, COMMANDS[target]));
+      return EXIT.ok;
+    }
+    // words that name no command: the commands and options whose text has them all (`pve help contact sheet`)
+    if (target) {
+      const words = rest.map((w) => w.toLowerCase()), has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+      const hits = Object.entries(COMMANDS).flatMap(([n, c]) => {
+        const options = Object.entries(c.options ?? {}).filter(([k, o]) => has(`${k} ${o.desc}`)).map(([k, o]) => `  pve ${n} --${k}: ${o.desc}`);
+        return has(`${n} ${c.summary}`) ? [`pve ${n}: ${c.summary}`, ...options] : options;
+      });
+      if (!hits.length) throw new UsageError(`no command has the words '${rest.join(' ')}'`);
+      console.log(hits.map((h) => (h.length > 260 ? `${h.slice(0, 257)}...` : h)).join('\n'));
       return EXIT.ok;
     }
     console.log(usage());
@@ -2955,7 +3196,7 @@ async function main(argv: string[]): Promise<number> {
   let args: Args;
   try {
     const options: ParseArgsOptionsConfig = { help: { type: 'boolean', short: 'h' } };
-    for (const [k, opt] of Object.entries(cmd.options ?? {})) options[k] = opt.short ? { type: opt.type, short: opt.short } : { type: opt.type };
+    for (const [k, opt] of Object.entries(optionsOf(cmd))) options[k] = opt.short ? { type: opt.type, short: opt.short } : { type: opt.type };
     args = cmd.raw ? { positionals: rest, values: {} } : parseArgs({ args: rest, options, allowPositionals: true, strict: true });
     if (args.values.help) {
       console.log(commandHelp(name, cmd));
@@ -2967,7 +3208,14 @@ async function main(argv: string[]): Promise<number> {
   }
   try {
     if (typeof cmd.review === 'function' ? cmd.review(args) : cmd.review) useReviewAngle();
-    return await cmd.run(args);
+    // (`swf oracle` has a --browser of its own, for the browser with Flash)
+    if (cmd.pages && cmd.pages !== 'chrome' && typeof args.values.browser === 'string') process.env.PVE_BROWSER = args.values.browser;
+    if (cmd.pages && browserKind() === 'firefox' && (typeof cmd.pages === 'function' ? cmd.pages(args) : cmd.pages) === 'chrome') {
+      if (cmd.pages !== 'chrome' && args.values.browser) throw new UsageError('this runs in Chrome only');
+      console.error(`note: pve ${name} runs in Chrome (PVE_BROWSER=firefox does not count here)`);
+      process.env.PVE_BROWSER = 'chrome';
+    }
+    return await (quiet(args) ? quietly(() => cmd.run(args)) : cmd.run(args));
   } catch (e) {
     if (e instanceof UsageError) {
       console.error(`pve ${name}: ${e.message}\nusage: pve ${name} ${cmd.args}`);

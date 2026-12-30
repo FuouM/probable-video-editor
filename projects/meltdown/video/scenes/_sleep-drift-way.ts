@@ -72,5 +72,3 @@ export const LAMPS_ON: readonly Lamp[] = chords('bell', CRASH, 185).map((c, i) =
 export function swell(list: readonly number[], t: number): number { let at = -1; for (const a of list) if (a <= t) at = a; const s = t - at; return at < 0 ? 0 : 0.35 + 0.65 * soft(ramp(s, 0, 0.5)) * (1 - 0.75 * soft(ramp(s, 0.9, 4))); }
 export const PAD: readonly number[] = chords('pad', CRASH - 0.1, 188).map((c) => c.at), AIRS: readonly number[] = chords('air', CRASH - 0.1, 188).map((c) => c.at);
 export const SNARES: readonly number[] = struck('snare', CRASH, 187), HATS: readonly number[] = struck('hat', CRASH, 187);
-/** How many of the times are over. */
-export const count = (list: readonly number[], t: number): number => { let n = 0; for (const a of list) { if (a > t) break; n++; } return n; };

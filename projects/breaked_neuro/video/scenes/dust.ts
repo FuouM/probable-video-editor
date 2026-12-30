@@ -17,7 +17,7 @@
 import type { Frame } from '@pve/engine/scene';
 import { H, W } from '@pve/engine/gl';
 import { convexHull } from '@pve/engine/puppet';
-import { clamp, ease, lastBefore, pad0, prog, stepT } from '@pve/engine/util';
+import { clamp, countUpTo, ease, lastBefore, pad0, prog, stepT } from '@pve/engine/util';
 import { sylAt } from '@pve/engine/lyrics';
 import {
   BAR, BEAT, BLUE, BOX_H, INK, PAPER, PrintScene, brickRect, drawBars, gray, hashI, readout, sylLine, sylOfChar,
@@ -287,7 +287,7 @@ export default class Dust extends PrintScene {
         }
       } else {
         // the food jumps on every kick drum hit since the maze began
-        const kickCount = this.kicks.filter((tk) => tk <= tl).length;
+        const kickCount = countUpTo(this.kicks, tl);
         const foodCount = 16;
         const foods: [number, number][] = [];
         c.fillStyle = PAPER;

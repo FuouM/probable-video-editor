@@ -79,7 +79,7 @@ export interface PerfResult {
   rows: PerfRow[];
 }
 
-function stat(xs: number[]): PerfStat {
+export function stat(xs: number[]): PerfStat {
   const s = [...xs].sort((a, b) => a - b);
   return {
     median: +(s[Math.floor(0.5 * s.length)] ?? 0).toFixed(2),

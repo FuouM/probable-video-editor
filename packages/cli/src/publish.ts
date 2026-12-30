@@ -3,18 +3,12 @@
 // request from ONE commit: the tree of HEAD on top of the base branch, pushed to release/<id>. The working branch and its
 // history are never pushed: a pushed branch or a pull request shows every commit, and GitHub keeps a pull request for good.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ROOT } from './browser';
-import { changedPaths } from './commit';
 import { CliError } from './out';
 import type { ProjectRef } from './project';
-
-function run(cmd: string[], what: string, stdin?: string): string {
-  const r = Bun.spawnSync(cmd, { cwd: ROOT, stdout: 'pipe', stderr: 'pipe', ...(stdin !== undefined ? { stdin: Buffer.from(stdin) } : {}) });
-  if (r.exitCode !== 0) throw new CliError({ rule: 'publish', message: `${what} failed (exit ${r.exitCode}): ${(r.stderr.toString() || r.stdout.toString()).trim()}` });
-  return r.stdout.toString().trim();
-}
+import { openPr, run, squash } from './squash';
 
 const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
@@ -32,6 +26,8 @@ export interface PublishOptions {
   branch: string;
   /** Push over an existing `branch`. */
   force: boolean;
+  /** Go on although the private word check found lines. */
+  allowPrivate: boolean;
   title: string;
   log: (line: string) => void;
 }
@@ -72,31 +68,7 @@ export function publish(ref: ProjectRef, o: PublishOptions): { commit: string; p
     o.log(`site: the release asset ${f.release}/${f.name} matches site/manifest.json`);
   }
 
-  const dirty = changedPaths(ROOT, ['.']);
-  if (dirty.length) o.log(`note: ${dirty.length} changed file(s) are not in HEAD and not in the squash commit: ${dirty.slice(0, 8).join(', ')}${dirty.length > 8 ? ' ...' : ''}`);
-  run(['git', 'fetch', 'origin', o.base], `git fetch origin ${o.base}`);
-  const parent = run(['git', 'rev-parse', `origin/${o.base}`], 'git rev-parse');
-  const tree = run(['git', 'rev-parse', 'HEAD^{tree}'], 'git rev-parse');
-  const msgDir = path.join(ROOT, '.scratch');
-  mkdirSync(msgDir, { recursive: true });
-  const msgFile = path.join(msgDir, `publish_${Date.now().toString(36)}.tmp`);
-  writeFileSync(msgFile, `${o.title}\n`, 'utf8');
-  let commit: string;
-  try {
-    commit = run(['git', 'commit-tree', tree, '-p', parent, '-F', msgFile], 'git commit-tree');
-  } finally {
-    unlinkSync(msgFile);
-  }
-  const files = run(['git', 'diff', '--name-only', parent, commit], 'git diff').split('\n').filter(Boolean);
-  o.log(`squash commit ${commit.slice(0, 7)} on origin/${o.base}: ${files.length} file(s) change`);
-  if (!o.push && !o.pr) {
-    o.log(`not pushed (--push pushes it to ${o.branch}, --pr also opens the pull request)`);
-    return { commit };
-  }
-  run(['git', 'push', ...(o.force ? ['--force'] : []), 'origin', `${commit}:refs/heads/${o.branch}`], `git push origin ${o.branch}`);
-  o.log(`pushed ${commit.slice(0, 7)} to origin/${o.branch}`);
+  const commit = squash({ base: o.base, branch: o.branch, message: o.title, each: false, push: o.push || o.pr, force: o.force, allowPrivate: o.allowPrivate, log: o.log });
   if (!o.pr) return { commit };
-  const url = run(['gh', 'pr', 'create', '--base', o.base, '--head', o.branch, '--title', o.title, '--body', `One commit: the tree of the working branch on ${o.base} (pve publish -p ${ref.id}).`], 'gh pr create');
-  o.log(`pull request: ${url}`);
-  return { commit, pr: url };
+  return { commit, pr: openPr({ base: o.base, branch: o.branch, title: o.title, body: `One commit: the tree of the working branch on ${o.base} (pve publish -p ${ref.id}).`, log: o.log }) };
 }

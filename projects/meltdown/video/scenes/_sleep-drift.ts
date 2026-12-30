@@ -9,11 +9,11 @@
 // stars, the snare also moves the hands of the clocks and the oars, `air` is the mist, and `pad` is the light of the sky.
 import { lighted, shine, veil } from '@pve/engine/dotlight';
 import { abgr, blend, bright } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { countUpTo, lerp, hypot } from '@pve/engine/util';
 import { far } from './_hand-life';
 import { disc } from './_sleep-city';
 import { alarm, angler, bedBoat, bench, booth, clock, cuckoo, cupBoat, farPane, guest, koi, lantern, lonelyDoor, napCat, paneWalk, phoneBox, plop, raft, seaTrain, skyDoor, skyPane, stall, stroller, sweeper, tub, umbrellaSheep, whale, winder } from './_sleep-drift-things';
-import { AIRS, BREAK, CRASH, END, GOES, HATS, HORIZON, LAMPS_ON, LOOKS, PAD, RISE, SNARES, UNIT, WATER, camX, camY, count, deck, keyed, otherAt, passing, rinAt, swell } from './_sleep-drift-way';
+import { AIRS, BREAK, CRASH, END, GOES, HATS, HORIZON, LAMPS_ON, LOOKS, PAD, RISE, SNARES, UNIT, WATER, camX, camY, deck, keyed, otherAt, passing, rinAt, swell } from './_sleep-drift-way';
 import { cardOf, coverOf, hang, onCard } from './_sleep-drift-photo';
 import { FIRES as SHOT, cannonAt, moon, moonAt, scope, shell } from './_sleep-drift-moon';
 import { SKY_W, cloudAt, lay, wire, world } from './_sleep-drift-world';
@@ -37,7 +37,7 @@ function sky(p: Hand, t: number) {
   const u = keyed(t, [[UNIT[0] + 3.4, 0], [UNIT[1] + 1.4, 1], [UNIT[2] - 0.6, 1], [UNIT[2] + 2.8, 2], [UNIT[3] - 0.4, 2], [UNIT[3] + 2.6, 3]]), a = SKIES[Math.floor(u)]!, b = SKIES[Math.min(3, Math.floor(u) + 1)]!, light = swell(PAD, t), ink = a.map((c, i) => abgr(mix(mix(c, b[i]!, u % 1), '#b8b0f0', light * 0.05 * i))), at = Math.min(SKY_W - W, Math.max(0, Math.round((camX(t) - camX(CRASH)) * 0.05 + 3))), up = Math.round(camY(t) * 0.12), s = world().sky, d = p.dots;
   for (let y = 0; y < H; y++) { const o = Math.max(0, Math.min(H - 1, y + up)) * SKY_W + at; for (let x = 0; x < W; x++) d[y * W + x] = ink[s[o + x]!]!; }
   // stars: each hat lights some of them
-  const n = count(HATS, t), s0 = n ? t - HATS[n - 1]! : 9;
+  const n = countUpTo(HATS, t), s0 = n ? t - HATS[n - 1]! : 9;
   for (let i = 0; i < 150; i++) { const x = ((hash(i, 1) * 360 - camX(t) * 0.05) % 340 + 340) % 340 - 10, y = hash(i, 2) ** 1.4 * 92 - up, hot = s0 < 0.12 && hash(i, n, 3) < 0.14, c = hot ? '#ffffff' : ['#5c70b8', '#8c9cdc', '#c8c0f0', '#e8d8c0'][i % 4]!; p.dot(x, y, c); if (hot) { p.rect(x - 1, y, 3, 1, c); p.rect(x, y - 1, 1, 3, c); } }
   fireworks(p, t, up);
 }
@@ -76,14 +76,14 @@ const SLOW = 0.4, FLOATS: readonly Float[] = ([
 /** The place of a floating thing: it comes up out of the water, and then it bobs. */
 function placed(f: Float, t: number, n: number): P2 { const up = ramp(t, 174.6 + n * 0.3, 177.4 + n * 0.3); return [Math.round(passing(t, 185, f.x, SLOW)), Math.round(f.y - (camY(t) - camY(185)) * 0.2 + (1 - soft(up)) * 130 + Math.sin(held(t, 6) * 1.1 + n * 1.9) * 2)]; }
 /** The hands of all clocks go on by one hour mark on each snare, and swing a little too far. */
-function ticks(t: number): number { const n = count(SNARES, t), at = SNARES[n - 1]; return n + (at === undefined ? 0 : jolt(t, at, 3) * 0.09); }
+function ticks(t: number): number { const n = countUpTo(SNARES, t), at = SNARES[n - 1]; return n + (at === undefined ? 0 : jolt(t, at, 3) * 0.09); }
 /** The windows of the town go up first, small and many. They come up behind the houses, and they go up behind the moon. */
 function townWindows(p: Hand, t: number) {
   if (t < 174.4) return;
   for (let i = 0; i < 30; i++) { const from = 174.4 + hash(i, 61) * 4.6, u = soft(ramp(t, from, from + 3.4)); if (u <= 0) continue; const x = ((i * 12.4 - (camX(t) - 380) * 0.2) % 372 + 372) % 372 - 26, y = 78 - camY(t) * 0.3 - u * (12 + hash(i, 64) * 96) + Math.sin(held(t, 5) + i) * 1.5; farPane(p, x, y, i, 0.5 - u * 0.25); }
 }
 function floats(p: Hand, t: number) {
-  if (t < 174.4) return; const tick = ticks(t), sn = count(SNARES, t), out = clamp01(1 - (t - (SNARES[sn - 1] ?? 0) - 0.35) / 0.12);
+  if (t < 174.4) return; const tick = ticks(t), sn = countUpTo(SNARES, t), out = clamp01(1 - (t - (SNARES[sn - 1] ?? 0) - 0.35) / 0.12);
   FLOATS.forEach((f, n) => {
     const [x, y] = placed(f, t, n), r = f.r; if (x < -40 || x > W + 40 || y > H + 40) return; const on = (sn + n) % 3 === 0;
     if (f.kind === 'pane') skyPane(p, x, y, f.i, t); else if (f.kind === 'clock') clock(p, x, y, r, tick, f.i, 0.15); else if (f.kind === 'alarm') alarm(p, x, y, r, t, tick, f.i); else if (f.kind === 'cuckoo') cuckoo(p, x, y, t, tick, sn % 2 ? out : 0);
@@ -105,7 +105,7 @@ function under(p: Hand, t: number, cx: number, cy: number) {
 // ---- on the water ----------------------------------------------------------------------------------------------------------------
 const TRAIN = UNIT[1];
 function water(k: Kit, p: Hand, t: number) {
-  const down = -camY(t) * 0.55 + 60 * soft(ramp(t, 176.4, 179.4)), at = (sx: number, z: number) => passing(t, CRASH, sx, z), n = count(SNARES, t), pull = 1 - soft(ramp(t, SNARES[n - 1] ?? 0, (SNARES[n - 1] ?? 0) + 0.7));
+  const down = -camY(t) * 0.55 + 60 * soft(ramp(t, 176.4, 179.4)), at = (sx: number, z: number) => passing(t, CRASH, sx, z), n = countUpTo(SNARES, t), pull = 1 - soft(ramp(t, SNARES[n - 1] ?? 0, (SNARES[n - 1] ?? 0) + 0.7));
   if (t > TRAIN - 0.3 && t < TRAIN + 6.4) seaTrain(p, -30 + (t - TRAIN) * 96, HORIZON + 7, t);
   // far away somebody goes over the water as if it was a street
   for (let i = 0; i < 8; i++) { const dir = i & 1 ? 1 : -1, x = Math.round(at(30 + i * 62, 0.3) + dir * (held(t, 5) - CRASH) * 4), y = Math.round(HORIZON + 10 + (i % 3) * 3 + down * 0.6), c = ['#e8909c', '#8cd0d8', '#f0c878', '#b8a8f0'][i % 4]!; if (x < -9 || x > W + 9) continue; far(p, x, y, '#4c58a0', '#241c4c', i); p.rect(x, y - 13, 1, 5, '#a8a0d8'); p.rect(x - 2, y - 15, 5, 1, mix(c, '#ffffff', 0.4)); p.rect(x - 4, y - 14, 9, 2, c); p.rect(x - 4, y + 2, 9, 1, '#5c74c8'); p.rect(x - 1, y + 4, 3, 1, mix(c, '#1c2458', 0.5)); }

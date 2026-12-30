@@ -85,9 +85,13 @@ export class DotFilm {
       throw new CliError({ rule: 'dots', message: `the scene of clip '${clip.id}' does not load without a browser: ${e instanceof Error ? e.message : e}`, fix: 'use pve still' });
     }
   }
+  /** The time of each `render` of the scenes so far, in ms, when a caller sets a list here (`pve dots --time`). */
+  cost: { t: number; ms: number }[] | null = null;
   private at({ scene, clip: { id }, start, end }: Film, t: number, dt: number): Picture {
     const beat = this.audio.beatAt(t), bar = this.audio.barAt(t);
+    const from = this.cost ? performance.now() : 0;
     scene.render({ t, ft: t, dt, lt: t - start, p: (t - start) / (end - start), start, end, seeked: dt === 0, preroll: false, beat, bar, beatPhase: beat - Math.floor(beat), barPhase: bar - Math.floor(bar), a: this.audio.sample(t), under: null, tin: 1, tout: 1 }, nothing);
+    this.cost?.push({ t, ms: performance.now() - from });
     const { page, gpu } = this.pageOf(scene, id);
     return { w: page.w, h: page.h, dots: page.dots.slice(), label: clock(t), gpu: !!gpu };
   }

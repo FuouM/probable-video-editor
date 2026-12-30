@@ -218,6 +218,12 @@ bun run site:preview             # http://localhost:4173
 
 The build needs the local MP3 from `site:data` of each video. Set `PVE_SITE_AUDIO_DIR` to a folder with the MP3 files to use other files. Set `PVE_SITE_PROJECTS` (comma list) to build other videos or fewer. The list sets the order of the cards. Set `PVE_SITE_BASE` for a site that is not at the root of its host (the default `./` works at any path).
 
+## Check a deploy
+
+`bun run pve site check <id...>` opens the live player in headless Chrome and in Firefox (when there is one), presses Play and reads the clock two times. A page error, a failed request or a clock that stands fails the check. It writes a screenshot to `out/site-check/`. `--url http://localhost:4173/` checks a local preview, and `--at <seconds>` starts at another time.
+
+`bun run pve publish ... --push --wait` waits for the workflow runs of the pushed commit and fails when one fails. Run the check after it.
+
 ## The rebuild rule
 
 Nothing renders in the CI. A build is one `vite build`, a few seconds. The workflow runs on a push to `main` only when a file the page is made of changes: `app/`, `packages/engine/`, `packages/characters/`, `packages/core/`, `projects/*/video/`, `projects/*/site/`, `package.json`, `bun.lock` or the workflow. Docs, benchmarks and golden stills do not start it. A newer run replaces a deploy that is still running. The "Run workflow" button starts it by hand.

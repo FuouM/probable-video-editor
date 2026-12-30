@@ -3,8 +3,8 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { chromeId, chromeLaunch, launchExcerpt } from '../src/chrome';
-import { angleOf, serveMatches, type ServeState } from '../src/browser';
+import { browserKind, chromeId, chromeLaunch, firefoxLaunch, launchExcerpt } from '../src/chrome';
+import { angleOf, browserLimit, serveMatches, type ServeState } from '../src/browser';
 
 const SRC = path.join(import.meta.dir, '../src');
 let dirs: string[] = [];
@@ -64,6 +64,32 @@ describe('chromeLaunch', () => {
   });
 });
 
+describe('Firefox, the second browser', () => {
+  test('PVE_BROWSER takes chrome or firefox, and Chrome is the default', () => {
+    expect(browserKind({})).toBe('chrome');
+    expect(browserKind({ PVE_BROWSER: '' })).toBe('chrome');
+    expect(browserKind({ PVE_BROWSER: 'firefox' })).toBe('firefox');
+    expect(() => browserKind({ PVE_BROWSER: 'opera' })).toThrow('PVE_BROWSER is "opera"');
+  });
+
+  test('PVE_FIREFOX wins over the portable one, and the installed one is last', () => {
+    const mine = fakeChrome('mine'), local = fakeChrome('portable');
+    expect(firefoxLaunch({ PVE_FIREFOX: mine }, local)).toEqual({ channel: 'moz-firefox', executablePath: mine });
+    expect(firefoxLaunch({}, local)).toEqual({ channel: 'moz-firefox', executablePath: local });
+    expect(firefoxLaunch({}, `${local}.missing`)).toEqual({ channel: 'moz-firefox' });
+    expect(() => firefoxLaunch({ PVE_FIREFOX: `${mine}.missing` }, local)).toThrow('PVE_FIREFOX is');
+  });
+});
+
+describe('browserLimit', () => {
+  test('no limit without a setting, PVE_BUSY means one, PVE_BROWSERS wins', () => {
+    expect(browserLimit({})).toBeNull();
+    expect(browserLimit({ PVE_BUSY: '1' })).toBe(1);
+    expect(browserLimit({ PVE_BUSY: '1', PVE_BROWSERS: '3' })).toBe(3);
+    expect(() => browserLimit({ PVE_BROWSERS: '0' })).toThrow('PVE_BROWSERS is "0"');
+  });
+});
+
 describe('render server identity', () => {
   const saved = process.env.PVE_CHROME;
   afterEach(() => { if (saved === undefined) delete process.env.PVE_CHROME; else process.env.PVE_CHROME = saved; });
@@ -88,8 +114,8 @@ describe('render server identity', () => {
 });
 
 describe('launch sites', () => {
-  test('browser, doctor, live and serve launch Chrome with chromeLaunch()', () => {
-    const files = ['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts'];
+  test('browser, doctor, live, serve and site launch Chrome with chromeLaunch()', () => {
+    const files = ['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts', 'site.ts'];
     for (const f of files) {
       const src = readFileSync(path.join(SRC, f), 'utf8');
       const launches = [...src.matchAll(/chromium\.launch(?:PersistentContext)?\(/g)];
@@ -112,7 +138,7 @@ describe('launch sites', () => {
     for (const f of readdirSync(SRC).filter((n) => n.endsWith('.ts'))) {
       const src = readFileSync(path.join(SRC, f), 'utf8');
       if (f !== 'chrome.ts') expect({ f, channel: /channel:\s*'chrome'/.test(src) }).toEqual({ f, channel: false });
-      if (!['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts'].includes(f)) expect({ f, launch: /chromium\.launch/.test(src) }).toEqual({ f, launch: false });
+      if (!['browser.ts', 'doctor.ts', 'live.ts', 'serve.ts', 'site.ts'].includes(f)) expect({ f, launch: /chromium\.launch/.test(src) }).toEqual({ f, launch: false });
     }
   });
 });

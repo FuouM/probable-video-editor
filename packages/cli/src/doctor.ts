@@ -5,7 +5,7 @@ import { lstatSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { ANGLE, angleOf, APP, chromeArgs, gpuInfo, REVIEW_ANGLE, ROOT, VITE_CMD } from './browser';
 import { vram } from './serve';
-import { chromeLaunch, launchExcerpt, loadChromium } from './chrome';
+import { chromeLaunch, firefoxLaunch, firefoxPrefs, hasFirefox, launchExcerpt, loadChromium, loadFirefox } from './chrome';
 import { probeEncoder, type Encoder } from './render';
 
 export interface Finding {
@@ -72,6 +72,7 @@ export async function doctor(o: DoctorOptions = {}): Promise<Finding[]> {
     }
   }
 
+  out.push(await firefoxFinding());
   out.push(angleFinding());
   const v = vram();
   if (v) out.push({ name: 'vram', ok: v.used < 0.9 * v.total, detail: `${v.used} of ${v.total} MiB in use${v.used < 0.9 * v.total ? '' : ': the GPU is almost full. pve serve status lists the warm pages; pve serve stop frees them'}` });
@@ -99,6 +100,23 @@ export async function doctor(o: DoctorOptions = {}): Promise<Finding[]> {
     out.push({ name: 'vite', ok: false, detail: 'vite does not resolve from app/: run bun install' });
   }
   return out;
+}
+
+/** Firefox, the second browser (`--browser firefox`). A computer without it passes: every command also runs in Chrome. */
+async function firefoxFinding(): Promise<Finding> {
+  if (!hasFirefox()) return { name: 'firefox', ok: true, detail: 'not found, not needed: install Firefox, unpack a portable one into out/cache/firefox/, or set PVE_FIREFOX, for --browser firefox and pve site check' };
+  try {
+    const launch = firefoxLaunch(), firefox = await loadFirefox();
+    const browser = await firefox.launch({ ...launch, headless: true, firefoxUserPrefs: firefoxPrefs(false) });
+    try {
+      const g = await gpuInfo(await browser.newPage());
+      return { name: 'firefox', ok: true, detail: `${browser.version()} headless${launch.executablePath ? `, ${launch.executablePath}` : ''}, ${g.gpu}${g.timerQuery ? '' : ', no GPU timer query: pve bench measures the wall time'}` };
+    } finally {
+      await browser.close();
+    }
+  } catch (e) {
+    return { name: 'firefox', ok: false, detail: `Firefox does not start: ${launchExcerpt(e instanceof Error ? e.message : String(e))}. Check the Firefox at ${process.env.PVE_FIREFOX ? 'PVE_FIREFOX' : 'out/cache/firefox/ or the installed one'}` };
+  }
 }
 
 /** The ANGLE backends of the commands: the review commands, and the goldens, benchmarks and renders. */

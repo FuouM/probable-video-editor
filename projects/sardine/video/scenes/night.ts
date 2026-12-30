@@ -25,7 +25,7 @@
 import * as THREE from 'three';
 import { Scene, type Frame } from '@pve/engine/scene';
 import type { Line } from '@pve/engine/lyrics';
-import { clamp01, lerp, mulberry32, projectToRect, smooth, hashSin } from '@pve/engine/util';
+import { clamp01, countUpTo, lerp, mulberry32, projectToRect, smooth, hashSin } from '@pve/engine/util';
 import { setMissing } from '@pve/engine/gl';
 import { NO_FILM_POST } from '@pve/engine/post';
 import { FALL_CUT } from './day';
@@ -408,7 +408,7 @@ export default class Night extends Scene {
     this.rig = this.own(new PlayerRig({
       track, fonts: this.fonts, tools: true,
       ticker: (t) => (t < T10 ? 'STN ？  OK' : t < T11 ? 'ERR  ASSET GONE' : t < T12 - 0.5 ? 'AUTO-ZONE  ON' : `TOOL: CLEAR  R=${Math.round(this.pit.radius(t))}m`),
-      counter: (t) => `MISSING ${this.units10.filter((s) => s <= t).length}`,
+      counter: (t) => `MISSING ${countUpTo(this.units10, t)}`,
     }));
   }
 
@@ -440,7 +440,7 @@ export default class Night extends Scene {
     const T10 = this.units10[0]!, T11 = this.units11[0]!, T12 = this.units12[0]!;
     const stWin: WinSpec = {
       id: 'st', title: '[STATION: ？]', rect: [60, 40, 520, 280], body: { kind: 'view' },
-      status: (t) => (t >= T10 ? `ERR  ASSET GONE  ${this.units10.filter((s) => s <= t).length}` : `STN ？  ${t < T_STOP ? 'ARRIVING' : 'DWELL'}`),
+      status: (t) => (t >= T10 ? `ERR  ASSET GONE  ${countUpTo(this.units10, t)}` : `STN ？  ${t < T_STOP ? 'ARRIVING' : 'DWELL'}`),
     };
     const fishWin = fishCamWindow({ rect: [8, 24, 176, 112], clock: 23 * 3600 });
     const units10 = this.lines[1]!.written!.units;

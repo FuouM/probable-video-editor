@@ -1,9 +1,9 @@
 // pve clean: moves old command output (stills, sheets, probe strips, render frames, job logs) to the Recycle Bin of Windows.
-// Nothing is deleted for good: the Recycle Bin gives each item back. It never touches out/cache (Chrome profiles, the render
-// server), sources, assets or the MP4 files of renders unless --kinds names renders.
+// Nothing is deleted for good: the Recycle Bin gives each item back. It never touches sources or assets, and out/cache (browser
+// profiles) or the MP4 files of renders only when --kinds names profiles or renders.
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { alive, ROOT } from './browser';
+import { alive, ROOT, tryLock } from './browser';
 import { listJobs } from './jobs';
 import { CliError } from './out';
 
@@ -22,7 +22,11 @@ export const CLEAN_KINDS: Record<string, { dir: string; root?: boolean; doc: str
   jobs: { dir: 'jobs', root: true, doc: 'logs of finished jobs (out/jobs)' },
   gate: { dir: 'gate', root: true, doc: 'the step logs of the last gate (out/gate)' },
   sheets: { dir: 'frames', root: true, doc: 'pve frames sheets (out/frames)' },
+  profiles: { dir: 'cache', root: true, doc: 'browser profiles and Vite caches of out/cache that no command uses: the next run compiles its shaders again' },
+  other: { dir: '', doc: 'every entry of out/ that no other kind names (the folders of --out options); it keeps render, chat, cache, perf, swf-oracle, thumbnail.png and the names of --keep' },
 };
+/** The entries of a project's out/ that `other` leaves alone, with the folders of the other kinds. */
+const OTHER_KEEPS = ['chat', 'cache', 'perf', 'swf-oracle', 'thumbnail.png'];
 export const DEFAULT_KINDS = ['stills', 'look', 'probe', 'motion', 'rig', 'boards', 'props', 'frames', 'jobs'];
 
 export interface CleanItem { kind: string; path: string; bytes: number; mtime: number }
@@ -33,8 +37,13 @@ function size(p: string): number {
   return readdirSync(p).reduce((n, f) => n + size(path.join(p, f)), 0);
 }
 
-/** The items to move: the entries of the folders of `kinds` in `projectDirs` (and the repository), last changed before `before` (ms). */
-export function cleanItems(projectDirs: string[], kinds: string[], before: number): CleanItem[] {
+/**
+ * The items to move: the entries of the folders of `kinds` in `projectDirs` (and the repository), last changed before `before` (ms).
+ * `keep`: names or globs of entries that stay.
+ */
+export function cleanItems(projectDirs: string[], kinds: string[], before: number, keep: string[] = []): CleanItem[] {
+  const kept = keep.map((k) => new Bun.Glob(k));
+  const known = new Set([...OTHER_KEEPS, ...Object.values(CLEAN_KINDS).filter((k) => !k.root).map((k) => k.dir)]);
   const running = new Set(kinds.includes('jobs') ? listJobs((j) => alive(j.pid)).jobs.filter((j) => j.state === 'running').map((j) => j.id) : []);
   const items: CleanItem[] = [];
   const add = (kind: string, p: string) => {
@@ -49,6 +58,13 @@ export function cleanItems(projectDirs: string[], kinds: string[], before: numbe
       if (!existsSync(base)) continue;
       for (const name of readdirSync(base)) {
         const p = path.join(base, name);
+        if (kept.some((g) => g.match(name)) || (kind === 'other' && known.has(name))) continue;
+        if (kind === 'profiles') {
+          if (!/^(chrome-profile|firefox-profile|vite)(-\d+)?$/.test(name)) continue;
+          const free = tryLock(p);
+          if (typeof free !== 'function') continue; // (a command uses it now)
+          free();
+        }
         if (kind === 'jobs' && running.has(name.replace(/\.(json|log|exit)$/, ''))) continue;
         if (kind === 'frames') {
           const f = path.join(p, 'frames');

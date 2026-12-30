@@ -11,7 +11,7 @@
 // Rates: typewriter 30 fps, LED syllable switches on onsets, walls snap at 30 fps, field 12 fps, paper 30 fps.
 import type { Frame } from '@pve/engine/scene';
 import { H, makeCanvas, SCALE, W } from '@pve/engine/gl';
-import { clamp, ease, lastBefore, lerp, prog, stepT } from '@pve/engine/util';
+import { clamp, countUpTo, ease, lastBefore, lerp, prog, stepT } from '@pve/engine/util';
 import { sylAt, type Syl } from '@pve/engine/lyrics';
 import { BAR, BLUE, BOX_H, GlyphAtlas, INK, PAPER, PrintScene, ROWS, bricks, drawBars, gray, hashI, readout, sylLine, type PrintOpts, type SylLine } from './_kit';
 import { CREASE_W, PAGE, ledgerRules, pageCreases, pagePt, vortex } from './_motifs';
@@ -205,7 +205,7 @@ export default class Room extends PrintScene {
     // "it's never gone": the window crumples into a paper ball and opens flat on "gone", turned over: atone's page
     if (tt >= this.tIts) this.drawSheet(c, tt, left, top, W - left - right, H - top - bot);
     readout(c, `CHORUS 1 · LED WALL ${COLS}×${ROWS_N} · TYPED ${String(typed).padStart(5, '0')}`, 'left');
-    readout(c, `WALLS IN ${this.snaps.filter((s) => s <= tt).length}/${this.snaps.length}`, 'right');
+    readout(c, `WALLS IN ${countUpTo(this.snaps, tt)}/${this.snaps.length}`, 'right');
 
     if (fieldAmt > 0) vortex(c, stepT(t, 12) - this.blue[0], stepT(t, 12), wx, wy, fieldAmt, true, this.treeSyls);
     return {

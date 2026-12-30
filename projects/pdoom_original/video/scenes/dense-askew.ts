@@ -20,7 +20,7 @@ import { F, font, layout, type TextLayout } from '@pve/engine/type';
 import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
 import type { AudioData } from '@pve/engine/audio';
 import type { PostOverrides } from '@pve/engine/scene';
-import { clamp, ease, hash, lerp, prog, pulse, springStep, frameIdx } from '@pve/engine/util';
+import { clamp, countUpTo, ease, hash, lerp, prog, pulse, springStep, frameIdx } from '@pve/engine/util';
 import { drawMask2D } from './_motifs';
 import { beatsIn } from './stack-kit';
 
@@ -543,7 +543,7 @@ export class Askew {
     c.font = font(F.mono(400), 13); c.fillStyle = rgba('bone', 0.6);
     c.fillText(`KL penalty ${kl.toFixed(2)} nats`, x + 18, y + 55);
     // preference tally: one comparison per beat, chosen (filled) / rejected (hollow)
-    const n = this.kicks.filter((b) => b <= t).length;
+    const n = countUpTo(this.kicks, t);
     c.fillText('prefs', x + 18, y + 98);
     for (let i = 0; i < 8; i++) {
       const bx = x + 70 + i * 16, by = y + 88;

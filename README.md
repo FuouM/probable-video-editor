@@ -69,6 +69,7 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 
 - [Bun](https://bun.sh) (v1.4+)
 - Google Chrome. To use another Chrome or Chromium build, set `PVE_CHROME` to the path of its executable.
+- Firefox (optional), the second browser: `--browser firefox` renders and measures in it. The commands find an installed Firefox, or a portable one in `out/cache/firefox/`. `PVE_FIREFOX` sets another path.
 - FFmpeg and ffprobe (with libx264 and AAC support). `pve render` encodes with NVENC by default. Without an NVIDIA GPU, use `--encoder x264`. For WebM output, FFmpeg also needs libopus and libsvtav1 (or libvpx).
 - Sibling repository `../Lyric-Sync` (see Setup in `AGENTS.md`)
 

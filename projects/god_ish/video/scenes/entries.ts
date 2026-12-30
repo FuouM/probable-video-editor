@@ -19,7 +19,7 @@
 // - "My God": the page is cut open on the seal.
 import type { Frame } from '@pve/engine/scene';
 import { H, W } from '@pve/engine/gl';
-import { hash, stepN } from '@pve/engine/util';
+import { countUpTo, hash, stepN } from '@pve/engine/util';
 import { lineNo, syllables, units, type Line, type WrittenPhrase, type WrittenUnit } from '@pve/engine/lyrics';
 import {
   copyTimes, fnt, genAt, INK, PageScene, PAPER, rebate, RED, SANS, statusLine, tone, VOICE,
@@ -100,15 +100,7 @@ const reading = (line: Line, t: number, t0 = -Infinity, t1 = Infinity) =>
   line.words.filter((w) => w.start <= t && w.start >= t0 - 1e-3 && w.start < t1 - 1e-3).map((w) => w.w).join(' ');
 
 /** Index of the last time in sorted `ts` at or before t, -1 before the first. */
-function lastAt(ts: number[], t: number): number {
-  let lo = 0, hi = ts.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (ts[mid]! <= t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo - 1;
-}
+const lastAt = (ts: number[], t: number) => countUpTo(ts, t) - 1;
 
 /** Steps (24 fps) from an onset to t. */
 const age = (t: number, at: number) => stepN(t, FPS) - stepN(at, FPS);
@@ -931,7 +923,7 @@ export default class Entries extends PageScene {
     for (let k = 0; k < tail; k++) {
       const u = us[k]!;
       const glyph = clean(u.glyph);
-      const n = this.poi.filter((p) => p <= k).length - 1; // which ぽい this glyph belongs to
+      const n = lastAt(this.poi, k); // which ぽい this glyph belongs to
       const isNa = glyph === 'な';
       const size = isNa ? nsize : big;
       if (u.start <= t) this.put(c, glyph, cx, base, size, 700, isNa ? K : tone(n * 0.16), u.start, t);

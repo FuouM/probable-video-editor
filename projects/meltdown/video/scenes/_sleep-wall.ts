@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { DotView } from '@pve/engine/dotview';
 import type { SceneCtx } from '@pve/engine/scene';
+import { countUpTo } from '@pve/engine/util';
 import { Hand, type P2, type Rows } from './_hand';
 import { struck } from './_midi';
 import type { Shot } from './_show';
@@ -146,7 +147,7 @@ export class Wall {
     const { t } = v, c = camera(t), size = STRIP_W * STRIP_H;
     // the rooms of the climb go on as before, four drawings a second, until they are small
     let fresh = false; for (let f = 0; f < FLOORS_OF_HOUSE; f++) { const key = Math.floor(Math.min(t, bar(12)) * 4 + f / 7); if (this.drawn[f] !== key) { this.drawn[f] = key; ownStrip(a, f, (key - f / 7) / 4, this.own.dots, f * size); fresh = true; } } if (fresh) this.own.tex.needsUpdate = true;
-    const n = DRUMS.filter((at) => at <= t + 1e-4).length; if (n !== this.drums) { this.drums = n; (this.cells.image.data as Uint8Array).set(cellsAt(n)); this.cells.needsUpdate = true; }
+    const n = countUpTo(DRUMS, t + 1e-4); if (n !== this.drums) { this.drums = n; (this.cells.image.data as Uint8Array).set(cellsAt(n)); this.cells.needsUpdate = true; }
     return this.pass.draw({
       uPage: page, uMid: [c.x, c.y], uCell: [c.w, c.h], uShake: c.shake, uFar: c.far, uAge: n ? t - DRUMS[n - 1]! : 9, uT: t, uUp: liftUp(t), uSince: SUNG.map((at) => t - at),
       uOpen: v.holes ? t - PIANO + 0.12 : -1, uHoles: Array.from({ length: 8 }, (_, i) => new THREE.Vector2(...(v.holes?.[i % v.holes.length] ?? [0, 0]))),

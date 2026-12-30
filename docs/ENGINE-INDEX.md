@@ -60,7 +60,7 @@ All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next 
 
 In-page GPU benchmark (docs/DESIGN.md section 12): runs the registry and one `scene.<clip id>` benchmark per loaded timeline entry against the live engine. With EXT_disjoint_timer_query_webgl2 each iteration is one TIME_ELAPSED query (meth…
 
-- fn `runBench(engine: Engine, opts: BenchOptions = {}): Promise<BenchPageResult>` bench/runner.ts:36
+- fn `runBench(engine: Engine, opts: BenchOptions = {}): Promise<BenchPageResult>` bench/runner.ts:33
 
 ## @pve/engine/bench/types
 
@@ -934,22 +934,23 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
   - render(), dispose()
 - fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:348 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
 - const `STATE_2D = [ 'fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit'…` gl.ts:376 — The drawing state of a 2D context, without its transform, its clip and its line dash.
-- fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:393 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
-- fn `allowGpuLayers()` gl.ts:411 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
-- fn `deviceTransform(c: CanvasRenderingContext2D): DOMMatrix` gl.ts:419 — The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU.
-- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:427 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
-- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:431 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
-- class `class Layer2D` gl.ts:476 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
+- fn `timerQueryExt(gl: WebGL2RenderingContext): TimerQueryExt | null` gl.ts:386 — The extension that measures GPU time, or null.
+- fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:399 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
+- fn `allowGpuLayers()` gl.ts:417 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
+- fn `deviceTransform(c: CanvasRenderingContext2D): DOMMatrix` gl.ts:425 — The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU.
+- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:433 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
+- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:437 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
+- class `class Layer2D` gl.ts:482 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
   - canvas, ctx, texture, clear(), upload(), drawTo(), dispose()
-- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:567 — A scaled Canvas2D and context for CPU-side rasterization.
-- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:579 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
-- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:596 — Clear a render target to a linear colour.
-- const `MISSING_CELLS = 8` gl.ts:608 — Default cells along the longest side of a mesh.
-- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:617 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
-- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:646 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
-- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:660 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
-- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:677 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
-- types: `PassUniforms` :119, `PassValues` :121, `BlendMode` :245, `GlitchOptions` :287
+- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:573 — A scaled Canvas2D and context for CPU-side rasterization.
+- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:585 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
+- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:602 — Clear a render target to a linear colour.
+- const `MISSING_CELLS = 8` gl.ts:614 — Default cells along the longest side of a mesh.
+- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:623 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
+- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:652 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
+- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:666 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
+- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:683 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
+- types: `PassUniforms` :119, `PassValues` :121, `BlendMode` :245, `GlitchOptions` :287, `TimerQueryExt` :384
 
 ## @pve/engine/glsl/common
 
@@ -1574,26 +1575,27 @@ Small math / animation helpers shared by every scene. Everything must be a pure 
 - fn `stepN(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:146 — Index of the step of a layer held at `fps` (a layer at 12 fps changes 12 times a second inside the 30 fps vid…
 - fn `stepT(t: number, fps: number, skew = FRAME_SKEW.value): number` util.ts:151 — Time held at a layer frame rate: the start of the step stepN gives.
 - fn `lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallback?: F): T | F` util.ts:156 — Backward search for the latest item satisfying pred; zero heap allocations, zero GC pressure.
-- fn `lastTime(list: number[], t: number): number | null` util.ts:162 — Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations.
-- fn `r2(i: number): [number, number]` util.ts:176 — Low-discrepancy 2D point [x, y] in [0, 1) for index i (Martin Roberts' plastic-constant R2 sequence).
-- fn `hash(...xs: number[])` util.ts:184 — Stateless hash of integers/floats to [0,1).
-- fn `hashSin(a: number, b = 0)` util.ts:197 — The sine hash of one or two numbers to [0, 1): fract(sin(a * 127.1 + b * 311.7) * 43758.5453).
-- fn `noise1(x: number, seed = 0)` util.ts:204
-- fn `noise2(x: number, y: number, seed = 0)` util.ts:209
-- fn `noise3(x: number, y: number, z: number, seed = 0)` util.ts:216
-- fn `keys(t: number, ks: Key[]): number` util.ts:225 — Piecewise interpolation through keyframes; the ease on key i shapes the segment ending at key i.
-- fn `keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number]` util.ts:245 — Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between …
-- fn `hypot(x: number, y: number): number` util.ts:260 — `Math.hypot(x, y)`, with the same bits as in V8 (Chrome) and about 5 times as fast.
-- fn `dist(a: V2, b: V2)` util.ts:267
-- fn `polylineLengths(pts: V2[])` util.ts:270 — Polyline helpers: cumulative arc lengths & point-at-length (used for text on paths, reveals).
-- fn `pointAtLength(pts: V2[], L: Float32Array, s: number): { x: number; y: number; angle: number }` util.ts:275
-- fn `clipPolygonRect(pts: [number, number][], x0 = 0, y0 = 0, x1 = 1920, y1 = 1080): [number, number][]` util.ts:292 — Clip a 2D convex or concave polygon against an axis-aligned rectangle [x0, y0, x1, y1] using Sutherland-Hodgm…
-- fn `polygonArea(pts: [number, number][]): number` util.ts:322 — Area of a 2D polygon (Shoelace formula).
-- fn `hexToLinear(hex: string): [number, number, number]` util.ts:332 — Linear-space color from hex (for GL uniforms; applies sRGB->linear).
-- fn `project3D(p: [number, number, number] | { x: number; y: number; z: number }, ro: [number, number, number] | { x: number; y: number; z: number }, ta: …` util.ts:346 — Project a 3D world coordinate to 2D logical screen coordinates (default 1920x1080), given camera position ro,…
-- fn `pad0(n: number, width = 2)` util.ts:390 — Left-pad a number with leading zeros (default 2 digits).
-- fn `formatTime(s: number, precision: 0 | 1 | 2 = 1): string` util.ts:396 — Format seconds to song timestamp string: m:ss or m:ss.s.
-- fn `formatClock(t: number): string` util.ts:407 — A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss).
-- fn `cameraDistance(fovDeg: number, h = 1080)` util.ts:416 — Camera distance (or focal length in pixels) for a perspective camera with vertical FOV (in degrees) to view p…
-- fn `roundRectFill(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void` util.ts:419 — Draw and fill a rounded rectangle on a Canvas2D context.
-- types: `Key` :223, `Key2` :240, `V2` :258
+- fn `countUpTo(times: readonly number[], t: number): number` util.ts:162 — How many entries of a list in time order are at or before `t` (binary search): the hits, words or steps that …
+- fn `lastTime(list: readonly number[], t: number): number | null` util.ts:173 — Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations.
+- fn `r2(i: number): [number, number]` util.ts:187 — Low-discrepancy 2D point [x, y] in [0, 1) for index i (Martin Roberts' plastic-constant R2 sequence).
+- fn `hash(...xs: number[])` util.ts:195 — Stateless hash of integers/floats to [0,1).
+- fn `hashSin(a: number, b = 0)` util.ts:208 — The sine hash of one or two numbers to [0, 1): fract(sin(a * 127.1 + b * 311.7) * 43758.5453).
+- fn `noise1(x: number, seed = 0)` util.ts:215
+- fn `noise2(x: number, y: number, seed = 0)` util.ts:220
+- fn `noise3(x: number, y: number, z: number, seed = 0)` util.ts:227
+- fn `keys(t: number, ks: Key[]): number` util.ts:236 — Piecewise interpolation through keyframes; the ease on key i shapes the segment ending at key i.
+- fn `keys2(t: number, ks: readonly Key2[], easeFn: (u: number) => number = ease.inOutCubic): [number, number]` util.ts:256 — Where a path of 2D keys is at t: before the first key at its place, after the last at its place, and between …
+- fn `hypot(x: number, y: number): number` util.ts:271 — `Math.hypot(x, y)`, with the same bits as in V8 (Chrome) and about 5 times as fast.
+- fn `dist(a: V2, b: V2)` util.ts:278
+- fn `polylineLengths(pts: V2[])` util.ts:281 — Polyline helpers: cumulative arc lengths & point-at-length (used for text on paths, reveals).
+- fn `pointAtLength(pts: V2[], L: Float32Array, s: number): { x: number; y: number; angle: number }` util.ts:286
+- fn `clipPolygonRect(pts: [number, number][], x0 = 0, y0 = 0, x1 = 1920, y1 = 1080): [number, number][]` util.ts:303 — Clip a 2D convex or concave polygon against an axis-aligned rectangle [x0, y0, x1, y1] using Sutherland-Hodgm…
+- fn `polygonArea(pts: [number, number][]): number` util.ts:333 — Area of a 2D polygon (Shoelace formula).
+- fn `hexToLinear(hex: string): [number, number, number]` util.ts:343 — Linear-space color from hex (for GL uniforms; applies sRGB->linear).
+- fn `project3D(p: [number, number, number] | { x: number; y: number; z: number }, ro: [number, number, number] | { x: number; y: number; z: number }, ta: …` util.ts:357 — Project a 3D world coordinate to 2D logical screen coordinates (default 1920x1080), given camera position ro,…
+- fn `pad0(n: number, width = 2)` util.ts:401 — Left-pad a number with leading zeros (default 2 digits).
+- fn `formatTime(s: number, precision: 0 | 1 | 2 = 1): string` util.ts:407 — Format seconds to song timestamp string: m:ss or m:ss.s.
+- fn `formatClock(t: number): string` util.ts:418 — A clock face of t s: whole minutes and seconds as mm:ss (`formatTime` gives m:ss).
+- fn `cameraDistance(fovDeg: number, h = 1080)` util.ts:427 — Camera distance (or focal length in pixels) for a perspective camera with vertical FOV (in degrees) to view p…
+- fn `roundRectFill(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void` util.ts:430 — Draw and fill a rounded rectangle on a Canvas2D context.
+- types: `Key` :234, `Key2` :251, `V2` :269

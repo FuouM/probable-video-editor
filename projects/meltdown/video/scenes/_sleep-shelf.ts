@@ -11,7 +11,7 @@ import { fillNear } from './_sleep-fill';
 import { lamplightStill, radiance } from './_sleep-light';
 import { reduced } from '@pve/engine/dotscale';
 import { english, small } from './_sleep-type';
-import { hypot } from '@pve/engine/util';
+import { countUpTo, hypot } from '@pve/engine/util';
 
 /** The view is there. */
 export const AT_SHELF = 48.909;
@@ -72,7 +72,7 @@ function alive(p: Hand, t: number, later = false) {
 // ---- the toys play the song ---------------------------------------------------------------------------------------------
 const A = 48.3, Z = 55.6, KICKS = struck('kick', A, Z), SNARES = struck('snare', A, Z), HATS = strokes('hat', A, Z), PADS = chords('pad', A, Z).map((c) => c.at), SONG = played('voice', A, Z), PITCHES = [...new Set(SONG.map((n) => n.midi))].sort((a, b) => a - b);
 /** How many of the hits are over, and how long ago the last one was. */
-const count = (list: readonly number[], t: number) => { let n = 0; while (n < list.length && list[n]! <= t + 1e-3) n++; return n; };
+const count = (list: readonly number[], t: number) => countUpTo(list, t + 1e-3);
 const ago = (list: readonly number[], t: number) => { const n = count(list, t); return n ? t - list[n - 1]! : 9; };
 /** 1 on a hit, and 0 after `d` seconds. */
 const hit = (list: readonly number[], t: number, d: number) => clamp01(1 - ago(list, t) / d);

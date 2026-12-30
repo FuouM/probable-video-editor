@@ -13,12 +13,15 @@ import { readRecords } from './records';
 
 export interface DocFinding { file: string; line: number; rule: string; text: string }
 
+/** A path of one computer: a drive letter, a home folder. */
+export const MACHINE_PATH = /\b[A-Za-z]:[\\/][^\s`]*|\/Users\/|\/home\/|%(USERPROFILE|APPDATA|LOCALAPPDATA)%/;
+
 const RULES: { rule: string; re: RegExp; why: string }[] = [
   { rule: 'dollar', re: /\\?\$/, why: 'a dollar sign renders as LaTeX: write money as USD 134' },
   { rule: 'latex', re: /\\(frac|textcolor|colorbox|mathrm|text|times|cdot|sqrt|sum|alpha|beta|left|right)\b/, why: 'a LaTeX command: the docs have no math' },
   { rule: 'curly-quote', re: /[\u2018\u2019\u201C\u201D]/, why: 'a curly quote: write plain quotes' },
   { rule: 'semicolon', re: /;/, why: 'a semicolon: write two sentences (STE)' },
-  { rule: 'machine-path', re: /\b[A-Za-z]:[\\/][^\s`]*|\/Users\/|\/home\/|%(USERPROFILE|APPDATA|LOCALAPPDATA)%/, why: 'a machine path: write a path from the repository root' },
+  { rule: 'machine-path', re: MACHINE_PATH, why: 'a machine path: write a path from the repository root' },
 ];
 
 /** The prose of a markdown line: code spans and link targets removed. */

@@ -3,8 +3,7 @@
 // and a sampled profile of the page's JavaScript (the JS Self-Profiling API; the dev server sends the
 // `Document-Policy: js-profiling` header that turns it on).
 
-/** The constants of EXT_disjoint_timer_query_webgl2 that the timer uses. */
-interface TimerQueryExt { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number }
+import { timerQueryExt, type TimerQueryExt } from '@pve/engine/gl';
 
 /**
  * One TIME_ELAPSED query around the WebGL work of each rendered frame. The result comes 1-3 frames later: `poll`
@@ -17,7 +16,7 @@ export class GpuTimer {
   private free: WebGLQuery[] = [];
 
   constructor(private gl: WebGL2RenderingContext) {
-    this.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as TimerQueryExt | null;
+    this.ext = timerQueryExt(gl);
   }
 
   get available(): boolean {
@@ -79,8 +78,8 @@ export interface ProfileReport {
   from: number;
   to: number;
   runMs: number;
-  /** Share of the run in which the main thread ran JavaScript (the rest: idle, or native work outside JS). */
-  busyPct: number;
+  /** Share of the run in which the main thread ran JavaScript (the rest: idle, or native work outside JS). Null without the JS Self-Profiling API (Firefox): the tables are empty then. */
+  busyPct: number | null;
   /** Over the rendered frames of the run. */
   frames: FrameStats;
   /** The browser: WebGL renderer, user agent, device pixel ratio, window and screen size (px). */
@@ -114,25 +113,21 @@ export function reportText(r: ProfileReport): string {
     `pve studio profile · ${r.project} · ${r.at}`,
     `playhead ${r.from.toFixed(1)}–${r.to.toFixed(1)} s · run ${r.runMs} ms · ${f.frames} frames`,
     `fps ${f.fps.toFixed(1)} · frame ${f.intervalMs.toFixed(1)} ms (p90 ${f.intervalP90.toFixed(1)}) · JS ${f.renderMs.toFixed(1)} ms (p90 ${f.renderP90.toFixed(1)}) · `
-      + `WebGL GPU ${f.gpuMs === null ? 'n/a' : `${f.gpuMs.toFixed(1)} ms`} · JS ran ${r.busyPct.toFixed(0)}% of the run`,
+      + `WebGL GPU ${f.gpuMs === null ? 'n/a' : `${f.gpuMs.toFixed(1)} ms`} · ${r.busyPct === null ? 'no JS profile (the API is in Chrome only)' : `JS ran ${r.busyPct.toFixed(0)}% of the run`}`,
     `verdict: ${r.verdict}`,
     `gl: ${r.env.gl}`,
     `ua: ${r.env.ua}`,
     `dpr ${r.env.dpr} · window ${r.env.window} · screen ${r.env.screen}`,
-    ...rows('self time by file', r.files),
-    ...rows('self time', r.functions),
-    ...rows('total time', r.totals),
+    ...(r.busyPct === null ? [] : [...rows('self time by file', r.files), ...rows('self time', r.functions), ...rows('total time', r.totals)]),
   ].join('\n');
 }
 
-export const profilerAvailable = (): boolean => typeof (window as unknown as { Profiler?: ProfilerCtor }).Profiler === 'function';
-
-/** Starts a sampled profile of the page's JavaScript. `stop` returns the self and total time tables. */
-export function startProfile(): { stop(): Promise<{ runMs: number; busyMs: number; files: ProfileRow[]; functions: ProfileRow[]; totals: ProfileRow[] }> } {
+/** Starts a sampled profile of the page's JavaScript. `stop` returns the self and total time tables, which are empty in a browser without the API. */
+export function startProfile(): { stop(): Promise<{ runMs: number; busyMs: number | null; files: ProfileRow[]; functions: ProfileRow[]; totals: ProfileRow[] }> } {
   const Ctor = (window as unknown as { Profiler?: ProfilerCtor }).Profiler;
-  if (!Ctor) throw new Error('no JS Self-Profiling API: the page needs the Document-Policy: js-profiling header (dev server)');
-  const p = new Ctor({ sampleInterval: 1, maxBufferSize: 100_000 });
   const t0 = performance.now();
+  if (!Ctor) return { stop: async () => ({ runMs: performance.now() - t0, busyMs: null, files: [], functions: [], totals: [] }) };
+  const p = new Ctor({ sampleInterval: 1, maxBufferSize: 100_000 });
   return {
     async stop() {
       const tr = await p.stop();
@@ -170,12 +165,13 @@ export function startProfile(): { stop(): Promise<{ runMs: number; busyMs: numbe
 }
 
 /** One line on what bounds the frame rate, from the frame stats of a run and the share of it in which JS ran. */
-export function verdictOf(f: FrameStats, busyPct: number): string {
+export function verdictOf(f: FrameStats, busyPct: number | null): string {
   const outside = f.intervalMs - f.renderMs;
   if (f.frames === 0) return 'No frame rendered in the run: start playback, then press Profile.';
   if (f.intervalMs <= 18) return 'Real time at 60 fps.';
   if (f.gpuMs !== null && f.gpuMs > 0.7 * f.intervalMs) return `WebGL GPU work (${f.gpuMs.toFixed(1)} ms) fills the frame: lighter passes or fewer pixels.`;
   if (f.renderMs > 0.7 * f.intervalMs) return `The JS of the render (${f.renderMs.toFixed(1)} ms of ${f.intervalMs.toFixed(1)} ms) fills the frame: see the tables.`;
+  if (busyPct === null) return `Each frame waits ${outside.toFixed(1)} ms outside the JS of the render (${f.renderMs.toFixed(1)} ms). This browser has no JS profile: Chrome says more.`;
   if (busyPct < 75) {
     return `Each frame waits ${outside.toFixed(1)} ms outside the JS of the render, and JS ran only ${busyPct.toFixed(0)}% of the run: `
       + 'the GPU process is the limit (Canvas2D raster on the GPU, uploads, compositing). Fewer or simpler Canvas2D calls per frame help.';

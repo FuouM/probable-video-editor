@@ -2,7 +2,7 @@
 // page, the prediction fan and the candidate window.
 import { H } from '@pve/engine/gl';
 import { font } from '@pve/engine/type';
-import { clamp, lerp, stepN } from '@pve/engine/util';
+import { clamp, countUpTo, lerp, stepN } from '@pve/engine/util';
 import { lineNo, units, type Lyrics } from '@pve/engine/lyrics';
 import { fnt, INK, MONO, PAPER, RED, SERIF } from './_page';
 import type { Cand } from './parrot-ngram';
@@ -13,15 +13,7 @@ export const FPS = 24;
 /** Steps (24 fps) from an onset to t. */
 export const age = (t: number, at: number) => stepN(t, FPS) - stepN(at, FPS);
 /** Index of the last time in sorted `ts` at or before t, -1 before the first. */
-export function lastAt(ts: number[], t: number): number {
-  let lo = 0, hi = ts.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (ts[mid]! <= t) lo = mid + 1;
-    else hi = mid;
-  }
-  return lo - 1;
-}
+export const lastAt = (ts: number[], t: number) => countUpTo(ts, t) - 1;
 
 export const TOP = 150;
 export const SIZE = 50;

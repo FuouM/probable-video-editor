@@ -10,7 +10,7 @@
 // and the tuna that catch the falling train and carry it. The camera never moves on the music.
 // `BridgeLights.pose(t)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import { mulberry32, stepT, smooth } from '@pve/engine/util';
+import { countUpTo, mulberry32, stepT, smooth } from '@pve/engine/util';
 import { col, glowMaterial, instanced, type LitAtlas } from '@pve/engine/lit';
 import { TunaSchool } from './_tuna';
 import { T_CLIMB, T_DIVE, T_DROP, T_END, T_LAUNCH, T_MOON, T_PULL, T_START, T_WIND, type TrainPath } from './_bridgepath';
@@ -56,9 +56,8 @@ const unique = (a: number[]) => [...new Set(a.map((t) => Math.round(t * 1000)))]
 
 /** The time since the last element of the sorted `a` that is <= t (Infinity when there is none). */
 export function since(a: readonly number[], t: number): number {
-  let lo = 0, hi = a.length;
-  while (lo < hi) { const m = (lo + hi) >> 1; if (a[m]! <= t) lo = m + 1; else hi = m; }
-  return lo > 0 ? t - a[lo - 1]! : Infinity;
+  const n = countUpTo(a, t);
+  return n > 0 ? t - a[n - 1]! : Infinity;
 }
 
 /** A note of the bridge: from its first frame up to its end. */

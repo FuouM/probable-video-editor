@@ -6,7 +6,7 @@ import { H, W, clamp01, dither, hash, held, mix, turned, type Hand, type P2 } fr
 import { Solid, STANDS, TONES, cellToDot, dotToCell, type Cell, type Sheet } from '@pve/engine/dotsolid';
 import { thing, type Dress } from './_sleep-iso';
 import { LAMB } from './_sleep-town';
-import { hypot } from '@pve/engine/util';
+import { countUpTo, hypot } from '@pve/engine/util';
 
 // ---- the loop ---------------------------------------------------------------------------------------------------------------------------
 /** Four flights: 9, 9, 3 and 3 steps, each one cell higher than the one before it. The 25th is on the 1st: 24 cells up are 24 cells back. */
@@ -21,7 +21,7 @@ const DRESS: Dress = { stones: [M.Sand, M.Rose, M.Plum], glow: [M.Kick, M.Snare,
 const NIGHT = [['#8478c0', '#54488c', '#3a3068'], ['#a070a8', '#644478', '#442c5c'], ['#6480bc', '#3e5088', '#2a3464'], ['#2c2254', '#241a48', '#1c143c'], ['#4c3c70', '#4c3c70', '#403264'], ['#4c3c70', '#4c3c70', '#403264'], ['#4c3c70', '#4c3c70', '#403264'], ['#b0a0d8', '#8478b4', '#685c98'], ['#b05c84', '#7c3c68', '#582a54'], ['#4c98a8', '#30687c', '#224c64'], ['#5c9484', '#3c6c68', '#2c5058'], ['#c09870', '#8c6860', '#644858']] as const;
 const DUSK = [['#f8d4ac', '#b87890', '#784c80'], ['#f0b0a4', '#a85c7c', '#6c3c70'], ['#d8a8b8', '#8c6094', '#58407c'], ['#5c3868', '#48285c', '#3c2050'], ['#ffd890', '#ffd890', '#ffc078'], ['#ffd890', '#ffd890', '#ffc078'], ['#ffd890', '#ffd890', '#ffc078'], ['#fff0d0', '#d89c94', '#a8708c'], ['#e87464', '#b04c5c', '#7c3458'], ['#78a8a0', '#4c7888', '#3c5478'], ['#94b078', '#5c8468', '#446060'], ['#ffc460', '#d08850', '#985c54']] as const;
 const HITS = [struck('kick', 101, 126), struck('snare', 101, 126), struck('hat', 101, 126)];
-const lastHit = (list: readonly number[], t: number) => { let lo = 0, hi = list.length; while (lo < hi) { const q = (lo + hi) >> 1; if (list[q]! <= t) lo = q + 1; else hi = q; } return lo ? t - list[lo - 1]! : 9; };
+const lastHit = (list: readonly number[], t: number) => { const n = countUpTo(list, t); return n ? t - list[n - 1]! : 9; };
 /** The windows of the loop in the dusk: a dark room, and this light on a hit of its drum. They were bright all the time, so the drums did not show (the director: too
  *  faint). */
 const DARK_ROOM = '#74405f', LAMP = '#fff3b4';

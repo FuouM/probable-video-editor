@@ -13,8 +13,8 @@ Use: find the module and the export here, then read only that range (`file:line`
 | `carbons.ts` | 357 | _page, _era_typewriter, carbons-tray, carbons-sheet |
 | `divider.ts` | 362 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
 | `drums.ts` | 130 | _page, _era_riso, riso-drums, riso |
-| `entries.ts` | 980 | _page, _era_modern, voice-call |
-| `epigone.ts` | 910 | _page, _era_textish, epigone-ish, epigone-page |
+| `entries.ts` | 972 | _page, _era_modern, voice-call |
+| `epigone.ts` | 902 | _page, _era_textish, epigone-ish, epigone-page |
 | `feed.ts` | 377 | _page, original, feed-plan, carbons-tray |
 | `forme.ts` | 489 | _page, carbons-sheet, carbons-tray, carbons, broadsheet, broadsheet-body, forme-gl |
 | `last.ts` | 459 | _page, _era_textish, epigone-ish, last-stamps |
@@ -122,7 +122,7 @@ Imported by: carbons.
 
 - const `TYPEWRITER` (_era_typewriter.ts:9)
 
-### _knot.ts (354 lines)
+### _knot.ts (358 lines)
 
 The knotwork initial and the marginalia (vine, bird) that plate 0 (original-illuminated.ts) and the reborn plate 10 (new-looks.ts) share. Each plate gives its own geometry: the initial's centre and size, the plait's corner radius, the vine's shape.
 
@@ -141,8 +141,8 @@ Imported by: new-looks, new, original-illuminated.
 - `strokePts(c, pts, w)` (_knot.ts:200)
 - class `Vine` (_knot.ts:211) — The vine of a plate on its own small layer.
   - draw(c, sung, total)
-- `drawSnail(c, x, y, eye)` (_knot.ts:270) — The snail at the root of the vine: a coiled shell over a soft foot, the head raised with two feelers.
-- `drawBird(c, x, y)` (_knot.ts:315) — A perched marginalia bird on the top of the vine, filled and outlined with red plumage accents.
+- `drawSnail(c, x, y, eye)` (_knot.ts:271) — The snail at the root of the vine: a coiled shell over a soft foot, the head raised with two feelers.
+- `drawBird(c, x, y)` (_knot.ts:319) — A perched marginalia bird on the top of the vine, filled and outlined with red plumage accents.
 
 ### _page.ts (521 lines)
 
@@ -438,7 +438,7 @@ Imported by: divider, parrot-ime, parrot-ui, parrot.
 - class `Bigram` (parrot-ngram.ts:15)
   - of(L), next(prev), seq(prev, s)
 
-### parrot-ui.ts (194 lines)
+### parrot-ui.ts (186 lines)
 
 What the parrot plate (parrot.ts) and the transition that ends it (divider.ts) share: the layout of the sermon page, the prediction fan and the candidate window.
 
@@ -446,30 +446,30 @@ Imported by: divider, parrot.
 
 - const `FPS` (parrot-ui.ts:12) — Type step: everything that moves on the plate moves in these steps.
 - const `age` (parrot-ui.ts:14) — Steps (24 fps) from an onset to t.
-- `lastAt(ts, t)` (parrot-ui.ts:16) — Index of the last time in sorted `ts` at or before t, -1 before the first.
-- const `TOP` (parrot-ui.ts:26)
-- const `SIZE` (parrot-ui.ts:27)
-- const `ROW` (parrot-ui.ts:28)
-- const `MAX_ROWS` (parrot-ui.ts:29)
-- const `X0` (parrot-ui.ts:30)
-- const `COL_STEP` (parrot-ui.ts:31)
-- const `LINE_STEP` (parrot-ui.ts:32)
-- const `READ_SIZE` (parrot-ui.ts:34) — The composing reading.
-- const `WW` (parrot-ui.ts:36) — Candidate window: width, row height, gap from the cursor and between two windows, p = 1 bar.
-- const `RH` (parrot-ui.ts:37)
-- const `W_GAP` (parrot-ui.ts:38)
-- const `W_SEP` (parrot-ui.ts:39)
-- const `BAR` (parrot-ui.ts:40)
-- const `FAN` (parrot-ui.ts:42) — The prediction fan: glyphs shown, angle between two rays, radius.
-- type `Win` (parrot-ui.ts:47) — A candidate window: its rows by rank, the sung row, and each row's place in table order.
-- type `FanItem` (parrot-ui.ts:50) — A prediction fan, laid out: its origin at the cursor and each glyph at the end of its ray.
-- type `FanSet` (parrot-ui.ts:51)
-- type `Mode` (parrot-ui.ts:53)
-- `fanSet(ox, oy, dist, after)` (parrot-ui.ts:59) — A fan laid out from the cursor (ox, oy): rank 1 on the axis, then alternately below and above, each a little …
-- type `Cell` (parrot-ui.ts:96) — Where a unit of the sermon stands: its column x, the top y of its cell and the cells it takes.
-- `placeSermon(L, first, last)` (parrot-ui.ts:102) — The sermon page: lines `first`..`last` set in vertical columns from the right, a line in one column or, when …
-- `drawWindow(c, win, hi, right, top, mode, pop, sort, fold)` (parrot-ui.ts:129) — A candidate window with its right edge at `right`, top near `top`: rank, glyph, p bar and p per row, the high…
-- `windowTop(n, top)` (parrot-ui.ts:191) — The top of a window of n rows asked for at `top`: it stays on the page.
+- const `lastAt` (parrot-ui.ts:16) — Index of the last time in sorted `ts` at or before t, -1 before the first.
+- const `TOP` (parrot-ui.ts:18)
+- const `SIZE` (parrot-ui.ts:19)
+- const `ROW` (parrot-ui.ts:20)
+- const `MAX_ROWS` (parrot-ui.ts:21)
+- const `X0` (parrot-ui.ts:22)
+- const `COL_STEP` (parrot-ui.ts:23)
+- const `LINE_STEP` (parrot-ui.ts:24)
+- const `READ_SIZE` (parrot-ui.ts:26) — The composing reading.
+- const `WW` (parrot-ui.ts:28) — Candidate window: width, row height, gap from the cursor and between two windows, p = 1 bar.
+- const `RH` (parrot-ui.ts:29)
+- const `W_GAP` (parrot-ui.ts:30)
+- const `W_SEP` (parrot-ui.ts:31)
+- const `BAR` (parrot-ui.ts:32)
+- const `FAN` (parrot-ui.ts:34) — The prediction fan: glyphs shown, angle between two rays, radius.
+- type `Win` (parrot-ui.ts:39) — A candidate window: its rows by rank, the sung row, and each row's place in table order.
+- type `FanItem` (parrot-ui.ts:42) — A prediction fan, laid out: its origin at the cursor and each glyph at the end of its ray.
+- type `FanSet` (parrot-ui.ts:43)
+- type `Mode` (parrot-ui.ts:45)
+- `fanSet(ox, oy, dist, after)` (parrot-ui.ts:51) — A fan laid out from the cursor (ox, oy): rank 1 on the axis, then alternately below and above, each a little …
+- type `Cell` (parrot-ui.ts:88) — Where a unit of the sermon stands: its column x, the top y of its cell and the cells it takes.
+- `placeSermon(L, first, last)` (parrot-ui.ts:94) — The sermon page: lines `first`..`last` set in vertical columns from the right, a line in one column or, when …
+- `drawWindow(c, win, hi, right, top, mode, pop, sort, fold)` (parrot-ui.ts:121) — A candidate window with its right edge at `right`, top near `top`: rank, glyph, p bar and p per row, the high…
+- `windowTop(n, top)` (parrot-ui.ts:183) — The top of a window of n rows asked for at `top`: it stays on the page.
 
 ### riso-drums.ts (63 lines)
 

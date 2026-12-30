@@ -1,6 +1,6 @@
 // The browser session of every command that renders (still, look, bench, render, order, golden,
-// determinism): the Vite dev server and headless Chrome pages on the app's export mode
-// (?export=1&project=<id>, window.__pve).
+// determinism): the Vite dev server and headless pages on the app's export mode (?export=1&project=<id>, window.__pve),
+// in Chrome or, with PVE_BROWSER=firefox (--browser firefox), in Firefox.
 // Chrome runs with a persistent profile (its GPU shader cache keeps compiled shaders between runs). Two
 // Chromes cannot share a profile, so a lock file guards each one. A command takes the first free profile of a
 // pool, so commands run side by side. When all profiles are busy, the command fails at once: it never waits.
@@ -13,7 +13,7 @@ import type { AdaptiveSampling } from '@pve/engine/engine';
 import type { CamRecord, Mark, Metric } from '@pve/engine/marks';
 import type { Lyrics } from '@pve/engine/lyrics';
 import { PROJECTS } from '@pve/core/projects';
-import { chromeId, chromeLaunch, loadChromium } from './chrome';
+import { browserKind, chromeId, chromeLaunch, firefoxLaunch, firefoxPrefs, loadChromium, loadFirefox, type BrowserKind } from './chrome';
 
 export const ROOT = path.resolve(import.meta.dir, '../../..');
 export const APP = path.join(ROOT, 'app');
@@ -72,7 +72,9 @@ export type PveWindow = { __pve?: PveExport };
 /** The Chrome profile pool: `chrome-profile`, `chrome-profile-1` … `chrome-profile-7`. A command takes free ones. */
 export const PROFILE = path.join(ROOT, 'out/cache/chrome-profile');
 export const PROFILES = 8;
-const profileDir = (k: number) => (k ? `${PROFILE}-${k}` : PROFILE);
+/** Firefox has its own pool of the same size: a profile belongs to one browser. */
+export const FIREFOX_PROFILE = path.join(ROOT, 'out/cache/firefox-profile');
+const profileDir = (k: number, kind: BrowserKind) => { const base = kind === 'firefox' ? FIREFOX_PROFILE : PROFILE; return k ? `${base}-${k}` : base; };
 
 function seconds(v: string | undefined, def: number): number {
   const n = Number(v);
@@ -168,8 +170,8 @@ export function alive(pid: number): boolean {
 const held = new Set<string>();
 process.on('exit', () => { for (const f of held) rmSync(f, { force: true }); });
 
-/** Takes the lock of profile folder `dir`. Returns the release function, or the holder when another process has it. */
-function tryLock(dir: string): (() => void) | string {
+/** Takes the lock `<dir>.lock` (a profile, a cache, a slot). Returns the release function, or the holder when another process has it. */
+export function tryLock(dir: string): (() => void) | string {
   const file = `${dir}.lock`;
   mkdirSync(path.dirname(file), { recursive: true });
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -190,16 +192,63 @@ function tryLock(dir: string): (() => void) | string {
   return `${path.basename(dir)}: lock file is changing`;
 }
 
-/** Takes the first free profile of the pool. Throws at once when all are busy. */
-export function acquireProfile(): { dir: string; release: () => void } {
+/** Waits until the lock `<dir>.lock` is free, and prints who has it when it is not. */
+export async function waitLock(dir: string): Promise<() => void> {
+  for (let told = ''; ; await Bun.sleep(300)) {
+    const r = tryLock(dir);
+    if (typeof r === 'function') return r;
+    if (r !== told && !r.endsWith('lock file is changing')) { console.error(`pve: waiting for ${r}`); told = r; }
+  }
+}
+
+/** How many commands may have a browser open at the same time: PVE_BROWSERS, else 1 with PVE_BUSY, else no limit (null). */
+export function browserLimit(env: Record<string, string | undefined> = process.env): number | null {
+  if (!env.PVE_BROWSERS) return env.PVE_BUSY ? 1 : null;
+  const n = Number(env.PVE_BROWSERS);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`PVE_BROWSERS is "${env.PVE_BROWSERS}": it takes a whole number of at least 1`);
+  return n;
+}
+/** The slot of this process: a command that opens more pages while it has one uses the same slot. */
+let slot: { users: number; free: Promise<() => void> } | null = null;
+/**
+ * Waits for one of the PVE_BROWSERS slots, and returns the function that gives it back. The wait has no limit: the deadlines of a page
+ * start after it, so a stuck page still fails and frees its slot. The slot of a killed command is free at once.
+ */
+export async function browserSlot(): Promise<() => void> {
+  const n = browserLimit();
+  if (n === null) return () => {};
+  const mine = (slot ??= { users: 0, free: takeSlot(n) });
+  mine.users++;
+  const release = await mine.free;
+  let open = true;
+  return () => {
+    if (!open) return;
+    open = false;
+    if (--mine.users === 0) { slot = null; release(); }
+  };
+}
+async function takeSlot(n: number): Promise<() => void> {
+  for (let told = false; ; await Bun.sleep(300)) {
+    const busy: string[] = [];
+    for (let k = 0; k < n; k++) {
+      const r = tryLock(path.join(ROOT, `out/cache/browser-slot-${k}`));
+      if (typeof r === 'function') return r;
+      busy.push(r);
+    }
+    if (!told) { console.error(`pve: waiting for a browser slot (PVE_BROWSERS=${n}). In use by:\n  ${busy.join('\n  ')}`); told = true; }
+  }
+}
+
+/** Takes the first free profile of the pool of the browser. Throws at once when all are busy. */
+export function acquireProfile(kind: BrowserKind = 'chrome'): { dir: string; release: () => void } {
   const busy: string[] = [];
   for (let k = 0; k < PROFILES; k++) {
-    const dir = profileDir(k);
+    const dir = profileDir(k, kind);
     const r = tryLock(dir);
     if (typeof r === 'function') return { dir, release: r };
     busy.push(r);
   }
-  throw new Error(`all ${PROFILES} Chrome profiles are busy:\n  ${busy.join('\n  ')}\nStop a stuck one with taskkill /PID <pid> /T /F.`);
+  throw new Error(`all ${PROFILES} ${kind === 'firefox' ? 'Firefox' : 'Chrome'} profiles are busy:\n  ${busy.join('\n  ')}\nStop a stuck one with taskkill /PID <pid> /T /F.`);
 }
 
 export interface OpenOptions {
@@ -309,19 +358,27 @@ async function bootPage(page: Page, target: string, o: OpenOptions, logs: string
   if (sceneErrors.length) console.error('SCENE ERRORS:\n' + sceneErrors.join('\n'));
 }
 
-/** Open project `project` in export mode in a Chrome of its own and wait until it is ready. Takes a free profile first (fails at once if none). */
+/** Starts the browser of this process on the profile folder `profile`. */
+async function launch(profile: string, o: OpenOptions): Promise<BrowserContext> {
+  const view = { headless: !o.headed, viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 };
+  if (browserKind() === 'firefox') {
+    const firefox = await loadFirefox();
+    return firefox.launchPersistentContext(profile, { ...firefoxLaunch(), ...view, firefoxUserPrefs: firefoxPrefs(!!o.gpuCanvas) });
+  }
+  const chromium = await loadChromium();
+  return chromium.launchPersistentContext(profile, {
+    ...chromeLaunch(),
+    ...view,
+    args: o.gpuCanvas ? chromeArgs().filter((x) => x !== '--disable-accelerated-2d-canvas') : chromeArgs(),
+  });
+}
+
+/** Open project `project` in export mode in a browser of its own and wait until it is ready. Takes a free profile first (fails at once if none). */
 export async function openPage(url: string, project: string, o: OpenOptions = {}): Promise<OpenPage> {
-  const { dir: profile, release } = acquireProfile();
+  const { dir: profile, release } = acquireProfile(browserKind());
   let browser: BrowserContext;
   try {
-    const chromium = await loadChromium();
-    browser = await chromium.launchPersistentContext(profile, {
-      ...chromeLaunch(),
-      headless: !o.headed,
-      viewport: { width: 1920, height: 1080 },
-      deviceScaleFactor: 1,
-      args: o.gpuCanvas ? chromeArgs().filter((x) => x !== '--disable-accelerated-2d-canvas') : chromeArgs(),
-    });
+    browser = await launch(profile, o);
   } catch (e) {
     release();
     throw e;
@@ -340,10 +397,10 @@ export async function openPage(url: string, project: string, o: OpenOptions = {}
   }
 }
 
-/** Full Chrome version of an open page's browser (`138.0.7204.101`; the user agent has only `138.0.0.0`). */
-export function chromeVersion(ctx: BrowserContext): string {
+/** Full version of an open page's browser (`138.0.7204.101`; the user agent has only `138.0.0.0`). */
+export function browserVersion(ctx: BrowserContext): string {
   const b = ctx.browser();
-  if (!b) throw new Error('the browser context has no browser: no Chrome version');
+  if (!b) throw new Error('the browser context has no browser: no version');
   return b.version();
 }
 
@@ -354,7 +411,7 @@ export async function gpuInfo(page: Page): Promise<{ gpu: string; timerQuery: bo
     if (!gl) throw new Error('no WebGL2 context');
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     if (!info) throw new Error('no WEBGL_debug_renderer_info: the GPU name is hidden');
-    return { gpu: String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)), timerQuery: gl.getExtension('EXT_disjoint_timer_query_webgl2') !== null };
+    return { gpu: String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)), timerQuery: (gl.getExtension('EXT_disjoint_timer_query_webgl2') ?? gl.getExtension('EXT_disjoint_timer_query')) !== null };
   });
 }
 
@@ -367,9 +424,9 @@ export function assertNoBrowserErrors(logs: string[]): void {
   if (errors.length) throw new Error(`the page logged ${errors.length} error${errors.length === 1 ? '' : 's'}, the frames are not valid:\n${errors.slice(0, 10).join('\n')}`);
 }
 
-/** Closes Chrome. A busy page can delay the close: give up after 10 s (Playwright kills Chrome when the process exits). */
+/** Closes the browser. A busy page can delay the close: give up after 10 s (Playwright kills the browser when the process exits). */
 export async function closeBrowser(browser: BrowserContext): Promise<void> {
-  await deadline(browser.close(), 10_000, 'closing Chrome').catch(() => {});
+  await deadline(browser.close(), 10_000, 'closing the browser').catch(() => {});
 }
 
 /** The pages of one `withPages` run. Closing a page prints its log first. */
@@ -517,16 +574,25 @@ async function openOnServer(ctx: BrowserContext, url: string, project: string, o
 /**
  * Runs `fn` with pages of `project`. With a render server (`pve serve`, same ANGLE backend and Chrome binary) the pages open in its Chrome
  * on its dev server; else the command starts its own server and Chrome. Releases every page (log first) after, and
- * fails on browser errors of any page. Makes the missing intra packs of the footage of the clips first. `PVE_NO_SERVE=1`, `url`, `headed` and `gpuCanvas` never use the render server.
+ * fails on browser errors of any page. Firefox never uses the render server. PVE_BROWSERS limits how many commands do this at the same time
+ * (`browserSlot`). Makes the missing intra packs of the footage of the clips first. `PVE_NO_SERVE=1`, `url`, `headed` and `gpuCanvas` never use the render server.
  */
 export async function withPages<T>(project: string, o: OpenOptions & { url?: string }, fn: (pages: Pages) => Promise<T>): Promise<T> {
-  chromeLaunch(); // a bad PVE_CHROME fails here, before Vite starts
+  const kind = browserKind();
+  // a bad PVE_CHROME or PVE_FIREFOX fails here, before Vite starts
+  if (kind === 'firefox') firefoxLaunch();
+  else chromeLaunch();
   // the footage of the clips needs its intra packs before a page asks for them (`only: 'none'` shows no clip)
   if (o.only !== 'none') {
     const { makeUsedIntra } = await import('./intra'); // (intra.ts imports the library code, which imports this file)
     makeUsedIntra({ id: project, dir: path.join(PROJECTS, project) }, o.only?.split(','));
   }
-  const serve = o.url || o.headed || o.gpuCanvas || process.env.PVE_NO_SERVE || process.env.PVE_CHROME_FLAGS ? null : readServe();
+  const leave = await browserSlot();
+  try { return await openPages(project, o, kind, fn); } finally { leave(); }
+}
+
+async function openPages<T>(project: string, o: OpenOptions & { url?: string }, kind: BrowserKind, fn: (pages: Pages) => Promise<T>): Promise<T> {
+  const serve = kind === 'firefox' || o.url || o.headed || o.gpuCanvas || process.env.PVE_NO_SERVE || process.env.PVE_CHROME_FLAGS ? null : readServe();
   let ctx: BrowserContext | null = null, cdp: Browser | null = null;
   if (serve && serveMatches(serve)) {
     const chromium = await loadChromium();

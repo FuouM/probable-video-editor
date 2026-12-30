@@ -12,6 +12,7 @@ import { PIANO, wallAt } from './_sleep-wall';
 import { city } from './_sleep-city';
 import { LEAVES, crossesAt, halo, zoomAt } from './_sleep-zoom';
 import { DotLights, type DotBox } from '@pve/engine/dotlight';
+import { countUpTo } from '@pve/engine/util';
 import type { Shot } from './_show';
 
 const MW = 64, MH = 36, GW = 56, GH = 25;
@@ -103,7 +104,7 @@ interface Key { at: number; len: number; k: number; col: number }
 const KEYS: readonly Key[] = (() => {
   const walk = [0, 1, 3, 2, 4, 3, 1, 0, 2, 4], low = [33, 56, 61, 64, 68], out: Key[] = []; let hand = 0;
   chords('piano', PIANO - 0.03, bar(21, 4.5) + 0.02).forEach((c, n) => {
-    const page = STEPS.filter((s) => s <= c.at + 0.02).length;
+    const page = countUpTo(STEPS, c.at + 0.02);
     const notes = [...c.notes].sort((a, b) => a.midi - b.midi), five = notes.length === 5, step = walk[hand % 10]!;
     notes.forEach((m, v) => { const k = five ? 2 - v : 2, col = (((five ? step + v * 2 + Math.round((m.midi - low[v]!) / 2) : n + m.midi) % 5) + 5) % 5; out.push({ at: c.at, len: m.len, k: k - 5 * page, col: col === 2 && (k === 0 || k === 1) ? (hand & 1 ? 3 : 1) : col }); });
     if (five) hand++;

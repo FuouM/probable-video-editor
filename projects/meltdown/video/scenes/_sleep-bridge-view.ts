@@ -9,7 +9,7 @@
 // ground at the second step. The other televisions have one drawing for each distance: `sets`, 3 dots for one of the beach. All places are in dots of the beach.
 import * as THREE from 'three';
 import type { SceneCtx } from '@pve/engine/scene';
-import { lerp } from '@pve/engine/util';
+import { countUpTo, lerp } from '@pve/engine/util';
 import { chords, struck } from './_midi';
 import type { Part4 } from './_sleep-bridge-beach';
 import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
@@ -20,7 +20,7 @@ export const FROM = 186, CRASH = 187.63636, HOST = 193.45455, SET = 198.54545, S
 /** The heavy snares: one in each bar, on its third beat. */
 export const HEAVY: readonly number[] = Array.from({ length: 32 }, (_, i) => 188.36364 + i * BAR);
 export const KICKS = struck('kick', FROM, CUT), AIR = chords('air2', CRASH, CUT);
-export const passed = (list: readonly number[], t: number) => { let n = 0; while (n < list.length && list[n]! <= t + 1e-3) n++; return n; };
+export const passed = (list: readonly number[], t: number) => countUpTo(list, t + 1e-3);
 /** How strong the noise swells: up at once with each chord, and down when it ends. */
 export function swell(t: number): number { const c = AIR.findLast((x) => x.at <= t); if (!c) return 0; const s = t - c.at, len = c.notes[0]!.len; return clamp01(s / 0.14) * (1 - 0.45 * soft(ramp(s, len * 0.35, len))); }
 /** How strong the wind is, 0 to 1. There is none before the televisions are one. */

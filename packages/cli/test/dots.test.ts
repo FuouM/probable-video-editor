@@ -6,10 +6,11 @@ import path from 'node:path';
 import { decodePng } from '../src/png';
 import { makeProject, VIDEO } from './fixture';
 
-const SRC = path.join(import.meta.dir, '../../engine/src');
-const scene = `import { DotPage } from '${SRC}/dotpage';
-import { FSPass } from '${SRC}/gl';
-import { Scene } from '${SRC}/scene';
+// the path as this system writes it: on Windows, Bun loads a module a second time for a path with other slashes, and `DotPage` is then not the same class
+const engine = (module: string) => JSON.stringify(path.join(import.meta.dir, '../../engine/src', `${module}.ts`));
+const scene = `import { DotPage } from ${engine('dotpage')};
+import { FSPass } from ${engine('gl')};
+import { Scene } from ${engine('scene')};
 export const post = (p, x, y) => { p.rect(x, y - 3, 2, 4, '#ff0000'); };
 export default class Verse extends Scene {
   pass = new FSPass('void main() { fragColor = vec4(1.0); }', {});

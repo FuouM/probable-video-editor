@@ -1,4 +1,4 @@
-// pve bench (DESIGN 12): runs the GPU benchmarks in headless Chrome (window.__pve.bench) and appends one
+// pve bench (DESIGN 12): runs the GPU benchmarks in a headless browser (window.__pve.bench) and appends one
 // line per benchmark to out/bench/results.jsonl, or with --record to the tracked bench/results.jsonl.
 //   no names:        every engine effect and every clip of the project (the reference workload on pdoom_original)
 //   clip ids:        scene.<clip> of those clips only (the page loads only them)
@@ -6,7 +6,8 @@
 import path from 'node:path';
 import type { BenchOptions, BenchRecord } from '@pve/engine/bench/types';
 import { addBoard, BOARD_T0 } from './board';
-import { chromeVersion, withPages, type PveWindow } from './browser';
+import { browserVersion, withPages, type PveWindow } from './browser';
+import { browserKind } from './chrome';
 import { table } from './out';
 import { appendRecords, compare, formatCompare, gitState, LOCAL_RESULTS, machine, RESULTS } from './records';
 
@@ -51,14 +52,14 @@ export async function runBench(a: BenchArgs): Promise<BenchRun> {
     const { browser, page } = await pages.open();
     // boards: scene files that video.json does not name, each a one-second clip 10 s after the one before
     for (const [i, b] of boards.entries()) await addBoard(page, b.src, b.id, BOARD_T0 + 10 * i);
-    const chrome = chromeVersion(browser);
+    const chrome = browserVersion(browser);
     return { chrome, res: await page.evaluate((o) => (window as unknown as PveWindow).__pve!.bench(o), opts) };
   });
   if (!res.results.length) throw new Error(`no benchmark matches ${a.names.join(', ') || '(all)'}`);
   const ts = new Date().toISOString();
   const records: BenchRecord[] = res.results.map((r) => ({ ...r, ts, commit, dirty, machine: machine(res.gpu, chrome), project: a.project, scale: res.scale }));
 
-  console.log(`${res.gpu} | chrome ${chrome} | ${res.method} | scale ${res.scale} | ${a.project}`);
+  console.log(`${res.gpu} | ${browserKind()} ${chrome} | ${res.method} | scale ${res.scale} | ${a.project}`);
   console.log(table(
     records.map((r) => [r.id, r.method, String(r.n), r.medianMs.toFixed(3), r.p90Ms.toFixed(3), r.wallMedianMs.toFixed(3), r.compileMs.toFixed(3)]),
     ['id', 'method', 'n', 'median', 'p90', 'wall med', 'compile'],

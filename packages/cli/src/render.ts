@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Page } from 'playwright-core';
 import type { AdaptiveSampling } from '@pve/engine/engine';
 import type { BenchRecord } from '@pve/engine/bench/types';
-import { chromeVersion, consoleTime, deadline, FRAME_MS, gpuInfo, withPages, type FigureCallInfo, type PveWindow, type StreamFrame } from './browser';
+import { browserVersion, consoleTime, deadline, FRAME_MS, gpuInfo, withPages, type FigureCallInfo, type PveWindow, type StreamFrame } from './browser';
 import { newRunId, segmentName, segmentRecordName, tempOutput } from '@pve/core';
 import { clearSegments, promoteOutput } from '@pve/core/renderfiles';
 import { encodePngAsync } from './png';
@@ -613,7 +613,7 @@ async function streamFrames(
       const opened = await Promise.allSettled(Array.from({ length: workers }, () => pages.open()));
       for (const p of opened) if (p.status === 'rejected') throw p.reason;
       const open = opened.flatMap((p) => (p.status === 'fulfilled' ? [p.value] : []));
-      const facts = { ...(await gpuInfo(open[0]!.page)), chrome: chromeVersion(open[0]!.browser) };
+      const facts = { ...(await gpuInfo(open[0]!.page)), chrome: browserVersion(open[0]!.browser) };
       hooks.start();
       const rendering = Promise.all(open.map(async ({ page }, k) => {
         for (let r = take(); r && !failure; r = take()) {

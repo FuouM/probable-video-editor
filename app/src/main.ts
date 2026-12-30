@@ -1,7 +1,7 @@
 // Entry: preview player (default) or export mode (?export=1, driven by scripts/render.ts).
 import { Vector4 } from 'three';
 import { Engine, type AdaptiveSampling, type InitProgress } from '@pve/engine/engine';
-import { PW, PH, SCALE, allowGpuLayers } from '@pve/engine/gl';
+import { PW, PH, SCALE, allowGpuLayers, timerQueryExt } from '@pve/engine/gl';
 import { cameras, marks, metrics, recordRender } from '@pve/engine/marks';
 import { indexedDbMemo, setMemoStore } from '@pve/engine/memo';
 import { lastFigures, setFigureMode } from '@pve/engine/figure/show';
@@ -215,7 +215,7 @@ function setupExport() {
         engine.render((n0 - 1) * dt, dt, false, s0, SH);
       }
       const gl = engine.renderer.getContext() as WebGL2RenderingContext;
-      const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
+      const ext = timerQueryExt(gl);
       if (ext) gl.getParameter(ext.GPU_DISJOINT_EXT);
 
       const frames: { n: number; samples: number; gpuMs: number | null; wallMs: number }[] = [];

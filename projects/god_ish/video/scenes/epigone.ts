@@ -30,7 +30,7 @@ import type { Frame } from '@pve/engine/scene';
 import { H, Layer2D, makeCanvas, W } from '@pve/engine/gl';
 import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
 import { drawV } from '@pve/engine/type';
-import { clamp, hash, stepN } from '@pve/engine/util';
+import { clamp, countUpTo, hash, stepN } from '@pve/engine/util';
 import {
   copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, SANS, seal, SERIF, statusLine, tone,
   VOICE, type SurfaceOpts,
@@ -85,15 +85,7 @@ const hop = (age: number) => (age < STEP ? -0.3 : age < 2 * STEP ? -0.1 : 0);
 /** The scale of a stamp on its onset. */
 const slam = (age: number) => (age < 0 ? 1 : age < STEP ? 1.32 : age < 2 * STEP ? 1.1 : 1);
 /** Index of the last time in sorted `a` at or before t, -1 before the first. */
-function lastIdx(a: number[], t: number): number {
-  let lo = 0, hi = a.length;
-  while (lo < hi) {
-    const m = (lo + hi) >> 1;
-    if (a[m]! <= t) lo = m + 1;
-    else hi = m;
-  }
-  return lo - 1;
-}
+const lastIdx = (a: number[], t: number) => countUpTo(a, t) - 1;
 
 export default class Epigone extends PageScene {
   private L: Line[] = [];

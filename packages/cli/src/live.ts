@@ -11,8 +11,8 @@
 //   --ops    Canvas2D calls per frame on the engine's big canvases, by method and by calling source line
 import type { Browser, Page } from 'playwright-core';
 import { reportText, type ProfileReport } from '../../../app/src/ui/perf-probe';
-import { angleOf, ensureServer, READY_MS } from './browser';
-import { chromeLaunch, loadChromium } from './chrome';
+import { angleOf, browserSlot, ensureServer, READY_MS } from './browser';
+import { browserKind, chromeLaunch, firefoxLaunch, firefoxPrefs, loadChromium, loadFirefox } from './chrome';
 
 export interface LiveOptions {
   project: string;
@@ -181,15 +181,29 @@ async function countOps(page: Page, ms: number): Promise<LiveOps> {
 }
 
 export async function runLive(o: LiveOptions): Promise<LiveRun[]> {
-  const launch = chromeLaunch(); // a bad PVE_CHROME fails here, before Vite starts
+  const leave = await browserSlot();
+  try { return await profileStudio(o); } finally { leave(); }
+}
+
+/** The browser of the run, as a viewer has it: Canvas2D on the GPU, sound without a click (silent). */
+async function open(o: LiveOptions): Promise<Browser> {
+  if (browserKind() === 'firefox') {
+    const firefox = await loadFirefox();
+    return firefox.launch({ ...firefoxLaunch(), headless: o.headless, firefoxUserPrefs: firefoxPrefs(true) });
+  }
   const chromium = await loadChromium();
-  const { url, stop } = await ensureServer(o.url);
-  const browser = await chromium.launch({
-    ...launch,
+  return chromium.launch({
+    ...chromeLaunch(),
     headless: o.headless,
     // the GPU 2D canvas of a normal Chrome (no --disable-accelerated-2d-canvas), sound without a click
     args: [`--use-angle=${o.angle}`, '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', '--window-size=1920,1080', '--mute-audio', ...(process.env.PVE_CHROME_FLAGS ?? '').split(/\s+/).filter(Boolean)],
   });
+}
+
+async function profileStudio(o: LiveOptions): Promise<LiveRun[]> {
+  const { url, stop } = await ensureServer(o.url);
+  let browser: Browser;
+  try { browser = await open(o); } catch (e) { stop(); throw e; }
   const runs: LiveRun[] = [];
   try {
     const page = await (await browser.newContext({ viewport: null })).newPage();

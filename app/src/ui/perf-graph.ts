@@ -8,7 +8,7 @@
 
 import { readTokens } from 'soulwindow/runtime';
 import { onTheme } from './soulwindow';
-import { envOf, GpuTimer, profilerAvailable, reportText, startProfile, verdictOf, type FrameStats, type ProfileReport, type ProfileRow } from './perf-probe';
+import { envOf, GpuTimer, reportText, startProfile, verdictOf, type FrameStats, type ProfileReport, type ProfileRow } from './perf-probe';
 
 export type PerfGraphMode = 'frametime' | 'fps';
 
@@ -161,10 +161,6 @@ export class PerfGraph {
       e.stopPropagation();
       void this.profile(PerfGraph.PROFILE_MS);
     });
-    if (this.btnProfile && !profilerAvailable()) {
-      this.btnProfile.disabled = true;
-      this.btnProfile.title = 'No JS Self-Profiling API: open the studio from the dev server (it sends Document-Policy: js-profiling)';
-    }
   }
 
   toggle(): boolean {
@@ -288,10 +284,10 @@ export class PerfGraph {
     }
     const p = await run.stop();
     const frames = frameStats(run.render, run.gaps, run.gpu);
-    const busyPct = (100 * p.busyMs) / p.runMs;
+    const busyPct = p.busyMs === null ? null : +((100 * p.busyMs) / p.runMs).toFixed(1);
     const report: ProfileReport = {
       at: new Date().toISOString(), project: this.projectId, from: +run.t0.toFixed(2), to: +this.t.toFixed(2),
-      runMs: Math.round(p.runMs), busyPct: +busyPct.toFixed(1), frames, files: p.files, functions: p.functions, totals: p.totals,
+      runMs: Math.round(p.runMs), busyPct, frames, files: p.files, functions: p.functions, totals: p.totals,
       verdict: verdictOf(frames, busyPct), env: envOf(this.gl),
     };
     this.showProfile(report);
@@ -321,7 +317,7 @@ export class PerfGraph {
     const f = r.frames;
     const head = document.createElement('p');
     head.textContent = `${r.from.toFixed(1)}–${r.to.toFixed(1)} s · ${f.fps.toFixed(1)} fps · frame ${f.intervalMs.toFixed(1)} ms (p90 ${f.intervalP90.toFixed(1)}) · `
-      + `JS ${f.renderMs.toFixed(1)} ms (p90 ${f.renderP90.toFixed(1)}) · WebGL GPU ${f.gpuMs === null ? 'n/a' : `${f.gpuMs.toFixed(1)} ms`} · JS ran ${r.busyPct.toFixed(0)}% of the run`;
+      + `JS ${f.renderMs.toFixed(1)} ms (p90 ${f.renderP90.toFixed(1)}) · WebGL GPU ${f.gpuMs === null ? 'n/a' : `${f.gpuMs.toFixed(1)} ms`}${r.busyPct === null ? '' : ` · JS ran ${r.busyPct.toFixed(0)}% of the run`}`;
     const verdict = Object.assign(document.createElement('p'), { className: 'nle-perf-profile-verdict', textContent: r.verdict });
     const table = (title: string, rows: ProfileRow[], n: number) => {
       const t = document.createElement('table');

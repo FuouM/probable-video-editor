@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { BenchRecord } from '@pve/engine/bench/types';
 import { angleOf, ROOT } from './browser';
+import { browserKind } from './chrome';
 import { table } from './out';
 
 /** The tracked records: the reference runs (`pve bench --record`). */
@@ -23,13 +24,15 @@ export function gitState(): { commit: string; dirty: boolean } {
   return { commit: git('rev-parse', 'HEAD'), dirty: git('status', '--porcelain') !== '' };
 }
 
-/** The machine fields of a record. `gpu` and `chrome` come from the page. */
+/** The machine fields of a record. `gpu` and `chrome` (the version of the browser) come from the page. */
 export function machine(gpu: string, chrome: string): BenchRecord['machine'] {
   const cpus = os.cpus();
+  const firefox = browserKind() === 'firefox';
   return {
     gpu,
-    angle: angleOf(),
+    angle: firefox ? 'firefox' : angleOf(),
     chrome,
+    ...(firefox ? { browser: 'firefox' as const } : {}),
     os: `${os.platform()} ${os.release()} ${os.arch()}`,
     cpu: `${cpus[0]?.model.trim() ?? 'unknown'} (${cpus.length} cores, ${(os.totalmem() / 2 ** 30).toFixed(1)} GB)`,
   };
@@ -46,7 +49,7 @@ export function readRecords(files: string[] = [RESULTS, LOCAL_RESULTS]): BenchRe
 }
 
 const sameMachine = (a: BenchRecord['machine'], b: BenchRecord['machine']) =>
-  a.gpu === b.gpu && a.angle === b.angle && a.os === b.os && a.cpu === b.cpu;
+  (a.browser ?? 'chrome') === (b.browser ?? 'chrome') && a.gpu === b.gpu && a.angle === b.angle && a.os === b.os && a.cpu === b.cpu;
 
 /** The newest record per id at `ref` (commit prefix, tag, or `last` = the newest run in the file before `like`). */
 export function referenceRecords(ref: string, like: BenchRecord, all: BenchRecord[]): Map<string, BenchRecord> {

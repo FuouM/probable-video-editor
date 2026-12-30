@@ -6,13 +6,10 @@
 // would need event-loop polls that add timer delay to the wall time).
 import * as THREE from 'three';
 import type { Engine } from '../engine';
-import { clearRT, SCALE } from '../gl';
+import { clearRT, SCALE, timerQueryExt } from '../gl';
 import { repeatsOf } from '../repeat';
 import { BENCH } from './registry';
 import type { BenchCtx, BenchKind, BenchMethod, BenchOptions, BenchPageResult, BenchResult } from './types';
-
-/** The constants of EXT_disjoint_timer_query_webgl2 that the runner uses. */
-interface TimerQueryExt { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number }
 
 /** Batches measured again when the GPU reports a disjoint event (clock change, context switch). */
 const DISJOINT_RETRIES = 3;
@@ -38,7 +35,7 @@ export async function runBench(engine: Engine, opts: BenchOptions = {}): Promise
   // (each iteration must draw, also when its picture is the one before)
   const repeats = repeatsOf(renderer);
   if (repeats) repeats.on = false;
-  const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') as TimerQueryExt | null;
+  const ext = timerQueryExt(gl);
   const method: BenchMethod = ext ? 'timer-query' : 'fence';
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const gpu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));

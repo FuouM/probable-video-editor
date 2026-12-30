@@ -11,7 +11,7 @@ import type { PostOverrides } from '@pve/engine/scene';
 import { NO_FILM_POST } from '@pve/engine/post';
 import type { Line } from '@pve/engine/lyrics';
 import { blend } from '@pve/engine/puppet';
-import { clamp01, lerp, prog, rnd, springImpulse } from '@pve/engine/util';
+import { clamp01, countUpTo, lerp, prog, rnd, springImpulse } from '@pve/engine/util';
 import { FONT, P, Plate, hold, label, tone } from './_print2d';
 import { burst, circle, fillAll, flash, polyline, reticle, zoom } from '@pve/engine/draw2d';
 import { CAST, DRAWER, type CastPose } from './_cast';
@@ -634,7 +634,7 @@ export default class Pre extends Plate {
       return NO_FILM_POST;
     }
 
-    const sfx2Count = SFX2.filter((x) => x <= t).length;
+    const sfx2Count = countUpTo(SFX2, t);
     const b32 = t >= T.b32;
     const slamAt = L[16]!.written!.units.find((u) => u.glyph.includes('診'))?.start ?? L[16]!.start;
     const slamAge = th - slamAt;

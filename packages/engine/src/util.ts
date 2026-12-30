@@ -158,8 +158,19 @@ export function lastBefore<T, F = T>(arr: T[], pred: (item: T) => boolean, fallb
   return fallback !== undefined ? fallback : arr[0]!;
 }
 
+/** How many entries of a list in time order are at or before `t` (binary search): the hits, words or steps that have passed. */
+export function countUpTo(times: readonly number[], t: number): number {
+  let lo = 0, hi = times.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (times[mid]! <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 /** Latest timestamp in a sorted list at or before t, or null if none; binary search, zero allocations. */
-export function lastTime(list: number[], t: number): number | null {
+export function lastTime(list: readonly number[], t: number): number | null {
   let lo = 0, hi = list.length - 1, best: number | null = null;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;

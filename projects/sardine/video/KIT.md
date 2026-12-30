@@ -125,7 +125,7 @@ Imported by: _bridgeBench, bridge.
 - class `MoonRing` (_bridgeletters.ts:650) — Add `mesh` to the frame of the moon that does not turn (x right, y up, z to the train).
   - pose(t)
 
-### _bridgelights.ts (602 lines)
+### _bridgelights.ts (601 lines)
 
 The world of the bridge plays the music (treatment v9 "Plate 5", "Music reactivity"). All of it is far from the train or behind it, so nothing covers the train, and all of it is large: arps (tracks 2, 3, 4)  light pillars far behind the ridges: one beam for each note, its place across the frame from its pitch. From th…
 
@@ -135,9 +135,9 @@ Imported by: _bassheave, _bridgeBench, _bridgeletters, bridge.
 - type `CamAt` (_bridgelights.ts:20) — The camera of the ride window at time t, with its matrices up to date.
 - type `Peak` (_bridgelights.ts:21)
 - `since(a, t)` (_bridgelights.ts:58) — The time since the last element of the sorted `a` that is <= t (Infinity when there is none).
-- `windAge(t0, t)` (_bridgelights.ts:71) — The age at time t of a thing that started at `t0` (a firework, a bass wave): after the wind stops it goes on …
-- `rayOf(cam, x, y)` (_bridgelights.ts:78) — The unit ray of the camera through the point (x, y) of its frame (-1..1 each way).
-- class `BridgeLights` (_bridgelights.ts:86)
+- `windAge(t0, t)` (_bridgelights.ts:70) — The age at time t of a thing that started at `t0` (a firework, a bass wave): after the wind stops it goes on …
+- `rayOf(cam, x, y)` (_bridgelights.ts:77) — The unit ray of the camera through the point (x, y) of its frame (-1..1 each way).
+- class `BridgeLights` (_bridgelights.ts:85)
   - root, kicks, snares, arpTimes, stars(t), frost(t), pose(t), dispose()
 
 ### _bridgepath.ts (226 lines)
