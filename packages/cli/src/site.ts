@@ -33,6 +33,11 @@ export interface SiteReport { browser: string; ok: boolean; faults: string[]; cl
 
 /** Opens the player of project `id`, plays from `at` seconds and reads the clock twice. A fault: a page error, a failed request, a clock that stands. */
 export async function checkSite(id: string, o: { url: string; at: number; kind: BrowserKind; seconds: number }): Promise<SiteReport> {
+  // (the player falls back to another video for an id that it does not have)
+  const list = await fetch(new URL('data/projects.json', o.url)).catch((e: unknown) => { throw new CliError({ rule: 'site', message: `no player at ${o.url}: ${e instanceof Error ? e.message : e}` }); });
+  if (!list.ok) throw new CliError({ rule: 'site', message: `no player at ${o.url}: data/projects.json gives HTTP ${list.status}` });
+  const ids = ((await list.json()) as { id: string }[]).map((p) => p.id);
+  if (!ids.includes(id)) throw new CliError({ rule: 'site', message: `${o.url} has no video '${id}'`, fix: `it has ${ids.join(', ')}` });
   const leave = await browserSlot();
   try {
     const firefox = o.kind === 'firefox', view = { viewport: { width: 1280, height: 800 } };
@@ -55,13 +60,16 @@ export async function checkSite(id: string, o: { url: string; at: number; kind: 
       await page.goto(url.href, { timeout: 60_000 });
       const read = () => page.evaluate(() => document.getElementById('time-now')?.textContent?.trim() ?? '');
       // (the Play button of the loading screen is off until the video is ready)
-      await page.waitForFunction(() => document.querySelector<HTMLButtonElement>('#splash-play')?.disabled === false, null, { timeout: 180_000 });
-      await page.click('#splash-play');
-      await page.waitForTimeout(1500);
-      const first = await read();
-      await page.waitForTimeout(o.seconds * 1000);
-      const second = await read();
-      if (first === second) faults.push(`the clock stands at ${first || '(no clock)'} after Play`);
+      const ready = await page.waitForFunction(() => document.querySelector<HTMLButtonElement>('#splash-play')?.disabled === false, null, { timeout: 180_000 }).then(() => true, () => false);
+      let first = '', second = '';
+      if (ready) {
+        await page.click('#splash-play');
+        await page.waitForTimeout(1500);
+        first = await read();
+        await page.waitForTimeout(o.seconds * 1000);
+        second = await read();
+        if (first === second) faults.push(`the clock stands at ${first || '(no clock)'} after Play`);
+      } else faults.push(`not ready to play after 180 s: ${await page.evaluate(() => document.getElementById('splash-status')?.textContent ?? '')}`);
       const shot = path.join(ROOT, 'out/site-check', `${id}-${o.kind}.png`);
       mkdirSync(path.dirname(shot), { recursive: true });
       await page.screenshot({ path: shot });
