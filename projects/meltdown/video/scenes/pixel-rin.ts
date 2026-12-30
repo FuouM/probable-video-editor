@@ -44,7 +44,7 @@ const PAGES: readonly Page[] = [
 export const PIXEL_PAGES = PAGES.length;
 
 export default class PixelRinBoard extends Scene {
-  private page = new Layer2D();
+  private page = this.own(new Layer2D());
   private hand = new Hand();
 
   render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
@@ -56,6 +56,4 @@ export default class PixelRinBoard extends Scene {
     this.ctx.comp.draw(this.ctx.renderer, this.page.upload(), out);
     return { ...NO_FILM_POST, tone: 0 };
   }
-
-  override dispose() { this.page.dispose(); }
 }

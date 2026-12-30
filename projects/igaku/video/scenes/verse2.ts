@@ -293,7 +293,7 @@ interface Times {
 export default class Verse2 extends Plate {
   private r!: Rig;
   private w!: World;
-  private rt3d = makeRT(W, H);
+  private rt3d = this.own(makeRT(W, H));
   private hills!: FarRanges;
   /** The roulette wheel of 回った 割った 割った (`_roulette.ts`). */
   private wheel!: Roulette;

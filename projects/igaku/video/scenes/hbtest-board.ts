@@ -21,7 +21,7 @@ export default class HbTest extends Scene {
   protected atlas!: GlyphAtlas;
   protected batch!: GlyphBatch;
   protected placed: Placed[] = [];
-  private lines = new LineBatch(40000, { blend: 'normal' });
+  private lines = this.own(new LineBatch(40000, { blend: 'normal' }));
   private zoomGid = 0;
   private zoomFocus = { x: 0, y: 0 };
   private xray: { gid: number; x: number }[] = [];

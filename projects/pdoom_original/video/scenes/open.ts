@@ -74,13 +74,13 @@ void main() {
 }`;
 
 export default class OpenScene extends Scene {
-  lines = new LineBatch(200000, { blend: 'add' });
-  fx = new LineBatch(16000, { blend: 'add' });
-  text = new Layer2D();
-  bg = new FSPass(BG_FRAG, {
+  lines = this.own(new LineBatch(200000, { blend: 'add' }));
+  fx = this.own(new LineBatch(16000, { blend: 'add' }));
+  text = this.own(new Layer2D());
+  bg = this.own(new FSPass(BG_FRAG, {
     uCam: { value: new THREE.Vector4() }, uRes: { value: new THREE.Vector2(W, H) }, uReveal: { value: 0 },
     uPen: { value: new THREE.Vector3() }, uFade: { value: 0 },
-  });
+  }));
 
   strokes: Stroke[] = [];
   pens: Stroke[] = [];

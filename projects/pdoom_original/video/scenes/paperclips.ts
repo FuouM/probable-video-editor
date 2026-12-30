@@ -63,18 +63,18 @@ const LEAD = 26; // lead-in length of the spark's line before it bends into the 
 const BAND = 240, FOOT = 56;
 
 export default class Paperclips extends Scene {
-  top = new FSPass(FRAG_TOP, {
+  top = this.own(new FSPass(FRAG_TOP, {
     ...camUniforms(),
     items: { value: Array.from({ length: MAX_ITEMS }, () => new THREE.Vector4()) }, nItems: { value: 1 },
     sT0: { value: 0 }, sH0: { value: 0 }, rad0: { value: 0.45 }, hot0: { value: 0 }, rad: { value: CLIP.WIRE },
-  });
-  march = new FSPass(FRAG_MARCH, {
+  }));
+  march = this.own(new FSPass(FRAG_MARCH, {
     ...camUniforms(),
     rad: { value: CLIP.WIRE }, pz: { value: 2.4 }, ceilZ: { value: 1000 }, lowerOn: { value: 1 }, fogK: { value: 0.01 }, fogFar: { value: 400 },
     slitK: { value: 0 }, slitH: { value: 100 }, horizonY: { value: 0 },
-  });
-  sparks = new LineBatch(3000);
-  layer = new Layer2D();
+  }));
+  sparks = this.own(new LineBatch(3000));
+  layer = this.own(new Layer2D());
   T!: Times;
   L1!: Line; L2!: Line; L3!: Line;
   pdoom!: PDoom;

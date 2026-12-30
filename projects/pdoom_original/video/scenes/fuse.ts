@@ -195,14 +195,14 @@ const BLUE_NOTE = { x: 640, y: 330 };
 const HANDOFF = { x: 1045, y: 600 }; // the scrap of staff carrying the B-flat (left end, middle line)
 
 export default class Fuse extends Scene {
-  ground = new FSPass(GROUND_FRAG, { iA: { value: new THREE.Vector3() }, iB: { value: new THREE.Vector3() }, spark: { value: new THREE.Vector2() }, zoom: { value: 1 }, time: { value: 0 }, bright: { value: 1 } });
-  chart = new FSPass(CHART_FRAG, { top: { value: 0 }, iA: { value: new THREE.Vector3() }, iB: { value: new THREE.Vector3() }, spark: { value: new THREE.Vector2() }, zoom: { value: 1 }, dark: { value: 0 }, time: { value: 0 } }, { blending: THREE.NormalBlending, transparent: true });
-  textComp = new FSPass(TEXT_FRAG, { tex: { value: null }, glow: { value: null }, glowGain: { value: 3 } }, { blending: THREE.CustomBlending, transparent: true });
-  text = new Layer2D();
-  glow = new Layer2D(W / 2, H / 2, 1); // half-res at every output scale: the soft glow keeps its size
-  add = new LineBatch(30000, { blend: 'add' });
-  ink = new LineBatch(12000, { blend: 'normal' });
-  over = new LineBatch(4000, { blend: 'normal' });
+  ground = this.own(new FSPass(GROUND_FRAG, { iA: { value: new THREE.Vector3() }, iB: { value: new THREE.Vector3() }, spark: { value: new THREE.Vector2() }, zoom: { value: 1 }, time: { value: 0 }, bright: { value: 1 } }));
+  chart = this.own(new FSPass(CHART_FRAG, { top: { value: 0 }, iA: { value: new THREE.Vector3() }, iB: { value: new THREE.Vector3() }, spark: { value: new THREE.Vector2() }, zoom: { value: 1 }, dark: { value: 0 }, time: { value: 0 } }, { blending: THREE.NormalBlending, transparent: true }));
+  textComp = this.own(new FSPass(TEXT_FRAG, { tex: { value: null }, glow: { value: null }, glowGain: { value: 3 } }, { blending: THREE.CustomBlending, transparent: true }));
+  text = this.own(new Layer2D());
+  glow = this.own(new Layer2D(W / 2, H / 2, 1)); // half-res at every output scale: the soft glow keeps its size
+  add = this.own(new LineBatch(30000, { blend: 'add' }));
+  ink = this.own(new LineBatch(12000, { blend: 'normal' }));
+  over = this.own(new LineBatch(4000, { blend: 'normal' }));
   fuseScene = new THREE.Scene();
   fuseCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   fuseMat!: THREE.RawShaderMaterial;
@@ -398,12 +398,12 @@ export default class Fuse extends Scene {
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('aSV', new THREE.BufferAttribute(sv, 2));
     geo.setIndex(idx);
-    this.fuseMat = new THREE.RawShaderMaterial({
+    this.fuseMat = this.own(new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: FUSE_VERT, fragmentShader: FUSE_FRAG,
       uniforms: { mA: { value: new THREE.Vector3() }, mB: { value: new THREE.Vector3() }, burnS: { value: 0 }, rad: { value: this.rad }, time: { value: 0 }, zoom: { value: 1 } },
       transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    });
+    }));
     const mesh = new THREE.Mesh(geo, this.fuseMat);
     mesh.frustumCulled = false;
     this.fuseScene.add(mesh);

@@ -139,7 +139,7 @@ function ground(m: Rig['mat']): THREE.Group {
 export default class Outro extends Plate {
   private r!: Rig;
   private w!: World;
-  private rt3d = makeRT(W, H);
+  private rt3d = this.own(makeRT(W, H));
   private v3 = new THREE.Vector3();
   private box = new THREE.Group();
   private core!: THREE.Mesh;

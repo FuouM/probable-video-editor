@@ -205,9 +205,9 @@ export default class LossScene extends Scene {
   v4 = new THREE.Vector4();
   terrScene = new THREE.Scene();
   terrMat!: THREE.RawShaderMaterial;
-  lines3 = new LineBatch(40000, { screen2D: false, depthTest: true, blend: 'add' });
-  lines2 = new LineBatch(6000, { screen2D: true, blend: 'add' });
-  text = new Layer2D();
+  lines3 = this.own(new LineBatch(40000, { screen2D: false, depthTest: true, blend: 'add' }));
+  lines2 = this.own(new LineBatch(6000, { screen2D: true, blend: 'add' }));
+  text = this.own(new Layer2D());
 
   // timing (all derived from lyrics & beat grid)
   L1!: Line; L2!: Line;
@@ -278,7 +278,7 @@ export default class LossScene extends Scene {
     // --- terrain mesh
     const geo = new THREE.PlaneGeometry(44, 42, 640, 720);
     geo.rotateX(-Math.PI / 2);
-    this.terrMat = new THREE.RawShaderMaterial({
+    this.terrMat = this.own(new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: TERRAIN_VERT,
       fragmentShader: TERRAIN_FRAG,
@@ -291,7 +291,7 @@ export default class LossScene extends Scene {
       },
       depthTest: true, depthWrite: true,
       polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2,
-    });
+    }));
     const mesh = new THREE.Mesh(geo, this.terrMat);
     mesh.position.set(this.xC, 0, -9); // v from -12 to 30
     mesh.frustumCulled = false;

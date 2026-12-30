@@ -115,6 +115,7 @@ export function propBoard(table: PropTable): SceneClass {
           }
         });
       }
-    }
+      super.dispose();
+  }
   };
 }

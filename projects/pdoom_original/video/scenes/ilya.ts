@@ -21,9 +21,9 @@ import { ILYA } from './ilya-glsl';
 
 export default class IlyaScene extends Scene {
   room!: IlyaRoom;
-  layer = new Layer2D();
-  glow = new LineBatch(4000, { blend: 'add' });
-  slit = new LineBatch(64, { blend: 'max' });
+  layer = this.own(new Layer2D());
+  glow = this.own(new LineBatch(4000, { blend: 'add' }));
+  slit = this.own(new LineBatch(64, { blend: 'max' }));
   /** the beat the curtains meet on (the one before "show?") */
   tMeet = 0;
 

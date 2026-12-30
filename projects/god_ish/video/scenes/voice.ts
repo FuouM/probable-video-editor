@@ -64,9 +64,9 @@ export default class Voice extends PageScene {
   private set: CallSet = { x: M, y: 0, size: 0 };
   /** When each word of the call is cut. */
   private words: { text: string; t: number }[] = [];
-  private voiceRT = makeRT();
-  private nextRT = makeRT();
-  private maskLayer = new Layer2D(W, H, SCALE, { gpu: false });
+  private voiceRT = this.own(makeRT());
+  private nextRT = this.own(makeRT());
+  private maskLayer = this.own(new Layer2D(W, H, SCALE, { gpu: false }));
   private maskKey = '';
   private debrisLayer!: Layer2D;
   private debrisKey = '';
@@ -83,20 +83,20 @@ export default class Voice extends PageScene {
     await this.warm([this.era], this.era === TEXTISH);
     await this.ctx.ensureClip(this.nextId);
     // (only the screen era has debris here: 33 MB of clear pixels are slow to upload, and 2 of them read the same)
-    this.debrisLayer = new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960, { gpu: false });
+    this.debrisLayer = this.own(new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960, { gpu: false }));
 
     this.maskLayer.texture.flipY = false;
     this.debrisLayer.texture.flipY = false;
     this.debrisLayer.texture.premultiplyAlpha = false;
     this.debrisLayer.texture.colorSpace = THREE.NoColorSpace;
     this.maskLayer.texture.premultiplyAlpha = true;
-    this.compPass = new FSPass(COMP_FRAG, {
+    this.compPass = this.own(new FSPass(COMP_FRAG, {
       uVoice: { value: this.voiceRT.texture },
       uNext: { value: this.nextRT.texture },
       uMask: { value: this.maskLayer.texture },
       uDebris: { value: this.debrisLayer.texture },
       uSortMask: { value: this.layer.texture },
-    });
+    }));
     this.maskLayer.upload();
     this.debrisLayer.upload();
     this.compPass.warm(this.ctx.renderer);
@@ -252,14 +252,5 @@ export default class Voice extends PageScene {
 
     this.compPass.render(this.ctx.renderer, out);
     return POST;
-  }
-
-  override dispose() {
-    super.dispose();
-    this.voiceRT.dispose();
-    this.nextRT.dispose();
-    this.maskLayer.dispose();
-    this.debrisLayer?.dispose();
-    this.compPass?.dispose();
   }
 }

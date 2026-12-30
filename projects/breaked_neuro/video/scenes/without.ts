@@ -213,8 +213,6 @@ export default class Without extends PrintScene {
     }
   }
 
-
-
   draw(c: CanvasRenderingContext2D, f: Frame): PrintOpts {
     const t = f.t;
     const close = this.closeT(t);

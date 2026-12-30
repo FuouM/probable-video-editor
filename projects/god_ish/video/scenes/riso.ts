@@ -220,7 +220,6 @@ export default class Riso extends PageScene {
     return Math.min(1, Math.max(0, (t - a) / (b - a)));
   }
 
-
   /** A solid square with the kana knocked out (white = black-drum coverage). */
   private block(text: string): HTMLCanvasElement {
     let b = this.blocks.get(text);

@@ -530,5 +530,6 @@ export abstract class PageScene extends Scene {
   override dispose() {
     this.layer.dispose();
     for (const p of this.surfaces.values()) p.dispose();
+    super.dispose();
   }
 }

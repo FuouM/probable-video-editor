@@ -82,6 +82,7 @@ export class StoryboardCard extends Scene {
 
   override dispose() {
     this.layer.texture.dispose();
+    super.dispose();
   }
 }
 

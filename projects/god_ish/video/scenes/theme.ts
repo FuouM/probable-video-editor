@@ -39,7 +39,7 @@ export default class Theme extends Scene {
     const pr = this.ctx.params;
     if (typeof pr.at !== 'number') throw new Error('theme: no resolved at');
     this.cut = pr.at;
-    this.pass = new FSPass(FRAG, { under: { value: null }, uTheme: { value: 0 }, uAfter: { value: 0 } });
+    this.pass = this.own(new FSPass(FRAG, { under: { value: null }, uTheme: { value: 0 }, uAfter: { value: 0 } }));
     // compile the pass now: on the first frame of the transition it would stall it
     this.pass.warm(this.ctx.renderer);
   }
@@ -55,9 +55,5 @@ export default class Theme extends Scene {
     u.uAfter!.value = before ? 0 : 1;
     this.pass.render(this.ctx.renderer, out);
     return POST;
-  }
-
-  override dispose() {
-    this.pass.dispose();
   }
 }

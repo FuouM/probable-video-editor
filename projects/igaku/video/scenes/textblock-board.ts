@@ -15,7 +15,7 @@ const EN = { px: 34, lead: 42, top: 170 }, JP = { px: 44, lead: 56, top: 620 };
 interface Item { b: TextBlock; x: number; y: number; font: string; t0: number; t1: number }
 
 export default class TextBlockBoard extends Scene {
-  private layer = new Layer2D();
+  private layer = this.own(new Layer2D());
   private items: Item[] = [];
 
   override async init() {
@@ -59,6 +59,4 @@ export default class TextBlockBoard extends Scene {
     comp.draw(renderer, this.layer.upload(), out);
     return NO_FILM_POST;
   }
-
-  override dispose() { this.layer.dispose(); }
 }

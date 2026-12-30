@@ -335,8 +335,8 @@ export function idSeed(id: string) {
  */
 export abstract class PrintScene extends Scene {
   // gpu: in live playback the page rasters on the GPU (nothing reads it back; exports stay on the CPU)
-  protected layer = new Layer2D(W, H, SCALE, { gpu: true });
-  protected print = new Print();
+  protected layer = this.own(new Layer2D(W, H, SCALE, { gpu: true }));
+  protected print = this.own(new Print());
   protected plane: PlaneDef = {};
   private planeBoard: GPULife | null = null;
   private lastDrawKey: string | number | null = null;
@@ -374,8 +374,8 @@ export abstract class PrintScene extends Scene {
     this.print.render(r, src, out, f.t, o, this.handlesTransition ? { life, under: f.under! } : { life });
   }
   override dispose() {
-    this.layer.dispose();
     this.planeBoard?.dispose();
+    super.dispose();
   }
 }
 
@@ -636,6 +636,7 @@ export class Print {
     u.uClumpAmt!.value = (o.clumps ?? 1) * m * ov;
     this.pass.render(renderer, out, false, o.scissor);
   }
+  dispose() { this.pass.dispose(); }
 }
 
 /**

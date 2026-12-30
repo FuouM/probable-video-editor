@@ -153,9 +153,9 @@ export default class Peel extends Scene {
   private pass!: FSPass;
   /** Draws the tiles of the sung text over the falling cards. */
   private keep!: FSPass;
-  private next = makeRT();
+  private next = this.own(makeRT());
   /** The page of epigone on the cut. */
-  private shot = makeRT();
+  private shot = this.own(makeRT());
   private cut = 0;
   private tiles: Tile[] = [];
   /** The kicks of epigone near the cut: index in its list (the seed of the chimera), time, hold (s). */
@@ -169,7 +169,7 @@ export default class Peel extends Scene {
     uN: { value: 0 },
   };
   /** The chimeras, drawn over everything. */
-  private ov = new Layer2D(W, H, SCALE, { gpu: true });
+  private ov = this.own(new Layer2D(W, H, SCALE, { gpu: true }));
   private over!: FSPass;
   private mask!: THREE.DataTexture;
   private scene = new THREE.Scene();
@@ -225,27 +225,27 @@ export default class Peel extends Scene {
     });
     this.l61 = lineNo(this.ctx.lyrics, 61).start;
 
-    this.mask = new THREE.DataTexture(new Uint8Array(COLS * ROWS * 4), COLS, ROWS, THREE.RGBAFormat);
+    this.mask = this.own(new THREE.DataTexture(new Uint8Array(COLS * ROWS * 4), COLS, ROWS, THREE.RGBAFormat));
     this.mask.minFilter = this.mask.magFilter = THREE.NearestFilter;
     this.mask.needsUpdate = true;
-    this.pass = new FSPass(FRAG_BASE, {
+    this.pass = this.own(new FSPass(FRAG_BASE, {
       src: { value: null }, dst: { value: null }, mask: { value: this.mask },
       uGrid: { value: new THREE.Vector2(COLS, ROWS) }, ...this.strips,
-    });
+    }));
 
-    this.keep = new FSPass(FRAG_KEEP, {
+    this.keep = this.own(new FSPass(FRAG_KEEP, {
       src: { value: null }, mask: { value: this.mask }, uGrid: { value: new THREE.Vector2(COLS, ROWS) },
-    }, { transparent: true, blending: THREE.NormalBlending });
-    this.over = new FSPass(FRAG_OVER, { ov: { value: this.ov.texture } }, { transparent: true, blending: THREE.NormalBlending });
+    }, { transparent: true, blending: THREE.NormalBlending }));
+    this.over = this.own(new FSPass(FRAG_OVER, { ov: { value: this.ov.texture } }, { transparent: true, blending: THREE.NormalBlending }));
 
     // the cards: shadows under, tiles over, in pixel coordinates (y down)
     const N = COLS * ROWS;
-    this.tileMat = new THREE.RawShaderMaterial({
+    this.tileMat = this.own(new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG_TILE,
       uniforms: { src: { value: null }, uTile: { value: new THREE.Vector2(TW, TH) }, ...this.strips },
       // double sided: the camera is flipped in y, which mirrors the winding
       transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
-    });
+    }));
     const shadowMat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG_SHADOW,
       transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
@@ -417,15 +417,8 @@ export default class Peel extends Scene {
   }
 
   override dispose() {
-    this.pass.dispose();
-    this.keep.dispose();
-    this.over.dispose();
-    this.ov.dispose();
-    this.next.dispose();
-    this.shot.dispose();
-    this.mask.dispose();
     this.cards.geometry.dispose();
     this.shadows.geometry.dispose();
-    this.tileMat.dispose();
+    super.dispose();
   }
 }

@@ -270,6 +270,7 @@ export class WorldLayer {
     this.tex.magFilter = THREE.LinearFilter;
     this.tex.flipY = false;
   }
+  dispose() { this.tex.dispose(); }
   /** Clear and set the world transform for camera `cam`. */
   begin(cam: { x: number; y: number; rot: number; zoom: number }) {
     const c = this.c;

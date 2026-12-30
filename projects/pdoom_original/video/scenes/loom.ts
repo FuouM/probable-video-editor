@@ -43,15 +43,15 @@ const CORPUS = [
 ];
 
 export default class Loom extends Scene {
-  droste = new FSPass(FRAG_DROSTE, {
+  droste = this.own(new FSPass(FRAG_DROSTE, {
     res: { value: new THREE.Vector2(W * SCALE, H * SCALE) }, time: { value: 0 }, ssTap: SS_TAP, // res physical: supersample offsets and texture footprints
     src: { value: null }, s: { value: 3 }, zoom: { value: 0 }, twist: { value: 0 }, spin: { value: 0 },
     term: { value: null }, termLevel: { value: TERM_LEVEL },
     atlas: { value: null }, atlasRows: { value: ATLAS_ROWS }, labelRect: { value: new THREE.Vector4() },
-  });
+  }));
   atlasTex!: THREE.CanvasTexture;
-  lines = new LineBatch(8000);
-  layer = new Layer2D();
+  lines = this.own(new LineBatch(8000));
+  layer = this.own(new Layer2D());
   // Droste source plate (own texture with mipmaps: it is sampled heavily minified)
   plateCanvas = document.createElement('canvas');
   plateCtx!: CanvasRenderingContext2D;
@@ -62,7 +62,7 @@ export default class Loom extends Scene {
   pdoom!: PDoom;
   tree!: LoomTree;
   room!: IlyaRoom;
-  roomRT = makeRT(W, H);
+  roomRT = this.own(makeRT(W, H));
   // (untwisted, the room is read through a zoom about the centre: its tile mask follows it, see render)
   override tileMasked = [{ rt: this.roomRT, margin: 1 as const, moving: true }];
   private roomMap = new THREE.Vector4();
@@ -91,7 +91,7 @@ export default class Loom extends Scene {
     this.buildPage();
     this.plateCanvas.width = W * SCALE; this.plateCanvas.height = H * SCALE;
     this.plateCtx = scaleContext2D(this.plateCanvas.getContext('2d')!, SCALE);
-    this.plateTex = new THREE.CanvasTexture(this.plateCanvas);
+    this.plateTex = this.own(new THREE.CanvasTexture(this.plateCanvas));
     this.plateTex.colorSpace = THREE.SRGBColorSpace;
     this.plateTex.generateMipmaps = true;
     this.plateTex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -126,7 +126,7 @@ export default class Loom extends Scene {
       c.fillStyle = rgba('bone', 0.9);
       c.fillText(`${mant}${u} params · rev. ${String(i + 1).padStart(3, '0')}`, 190 * sc, y + rh / 2);
     }
-    this.atlasTex = new THREE.CanvasTexture(cv);
+    this.atlasTex = this.own(new THREE.CanvasTexture(cv));
     this.atlasTex.colorSpace = THREE.SRGBColorSpace;
     this.atlasTex.generateMipmaps = true;
     this.atlasTex.minFilter = THREE.LinearMipmapLinearFilter;

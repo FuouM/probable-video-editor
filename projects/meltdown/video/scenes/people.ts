@@ -37,7 +37,7 @@ const PAGES: readonly ((p: Hand) => void)[] = [
 ];
 
 export default class PeopleBoard extends Scene {
-  private page = new Layer2D();
+  private page = this.own(new Layer2D());
   private hand = new Hand();
 
   render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
@@ -46,6 +46,4 @@ export default class PeopleBoard extends Scene {
     clearRT(this.ctx.renderer, out); this.ctx.comp.draw(this.ctx.renderer, this.page.upload(), out);
     return { ...NO_FILM_POST, tone: 0 };
   }
-
-  override dispose() { this.page.dispose(); }
 }

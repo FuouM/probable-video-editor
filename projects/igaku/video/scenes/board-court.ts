@@ -113,7 +113,7 @@ const LOOK: Look[] = [
 export default class BoardCourt extends Plate {
   private r!: Rig;
   private w!: World;
-  private rt = makeRT(W, H);
+  private rt = this.own(makeRT(W, H));
   private v = new THREE.Vector3();
   private dummy = new THREE.Object3D();
   private screen!: THREE.Mesh;

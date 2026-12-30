@@ -88,7 +88,7 @@ export default class SpacetimeScene extends Scene {
   cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 400);
   vp = new THREE.Matrix4();
   v4 = new THREE.Vector4();
-  bg = new FSPass(/* glsl */ `
+  bg = this.own(new FSPass(/* glsl */ `
     uniform float uKick;
     void main() {
       vec2 p = (vUv - 0.5) * vec2(16.0 / 9.0, 1.0);
@@ -96,12 +96,12 @@ export default class SpacetimeScene extends Scene {
       vec3 c = C_INK;
       c += C_INK2 * 0.5 * (1.0 - smoothstep(0.1, 1.0, r));
       fragColor = vec4(c, 1.0);
-    }`, { uKick: { value: 0 } });
-  src = new MipLayer();
-  lens = new LensPass(this.src.texture);
-  L3 = new LineBatch(160000, { screen2D: false, blend: 'add' });
-  L2 = new LineBatch(24000, { screen2D: true, blend: 'add' });
-  text = new Layer2D();
+    }`, { uKick: { value: 0 } }));
+  src = this.own(new MipLayer());
+  lens = this.own(new LensPass(this.src.texture));
+  L3 = this.own(new LineBatch(160000, { screen2D: false, blend: 'add' }));
+  L2 = this.own(new LineBatch(24000, { screen2D: true, blend: 'add' }));
+  text = this.own(new Layer2D());
 
   // ---- timing (all derived from the lyric and the beat grid)
   T0 = 0; T1 = 0;

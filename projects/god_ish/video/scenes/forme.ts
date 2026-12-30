@@ -483,5 +483,6 @@ export default class Forme extends Scene {
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh) o.geometry.dispose();
     });
+    super.dispose();
   }
 }

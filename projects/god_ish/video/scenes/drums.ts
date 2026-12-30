@@ -81,8 +81,8 @@ void main() {
 export default class Drums extends Scene {
   override handlesTransition = true;
   private pass!: FSPass;
-  private next = makeRT();
-  private printed = makeRT();
+  private next = this.own(makeRT());
+  private printed = this.own(makeRT());
   private bands!: Bands;
   private cut = 0;
 
@@ -90,9 +90,9 @@ export default class Drums extends Scene {
     const pr = this.ctx.params;
     if (typeof pr.at !== 'number') throw new Error('drums: no resolved at');
     this.cut = pr.at;
-    this.pass = new FSPass(FRAG, {
+    this.pass = this.own(new FSPass(FRAG, {
       under: { value: null }, next: { value: this.next.texture }, printed: { value: this.printed.texture }, uEdge: { value: 0 },
-    });
+    }));
     // riso itself, the page the bands uncover: rendered on every frame via ctx.renderClip, so its paper and grain
     // boil as they do on the plate (a frame rendered once would hold the grain still)
     this.bands = new Bands({ ...this.ctx, id: 'drums-bands', params: {}, start: this.ctx.start, end: this.ctx.end });
@@ -123,9 +123,7 @@ export default class Drums extends Scene {
   }
 
   override dispose() {
-    this.pass.dispose();
-    this.next.dispose();
-    this.printed.dispose();
     this.bands.dispose();
+    super.dispose();
   }
 }

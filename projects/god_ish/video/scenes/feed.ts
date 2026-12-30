@@ -107,10 +107,10 @@ export default class Feed extends Scene {
    * The slugs' layers. Before the cut they fly over the whole frame: a layer at 0.6 of the output px (a full one
    * and its upload miss the 33 ms budget). From the cut they are all over the tray: a strip at full px.
    */
-  private layer = new Layer2D(W, H, SCALE * 0.6, { gpu: true });
-  private strip = new Layer2D(TW, H, SCALE, { gpu: true });
+  private layer = this.own(new Layer2D(W, H, SCALE * 0.6, { gpu: true }));
+  private strip = this.own(new Layer2D(TW, H, SCALE, { gpu: true }));
   /** The typewriter page of plate 1 as it shows on the cut: it lies under the manuscript. */
-  private below = makeRT();
+  private below = this.own(makeRT());
   /** The strip holds the empty slots of the time before the cut (none has landed then): drawn once. */
   private stripPre = false;
   private flies: Fly[] = [];
@@ -154,10 +154,10 @@ export default class Feed extends Scene {
       });
       if (!this.back.has(g.ch)) this.back.set(g.ch, this.slug(g.ch, s));
     });
-    this.pass = new FSPass(FRAG, {
+    this.pass = this.own(new FSPass(FRAG, {
       under: { value: null }, layer: { value: this.layer.texture }, strip: { value: this.strip.texture }, below: { value: this.below.texture },
       uEdge: { value: 0 }, uCut: { value: 0 }, uPlaten: { value: 0 },
-    });
+    }));
     // the page under the manuscript: plate 1 itself on its first frame (nothing is struck yet), rendered once
     await this.ctx.ensureClip('carbons');
     keepOnce(this.ctx, () => this.ctx.renderClip('carbons', this.cut, this.below));
@@ -373,12 +373,5 @@ export default class Feed extends Scene {
     u.uEdge!.value = t < this.cut ? ease.inQuad(clamp01((t - y0) / (this.cut - y0))) * (H + 10) : 0;
     u.uPlaten!.value = t < this.cut ? PL * ease.outQuad(clamp01((t - this.t2) / 0.1)) : PL * (1 - ease.inQuad(clamp01((t - this.cut) / 0.14)));
     this.pass.render(this.ctx.renderer, out);
-  }
-
-  override dispose() {
-    this.pass.dispose();
-    this.layer.dispose();
-    this.strip.dispose();
-    this.below.dispose();
   }
 }

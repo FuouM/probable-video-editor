@@ -103,13 +103,14 @@ class MRTPass {
   }
   get u() { return this.mat.uniforms; }
   render(r: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget) { r.setRenderTarget(target); r.render(this.scene, this.cam); }
+  dispose() { this.mat.dispose(); }
 }
 
 interface CamState { pos: V3; target: V3; roll: number }
 
 export default class Shoggoth extends Scene {
   // (the depth buffer carries per-tile refinement's mask: the composite reads the G-buffer within a texel of its pixel)
-  private gbuf = new THREE.WebGLRenderTarget(GW, GH, { count: 2, type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
+  private gbuf = this.own(new THREE.WebGLRenderTarget(GW, GH, { count: 2, type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true }));
   override tileMasked = [{ rt: this.gbuf, margin: 1 as const }];
   private shared: Record<string, THREE.IUniform> = {
     camPos: { value: v3(0, 0, 5) }, camR: { value: v3(1, 0, 0) }, camU: { value: v3(0, 1, 0) }, camF: { value: v3(0, 0, -1) },
@@ -124,8 +125,8 @@ export default class Shoggoth extends Scene {
     bound: { value: new THREE.Vector4(0, 0, 0, 4.5) },
     keyDir: { value: v3(-0.85, 0.5, 0.3).normalize() }, rimDir: { value: v3(0.6, 0.3, -0.8).normalize() },
   };
-  private gpass = new MRTPass(GBUF_FRAG, { ...this.shared, quality: { value: 1 } });
-  private comp = new FSPass(COMP_FRAG, {
+  private gpass = this.own(new MRTPass(GBUF_FRAG, { ...this.shared, quality: { value: 1 } }));
+  private comp = this.own(new FSPass(COMP_FRAG, {
     ...this.shared,
     g0Tex: { value: null }, g1Tex: { value: null }, textTex: { value: null }, overTex: { value: null }, gRes: { value: new THREE.Vector2(GW, GH) },
     eGaze: { value: Array.from({ length: NE }, () => v3(0, 0, 1)) }, ePupil: { value: new Array(NE).fill(0.2) }, eGlow: { value: new Array(NE).fill(0.5) },
@@ -134,9 +135,9 @@ export default class Shoggoth extends Scene {
     bodyK: { value: 1 }, outsideK: { value: 0.12 }, flatK: { value: 0 }, fogNear: { value: 4 }, fogK: { value: 0.35 }, hatchSp: { value: 0.019 },
     tpO: { value: [v3(0, 0, 0), v3(0, 0, 0)] }, tpU: { value: [v3(1, 0, 0), v3(1, 0, 0)] }, tpV: { value: [v3(0, -1, 0), v3(0, -1, 0)] },
     tpN: { value: [v3(0, 0, 1), v3(0, 0, 1)] }, tpCap: { value: [0.2, 0.2] }, tpK: { value: [0, 0] }, tpHot: { value: [0, 0] }, txXray: { value: 1 },
-  });
-  private textL = new Layer2D(W, H, SCALE, { gpu: false });
-  private over = new Layer2D();
+  }));
+  private textL = this.own(new Layer2D(W, H, SCALE, { gpu: false }));
+  private over = this.own(new Layer2D());
 
   private L1!: Line; private L2!: Line; private shroomsW: Word | null = null; private tSee = 0;
   private tS = 0; private tE = 0; private tThrough = 0; private tLies = 0; private tBack = 0; private tCut2 = 0; private tWith = 0; private tClose0 = 0; private tCollapse = 0;
@@ -812,8 +813,6 @@ export default class Shoggoth extends Scene {
     c.fillText(sub, tx + 1, frame ? y0 + 22 : y1 + 15);
     c.restore();
   }
-
-  override dispose() { this.gbuf.dispose(); }
 }
 
 function window01(x: number, a: number, b: number, fi: number, fo: number) {
