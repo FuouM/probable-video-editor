@@ -36,6 +36,8 @@ export abstract class Show<K> extends Scene {
   private cuts: number[] = [];
   protected abstract shots: readonly Shot<K>[];
   protected abstract kit(): K;
+  /** Moments of the song whose frame is much slower than the ones after it, because it is the first one with its things. They are drawn once at load, so that they are fast in the video. */
+  protected rehearsal: readonly number[] = [];
   /** Runs before the shot draws. */
   protected begin(_k: K, _q: Cue): void {}
   /** Puts the finished picture on the page (a dot grid does it here). */
@@ -55,9 +57,12 @@ export abstract class Show<K> extends Scene {
     this.cuts = this.shots.map((s, i) => (!i ? 0 : typeof s.at === 'number' ? s.at : this.time(s.at)));
     this.cuts.forEach((c, i) => { if (i && c <= this.cuts[i - 1]!) throw new Error(`shot ${this.shots[i]!.name} does not follow the shot before it`); });
     this.k = this.kit();
+    const { start, end, audio } = this.ctx;
+    for (const t of this.rehearsal) if (t >= start && t < end) { const beat = (t * audio.bpm) / 60; this.paint(t, { beat, bar: beat / 4, beatPhase: beat % 1 }); }
   }
-  render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
-    const t = f.t, half = 0.5 / this.ctx.fps;
+  /** Draws the shot of the time `t` on the page. */
+  private paint(t: number, f: Pick<Frame, 'beat' | 'bar' | 'beatPhase'>) {
+    const half = 0.5 / this.ctx.fps;
     let i = 0; while (i + 1 < this.cuts.length && this.cuts[i + 1]! <= t + half) i++;
     const from = this.cuts[i]!, dur = (this.cuts[i + 1] ?? this.ctx.audio.duration) - from, lt = Math.max(0, t - from);
     const line = this.ctx.lyrics.lastLine(t), q: Cue = { t, lt, dur, p: clamp(lt / dur, 0, 1), from, beat: f.beat, bar: f.bar, beatPhase: f.beatPhase, line: line && line.end > from ? line : null };
@@ -65,6 +70,9 @@ export abstract class Show<K> extends Scene {
     this.begin(this.k, q);
     this.shots[i]!.draw(this.k, q);
     this.flush(this.k, q);
+  }
+  render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
+    this.paint(f.t, f);
     clearRT(this.ctx.renderer, out);
     this.ctx.comp.draw(this.ctx.renderer, this.picture(this.k), out);
     return { ...NO_FILM_POST, tone: 0 };

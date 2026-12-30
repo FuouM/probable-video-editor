@@ -33,6 +33,7 @@ const PARTS: readonly Part[] = [LANE, SINK, BAPTISM, SHORE, STAIRS, WHITE, FALL,
 
 export default class Sleep extends Stage {
   protected override shots: readonly Shot<Kit>[] = [...SKY, ...HOUSE, ...FAR, ...PLAYED, ...CITY, ...CUP, ...LAMP, ...PARTS.flatMap((p) => p.shots)].sort((a, b) => Number(a.at) - Number(b.at));
+  protected override rehearsal = [43.77, 48.43, 54.2, 74.83, 76, 93.5, 96.07, 103.47, 274.17, 276, 284.03];
   protected override kit() {
     const k = new Kit(this.font, this.ctx.lyrics.lines), { start, end } = this.ctx; if (start < 49 && end > 43) { warmLamp(k); this.shelf = new ShelfZoom(this.ctx, k); } if (start < INSIDE && end > LEAVES) this.zoom = new Zoom(this.ctx, k);
     for (const p of PARTS) if (start < p.to && end > p.from) { p.warm?.(k, this.ctx); this.mine.push(p); } return k;
