@@ -448,10 +448,7 @@ export default class Stack extends Scene {
     const speedDim = 1 / (1 + Math.abs(dyRaw) * 0.25);
 
     // ---- background ----
-    this.bg.u.t!.value = t;
-    this.bg.u.fall!.value = posNow * 0.5;
-    this.bg.u.stopK!.value = stopped ? 1 : 0;
-    this.bg.render(renderer, out);
+    this.bg.draw(out, { t, fall: posNow * 0.5, stopK: stopped ? 1 : 0 });
     renderer.setRenderTarget(out);
     renderer.clearDepth();
 

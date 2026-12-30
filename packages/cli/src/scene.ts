@@ -46,8 +46,7 @@ export default class ${cls} extends Scene {
 
     // the shader background, with a pulse on each beat
     const pulse = Math.pow(1 - f.beatPhase, 4);
-    this.bg.u.uPulse!.value = pulse;
-    this.bg.render(renderer, out);
+    this.bg.draw(out, { uPulse: pulse });
 
     // the 2D layer: the clip id fades in over the first half second of the clip
     const c = this.layer.ctx;

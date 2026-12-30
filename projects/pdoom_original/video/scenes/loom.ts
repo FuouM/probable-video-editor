@@ -423,17 +423,10 @@ export default class Loom extends Scene {
       this.ctx.mapTileMask(this.roomRT, twist === 0 ? this.roomMap.set(k, k, 0.5 - 0.5 * k, 0.5 - 0.5 * k) : null);
       this.room.render(renderer, this.roomRT, t);
     }
-    const u = this.droste.u;
-    u.src!.value = this.plateTex;
-    u.atlas!.value = this.atlasTex;
-    u.term!.value = this.roomRT.texture;
-    u.termLevel!.value = termVisible ? TERM_LEVEL : 99;
-    (u.labelRect!.value as THREE.Vector4).set(TAG.x / W, 1 - (TAG.y + TAG.h) / H, (TAG.x + TAG.w) / W, 1 - TAG.y / H);
-    u.s!.value = s;
-    u.zoom!.value = zoom;
-    u.twist!.value = twist;
-    u.spin!.value = 0;
-    this.droste.render(renderer, out);
+    this.droste.draw(out, {
+      src: this.plateTex, atlas: this.atlasTex, term: this.roomRT.texture, termLevel: termVisible ? TERM_LEVEL : 99,
+      labelRect: [TAG.x / W, 1 - (TAG.y + TAG.h) / H, (TAG.x + TAG.w) / W, 1 - TAG.y / H], s, zoom, twist, spin: 0,
+    });
     // the line itself stays put and crisp over the dive (the nested copies echo it at every scale)
     const L = this.layer, c = L.ctx;
     L.clear();

@@ -41,8 +41,7 @@ export default class MyScene extends Scene {
   async init() { /* build geometry, precompute text outlines, etc. */ }
   render(f: Frame, out: THREE.WebGLRenderTarget) {
     const { renderer, comp, lyrics } = this.ctx;
-    this.bg.u.t!.value = f.t;
-    this.bg.render(renderer, out);            // fullscreen shader → out (overwrites)
+    this.bg.draw(out, { t: f.t });            // sets the uniforms, fullscreen shader → out (overwrites)
     const c = this.text.ctx; this.text.clear(); /* draw with Canvas2D */
     comp.draw(renderer, this.text.upload(), out); // alpha-over onto out
     return { bloom: 0.7 };                   // post overrides (optional)
@@ -80,7 +79,7 @@ Rules:
 
 ## Toolbox
 
-- `gl.ts`: `FSPass(frag, uniforms)` fullscreen GLSL3 pass (has `vUv`, writes `fragColor`, gets `GLSL_COMMON`), `COPY_FRAG` (a copy pass of uniform `src`), `Compositor` via `this.ctx.comp.draw(renderer, tex, target, {mode:'normal'|'add'|'screen'|'multiply'|'max', opacity, tint, scale, offset})`, `Layer2D` (1920×1080 logical Canvas2D → sRGB texture), `makeRT()` (screen-sized HDR target, where `makeRT(w, h)` takes logical px), `clearRT(renderer, rt, [r,g,b])`, `SCALE`/`PW`/`PH` (output scale and physical size).
+- `gl.ts`: `FSPass(frag, uniforms)` fullscreen GLSL3 pass (has `vUv`, writes `fragColor`, gets `GLSL_COMMON`). `pass.draw(target, { t: f.t, uSize: [w, h] })` sets uniforms by name and draws. A list goes into the vector that is there, and a name that the pass does not have is an error. `pass.set({ ... })` only sets them. `COPY_FRAG` (a copy pass of uniform `src`), `Compositor` via `this.ctx.comp.draw(renderer, tex, target, {mode:'normal'|'add'|'screen'|'multiply'|'max', opacity, tint, scale, offset})`, `Layer2D` (1920×1080 logical Canvas2D → sRGB texture), `makeRT()` (screen-sized HDR target, where `makeRT(w, h)` takes logical px), `clearRT(renderer, rt, [r,g,b])`, `SCALE`/`PW`/`PH` (output scale and physical size).
 - `print.ts`: prints any picture as a riso or a screen print. `new PrintPass({ inks: [{ color: RISO.pink }, { color: RISO.blue }, { color: RISO.black }] })` in `init`, `print.render(renderer, rt.texture, out, f.t, { white, cell, register, bleed, wear, amount })` in `render`. It separates the picture into one to four transparent inks, screens each at its own angle and lays them a little out of register. Two inks give the strongest look. Set `white` to the ground of an off-white picture, or the ground prints as fine dots. Type under about 40 px gets rough edges: draw it after the print, or use `register: 0, bleed: 0`. Return `NO_FILM_POST`, because bloom and grain hide the dots.
 - `radiance.ts`: 2D global illumination for a flat picture. Shapes send out coloured light, walls stop it, and the shadows are soft where the lamp is wide. Make `new Radiance()` in `init`. In `render`, call `radiance.solve(renderer, { emit, walls, gain })` and then `radiance.apply(renderer, picture, out, { ambient, amount, haze })`. `emit` is any texture: linear colour, alpha is the cover. A `Layer2D` with type on it makes the type a lamp. `walls` stops light by its alpha, so 0.4 is smoked glass. Draw the lamps and the walls over `out` after `apply`, because the light has a grid of 4 px cells and the shapes need sharp edges.
   - For a finished picture that lights itself, use `{ emit: rt.texture, premult: false, threshold: 0.8, solid: 0 }`. Only the light above the threshold shines, and the picture does not block it. `sky` is light that comes in over the edges of the frame. `radiance.light` is the light alone, for a shader of your own.

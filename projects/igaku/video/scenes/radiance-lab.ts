@@ -118,7 +118,7 @@ export default class RadianceLab extends Scene {
       this.ctx.comp.draw(r, emit, out);
     } else {
       this.check.solve(r, { emit, walls, gain: 7 });
-      if (view > 2) { this.march.u.cells!.value = this.check.shapes.texture; this.march.render(r, this.truth); }
+      if (view > 2) { this.march.draw(this.truth, { cells: this.check.shapes.texture }); }
       this.show.u.a!.value = view === 3 ? this.truth.texture : this.check.light.texture;
       this.show.u.b!.value = this.truth.texture;
       this.show.u.uDiff!.value = view === 4 ? 8 : 0;

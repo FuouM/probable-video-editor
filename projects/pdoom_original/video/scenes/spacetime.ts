@@ -736,8 +736,7 @@ export default class SpacetimeScene extends Scene {
     const t = f.t;
     this.setCam(this.sheetCam(t));
     const K = this.K(t), e = this.eps(t);
-    this.bg.u.uKick!.value = f.a.kick;
-    this.bg.render(renderer, out);
+    this.bg.draw(out, { uKick: f.a.kick });
     renderer.setRenderTarget(out);
     renderer.clearDepth();
     const L = this.L3; L.clear();

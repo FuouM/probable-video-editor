@@ -116,12 +116,17 @@ export function takePasses(): FSPass[] {
   return list;
 }
 
+export type PassUniforms = Record<string, THREE.IUniform>;
+/** New values of the uniforms of a pass by name: `{ t: f.t, uSize: [w, h] }`. A list goes into the vector or the array that is there. */
+export type PassValues<U extends PassUniforms = PassUniforms> = { [K in keyof U]?: U[K]['value'] extends null ? unknown : U[K]['value'] | readonly number[] };
+
 /**
  * A fullscreen fragment-shader pass. Write `frag` as the body of a GLSL ES 3.0 shader that
  * declares its own uniforms and `void main()` writing `fragColor`. `vUv` (0..1) is provided,
  * and GLSL_COMMON (noise, hashes, sdf, palette, hatch helpers) is prepended.
+ * `draw(target, { t: f.t })` sets its uniforms and draws it.
  */
-export class FSPass {
+export class FSPass<U extends PassUniforms = PassUniforms> {
   mat: THREE.RawShaderMaterial;
   mesh: THREE.Mesh;
   scene = new THREE.Scene();
@@ -134,7 +139,7 @@ export class FSPass {
   private readonly slots = new Slots();
   /** The pass can leave a pixel of its target as it was. */
   private readonly holes: boolean;
-  constructor(frag: string, uniforms: Record<string, THREE.IUniform> = {}, opts: { blending?: THREE.Blending; transparent?: boolean } = {}) {
+  constructor(frag: string, uniforms: U = {} as U, opts: { blending?: THREE.Blending; transparent?: boolean } = {}) {
     let common = GLSL_COMMON;
     this.holes = /\bdiscard\b/.test(frag);
     if (lightAllowed && frag.includes('PRINT_FIELDS') && uniforms.uSeed) {
@@ -164,6 +169,22 @@ export class FSPass {
     newPasses?.push(this);
   }
   get u() { return this.mat.uniforms; }
+  /** Sets uniforms by name (`PassValues`). A name that the pass does not have is an error. */
+  set(now: PassValues<U>): this {
+    for (const [n, v] of Object.entries(now)) {
+      const u = this.mat.uniforms[n];
+      if (!u) throw new Error(`FSPass: no uniform '${n}' (it has ${Object.keys(this.mat.uniforms).join(', ') || 'none'})`);
+      if (!Array.isArray(v) || !u.value?.set) u.value = v;
+      else if (ArrayBuffer.isView(u.value)) (u.value as Float32Array).set(v);
+      else u.value.set(...v);
+    }
+    return this;
+  }
+  /** Sets the uniforms `now` and draws the pass into `target` (null: the canvas) with the renderer of the engine. */
+  draw(target: THREE.WebGLRenderTarget | null, now?: PassValues<U>) {
+    if (now) this.set(now);
+    this.render(engineRenderer(), target);
+  }
   /** Draw the pass once into 1 px now (at load): its program is then ready, and its first render in playback does
    *  not stall on the compile and the link. The render target stays as it was. */
   warm(renderer: THREE.WebGLRenderer) {
@@ -173,13 +194,13 @@ export class FSPass {
   }
   render(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, clear = false, scissor?: { x: number; y: number; w: number; h: number }) {
     const repeats = scissor || clear || !target || this.mat.depthTest || this.mat.depthWrite ? null : repeatsOf(renderer);
-    if (!repeats) return this.draw(renderer, target, clear, scissor);
+    if (!repeats) return this.paint(renderer, target, clear, scissor);
     // (a material property that a scene changed, such as the blending, is not in the text of the uniforms)
     const m = this.mat, text = uniformText(m.uniforms, '_bake');
     const sig = text === null ? null : `${m.version},${m.blending},${m.blendSrc},${m.blendDst},${m.blendSrcAlpha},${m.blendDstAlpha},${m.blendEquation},${m.blendEquationAlpha}|${text}`;
-    repeats.draw(this.slots, target!, sig, this.holes || m.blending !== THREE.NoBlending, () => this.draw(renderer, target, clear));
+    repeats.draw(this.slots, target!, sig, this.holes || m.blending !== THREE.NoBlending, () => this.paint(renderer, target, clear));
   }
-  private draw(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, clear: boolean, scissor?: { x: number; y: number; w: number; h: number }) {
+  private paint(renderer: THREE.WebGLRenderer, target: THREE.WebGLRenderTarget | null, clear: boolean, scissor?: { x: number; y: number; w: number; h: number }) {
     // (the first draw makes the fields too, at load: so the change to the light form compiles nothing)
     if (this.fields && (lightOn.value || !this.fields.ready)) this.fields.update(renderer, this.u.uSeed!.value as number);
     // (light effects draw their own small fields of the boil)

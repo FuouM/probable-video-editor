@@ -350,7 +350,7 @@ A view into pages of dots on the GPU: a zoom or a flight that no page can draw, 
   - GLSL: `vec4 lookAt(sampler2D page, vec3 at, vec2 size, vec2 q, float n)` :15, `vec3 look(sampler2D page, vec3 at, float wide, vec2 q, float n)` :20, `float bayer(vec2 d)` :22, `float steps(float k, vec2 d)` :24, `vec3 toPage(vec3 v)` :26, `vec3 toLight(vec3 s)` :27, `float grain(vec2 c)` :29, `vec2 loose(vec2 c, float k, float size)` :31, `bool same(vec3 a, vec3 b)` :33, `vec3 focus(vec3 rough, vec3 fine, float k, vec2 c)` :35
 - class `class DotView<P extends Record<string, THREE.Texture>>` dotview.ts:40 — One pass over the full picture: its shader, its pages (they are uniforms too), its other uniforms, and the pi…
   - draw(), dispose()
-- fn `pageTexture(dots: Uint32Array, w: number, h: number, drawn = true): THREE.DataTexture` dotview.ts:68 — The dots of a page as a texture for a view, the first row on top.
+- fn `pageTexture(dots: Uint32Array, w: number, h: number, drawn = true): THREE.DataTexture` dotview.ts:63 — The dots of a page as a texture for a view, the first row on top.
 
 ## @pve/engine/drape
 
@@ -909,31 +909,31 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
 - fn `lightEffects()` gl.ts:105 — True while the heavy effects take their light form.
 - fn `collectPasses()` gl.ts:109 — From now on, every new FSPass is kept in a list until `takePasses` (the engine compiles its passes and those …
 - fn `takePasses(): FSPass[]` gl.ts:113 — The passes made since `collectPasses`.
-- class `class FSPass` gl.ts:124 — A fullscreen fragment-shader pass.
-  - mat, mesh, scene, cam, u, warm(), render(), dispose()
-- const `COPY_FRAG = '…'` gl.ts:205 — FSPass body that copies texture `src` (uniform `src`).
-- fn `compositeFrag(decl = 'uniform float opacity;', opacity = 'opacity')` gl.ts:211 — FSPass body of a Compositor draw (`tex` through `uvXform`, `tint`, `premult`) scaled by `opacity`, a GLSL flo…
-- class `class Compositor` gl.ts:227 — Draws a texture over a target with a blend mode, opacity, tint and optional UV transform.
+- class `class FSPass<U extends PassUniforms = PassUniforms>` gl.ts:129 — A fullscreen fragment-shader pass.
+  - mat, mesh, scene, cam, u, set(), draw(), warm(), render(), dispose()
+- const `COPY_FRAG = '…'` gl.ts:226 — FSPass body that copies texture `src` (uniform `src`).
+- fn `compositeFrag(decl = 'uniform float opacity;', opacity = 'opacity')` gl.ts:232 — FSPass body of a Compositor draw (`tex` through `uvXform`, `tint`, `premult`) scaled by `opacity`, a GLSL flo…
+- class `class Compositor` gl.ts:248 — Draws a texture over a target with a blend mode, opacity, tint and optional UV transform.
   - draw(), dispose()
-- class `class GlitchPass` gl.ts:282 — Fullscreen digital glitch, slice displacement, and RGB split post-effect.
+- class `class GlitchPass` gl.ts:303 — Fullscreen digital glitch, slice displacement, and RGB split post-effect.
   - render(), dispose()
-- fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:327 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
-- fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:372 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
-- fn `allowGpuLayers()` gl.ts:390 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
-- fn `deviceTransform(c: CanvasRenderingContext2D): DOMMatrix` gl.ts:398 — The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU.
-- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:406 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
-- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:410 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
-- class `class Layer2D` gl.ts:455 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
+- fn `scaleContext2D(c: CanvasRenderingContext2D, s: number)` gl.ts:348 — Make a 2D context draw in logical px on a backing store `s` times larger: a base transform of `s`, and setTra…
+- fn `keepOnGpu(c: CanvasRenderingContext2D)` gl.ts:393 — Keeps the canvas of `c` on the GPU in Firefox: call it once a frame, before the canvas is cleared for a new p…
+- fn `allowGpuLayers()` gl.ts:411 — From now on, a `Layer2D` without the options `gpu` and `readback` is a `gpu` layer.
+- fn `deviceTransform(c: CanvasRenderingContext2D): DOMMatrix` gl.ts:419 — The transform of `c` to the px of its canvas, for a drawing that goes to a target of that size on the GPU.
+- fn `setLayerRenderer(r: THREE.WebGLRenderer)` gl.ts:427 — Engine: the renderer that `Layer2D` layers with `gpu: true` decode on.
+- fn `engineRenderer(): THREE.WebGLRenderer` gl.ts:431 — The renderer of the engine, for a helper that draws on the GPU for a plain Canvas2D canvas.
+- class `class Layer2D` gl.ts:476 — A 1920x1080 (logical) Canvas2D surface uploaded as an sRGB texture (decoded to linear when sampled).
   - canvas, ctx, texture, clear(), upload(), drawTo(), dispose()
-- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:546 — A scaled Canvas2D and context for CPU-side rasterization.
-- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:558 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
-- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:575 — Clear a render target to a linear colour.
-- const `MISSING_CELLS = 8` gl.ts:587 — Default cells along the longest side of a mesh.
-- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:596 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
-- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:625 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
-- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:639 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
-- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:656 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
-- types: `BlendMode` :224, `GlitchOptions` :266
+- fn `makeCanvas(w = W, h = H, scale = SCALE, o: { readback?: boolean } = {}): { cv: HTMLCanvasElement; c: CanvasRenderingContext2D }` gl.ts:567 — A scaled Canvas2D and context for CPU-side rasterization.
+- fn `canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void, o: { anisotropy?: number; wrapS?: THREE.Wrapping; repeat?: [number, …` gl.ts:579 — A texture of a picture that `draw` paints once on a new w x h canvas (device px, no scale), in sRGB colours.
+- fn `clearRT(renderer: THREE.WebGLRenderer, rt: THREE.WebGLRenderTarget | null, rgb: [number, number, number] = [0, 0, 0], a = 1)` gl.ts:596 — Clear a render target to a linear colour.
+- const `MISSING_CELLS = 8` gl.ts:608 — Default cells along the longest side of a mesh.
+- fn `missingMaterial(cell: number, side: THREE.Side = THREE.FrontSide): THREE.MeshBasicMaterial` gl.ts:617 — Object-space unlit magenta and black (#ff00ff / #000000) checkerboard material.
+- fn `cellOfMesh(mesh: THREE.Mesh): number` gl.ts:646 — The cell size of a mesh: its longest object-space side over `MISSING_CELLS`.
+- fn `setMissing(root: THREE.Object3D, on: boolean, cell?: number)` gl.ts:660 — Swaps the materials of every mesh under `root` for the missing-texture checker, or back to the ones they had.
+- fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:677 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
+- types: `PassUniforms` :119, `PassValues` :121, `BlendMode` :245, `GlitchOptions` :287
 
 ## @pve/engine/glsl/common
 

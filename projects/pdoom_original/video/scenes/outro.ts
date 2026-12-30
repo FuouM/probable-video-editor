@@ -766,11 +766,10 @@ export default class Outro extends Scene {
         // opening is `loss`; the opening itself is live)
         const n = PLATES.length - 1;
         const idx = n - Math.min(n - 1, Math.floor(ease.inQuad(prog(k, R0, R1)) * n));
-        const u = this.plate.u;
-        u.tex!.value = this.plateTex[idx] ?? this.drawPlaceholder(idx);
-        u.zoom!.value = 1.0; u.rot!.value = 0; u.duo!.value = idx % 2; u.kick!.value = 1; u.alpha!.value = 1;
-        (u.shift!.value as THREE.Vector2).set(0, Math.sin(t * 173) * 0.02);
-        this.plate.render(renderer, out);
+        this.plate.draw(out, {
+          tex: this.plateTex[idx] ?? this.drawPlaceholder(idx), zoom: 1.0, rot: 0, duo: idx % 2, kick: 1, alpha: 1,
+          shift: [0, Math.sin(t * 173) * 0.02],
+        });
         post.ca = 6; post.grain = 0.12;
       } else {
         // the opening, backwards, braking to a stop on its first frame

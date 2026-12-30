@@ -326,12 +326,7 @@ export default class Ascent extends Scene {
   drawWorld(t: number, cam: { x: number; y: number; z: number }, headY: number, impact: number) {
     const { renderer, comp } = this.ctx;
     const T = this.T;
-    const u = this.note.u;
-    (u.uCam!.value as THREE.Vector2).set(cam.x, cam.y);
-    u.uZoom!.value = cam.z;
-    u.uT!.value = t;
-    u.uImpact!.value = impact;
-    this.note.render(renderer, this.rtB);
+    this.note.draw(this.rtB, { uCam: [cam.x, cam.y], uZoom: cam.z, uT: t, uImpact: impact });
 
     // ---- chart geometry (ink on paper)
     const lb = this.ink; lb.clear();
@@ -498,11 +493,7 @@ export default class Ascent extends Scene {
     const dt = 1 / 120;
     const c0 = this.camB(t - dt);
     const vy = (cam.y - c0.y) * cam.z, vx = (cam.x - c0.x) * cam.z;
-    const cu = this.comp2.u;
-    cu.uSrc!.value = this.rtB.texture;
-    (cu.uVel!.value as THREE.Vector2).set(-vx, -vy);
-    cu.uWarp!.value = 0; cu.uSwirl!.value = 0; cu.uDark!.value = 0; cu.uStreak!.value = 0; cu.uCore!.value = 0; cu.uCollapse!.value = 0;
-    this.comp2.render(renderer, out);
+    this.comp2.draw(out, { uSrc: this.rtB.texture, uVel: [-vx, -vy], uWarp: 0, uSwirl: 0, uDark: 0, uStreak: 0, uCore: 0, uCollapse: 0 });
 
     // ---- the spark (additive)
     const g = this.glow; g.clear();
