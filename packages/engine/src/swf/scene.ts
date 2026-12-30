@@ -87,6 +87,7 @@ export class SwfScene extends Scene {
     this.ref?.layer.dispose();
     for (const v of this.media.videos.values()) v.dispose();
     if (this.url) releaseSwfMovie(this.url);
+    super.dispose();
   }
 }
 

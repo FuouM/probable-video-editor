@@ -40,11 +40,10 @@ const PAGES: readonly ((p: Hand) => void)[] = [film(['walk', 'run', 'skip', 'car
   (p) => { p.fill(GROUND); for (let i = 0; i < 48; i++) act(p, 14 + (i % 12) * 26.5, 42 + Math.floor(i / 12) * 44, passer(i + 300, { wall: mix(GROUND, DARK, 0.5) }), i % 3 ? 'stand' : 'walk', { cel: i % 8, way: (['front', 'right', 'back', 'left'] as const)[Math.floor(i / 12)]! }); }];
 
 export default class CastBoard extends Scene {
-  private page = new Layer2D();
+  private page = this.own(new Layer2D());
   private hand = new Hand();
   render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
     const p = this.hand, n = Math.min(PAGES.length - 1, Math.floor(f.p * PAGES.length)); p.t = Math.floor(f.lt * 12) / 12; PAGES[n]!(p); p.show(this.page.ctx);
     clearRT(this.ctx.renderer, out); this.ctx.comp.draw(this.ctx.renderer, this.page.upload(), out); return { ...NO_FILM_POST, tone: 0 };
   }
-  override dispose() { this.page.dispose(); }
 }

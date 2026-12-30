@@ -67,5 +67,6 @@ export default class SwfSymbols extends Scene {
   override dispose() {
     this.layer.dispose();
     this.lib.dispose();
+    super.dispose();
   }
 }

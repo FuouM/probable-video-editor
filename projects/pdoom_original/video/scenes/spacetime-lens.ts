@@ -152,6 +152,7 @@ export class LensPass {
     for (const [k, v] of Object.entries(o)) if (map[k] && typeof v === 'number') u[map[k]!]!.value = v;
   }
   render(renderer: THREE.WebGLRenderer, out: THREE.WebGLRenderTarget) { this.pass.render(renderer, out); }
+  dispose() { this.pass.dispose(); }
 }
 
 /** A 1920x1080 (logical; SCALE x backing like Layer2D) Canvas2D layer uploaded with mipmaps and premultiplied alpha (for lensed lookups). */
@@ -179,4 +180,5 @@ export class MipLayer {
     c.clearRect(0, 0, this.w, this.h);
   }
   upload() { this.texture.needsUpdate = true; return this.texture; }
+  dispose() { this.texture.dispose(); }
 }

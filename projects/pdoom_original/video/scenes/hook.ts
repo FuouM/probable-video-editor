@@ -51,7 +51,7 @@ type Style = (i: number) => { col: string; a: number };
 export default class Hook extends Scene {
   n = 1;
   pd!: PDoom;
-  L = new Layer2D();
+  L = this.own(new Layer2D());
   comp!: FSPass;
   words: Word[] = [];
   ws: number[] = [];
@@ -102,9 +102,9 @@ export default class Hook extends Scene {
     }
     this.upLay = layout('UPPING', this.f.up, 100);
     this.finLay = layout('P(DOOM)', this.f.doom, ROOM.size);
-    this.comp = new FSPass(COMP, {
+    this.comp = this.own(new FSPass(COMP, {
       tex: { value: this.L.texture }, bgCol: { value: [0, 0, 0] }, echo: { value: 0 }, hot: { value: 1 }, gain: { value: 1 },
-    });
+    }));
   }
 
   // ------------------------------------------------------------------ helpers

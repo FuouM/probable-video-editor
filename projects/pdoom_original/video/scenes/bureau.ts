@@ -268,18 +268,18 @@ const lerpCam = (p: Cam, q: Cam, k: number): Cam => ({ x: lerp(p.x, q.x, k), y: 
 interface TypeChar { ch: string; t: number; x: number; y: number; dens: number; jx: number; jy: number; rot: number }
 
 export default class Bureau extends Scene {
-  ink = new Layer2D(W, H, SCALE, { gpu: false });
-  pageRT = makeRT();
-  paper = new FSPass(PAPER_FRAG, {
+  ink = this.own(new Layer2D(W, H, SCALE, { gpu: false }));
+  pageRT = this.own(makeRT());
+  paper = this.own(new FSPass(PAPER_FRAG, {
     inkTex: { value: null }, camA: { value: new THREE.Vector3() }, camB: { value: new THREE.Vector3() },
     blurV: { value: new THREE.Vector2() }, zoom: { value: 1 },
     st0: { value: new THREE.Vector4() }, st0b: { value: new THREE.Vector4() },
     st1: { value: new THREE.Vector4() }, st1b: { value: new THREE.Vector4() }, sheetTop: { value: -1e9 },
-  });
-  burnPass = new FSPass(BURN_FRAG, {
+  }));
+  burnPass = this.own(new FSPass(BURN_FRAG, {
     page: { value: null }, on: { value: 0 }, lineX: { value: W / 2 }, slide: { value: 0 }, front: { value: 1e4 },
     spark: { value: new THREE.Vector2() }, open: { value: 0 }, wake: { value: 0 }, wakeLen: { value: 1 }, glow: { value: 0 }, flare: { value: 0 }, time: { value: 0 },
-  }, { blending: THREE.NormalBlending, transparent: true });
+  }, { blending: THREE.NormalBlending, transparent: true }));
   pdoom!: PDoom;
   /** The next plate, rendered here under the last page for the hand-off. */
   next!: LeftTurn;
@@ -1172,10 +1172,6 @@ export default class Bureau extends Scene {
     c.fillStyle = PRINT(0.85); c.font = font(F.serif(400, true), 30);
     c.fillText('Fig. C.1 — The stored-program computer (1945).', 372, 262);
     c.fillText('One memory, one bus, one thing at a time.', 372, 298);
-  }
-
-  override dispose() {
-    this.pageRT.dispose();
   }
 }
 

@@ -28,10 +28,10 @@ const RX = 170, RY = 700, RK = 5.2;
 
 export default class Outro extends Scene {
   private plateTex: (THREE.Texture | null)[] = [];
-  private lines = new LineBatch(20000);
-  private ui = new Layer2D();
-  private placeholder = new Layer2D();
-  private plate = new FSPass(/* glsl */ `
+  private lines = this.own(new LineBatch(20000));
+  private ui = this.own(new Layer2D());
+  private placeholder = this.own(new Layer2D());
+  private plate = this.own(new FSPass(/* glsl */ `
     uniform sampler2D tex; uniform float zoom, rot, duo, kick, alpha; uniform vec2 shift;
     void main() {
       vec2 p = (vUv - 0.5) * vec2(16.0 / 9.0, 1.0);
@@ -46,7 +46,7 @@ export default class Outro extends Scene {
       d = mix(d, C_BONE, smoothstep(0.35, 0.8, l));
       c = mix(c, d, duo);
       fragColor = vec4(c * inside * alpha, 1.0);
-    }`, { tex: { value: null }, zoom: { value: 1 }, rot: { value: 0 }, duo: { value: 0 }, kick: { value: 0 }, alpha: { value: 1 }, shift: { value: new THREE.Vector2() } });
+    }`, { tex: { value: null }, zoom: { value: 1 }, rot: { value: 0 }, duo: { value: 0 }, kick: { value: 0 }, alpha: { value: 1 }, shift: { value: new THREE.Vector2() } }));
   private beats: number[] = [];
   private out: THREE.WebGLRenderTarget | null = null;
   /** A private instance of the opening, played backwards at the very end. */

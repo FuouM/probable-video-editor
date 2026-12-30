@@ -20,7 +20,7 @@ export default class OverDrills extends Scene {
   private p!: Print2D;
   private r!: Rig;
   private w!: World;
-  private rt3d = makeRT(W, H);
+  private rt3d = this.own(makeRT(W, H));
   private flood!: THREE.InstancedMesh;
   private sim!: FloodSim;
   private dummy = new THREE.Object3D();

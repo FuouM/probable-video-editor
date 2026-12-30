@@ -11,7 +11,7 @@ import { layout, pose, SANS_ID, type Placed } from './_hbtest';
 const FAMILY = 'HbTestSans';
 
 export default class HbTestCanvas extends Scene {
-  private layer = new Layer2D();
+  private layer = this.own(new Layer2D());
   private placed: Placed[] = [];
 
   override async init() {

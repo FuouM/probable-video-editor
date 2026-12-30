@@ -48,15 +48,15 @@ void main() {
 }`;
 
 export default class RadianceLab extends Scene {
-  private look = new Radiance({ cell: 4 });
-  private check = new Radiance({ cell: CHECK_CELL });
-  private emit = new Layer2D();
-  private walls = new Layer2D();
-  private note = new Layer2D();
-  private paper = makeRT();
-  private truth = makeRT(this.check.light.width, this.check.light.height, { pxScale: 1, depthBuffer: false });
-  private march = new FSPass(MARCH, { cells: { value: null } });
-  private show = new FSPass(SHOW, { a: { value: null }, b: { value: null }, uDiff: { value: 0 } });
+  private look = this.own(new Radiance({ cell: 4 }));
+  private check = this.own(new Radiance({ cell: CHECK_CELL }));
+  private emit = this.own(new Layer2D());
+  private walls = this.own(new Layer2D());
+  private note = this.own(new Layer2D());
+  private paper = this.own(makeRT());
+  private truth = this.own(makeRT(this.check.light.width, this.check.light.height, { pxScale: 1, depthBuffer: false }));
+  private march = this.own(new FSPass(MARCH, { cells: { value: null } }));
+  private show = this.own(new FSPass(SHOW, { a: { value: null }, b: { value: null }, uDiff: { value: 0 } }));
 
   private disc(c: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
     c.fillStyle = color;
@@ -137,11 +137,5 @@ export default class RadianceLab extends Scene {
       this.ctx.comp.draw(r, this.note.upload(), out);
     }
     return NO_FILM_POST;
-  }
-
-  override dispose() {
-    this.look.dispose(); this.check.dispose();
-    this.emit.dispose(); this.walls.dispose(); this.note.dispose();
-    this.paper.dispose(); this.truth.dispose(); this.march.dispose(); this.show.dispose();
   }
 }

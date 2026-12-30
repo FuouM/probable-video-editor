@@ -38,7 +38,7 @@ interface Quarter { g: THREE.Group; top: boolean; front: boolean }
 export default class BoardPill extends Plate {
   private r!: Rig;
   private w!: World;
-  private rt3d = makeRT(W, H);
+  private rt3d = this.own(makeRT(W, H));
   /** The key times (song s): the frame of each key, the glyph pops of 全部辞めろよ, 猛, 割った (1st), 割った (2nd). */
   private keys: number[] = [];
   private quit: number[] = [];

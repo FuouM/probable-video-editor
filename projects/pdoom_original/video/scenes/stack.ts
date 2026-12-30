@@ -34,13 +34,13 @@ const C_GRAPH = lin('graphite');
 
 export default class Stack extends Scene {
   cam = new THREE.PerspectiveCamera(34, W / H, 0.1, 800);
-  lines = new LineBatch(90000, { screen2D: false, blend: 'add', depthTest: true });
+  lines = this.own(new LineBatch(90000, { screen2D: false, blend: 'add', depthTest: true }));
   bodyScene = new THREE.Scene();
   bodies!: THREE.InstancedMesh;
-  fx = new LineBatch(6000, { blend: 'add' });
+  fx = this.own(new LineBatch(6000, { blend: 'add' }));
   text3 = new THREE.Scene();
-  hud = new Layer2D();
-  bg = new FSPass(/* glsl */ `
+  hud = this.own(new Layer2D());
+  bg = this.own(new FSPass(/* glsl */ `
     uniform float t; uniform float fall; uniform float stopK; uniform float kick;
     void main() {
       vec2 p = (vUv - 0.5) * vec2(16.0 / 9.0, 1.0);
@@ -56,7 +56,7 @@ export default class Stack extends Scene {
       float streak = smoothstep(0.985, 1.0, n) * fract(p.y * 1.5 + fall * (0.6 + n) + n * 7.0);
       c += C_GRAPHITE * streak * 0.18 * (1.0 - stopK);
       fragColor = vec4(c, 1.0);
-    }`, { t: { value: 0 }, fall: { value: 0 }, stopK: { value: 0 }, kick: { value: 0 } });
+    }`, { t: { value: 0 }, fall: { value: 0 }, stopK: { value: 0 }, kick: { value: 0 } }));
 
   private tmpl: Seg[] = [];
   private tmplHot: Seg[] = []; // main path (glows when the forward pass runs)

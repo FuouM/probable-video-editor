@@ -59,7 +59,7 @@ const lerpKey = (a: Key, b: Key, k: number): Key => ({ p: lerp3(a.p, b.p, k), tg
 const S_PX = 100; // canvas px per em for board glyphs (drawn under a projective-ish affine)
 
 export default class Room extends Scene {
-  bg = new FSPass(/* glsl */ `
+  bg = this.own(new FSPass(/* glsl */ `
     uniform float t, part, gridK, gridS, acidK;
     uniform vec4 wall;   // back wall rect in px (x0, y0, x1, y1), y down
     uniform vec2 vp;     // FOOM: root of the explosion / room: vanishing point (px)
@@ -100,10 +100,10 @@ export default class Room extends Scene {
     wall: { value: new THREE.Vector4() }, vp: { value: new THREE.Vector2(W / 2, H / 2) },
     rings: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) },
     ringI: { value: Array.from({ length: 12 }, () => new THREE.Vector2()) },
-  });
+  }));
 
   /** The room's background: the back wall (a projected quad) a hair lighter than the void. */
-  roomBg = new FSPass(/* glsl */ `
+  roomBg = this.own(new FSPass(/* glsl */ `
     uniform vec2 q0, q1, q2, q3; uniform float wallOn, slotGlow; uniform vec2 slotP;
     float side(vec2 p, vec2 a, vec2 b) { return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x); }
     void main() {
@@ -121,14 +121,14 @@ export default class Room extends Scene {
     }`, {
     q0: { value: new THREE.Vector2() }, q1: { value: new THREE.Vector2() }, q2: { value: new THREE.Vector2() }, q3: { value: new THREE.Vector2() },
     wallOn: { value: 1 }, slotGlow: { value: 0 }, slotP: { value: new THREE.Vector2() },
-  });
+  }));
 
-  ink = new LineBatch(130000, { blend: 'max' }); // crisp hairlines, no double brightness (room: behind the board)
-  glow = new LineBatch(70000, { blend: 'add' }); // hot things: sparks, rings, acid tips, echoes
-  inkF = new LineBatch(90000, { blend: 'max' }); // room: in front of the board's plane
-  glowF = new LineBatch(50000, { blend: 'add' });
-  text = new Layer2D();
-  text2 = new Layer2D(); // paper in front of the board
+  ink = this.own(new LineBatch(130000, { blend: 'max' })); // crisp hairlines, no double brightness (room: behind the board)
+  glow = this.own(new LineBatch(70000, { blend: 'add' })); // hot things: sparks, rings, acid tips, echoes
+  inkF = this.own(new LineBatch(90000, { blend: 'max' })); // room: in front of the board's plane
+  glowF = this.own(new LineBatch(50000, { blend: 'add' }));
+  text = this.own(new Layer2D());
+  text2 = this.own(new Layer2D()); // paper in front of the board
 
   // timing (song seconds), all derived from lyrics + beat grid in init()
   private L1!: Line; private L2!: Line; private L3!: Line;

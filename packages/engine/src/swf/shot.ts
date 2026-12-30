@@ -149,5 +149,6 @@ export abstract class SwfShot extends Scene {
   override dispose() {
     this.lib.dispose();
     this.over?.dispose();
+    super.dispose();
   }
 }

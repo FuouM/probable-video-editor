@@ -33,7 +33,6 @@ export default class Mirror extends PrintScene {
     this.plane = { of: 'walls', t0: this.glass.t0Walls };
   }
 
-
   /** Out here: the alley wall the mirror hangs on, mirrored (we are on the other side of the glass). */
   private drawOuter(c: CanvasRenderingContext2D, m: MirrorAt, tw: number) {
     const s = m.s, cx = m.mx + m.mw / 2, cy = m.my + m.mh / 2;

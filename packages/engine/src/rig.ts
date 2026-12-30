@@ -935,7 +935,8 @@ export function rigBoard<P>(make: (ctx: SceneCtx) => RigFigure<P> | Promise<RigF
     override dispose() {
       this.layer.dispose();
       this.copy.dispose();
-    }
+      super.dispose();
+  }
   };
 }
 

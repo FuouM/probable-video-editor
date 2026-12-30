@@ -25,8 +25,8 @@ export default class Dense extends Scene {
   gpu!: GpuFloor;
   askew!: Askew;
   press!: Press;
-  hud = new Layer2D();
-  glow = new LineBatch(256, { screen2D: true, blend: 'add' });
+  hud = this.own(new Layer2D());
+  glow = this.own(new LineBatch(256, { screen2D: true, blend: 'add' }));
   L1!: Line; L2!: Line; L3!: Line; L4!: Line;
   c2 = 0; c3 = 0; c4 = 0;
   beats: number[] = [];
@@ -137,7 +137,6 @@ export default class Dense extends Scene {
   private renderAskew(f: Frame, out: THREE.WebGLRenderTarget) {
     return this.askew.render(this.ctx.renderer, out, this.ctx.comp, this.hud, f.t);
   }
-
 }
 
 const GXY = '400\u00D7250';

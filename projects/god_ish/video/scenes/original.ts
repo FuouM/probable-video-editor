@@ -103,7 +103,6 @@ export default class Original extends PageScene {
     this.beats = this.ctx.audio.beats.filter((b) => b >= this.ctx.start && b < this.ctx.end);
   }
 
-
   /**
    * The brush is wet: on each sung unit ink drops fly off its glyphs for 3 steps of 24 fps and fall. On each beat
    * the illuminator pricks a rosette of red dots into the margins, more as the page fills.

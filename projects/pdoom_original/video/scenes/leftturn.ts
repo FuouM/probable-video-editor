@@ -60,8 +60,8 @@ function softPos(d: number, k: number) {
 
 export default class LeftTurn extends Scene {
   map!: ReturnType<typeof makeMapPass>;
-  ov = new WorldLayer();
-  glow = new LineBatch(6000);
+  ov = this.own(new WorldLayer());
+  glow = this.own(new LineBatch(6000));
   pd!: PDoom;
   sch!: Schedule;
   /** Rendered inside `bureau`'s transition: that plate draws the spark itself, over its page. */

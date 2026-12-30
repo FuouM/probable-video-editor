@@ -38,8 +38,8 @@ const POP_PRE = 0.16; // distribution appears this long before the sampled token
 
 export default class Prompt extends Scene {
   variant: Variant = 'chatgpt';
-  ui = new Layer2D();
-  glow = new LineBatch(3000);
+  ui = this.own(new Layer2D());
+  glow = this.own(new LineBatch(3000));
   comp!: FSPass;
   line!: Line;
   toks: Tok[] = [];
@@ -121,12 +121,12 @@ export default class Prompt extends Scene {
     this.keyX = this.fx1 - 78;
 
     // compositor + background/foreground per variant
-    this.comp = new FSPass(SHADERS[this.variant], {
+    this.comp = this.own(new FSPass(SHADERS[this.variant], {
       ui: { value: this.ui.texture }, t: { value: 0 }, lt: { value: 0 }, aspect: { value: W / H },
       camZ: { value: 0 }, glow: { value: 0 }, vp: { value: [0, 0] }, rot: { value: 0 }, rush: { value: 0 }, swallow: { value: 0 },
       beat: { value: 0 }, hotBoost: { value: 1.2 }, spacing: { value: 400 }, barW: { value: 22 }, barCx: { value: W / 2 }, shut: { value: 0 },
       zoomBlur: { value: 0 }, zbCenter: { value: [0.5, 0.5] }, uiAlpha: { value: 1 }, light: { value: 0 },
-    });
+    }));
 
     this.shots = this.makeShots();
     this.comp.u.hotBoost!.value = this.variant === 'gato' ? 0.25 : this.variant === 'sydney' ? 0.9 : 1.2;

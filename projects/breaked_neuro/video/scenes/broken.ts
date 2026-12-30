@@ -294,7 +294,6 @@ export default class Broken extends PrintScene {
     this.placedLine(1, tl, 9, Tone.Hole);
   }
 
-
   /**
    * "what i have done" (163.91 s): Maintains the BLUE background from 163.64 s ("never gone") for continuity!
    * Over the blue substrate, renders a living Dwarf Fortress world/fortress simulation (mined halls, workshops,

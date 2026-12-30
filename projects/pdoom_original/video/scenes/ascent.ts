@@ -29,11 +29,11 @@ export default class Ascent extends Scene {
   eye = makeEyePass();
   note = makeNotePass();
   comp2 = makeCompPass();
-  rtB = makeRT();
-  ink = new LineBatch(24000, { blend: 'normal' });
-  glow = new LineBatch(8000);
-  L1 = new Layer2D();
-  L2 = new Layer2D();
+  rtB = this.own(makeRT());
+  ink = this.own(new LineBatch(24000, { blend: 'normal' }));
+  glow = this.own(new LineBatch(8000));
+  L1 = this.own(new Layer2D());
+  L2 = this.own(new Layer2D());
   odo = makeOdoPass(makeDigitAtlas());
   candles: Candle[] = makeCandles();
   nvdaPaths: { p: Path2D; x: number; w: number }[] = [];

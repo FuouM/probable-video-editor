@@ -101,6 +101,7 @@ export class PaeScene extends Scene {
   override dispose() {
     for (const m of this.movies.values()) releaseMovie(m);
     this.card.dispose();
+    super.dispose();
   }
 }
 

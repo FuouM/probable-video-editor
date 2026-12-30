@@ -31,7 +31,7 @@ export interface Shot<K> {
 
 /** A full version: subclasses give the kit that the shots draw with, and the shots of the whole song in order. */
 export abstract class Show<K> extends Scene {
-  protected page = new Layer2D();
+  protected page = this.own(new Layer2D());
   protected font!: PixelFont;
   private cuts: number[] = [];
   protected abstract shots: readonly Shot<K>[];
@@ -77,5 +77,4 @@ export abstract class Show<K> extends Scene {
     this.ctx.comp.draw(this.ctx.renderer, this.picture(this.k), out);
     return { ...NO_FILM_POST, tone: 0 };
   }
-  override dispose() { this.page.dispose(); }
 }

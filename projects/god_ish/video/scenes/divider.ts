@@ -312,8 +312,8 @@ void main() {
 export default class Divider extends Scene {
   override handlesTransition = true;
   private pass!: FSPass;
-  private next = makeRT();
-  private roomRT = makeRT();
+  private next = this.own(makeRT());
+  private roomRT = this.own(makeRT());
   private room!: Room;
   private cut = 0;
   private lastBoredStep = -1;
@@ -325,10 +325,10 @@ export default class Divider extends Scene {
     this.room.t0 = this.ctx.start;
     this.room.s0 = stepN(CALL.end, FPS);
     this.room.s1 = stepN(this.cut - 1e-6, FPS) - 1;
-    this.pass = new FSPass(FRAG, {
+    this.pass = this.own(new FSPass(FRAG, {
       room: { value: this.roomRT.texture }, next: { value: this.next.texture }, under: { value: null },
       uRows: { value: new THREE.Vector2(0, H) }, uWall: { value: 0 }, uAfter: { value: 0 },
-    });
+    }));
     await Promise.all([this.room.init(), this.ctx.ensureClip('bored')]);
     keepOnce(this.ctx, () => this.ctx.renderClip('bored', CALL.end, this.next));
     this.lastBoredStep = stepN(CALL.end, FPS);
@@ -360,9 +360,7 @@ export default class Divider extends Scene {
   }
 
   override dispose() {
-    this.pass.dispose();
-    this.next.dispose();
-    this.roomRT.dispose();
     this.room.dispose();
+    super.dispose();
   }
 }

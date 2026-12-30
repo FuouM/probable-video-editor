@@ -36,8 +36,8 @@ import { Scene, type Frame } from '@pve/engine/scene';
 import { FSPass, Layer2D, W, H, clearRT } from '@pve/engine/gl';
 
 export default class MyScene extends Scene {
-  bg = new FSPass(`uniform float t; void main(){ fragColor = vec4(C_INK, 1.0); }`, { t: { value: 0 } });
-  text = new Layer2D();
+  bg = this.own(new FSPass(`uniform float t; void main(){ fragColor = vec4(C_INK, 1.0); }`, { t: { value: 0 } }));
+  text = this.own(new Layer2D());
   async init() { /* build geometry, precompute text outlines, etc. */ }
   render(f: Frame, out: THREE.WebGLRenderTarget) {
     const { renderer, comp, lyrics } = this.ctx;
@@ -54,6 +54,7 @@ Rules:
 
 - **Deterministic**: output must be a pure function of `f.t` (and seeded randomness: `mulberry32(seed)`, `hash(...)`). Never use `Math.random()`, `Date.now()` or `performance.now()` for visuals. The export averages many sub-frames per frame in any order (see "Motion blur and sampling"). If you need simulation state (particles, feedback buffers), set `stateful = true`, reset in `reset()`, and integrate with `f.dt`. The engine fast-forwards after seeks. Such a scene can only be exported with a fixed `--samples`.
 - `render()` must fully overwrite `out` (a HalfFloat linear-HDR target). Colours are **linear**. Values > ~0.85 bloom. Use palette constants (`C_INK`, `C_BONE`, `C_SIGNAL` in GLSL, `LIN.signal` in TS for GL, and `rgba('signal', a)` for Canvas2D).
+- `this.own(thing)` gives a pass, a layer, a `LineBatch` or a render target to the scene and returns it. The scene frees it when it goes: the studio makes a new scene after each edit of its file, and a thing that nobody frees stays in the GPU memory. A scene that owns all its things needs no `dispose()`. An override of `dispose()` frees the rest, and then it calls `super.dispose()`. Do not own a thing that another scene uses too.
 - `prepare(lt0, lt1)` (optional, async): work that the frames at local times lt0..lt1 need before `render()`, such as decoded video frames (`swfkit/video`). Stills, exports and the determinism check await it (`Engine.prepare`). Live playback does not wait, so `render()` must draw the newest data that is ready.
 - `ctx.params` holds the timeline entry parameters (one module can serve several entries). `ctx.start/ctx.end` holds its window. `ctx.asset(id)` gives the URL of an asset of the project library (see "Assets"), for textures and data files. `ctx.assetInfo(id)` gives its kind, path and media facts. `f.lt`/`f.p` tracks local time and progress.
 - Transitions: by default the engine crossfades overlapping entries. For custom transitions set `handlesTransition = true` and composite `f.under` (the previous scene's frame) yourself using `f.tin` (0→1 over the overlap). Most cuts should be hard cuts on downbeats (no overlap) — that's the default when windows touch.

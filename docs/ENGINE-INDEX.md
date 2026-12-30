@@ -1006,7 +1006,7 @@ A real JPEG re-save on the GPU, without the entropy coder: 8x8 DCT of the luma, 
 GPU line batches: thousands of anti-aliased capsule segments per frame, in 2D pixel space (origin top-left, y down) or in 3D with any camera. Use for line fields, hatching, fur, flow streamlines, wireframes etc.
 
 - class `class LineBatch` lines.ts:61
-  - mesh, geo, mat, count, scene, cam2D, screen2D, capacity, clear(), seg(), seg2(), polyline(), render()
+  - mesh, geo, mat, count, scene, cam2D, screen2D, capacity, clear(), seg(), seg2(), polyline(), render(), dispose()
 - types: `LineBlend` :59
 
 ## @pve/engine/lit
@@ -1334,9 +1334,9 @@ Scene API. A scene owns a time window of the song and renders HDR linear colour 
 - fn `perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: SceneCtx) => Promise<T>` scene.ts:71 — A page singleton: the returned getter makes its value once per renderer with `make` and gives every clip of t…
 - class `class Scene` scene.ts:123
   - stateful, prerollMax, handlesTransition, tileMasked, init(), reset(), prepare(), render(), dispose()
-- class `class Overlay` scene.ts:173 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
+- class `class Overlay` scene.ts:188 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
   - init(), draw()
-- types: `SceneCtx` :11, `FrameHook` :84, `Frame` :86, `PostOverrides` :121, `SceneClass` :160, `OverlayState` :162, `OverlayClass` :183
+- types: `SceneCtx` :11, `FrameHook` :84, `Frame` :86, `PostOverrides` :121, `SceneClass` :175, `OverlayState` :177, `OverlayClass` :198
 
 ## @pve/engine/skew
 
