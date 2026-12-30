@@ -647,12 +647,10 @@ export default class OpenScene extends Scene {
     const ignite = prog(t, B(0) - 0.012, B(0) + 0.01);
 
     // ---- the sheet
-    const u = this.bg.u;
-    (u.uCam!.value as THREE.Vector4).set(c.cx, c.cy, c.z, c.roll);
-    u.uReveal!.value = 24 * ease.outCubic(prog(t, B(0) + 0.15, B(2) + 0.4));
-    (u.uPen!.value as THREE.Vector3).set(ps[0], ps[1], ignite);
-    u.uFade!.value = this.exitK(t);
-    this.bg.render(renderer, out);
+    this.bg.draw(out, {
+      uCam: [c.cx, c.cy, c.z, c.roll], uReveal: 24 * ease.outCubic(prog(t, B(0) + 0.15, B(2) + 0.4)), uPen: [ps[0], ps[1], ignite],
+      uFade: this.exitK(t),
+    });
 
     // ---- the drawing
     const L = this.lines; L.clear();

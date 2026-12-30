@@ -47,12 +47,7 @@ export class DotView<P extends Record<string, THREE.Texture>> {
   }
   /** Draws with these uniforms, and gives the picture. A list goes into the vector that is there. */
   draw(now: Record<string, unknown>): THREE.Texture {
-    for (const [n, v] of Object.entries(now)) {
-      const u = this.pass.u[n]!;
-      if (Array.isArray(v) && u.value?.set) u.value.set(...v);
-      else u.value = v;
-    }
-    this.pass.render(this.ctx.renderer, this.out);
+    this.pass.set(now).render(this.ctx.renderer, this.out);
     return this.out.texture;
   }
   /** Frees the picture, the shader and the pages. */

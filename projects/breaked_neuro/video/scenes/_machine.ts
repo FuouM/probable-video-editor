@@ -199,8 +199,7 @@ export class GPULife {
       const src = this.rts[this.head]!;
       const nextHead = (this.head + 1) % 8;
       const dst = this.rts[nextHead]!;
-      this.stepPass.u.uPrev!.value = src.texture;
-      this.stepPass.render(renderer, dst);
+      this.stepPass.draw(dst, { uPrev: src.texture });
       this.head = nextHead;
       this.gen++;
       this.rtGens[this.head] = this.gen;

@@ -481,11 +481,9 @@ export class Print2D {
       const L = i < this.nCuts ? this.cuts[i]! : null;
       if (L ? L.drawn : this.track.state.drawn) {
         const src = L ? L.tex : this.printTex;
-        this.over.u.src!.value = src;
-        this.over.render(r, comp);
+        this.over.draw(comp, { src });
         if (masked) {
-          this.erase.u.src!.value = src;
-          this.erase.render(r, this.crisp);
+          this.erase.draw(this.crisp, { src });
         }
       }
       if (L) {
@@ -499,8 +497,7 @@ export class Print2D {
           }
           L.figures!.render(tg, i, tg === this.crisp);
           if (tg === this.crisp && L.crisp < 0.999) {
-            this.dim.u.uCut!.value = 1 - L.crisp;
-            this.dim.render(r, this.crisp);
+            this.dim.draw(this.crisp, { uCut: 1 - L.crisp });
           }
           tg.scissorTest = false;
         }

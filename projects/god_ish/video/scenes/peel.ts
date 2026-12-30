@@ -404,8 +404,7 @@ export default class Peel extends Scene {
       r.setRenderTarget(out);
       r.render(this.scene, this.cam);
       // the sung text stays on top of everything that falls
-      this.keep.u.src!.value = src;
-      this.keep.render(r, out);
+      this.keep.draw(out, { src });
     }
     if (live.length) {
       this.ov.clear();

@@ -584,13 +584,7 @@ export default class Fuse extends Scene {
       const hs = apply(fm, hw.x, hw.y);
       sparkP = hs;
       // ground
-      const g = this.ground.u;
-      (g.iA!.value as THREE.Vector3).set(im.a, im.c, im.e);
-      (g.iB!.value as THREE.Vector3).set(im.b, im.d, im.f);
-      (g.spark!.value as THREE.Vector2).set(hs.x, hs.y);
-      g.zoom!.value = cam.z; g.time!.value = t;
-      g.bright!.value = 1;
-      this.ground.render(renderer, out);
+      this.ground.draw(out, { iA: [im.a, im.c, im.e], iB: [im.b, im.d, im.f], spark: [hs.x, hs.y], zoom: cam.z, time: t, bright: 1 });
       // cord
       const u = this.fuseMat.uniforms;
       (u.mA!.value as THREE.Vector3).set(fm.a, fm.c, fm.e);
@@ -612,24 +606,16 @@ export default class Fuse extends Scene {
       const im = invXf(bm);
       const sx = this.sparkX(t);
       const bp = apply(bm, sx, O.y);
-      const b = this.chart.u;
-      b.top!.value = fuseVisible ? H * (1 - drop) - 60 : -2000;
-      (b.iA!.value as THREE.Vector3).set(im.a, im.c, im.e);
-      (b.iB!.value as THREE.Vector3).set(im.b, im.d, im.f);
-      (b.spark!.value as THREE.Vector2).set(bp.x, bp.y);
-      b.zoom!.value = cam.z;
-      b.dark!.value = 0.6 * prog(t, this.tEnd - this.beatLen * 0.5, this.tEnd, ease.inCubic);
-      b.time!.value = t;
-      this.chart.render(renderer, out);
+      this.chart.draw(out, {
+        top: fuseVisible ? H * (1 - drop) - 60 : -2000, iA: [im.a, im.c, im.e], iB: [im.b, im.d, im.f], spark: [bp.x, bp.y], zoom: cam.z,
+        dark: 0.6 * prog(t, this.tEnd - this.beatLen * 0.5, this.tEnd, ease.inCubic), time: t,
+      });
       this.drawChart(T.ctx, bm, t, cam.z, cam.x);
       sparkP = fuseVisible ? { x: lerp(sparkP.x, bp.x, smoothstep(0.2, 0.9, drop)), y: lerp(sparkP.y, bp.y, smoothstep(0.2, 0.9, drop)) } : bp;
     }
 
     // text layers
-    this.textComp.u.tex!.value = T.upload();
-    this.textComp.u.glow!.value = G.upload();
-    this.textComp.u.glowGain!.value = 2.6;
-    this.textComp.render(renderer, out);
+    this.textComp.draw(out, { tex: T.upload(), glow: G.upload(), glowGain: 2.6 });
     this.ink.render(renderer, out);
 
     // the spark
