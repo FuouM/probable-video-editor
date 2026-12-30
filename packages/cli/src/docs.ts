@@ -5,7 +5,7 @@
 // chunks): the commits by week, the review notes, the benchmark and render records, the scene files.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT } from './browser';
+import { fromRoot, ROOT } from './browser';
 import { changedPaths } from './commit';
 import { readProjectNotes } from './notes';
 import type { Project } from './project';
@@ -33,7 +33,7 @@ export function lintDocs(files: string[]): DocFinding[] {
       if (/^\s*(```|~~~)/.test(raw)) { fence = !fence; return; }
       if (fence) return;
       const text = prose(raw);
-      for (const r of RULES) if (r.re.test(text)) out.push({ file: path.relative(ROOT, file).replaceAll('\\', '/'), line: i + 1, rule: r.rule, text: `${r.why}: ${raw.trim().slice(0, 120)}` });
+      for (const r of RULES) if (r.re.test(text)) out.push({ file: fromRoot(file), line: i + 1, rule: r.rule, text: `${r.why}: ${raw.trim().slice(0, 120)}` });
     });
   }
   return out;
@@ -67,7 +67,7 @@ function writeChunks(dir: string, base: string, title: string, lines: string[], 
 /** Writes the dossier of project `p` to `dir`. Returns the files written. */
 export function writeDossier(p: Project, dir: string): string[] {
   mkdirSync(dir, { recursive: true });
-  const own = path.relative(ROOT, p.dir).replaceAll('\\', '/');
+  const own = fromRoot(p.dir);
   const files: string[] = [];
 
   // the commits that change the project, by week, oldest first
@@ -104,7 +104,7 @@ export function writeDossier(p: Project, dir: string): string[] {
       const f = path.join(d, n);
       if (statSync(f).isDirectory()) { if (n !== 'assets' && n !== 'out') walk(f); continue; }
       if (!n.endsWith('.ts')) continue;
-      const rel = path.relative(ROOT, f).replaceAll('\\', '/');
+      const rel = fromRoot(f);
       const last = git('log', '-1', '--date=short', '--format=%ad %h', '--', rel).trim();
       mods.push(`- ${rel}: ${readFileSync(f, 'utf8').split('\n').length} lines${last ? `, last ${last}` : ''}`);
     }
