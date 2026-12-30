@@ -1334,9 +1334,9 @@ Scene API. A scene owns a time window of the song and renders HDR linear colour 
 - fn `perRenderer<T>(make: (ctx: SceneCtx) => Promise<T>): (ctx: SceneCtx) => Promise<T>` scene.ts:71 — A page singleton: the returned getter makes its value once per renderer with `make` and gives every clip of t…
 - class `class Scene` scene.ts:123
   - stateful, prerollMax, handlesTransition, tileMasked, init(), reset(), prepare(), render(), dispose()
-- class `class Overlay` scene.ts:188 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
+- class `class Overlay` scene.ts:204 — The project overlay (video.json `overlay`): 2D drawing over every clip, in the HUD layer that the post chain …
   - init(), draw()
-- types: `SceneCtx` :11, `FrameHook` :84, `Frame` :86, `PostOverrides` :121, `SceneClass` :175, `OverlayState` :177, `OverlayClass` :198
+- types: `SceneCtx` :11, `FrameHook` :84, `Frame` :86, `PostOverrides` :121, `SceneClass` :191, `OverlayState` :193, `OverlayClass` :214
 
 ## @pve/engine/skew
 

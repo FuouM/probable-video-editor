@@ -8,7 +8,7 @@
 // The surface pass never sees vector edges as such: the era decides how ink sits on its paper.
 import * as THREE from 'three';
 import type { AssetUrl } from '@pve/engine/assets';
-import { Scene, type Frame, type PostOverrides, type SceneCtx } from '@pve/engine/scene';
+import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
 import { FSPass, H, Layer2D, makeCanvas, makeRT, SCALE, W } from '@pve/engine/gl';
 import { marks, pushMarks, type Mark } from '@pve/engine/marks';
 import { F, font } from '@pve/engine/type';
@@ -353,21 +353,6 @@ export interface SurfaceOpts {
 export const CUT1 = '#0000ff';
 /** Canvas code of a hole cut after the second one. */
 export const CUT2 = '#00ffff';
-
-/**
- * Renders a picture of another clip that a clip keeps (`draw`) before the first frame of the clip, not at the load: a
- * full frame of a page is the most expensive draw of the load, and nothing shows it until the song gets there.
- */
-export function keepOnce(ctx: SceneCtx, draw: () => void) {
-  let done = false;
-  ctx.beforeFrame(() => {
-    if (!done) {
-      done = true;
-      draw();
-    }
-    return null;
-  });
-}
 
 const jpegs = new WeakMap<THREE.WebGLRenderer, { jpeg: Jpeg; mid: THREE.WebGLRenderTarget; ready: Promise<void> }>();
 /**
