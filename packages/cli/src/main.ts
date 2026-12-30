@@ -12,7 +12,7 @@ import { browserKind, chromeId, hasFirefox } from './chrome';
 import { baseTree, runBase } from './basetree';
 import { pairSheet } from './pairsheet';
 import { perfRuns } from './perfruns';
-import { comparePrints, formatPrints, printOf, printRange, readPrints, writePrints } from './prints';
+import { PART, comparePrints, formatPrints, inParts, printOf, printRange, readPrints, writePrints } from './prints';
 import { checkSite, SITE_URL, waitRuns } from './site';
 import { openPr, squash } from './squash';
 import { changeOf, FlashMeter, smallFrames, type Change, type Small } from './videochange';
@@ -2737,6 +2737,7 @@ const COMMANDS: Record<string, Command> = {
       changes: bOpt('numbers only: the frames that change the most, and where dots shake'),
       order: bOpt('the order in depth: things on one row that cover each other, and things that pop through each other'),
       pops: bOpt('what vanishes, blinks or jumps in one frame, with the line of the scene that drew it'),
+      figures: bOpt('where a figure is missing for a moment, or changes its face, light, outline or clothes in one frame, also on a drum hit. For the join of two scenes'),
       ascii: bOpt('as letters, one for each colour, in the form of a drawing in a scene (at most 160 dots across)'),
       tones: bOpt('as signs from dark to bright, for a whole page'),
       inks: sOpt('with --ascii: letters at most (default 24)'),
@@ -2748,8 +2749,8 @@ const COMMANDS: Record<string, Command> = {
       out: sOpt('PNG file of the sheet (default <project>/out/dots.png)'),
       prints: sOpt('write a fingerprint of each frame of the range to this file (a range in processes side by side): before a change of the code'),
       against: sOpt('compare each frame of the range with the fingerprints of this file: after a change. Prints the frames that differ. Exit 1 when one does'),
-      jobs: sOpt('with --prints and --against: processes side by side (default half of the CPU threads, at most 8; 1 with PVE_BUSY)'),
-      part: bOpt('print the fingerprints of the range in this process (--prints starts its parts with it)'),
+      jobs: sOpt('with --prints, --against and --figures: processes side by side (default half of the CPU threads, at most 8; 1 with PVE_BUSY)'),
+      part: bOpt('print the fingerprints of the range in this process (--prints and --figures start their parts with it)'),
       time: bOpt('the CPU time of each frame of the range: middle, slowest frames (no browser: the scene code alone, without the GPU)'),
     },
     async run(a) {
@@ -2770,7 +2771,8 @@ const COMMANDS: Record<string, Command> = {
       for (const what of a.positionals) {
         const alone = !what.includes(':') && /^(?!f\d)[a-zA-Z_][\w-]/.test(what);
         const [name, when] = alone ? (what.split('@') as [string, string?]) : [null, what], times = timesOf(when ?? '0', stepOf(a, name ? 1 / 12 : 1 / fps));
-        if ((a.values.order || a.values.pops) && (name || (a.values.pops && times.length < 3))) throw new UsageError(`--${a.values.order ? 'order' : 'pops'} takes a range of the song`);
+        const check = (['order', 'pops', 'figures'] as const).find((c) => a.values[c]);
+        if (check && (name || (check !== 'order' && times.length < 3))) throw new UsageError(`--${check} takes a range of the song`);
         if (a.values.order) {
           const faults = await film.orderFaults(times);
           console.log(`${what}: ${times.length} pictures, ${faults.length} faults of the order in depth`);
@@ -2778,6 +2780,23 @@ const COMMANDS: Record<string, Command> = {
           continue;
         }
         if (a.values.pops) { console.log(`${what}: ${await film.pops(times)}`); continue; }
+        if (a.values.figures) {
+          // a long range goes in processes side by side. The first frame of a part has no frame before it, so each part starts one frame early
+          const frame = (t: number) => Math.round(t * fps), wide = a.values.step === undefined && times.length > PART && !a.values.part;
+          type Frames = Awaited<ReturnType<typeof film.figures>>;
+          let frames: Frames = [];
+          if (wide) {
+            const all = new Map<number, Frames[number]>(), first = frame(times[0]!);
+            await inParts(p.id, first, frame(times.at(-1)!), (text) => {
+              const rows = JSON.parse(text.slice(text.indexOf('[['))) as [f: number, cut: boolean, seen: [string, never][]][];
+              for (const [f, cut, seen] of rows.slice(rows[0]![0] === first ? 0 : 1)) all.set(f, { t: f / fps, cut, seen: new Map(seen) });
+            }, { flags: ['--figures'], before: 1, jobs: a.values.jobs === undefined ? undefined : num(a, 'jobs', 1) });
+            frames = [...all].sort((x, y) => x[0] - y[0]).map(([, q]) => q);
+          } else frames = await film.figures(times);
+          if (a.values.part) await Bun.write(Bun.stdout, JSON.stringify(frames.map((q) => [frame(q.t), q.cut, [...q.seen]])));
+          else console.log(`${what}: ${film.figureList(frames)}`);
+          continue;
+        }
         const wantsPrints = typeof a.values.prints === 'string' || typeof a.values.against === 'string';
         if (wantsPrints || a.values.part || a.values.time) {
           const option = a.values.time ? '--time' : '--prints and --against';
@@ -2797,7 +2816,7 @@ const COMMANDS: Record<string, Command> = {
             await Bun.write(Bun.stdout, formatPrints(out));
             continue;
           }
-          const now = await printRange(p.id, frame(times[0]!), frame(times.at(-1)!), a.values.jobs === undefined ? (process.env.PVE_BUSY ? 1 : undefined) : num(a, 'jobs', 1));
+          const now = await printRange(p.id, frame(times[0]!), frame(times.at(-1)!), a.values.jobs === undefined ? undefined : num(a, 'jobs', 1));
           if (typeof a.values.prints === 'string') {
             writePrints(path.resolve(a.values.prints), now);
             console.log(`${fromHere(path.resolve(a.values.prints))}  ${now.size} frames`);

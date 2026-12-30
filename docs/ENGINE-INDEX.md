@@ -270,6 +270,16 @@ Who is in front of whom, on a page of dots (`dotpage`). A scene gives its things
 - fn `depthFaults(before: DepthFrame | null, now: DepthFrame, least = 4): DepthFault[]` dotdepth.ts:189 — The faults of the order in the frame `now`.
 - types: `InDepth` :12, `DepthItem` :24, `DepthFrame` :35, `DepthFault` :41
 
+## @pve/engine/dotfigures
+
+The check of `pve dots --figures`: a figure that is missing for a moment, or that changes its look all at once. `dotpops` sees dots and lines of code. This one knows who is who, so it also finds the join of two scenes that draw the same fi…
+
+- class `class FigureWatch` dotfigures.ts:20
+  - on, saw(), outline(), keep(), take()
+- fn `figureFaults(frames: readonly FigureFrame[]): FigureFault[]` dotfigures.ts:90 — The faults in the frames of a run, in the order of the time.
+- fn `figureReport(faults: readonly FigureFault[], frames: number, hits: readonly number[] = []): string` dotfigures.ts:116 — The list for the console.
+- types: `FigureLook` :9, `FigureFrame` :61, `FigureFault` :62
+
 ## @pve/engine/dotlight
 
 Light on a page of dots (`dotpage`). A dot cannot be half bright on a coarse grid, so light is a pattern of dots or a step of colour. haze, glow one flat colour in a pattern: fog, sparks, a halo from far. veil, shine the same in LIGHT step…
@@ -354,7 +364,7 @@ Pixel art as text, for a terminal and for an agent that reads better than it see
 
 What `pve dots` has to know of a video that is drawn on a page of dots. The command runs the scenes in Bun, without a browser and without a GPU, and shows the page before it goes to the GPU. A scene that keeps its page in a field needs not…
 
-- types: `DotLetters` :10, `DotPick` :12, `DotVideo` :14
+- types: `DotLetters` :11, `DotPick` :13, `DotVideo` :15
 
 ## @pve/engine/dotview
 

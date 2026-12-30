@@ -10,20 +10,25 @@ export const PART = 300;
 
 export const printOf = (p: Picture): string => (Bun.hash(p.dots.buffer as ArrayBuffer, BigInt(p.w * 65536 + p.h)) as bigint).toString(16).padStart(16, '0');
 
-/** Runs `pve dots f<a>..f<b> --part` for each part of the frames `from`..`to` (both included). Returns a fingerprint for each frame. */
-export async function printRange(project: string, from: number, to: number, jobs = Math.max(1, Math.min(8, os.cpus().length >> 1))): Promise<Map<number, string>> {
+/** Runs `pve dots f<a>..f<b> --part` with more `flags` for each part of the frames `from`..`to` (both included), in processes side by side. `got` has what each one
+ *  prints. With `before` a part starts so many frames earlier, for a check that compares a frame with the one before it. */
+export async function inParts(project: string, from: number, to: number, got: (text: string) => void, { flags = [], before = 0, jobs = process.env.PVE_BUSY ? 1 : Math.max(1, Math.min(8, os.cpus().length >> 1)) }: { flags?: readonly string[]; before?: number; jobs?: number | undefined } = {}): Promise<void> {
   const parts: [number, number][] = [];
-  for (let a = from; a <= to; a += PART) parts.push([a, Math.min(to, a + PART - 1)]);
-  const out = new Map<number, string>();
+  for (let a = from; a <= to; a += PART) parts.push([Math.max(from, a - before), Math.min(to, a + PART - 1)]);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(jobs, parts.length) }, async () => {
     for (let part = parts[next++]; part; part = parts[next++]) {
-      const p = Bun.spawn([process.execPath, path.join(import.meta.dir, 'main.ts'), 'dots', `f${part[0]}..f${part[1]}`, '-p', project, '--part'], { stdout: 'pipe', stderr: 'pipe', env: { ...process.env, PVE_QUIET: '' } });
+      const p = Bun.spawn([process.execPath, path.join(import.meta.dir, 'main.ts'), 'dots', `f${part[0]}..f${part[1]}`, '-p', project, '--part', ...flags], { stdout: 'pipe', stderr: 'pipe', env: { ...process.env, PVE_QUIET: '' } });
       const [text, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
       if (code !== 0) throw new CliError({ rule: 'prints', message: `the frames ${part[0]}..${part[1]} failed:\n${(err + text).trim().slice(-1200)}` });
-      for (const [f, h] of parsePrints(text)) out.set(f, h);
+      got(text);
     }
   }));
+}
+/** A fingerprint for each of the frames. */
+export async function printRange(project: string, from: number, to: number, jobs?: number): Promise<Map<number, string>> {
+  const out = new Map<number, string>();
+  await inParts(project, from, to, (text) => { for (const [f, h] of parsePrints(text)) out.set(f, h); }, { jobs });
   return new Map([...out].sort((a, b) => a[0] - b[0]));
 }
 

@@ -3,6 +3,7 @@
 // has a `DotVideo` as its default export: `export default { page: ... } satisfies DotVideo<Hand>`.
 import type { DotActor } from './dotcast';
 import type { DotDepth } from './dotdepth';
+import type { FigureWatch } from './dotfigures';
 import type { DotPage } from './dotpage';
 import type { Scene } from './scene';
 
@@ -26,6 +27,8 @@ export interface DotVideo<P extends DotPage = DotPage> {
   things?: Readonly<Record<string, (pick: DotPick) => DotActor<P>>>;
   /** The orders in depth of the scenes, for `--order`. */
   depth?: readonly Pick<DotDepth<never>, 'watch' | 'frame'>[];
+  /** Who is drawn, for `--figures`. The functions of the project that draw a figure tell it. */
+  figures?: FigureWatch;
   /** How `--pops` reads the lines of the scenes. */
   pops?: {
     /** The drawing methods that the class of the page adds to `DotPage`. */

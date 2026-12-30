@@ -9,6 +9,7 @@ import type { DotActor } from '@pve/engine/dotcast';
 import { depthFaults, type DepthFrame } from '@pve/engine/dotdepth';
 import { DotPage } from '@pve/engine/dotpage';
 import { findPops, popReport } from '@pve/engine/dotpops';
+import { figureFaults, figureReport, type FigureFrame } from '@pve/engine/dotfigures';
 import type { DotLetters, DotPick, DotVideo } from '@pve/engine/dotvideo';
 import { Lyrics } from '@pve/engine/lyrics';
 import type { Scene, SceneClass, SceneCtx } from '@pve/engine/scene';
@@ -157,6 +158,26 @@ export class DotFilm {
     });
     return popReport(pops, words);
   }
+
+  /** Who is drawn in each frame, for `figureFaults`. */
+  async figures(times: readonly number[]): Promise<FigureFrame[]> {
+    const watch = this.about.figures;
+    if (!watch) throw new CliError({ rule: 'dots', message: 'this video does not tell who is drawn', fix: 'give a FigureWatch of @pve/engine/dotfigures as `figures` in video/dots.ts, and call its `saw` where a figure is drawn' });
+    const frames: FigureFrame[] = [];
+    let was: Uint32Array | null = null;
+    watch.on = true;
+    try {
+      await this.roll(times, ({ dots }, t) => {
+        let other = 0;
+        if (was) for (let i = 0; i < dots.length; i += 7) if (dots[i] !== was[i]) other++;
+        frames.push({ t, seen: watch.take(), cut: other * 7 > 0.85 * dots.length });
+        was = dots;
+      }, () => { watch.take(); });
+    } finally { watch.on = false; }
+    return frames;
+  }
+  /** The list of `--figures`: where a figure is missing for a moment, or changes its look all at once. */
+  figureList(frames: readonly FigureFrame[]): string { return figureReport(figureFaults(frames), frames.length, this.about.pops?.hits?.(frames[0]!.t - 1, frames.at(-1)!.t + 1)); }
 
   /** `bench` of the list, or `_cast#bench`: something that `scenes/_cast.ts` exports, an actor or a function that makes one without arguments. */
   private async actorOf(name: string, pick: DotPick): Promise<DotActor> {
