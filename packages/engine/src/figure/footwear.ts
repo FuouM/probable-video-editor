@@ -14,7 +14,7 @@ import type { V3, Xf } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import type { BodyLeg, FigurePose } from './body';
 import { bootFrame } from './body';
-import { box, flatten, glf, outline, outlineMat, placeOn, tintPiece } from './gpu';
+import { box, celLookGlsl, celMat, flatten, outline, outlineMat, placeOn, smoothGeo, tintPiece, twoStepMat } from './gpu';
 import type { FigureSolve, Part, PartTag } from './part';
 import type { Proportions } from './proportions';
 import type { FigureStyle, RGB } from './style';
@@ -78,66 +78,10 @@ export interface BootDef {
 
 // ---------- GPU ----------
 
-const vec3 = (v: readonly number[]) => `vec3(${v.map(glf).join(', ')})`;
-
 /** The cel shader of the leather: view-space light, three steps and a rim where the surface turns away, so that
  *  boots that overlap stay apart in a side view. No scene lights. */
-function leatherMat(L: BootLook['leather']): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vN;
-      void main() {
-        // the normal toward the camera on back faces and under a negative scale
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(L.light)});
-        float ndl = dot(n, L);
-        float rim = 1.0 - abs(n.z);
-        vec3 base = ${vec3(L.base)};
-        vec3 mid  = ${vec3(L.mid)};
-        vec3 hi   = ${vec3(L.hi)};
-        vec3 rimC = ${vec3(L.rim)};
-        vec3 col = base;
-        if (ndl > ${glf(L.steps[0])}) col = hi;
-        else if (ndl > ${glf(L.steps[1])}) col = mid;
-        if (rim > ${glf(L.rimAt)}) col = max(col, rimC);
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
-}
-
-/** The cel shader of the buckles: two steps, so their front and their sides read apart. */
-function metalMat(M: BootLook['metal']): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vN;
-      void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(M.light)});
-        float ndl = dot(n, L);
-        vec3 lit = ${vec3(M.lit)};
-        vec3 shd = ${vec3(M.shade)};
-        gl_FragColor = vec4(ndl > ${glf(M.step)} ? lit : shd, 1.0);
-      }
-    `,
-  });
-}
+const leatherMat = (L: BootLook['leather']) => celMat(L.light, `float rim = 1.0 - abs(n.z);
+        ${celLookGlsl({ kind: 'dark', ...L }, '        ')}`);
 
 /** A closed lofted tube through elliptical rings (the front half of a ring deepened by its `front`). */
 function loftRings(rings: readonly BootRing[], segs = 24, capTop = true, capBot = true): THREE.BufferGeometry {
@@ -173,11 +117,7 @@ function loftRings(rings: readonly BootRing[], segs = 24, capTop = true, capBot 
     pos.push(rings[nR - 1]!.cx, rings[nR - 1]!.y, rings[nR - 1]!.cz);
     for (let k = 0; k < segs; k++) idx.push(ci, last + ((k + 1) % segs), last + k);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
+  return smoothGeo(idx, { position: pos });
 }
 
 /** A thin ribbon round a ring (a welt, a cuff rim, a stitch line). */
@@ -200,11 +140,7 @@ function bandRing(b: BootBand): THREE.BufferGeometry {
     pos.push(...pt(a0, y0), ...pt(a1, y0), ...pt(a1, y1), ...pt(a0, y1));
     idx.push(base, base + 3, base + 2, base, base + 2, base + 1);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
+  return smoothGeo(idx, { position: pos });
 }
 
 /**
@@ -230,7 +166,7 @@ export function makeBoot(def: BootDef, side: -1 | 1, pivot: V3): THREE.Group {
   const inkMat = leatherMat(look.leather);
   const darkMat = new THREE.MeshBasicMaterial({ color: look.flat.ink, side: THREE.DoubleSide });
   const paperMat = new THREE.MeshBasicMaterial({ color: look.flat.paper, side: THREE.DoubleSide });
-  const buckleMat = metalMat(look.metal);
+  const buckleMat = twoStepMat(look.metal);
   const sheenMat = new THREE.MeshBasicMaterial({ color: look.flat.sheen, side: THREE.DoubleSide });
   const weltMat = new THREE.MeshBasicMaterial({ color: look.flat.welt, side: THREE.DoubleSide });
 

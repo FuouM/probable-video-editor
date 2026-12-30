@@ -14,7 +14,7 @@ import { Lathe } from '../puppet';
 import { debugColor, rigDebug } from '../rig';
 import { TAU } from '../util';
 import type { FigurePose, Limb } from './body';
-import { celLookGlsl, glf, outline, outlineMat, placeOn, sheetMat, tintPiece, vec3, type CelLook } from './gpu';
+import { celHead, celLookGlsl, celMat, glf, gridIndex, outline, outlineMat, placeOn, sheetMat, smoothGeo, tintPiece, vec3, type CelLook } from './gpu';
 import type { FigureStyle } from './style';
 import { armPush, type FigureSolve, type Part, type PartTag } from './part';
 
@@ -96,9 +96,7 @@ ${p}}` : '')).join('');
       varying vec3 vT;
       varying vec2 vUv;
       void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(d.light)});
-        float ndl = dot(n, L);
+        ${celHead(d.light)}
         // the rim of a tube: how far its normal turns from the eye, measured against the most it can turn toward the
         // eye (sqrt(1 - T.z^2) for the tube's axis T). A tube seen end-on has every normal across the view: without
         // this its whole face would be rim and print as ink. Seen nearly end-on, the rim fades out (the outline still
@@ -205,6 +203,8 @@ export interface SleeveGeos {
   wrist: THREE.BufferGeometry;
 }
 
+/** The corners of the two triangles of a tube's cell (`gridIndex`): they face out. */
+const OUT = [0, 2, 3, 0, 3, 1];
 const WELDS = new WeakMap<SleeveGpu, Lathe>();
 
 /**
@@ -311,19 +311,7 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
     }
   }
   const stride = cols + 1;
-  for (let j = 0; j + 1 < rings; j++) {
-    for (let k = 0; k < cols; k++) {
-      const a = j * stride + k, b = a + 1;
-      const c = (j + 1) * stride + k + 1, d = (j + 1) * stride + k;
-      idx.push(a, d, c, a, c, b);
-    }
-  }
-  const outer = new THREE.BufferGeometry();
-  outer.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  outer.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  outer.setAttribute('tan', new THREE.Float32BufferAttribute(tan, 3));
-  outer.setIndex(idx);
-  outer.computeVertexNormals();
+  const outer = smoothGeo(gridIndex(stride, rings, OUT), { position: pos, uv, tan });
 
   // the inside of the cuff (inset in the lip, so it never shows through the outside)
   const cT = tangents[rings - 1]!;
@@ -331,7 +319,7 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
   const cLip = add3(cP, mul3(cT, -G.inner.lip[0]));
   const cIn = add3(cP, mul3(cT, -G.inner.deep[0]));
   const inPos: number[] = [];
-  const inIdx: number[] = [];
+  const inIdx = gridIndex(stride, 2);
   const rLip = G.inner.lip[1], rDeep = G.inner.deep[1];
   for (let j = 0; j < 2; j++) {
     const p = j === 0 ? cLip : cIn;
@@ -346,20 +334,13 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
       );
     }
   }
-  for (let k = 0; k < cols; k++) {
-    const a = k, b = k + 1, c = stride + k + 1, d = stride + k;
-    inIdx.push(a, b, c, a, c, d);
-  }
   // the dark back wall at the deep end
   const backCenter = inPos.length / 3;
   inPos.push(cIn[0], cIn[1], cIn[2]);
   for (let k = 0; k < cols; k++) {
     inIdx.push(backCenter, stride + k + 1, stride + k);
   }
-  const inner = new THREE.BufferGeometry();
-  inner.setAttribute('position', new THREE.Float32BufferAttribute(inPos, 3));
-  inner.setIndex(inIdx);
-  inner.computeVertexNormals();
+  const inner = smoothGeo(inIdx, { position: inPos });
 
   // the wrist: a cylinder from inside the cuff to wB, ending in a smooth rounded dome so a bent hand never exposes a
   // flat cap or lets the wrist poke through the palm
@@ -369,7 +350,6 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
   const domeRings = 4;
   const domeLen = rB * 0.65;
   const wPos: number[] = [];
-  const wIdx: number[] = [];
   const pushWristRing = (p: V3, r: number) => {
     for (let k = 0; k <= cols; k++) {
       const ang = (k / cols) * TAU;
@@ -388,12 +368,7 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
     pushWristRing(add3(wB, mul3(cT, Math.sin(a) * domeLen)), rB * Math.cos(a));
   }
   const wRows = 2 + domeRings;
-  for (let j = 0; j + 1 < wRows; j++) {
-    for (let k = 0; k < cols; k++) {
-      const a = j * stride + k, b = a + 1, c = (j + 1) * stride + k + 1, d = (j + 1) * stride + k;
-      wIdx.push(a, d, c, a, c, b);
-    }
-  }
+  const wIdx = gridIndex(stride, wRows, OUT);
   const tipCenter = wPos.length / 3;
   const wTip = add3(wB, mul3(cT, domeLen));
   wPos.push(wTip[0], wTip[1], wTip[2]);
@@ -401,40 +376,18 @@ export function buildSleeveGeos(def: SleeveDef, s: -1 | 1, S: V3, E: V3, W: V3, 
   for (let k = 0; k < cols; k++) {
     wIdx.push(tipCenter, lastRow + k, lastRow + k + 1);
   }
-  const wrist = new THREE.BufferGeometry();
-  wrist.setAttribute('position', new THREE.Float32BufferAttribute(wPos, 3));
-  wrist.setIndex(wIdx);
-  wrist.computeVertexNormals();
-
-  return { outer, inner, wrist };
+  return { outer, inner, wrist: smoothGeo(wIdx, { position: wPos }) };
 }
 
 /** The cel shader of the wrist, with a thin ink rim so the wrist stands apart inside the cuff. */
 function wristMat(w: SleeveGpu['wrist']): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vN;
-      void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${vec3(w.light)});
-        float ndl = dot(n, L);
+  return celMat(w.light, `
         float rim = 1.0 - abs(n.z);
         vec3 lit = ${vec3(w.lit)};
         vec3 shd = ${vec3(w.shade)};
         vec3 col = ndl > ${glf(w.step)} ? lit : shd;
         if (rim > ${glf(w.rimAt)}) col = ${vec3(w.ink)};
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
+        gl_FragColor = vec4(col, 1.0);`);
 }
 
 /** One cel-shaded sleeve of side s (chest space): the tube, the inside of the cuff, the wrist. */

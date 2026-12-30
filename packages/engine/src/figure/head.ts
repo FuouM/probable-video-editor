@@ -17,7 +17,7 @@ import type { Lathe, V3, Xf } from '../puppet';
 import { clamp01, smooth, TAU } from '../util';
 import type { FigurePose } from './body';
 import { garmentBytes, type GarmentInk } from './garment';
-import { glf, merge, placeOn, sheetMat } from './gpu';
+import { celHead, glf, gridIndex, merge, placeOn, sheetMat, smoothGeo } from './gpu';
 import { HEAD_DEPTH, HEAD_MESHES, type FigureSolve, type Part, type PartTag } from './part';
 import type { RGB } from './style';
 import { polarHull, type PolarHull } from './volumes';
@@ -222,6 +222,8 @@ export const latheSurface = (L: Lathe): HeadSurface => ({
 // ---------- geometry ----------
 
 /** The geometries of a definition (`HeadGpu`, a face's data), by name: made once, shared by every figure. */
+/** The corners of the two triangles of a cell of the skin (`gridIndex`): they face out. */
+const CELL = [0, 1, 2, 1, 3, 2];
 const GEOS = new WeakMap<object, Map<string, THREE.BufferGeometry>>();
 /** The geometry `key` of the data `of`, made by `make` the first time. */
 export function headGeo(of: object, key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry {
@@ -265,13 +267,7 @@ function sculptGeo(G: HeadGpu): THREE.BufferGeometry {
       hullMask.push(gauss(phi, 0, NH.phi) * smooth((y - NH.y[0]) / NH.soft) * smooth((NH.y[1] - y) / NH.soft));
     }
   }
-  const idx: number[] = [], stride = cols + 1;
-  for (let j = 0; j < rows - 1; j++) {
-    for (let i = 0; i < cols; i++) {
-      const a = j * stride + i, b = a + 1, c = (j + 1) * stride + i, d = c + 1;
-      idx.push(a, b, c, b, d, c);
-    }
-  }
+  const stride = cols + 1, idx = gridIndex(stride, rows, CELL);
   // the chin cap: a closed solid, so the ink hull has no gap at the chin
   const cap = pos.length / 3, C = G.chin;
   pos.push(C.at[0], C.at[1], C.at[2]);
@@ -282,16 +278,7 @@ function sculptGeo(G: HeadGpu): THREE.BufferGeometry {
   hullMask.push(0);
   const lastRow = (rows - 1) * stride;
   for (let i = 0; i < cols; i++) idx.push(lastRow + i, lastRow + i + 1, cap);
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('aRest', new THREE.Float32BufferAttribute(rest, 3));
-  geo.setAttribute('aShadeN', new THREE.Float32BufferAttribute(shadeN, 3));
-  geo.setAttribute('aSideDelta', new THREE.Float32BufferAttribute(sideDelta, 3));
-  geo.setAttribute('aHullMask', new THREE.Float32BufferAttribute(hullMask, 1));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
+  return smoothGeo(idx, { position: pos, uv, aRest: rest, aShadeN: shadeN, aSideDelta: sideDelta, aHullMask: hullMask });
 }
 
 /** An extruded outline (an ear, a drop): centred, mirrored for side -1, turned, placed at x `side` times its x. */
@@ -345,21 +332,7 @@ function patchGeo(cols: number, rows: number, at: (u: number, v: number) => [num
       sideDelta.push(sd.x, sd.y, sd.z);
     }
   }
-  const idx: number[] = [], stride = cols + 1;
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      const a = j * stride + i, b = a + 1, c = (j + 1) * stride + i, d = c + 1;
-      idx.push(a, b, c, b, d, c);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('aRest', new THREE.Float32BufferAttribute(rest, 3));
-  geo.setAttribute('aSideDelta', new THREE.Float32BufferAttribute(sideDelta, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
+  return smoothGeo(gridIndex(cols + 1, rows + 1, CELL), { position: pos, uv, aRest: rest, aSideDelta: sideDelta });
 }
 
 // ---------- materials ----------
@@ -414,9 +387,7 @@ export function skinMat(G: HeadGpu, marks: SkinMarks = {}): THREE.ShaderMaterial
       varying vec2 vUv;
       varying float vHeadFwdX;
       void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${v3(S.light)});
-        float ndl = dot(n, L);
+        ${celHead(S.light)}
 
         vec3 ink   = ${v3(S.ink)};
         vec3 paper = ${v3(S.paper)};
@@ -487,9 +458,7 @@ export function earMat(L: HeadGpu['ears']['look']): THREE.ShaderMaterial {
       varying vec3 vN;
       varying vec3 vLocal;
       void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${v3(L.light)});
-        float ndl = dot(n, L);
+        ${celHead(L.light)}
         vec3 paper = ${v3(L.lit)};
         vec3 shd   = ${v3(L.shade)};
         gl_FragColor = vec4(ndl > ${glf(L.step)} ? paper : shd, 1.0);

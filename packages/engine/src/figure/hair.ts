@@ -21,7 +21,7 @@ import { smooth, TAU } from '../util';
 import type { Body, Driver, FigurePose, Rig } from './body';
 import { DRILL_CARDS, DRILL_CORE_VERTS, DRILL_MIN, DRILL_VERTS, drillCoreIndex, drillFrag, drillIndex, drillTag, putDrill, solveDrills, type DrillPose, type DrillsDef, type DrillState } from './drill';
 import { garmentBytes, type GarmentInk } from './garment';
-import { CARD_FRAG, inflate, merge, outline, outlineMat, Picture, placeOn, rank, shader, sheetMat, smoothLoop, Surf, tintPiece } from './gpu';
+import { CARD_FRAG, celHead, celMat, glf, gridIndex, inflate, merge, outline, outlineMat, Picture, placeOn, rank, shader, sheetMat, smoothGeo, smoothLoop, Surf, tintPiece, vec3 } from './gpu';
 import type { Q } from './paint2d';
 import { HAIR_DEPTH, HEAD_DEPTH, HEAD_MESHES, type FigureSolve, type Part, type PartTag } from './part';
 import type { RGB } from './style';
@@ -299,20 +299,7 @@ export function hairShellGeo(S: HairGpu['shell']): THREE.BufferGeometry {
       uv.push(u, 1);
       rest.push(x, yBot - S.lift, z);
     }
-    const idx: number[] = [], stride = cols + 1;
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        const a = j * stride + i, b = a + 1, c = (j + 1) * stride + i, d = c + 1;
-        idx.push(a, b, c, b, d, c);
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.setAttribute('aRest', new THREE.Float32BufferAttribute(rest, 3));
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-    return geo;
+    return smoothGeo(gridIndex(cols + 1, rows + 1, [0, 1, 2, 1, 3, 2]), { position: pos, uv, aRest: rest });
   });
 }
 
@@ -348,21 +335,8 @@ export function hairTuftGeo(t: Tuft, segs = 14): THREE.BufferGeometry {
       rest.push(v.x, v.y, v.z);
     }
   }
-  const idx: number[] = [], stride = ringPts + 1;
-  for (let j = 0; j < segs; j++) {
-    for (let i = 0; i < ringPts; i++) {
-      const a = j * stride + i, b = a + 1, c = (j + 1) * stride + i, d = c + 1;
-      // outward winding, so the inverted hull wraps round every tuft
-      idx.push(a, c, b, b, c, d);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('aRest', new THREE.Float32BufferAttribute(rest, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  return geo;
+  // outward winding, so the inverted hull wraps round every tuft
+  return smoothGeo(gridIndex(ringPts + 1, segs + 1, [0, 2, 1, 1, 2, 3]), { position: pos, uv, aRest: rest });
 }
 
 /** The tufts of a list (bangs, locks) as one mesh (head space). */
@@ -390,9 +364,6 @@ export function hairClipGeo(C: NonNullable<HairGpu['clip']>): THREE.BufferGeomet
   });
 }
 
-const glf = (x: number) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
-const v3 = (v: readonly number[]) => `vec3(${v.map(glf).join(', ')})`;
-
 /** The cel shader of the hair (a three.js material for a y-up view; `sheetMat` of `figure/gpu` puts it in a figure
  *  layer). Its geometry needs `aRest` (the strands and the gloss are in rest coordinates). */
 export function hairMat(L: HairLook): THREE.ShaderMaterial {
@@ -416,15 +387,13 @@ export function hairMat(L: HairLook): THREE.ShaderMaterial {
       varying vec3 vRest;
       varying vec2 vUv;
       void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${v3(L.light)});
-        float ndl = dot(n, L);
+        ${celHead(L.light)}
         float rim = 1.0 - abs(n.z);
-        vec3 ink = ${v3(L.ink)};
-        vec3 paper = ${v3(L.paper)};
-        vec3 lit = ${v3(L.lit)};
-        vec3 shd = ${v3(L.shade)};
-        vec3 deep = ${v3(L.deep)};
+        vec3 ink = ${vec3(L.ink)};
+        vec3 paper = ${vec3(L.paper)};
+        vec3 lit = ${vec3(L.lit)};
+        vec3 shd = ${vec3(L.shade)};
+        vec3 deep = ${vec3(L.deep)};
         vec3 col = ndl > ${glf(L.steps.lit)} ? lit : shd;
         ${L.nape ? `if (vRest.y > ${glf(L.nape.y)} && ndl < ${glf(L.nape.ndl)}) col = shd;` : ''}
         if (ndl < ${glf(L.steps.deep)}) col = deep;
@@ -455,32 +424,13 @@ export function hairMat(L: HairLook): THREE.ShaderMaterial {
 }
 
 /** The cel shader of an accessory (see `hairMat`). */
-export function hairClipMat(L: ClipLook): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide,
-    vertexShader: `
-      varying vec3 vN;
-      void main() {
-        vN = normalize(normalMatrix * normal);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec3 vN;
-      void main() {
-        vec3 n = gl_FrontFacing ? normalize(vN) : -normalize(vN);
-        vec3 L = normalize(${v3(L.light)});
-        float ndl = dot(n, L);
+export const hairClipMat = (L: ClipLook) => celMat(L.light, `
         float rim = 1.0 - abs(n.z);
-        vec3 ink = ${v3(L.ink)};
-        vec3 lit = ${v3(L.lit)};
-        vec3 shd = ${v3(L.shade)};
+        vec3 ink = ${vec3(L.ink)};
+        vec3 lit = ${vec3(L.lit)};
+        vec3 shd = ${vec3(L.shade)};
         vec3 col = rim > ${glf(L.rim)} ? ink : (ndl > ${glf(L.step)} ? lit : shd);
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `,
-  });
-}
+        gl_FragColor = vec4(col, 1.0);`);
 
 /** The blade of an ahoge (n points, odd: one side up to the tip, the other back) smoothed with `sub` points a
  *  segment: a fill (0..n*sub-1) and its ink rim (n*sub..2n*sub-1), each a strip of quads closed by the tip's
