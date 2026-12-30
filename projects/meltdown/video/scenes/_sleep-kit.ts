@@ -57,7 +57,7 @@ export function ring(p: Hand, x: number, y: number, r: number, c: string, flat =
 /** The clock at 0:39 to 0:40.3: the middle and the radius of its face. */
 export const DIAL = { x: 160, y: 92, r: 78 } as const;
 
-/** All orders in depth of the video, for the check of `dots.ts --order`. */
+/** All orders in depth of the video, for the check of `pve dots --order`. */
 export const SPACES: DotDepth<Hand>[] = [];
 /** The order in depth of one scene (`@pve/engine/dotdepth`): each thing says where it stands, and no scene sorts by hand. A scene that draws another one has a space of its own. */
 export function depthSpace(): DotDepth<Hand> { const s = new DotDepth<Hand>(() => new Hand()); s.depths = false; SPACES.push(s); return s; }

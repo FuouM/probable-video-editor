@@ -4,9 +4,9 @@ Read this page before you draw or change a thing in this video. It says what to 
 
 ## Look first
 
-`dots.ts` draws the scene in Bun, without a browser and without a GPU. The first picture comes in less than a second.
+`pve dots` draws the scene in Bun, without a browser and without a GPU. `video/dots.ts` tells it about this video. The first picture comes in less than a second.
 
-| Command (`bun projects/meltdown/video/dots.ts ...`) | Shows |
+| Command (`bun run pve dots -p meltdown ...`) | Shows |
 |---|---|
 | `99 2:00 f17400` | Moments of the song on one sheet |
 | `102.2..102.6 --crop 180,110,120,60` | Each frame of a range, only a part of the page |
@@ -17,7 +17,7 @@ Read this page before you draw or change a thing in this video. It says what to 
 | `_cast#bench` | A thing that a file in `scenes/` exports |
 | `_cast#bench --ascii` | The thing as letters, with its colours |
 | `99 --crop 80,130,50,30 --ascii` | A part of the page as letters, with the numbers of the dots |
-| `99 --ascii tones` | The whole page as signs from dark to bright |
+| `99 --tones` | The whole page as signs from dark to bright |
 
 The sheet goes to `projects/meltdown/out/dots.png`. `--out` gives it another place.
 
@@ -32,7 +32,7 @@ The sheet goes to `projects/meltdown/out/dots.png`. `--out` gives it another pla
   - Cuts, words that end, and what is on a kick, a snare or a crash have a line of their own at the end, because they are wanted. The intro with its fast floors has many rows that are right.
   - Look at each row in a sheet of its frames before you change something. A run of 14 seconds takes about 40 seconds.
 - **NO GPU PASS** on a picture means that the GPU draws a part of that shot: the wall and the zooms of the intro, the levels of the bridge, the zoom of the world. Use `pve still` for these.
-- **The last check of a shot is still `pve still` and `pve order`.** `dots.ts` does not replace the evidence that `AGENTS.md` asks for.
+- **The last check of a shot is still `pve still` and `pve order`.** `pve dots` does not replace the evidence that `AGENTS.md` asks for.
 
 ## What to use
 

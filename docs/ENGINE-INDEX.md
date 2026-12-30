@@ -342,6 +342,12 @@ Pixel art as text, for a terminal and for an agent that reads better than it see
 - fn `inkLine(inks: Readonly<Record<string, string>>)` dottext.ts:55 — The colours as they are written in a scene.
 - types: `Lettered` :26
 
+## @pve/engine/dotvideo
+
+What `pve dots` has to know of a video that is drawn on a page of dots. The command runs the scenes in Bun, without a browser and without a GPU, and shows the page before it goes to the GPU. A scene that keeps its page in a field needs not…
+
+- types: `DotLetters` :10, `DotPick` :12, `DotVideo` :14
+
 ## @pve/engine/dotview
 
 A view into pages of dots on the GPU: a zoom or a flight that no page can draw, because each dot of the page gets larger than a dot. A dot stays a hard square at each size, and it is averaged when it is smaller than a sample, so nothing fl…

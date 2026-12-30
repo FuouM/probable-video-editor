@@ -40,6 +40,7 @@ import { jobSettings } from './renderjob';
 import { segmentSignatures } from '@pve/core/versions';
 import { camStep, cropStrip, frameState, framesAt, judgeSyllable, jumps, JUMP_FLOOR, mainCamera, lyricTargets, marksAt, nameMatcher, union, type LyricCheck, type Rect } from './probe';
 import { audioLanes, audioSummary, candidates, drawGraph, selectTracks, summarize, type FeatureData, type Track } from './motion';
+import { inkLine, letters, MOST_INKS, ruled, tones } from '@pve/engine/dottext';
 import type { CamRecord } from '@pve/engine/marks';
 import { newScene } from './scene';
 import { doctor } from './doctor';
@@ -2536,6 +2537,90 @@ const COMMANDS: Record<string, Command> = {
       const { ok, line } = diffLine(decodePng(readFileSync(f0)), decodePng(readFileSync(fLast)), num(a, 'tol', 0.28));
       console.log(`seam ${p.id}: ${line}`);
       return ok ? EXIT.ok : EXIT.error;
+    },
+  },
+  dots: {
+    args: '<time|from..to|thing[@time|@from..to]|list>...',
+    summary: 'look at a video of dots (@pve/engine/dotpage) without a browser and without a GPU: moments of the song, each frame of a range, or a figure or a thing alone, on one sheet or as text. A thing is a name of `list`, or <file>#<export> of a file in video/scenes/. The project describes itself in video/dots.ts (DotVideo of @pve/engine/dotvideo). The final check of a scene is still pve still, because the GPU draws a part of some shots',
+    options: {
+      ...PROJECT_OPT,
+      crop: sOpt('x,y,w,h in dots: only this part of the page'),
+      step: sOpt('seconds between the pictures of a range (default one frame, for a thing 1/12)'),
+      changes: bOpt('numbers only: the frames that change the most, and where dots shake'),
+      order: bOpt('the order in depth: things on one row that cover each other, and things that pop through each other'),
+      pops: bOpt('what vanishes, blinks or jumps in one frame, with the line of the scene that drew it'),
+      ascii: bOpt('as letters, one for each colour, in the form of a drawing in a scene (at most 160 dots across)'),
+      tones: bOpt('as signs from dark to bright, for a whole page'),
+      inks: sOpt('with --ascii: letters at most (default 24)'),
+      plain: bOpt('with --ascii: without the numbers at the edge'),
+      way: sOpt('the way that a thing faces, 0 to 7 (default 0)'),
+      seed: sOpt('which one of a kind of thing (default 1)'),
+      zoom: sOpt('pixels for each dot of the sheet'),
+      columns: sOpt('pictures side by side on the sheet'),
+      out: sOpt('PNG file of the sheet (default <project>/out/dots.png)'),
+    },
+    async run(a) {
+      if (!a.positionals.length) throw new UsageError('what do I draw? A time (99.5, 1:39.5, f5970), a range (98..99), or a thing (rin.walk@0..1). "list" prints the things');
+      const p = await openProject(projectOf(a));
+      // (it puts a stand-in for the page in this process, so only this command loads it)
+      const { DotFilm, changes, crop } = await import('./dots'), film = await DotFilm.open(p), { about } = film;
+      if (a.positionals[0] === 'list') { console.log(Object.keys(about.things ?? {}).join(' ') || 'video/dots.ts names no things'); return EXIT.ok; }
+      const MOST = 120, fps = about.fps ?? p.resolved.fps, box = typeof a.values.crop === 'string' ? a.values.crop.split(',').map(Number) : null;
+      if (box && (box.length !== 4 || !box.every(Number.isFinite))) throw new UsageError('--crop takes x,y,w,h in dots');
+      /** 99.5, 1:39.5, f5970 or an expression, in seconds. */
+      const second = (s: string) => {
+        const m = /^(\d+):(\d+(?:\.\d+)?)$/.exec(s);
+        return m ? Number(m[1]) * 60 + Number(m[2]) : /^f\d+$/.test(s) ? Number(s.slice(1)) / fps : timeOf(p, s);
+      };
+      const timesOf = (s: string, step: number) => expandTimes(p, [s.split('..').map(second).join('..')], step);
+      const all: Awaited<ReturnType<typeof film.film>> = [];
+      for (const what of a.positionals) {
+        const alone = !what.includes(':') && /^(?!f\d)[a-zA-Z_][\w-]/.test(what);
+        const [name, when] = alone ? (what.split('@') as [string, string?]) : [null, what], times = timesOf(when ?? '0', stepOf(a, name ? 1 / 12 : 1 / fps));
+        if ((a.values.order || a.values.pops) && (name || (a.values.pops && times.length < 3))) throw new UsageError(`--${a.values.order ? 'order' : 'pops'} takes a range of the song`);
+        if (a.values.order) {
+          const faults = await film.orderFaults(times);
+          console.log(`${what}: ${times.length} pictures, ${faults.length} faults of the order in depth`);
+          for (const { fault, at, dots } of faults) console.log(`  ${fault}: ${at.length} times from ${at[0]!.toFixed(2)} to ${at.at(-1)!.toFixed(2)}, ${dots} dots`);
+          continue;
+        }
+        if (a.values.pops) { console.log(`${what}: ${await film.pops(times)}`); continue; }
+        if (!a.values.changes && times.length > MOST) throw new UsageError(`${what} has ${times.length} pictures, and a sheet has at most ${MOST}: give a longer --step, or --changes`);
+        const got = name ? await film.thing(name, times, { way: num(a, 'way', 0), seed: num(a, 'seed', 1) }) : await film.film(times);
+        const pictures = box ? got.map((q) => crop(q, box[0]!, box[1]!, box[2]!, box[3]!)) : got;
+        all.push(...pictures);
+        if (a.values.changes) {
+          const list = changes(pictures);
+          const top = (key: 'changed' | 'back') => list.toSorted((x, y) => y[key] - x[key]).slice(0, 8).map((q) => `${q.label} ${q[key]}`).join('   ');
+          const mid = (key: 'changed' | 'back') => list.map((q) => q[key]).sort((x, y) => x - y)[list.length >> 1] ?? 0;
+          console.log(`${what}: ${pictures.length} pictures\n  dots that change (in the middle ${mid('changed')}), most:  ${top('changed')}\n  dots that go back one picture later (in the middle ${mid('back')}), most:  ${top('back')}`);
+        }
+      }
+      if (all.some((q) => q.gpu)) console.log('NO GPU PASS: a part of these pictures is drawn by the GPU and is not here. Use pve still for them.');
+      if (film.font.missing.size) console.log(`letters that the font of video/dots.ts does not have: ${[...film.font.missing].join(' ')}`);
+      if (a.values.tones) {
+        for (const q of all) console.log(`\n${q.label}  ${q.w} x ${q.h} dots\n${tones(q, q.w > 160 ? 2 : 1).join('\n')}`);
+      } else if (a.values.ascii) {
+        const most = num(a, 'inks', 24);
+        if (most < 1 || most > MOST_INKS) throw new UsageError(`--inks takes 1 to ${MOST_INKS}`);
+        if (all.some((q) => q.w > 160)) throw new UsageError('a page is too wide for letters: give a --crop of at most 160 dots across, or --tones');
+        let inks: Record<string, string> = {};
+        for (const q of all) {
+          const l = letters(q, most, inks);
+          inks = { ...inks, ...l.inks };
+          console.log(`\n${q.label}  ${q.w} x ${q.h} dots\n${a.values.plain ? l.rows.join('\n') : ruled(l.rows, box?.[0] ?? 0, box?.[1] ?? 0)}\n${inkLine(l.inks)}`);
+          if (l.colours > Object.keys(l.inks).length) console.log(`(${l.colours} colours, and the rare ones have the letter of the nearest one: --inks gives more letters)`);
+        }
+      } else if (all.length && !a.values.changes) {
+        const w = Math.max(...all.map((q) => q.w)), h = Math.max(...all.map((q) => q.h)), clip = (x: number, most: number) => Math.max(1, Math.min(most, x));
+        const columns = num(a, 'columns', Math.min(all.length, clip(Math.round(Math.sqrt(all.length * (h / w) * 1.6)), 8))), zoom = num(a, 'zoom', clip(Math.floor(1900 / (columns * w)), 12));
+        const out = path.resolve(str(a, 'out', path.join(p.dir, 'out/dots.png'))), s = film.sheet(all, zoom, columns);
+        mkdirSync(path.dirname(out), { recursive: true });
+        writeFileSync(out, encodePng(s));
+        if (!about.font) console.log(`on the sheet, row by row: ${all.map((q) => q.label).join('   ')}`);
+        console.log(`${fromHere(out)}  ${s.width} x ${s.height}, ${all.length} pictures, ${zoom} pixels a dot`);
+      }
+      return EXIT.ok;
     },
   },
   order: {
