@@ -381,6 +381,7 @@ export abstract class PageScene extends Scene {
   protected layer = new Layer2D(W, H, SCALE, { gpu: true, premultiplied: true });
   private surfaces = new Map<string, FSPass>();
   private lastKey = Number.NaN;
+  private lastEarly = false;
   private lastOpts: SurfaceOpts | null = null;
   private cachedMarks: Mark[] = [];
   /** The times at which the page of `draw` changes, sorted (null: it may change on any step). See `live`. */
@@ -440,12 +441,53 @@ export abstract class PageScene extends Scene {
     return pass;
   }
 
+  /**
+   * The frame that the page of step `key` (24 a second) is drawn for: the first frame of the film in that step. The film has 30 frames a
+   * second, so two of them can fall into one step. Drawn for the frame that comes first, the page would depend on where the playback started.
+   * A transition draws the clip before it starts too: such a step has its own page (`early`).
+   */
+  private pageFrame(f: Frame, key: number): Frame {
+    return this.frameAt(f, this.stepStart(f, key));
+  }
+
+  private early(f: Frame): boolean {
+    return (f.ft ?? f.t) < f.start;
+  }
+
+  private stepStart(f: Frame, key: number): number {
+    const { fps } = this.ctx, from = this.early(f) ? 0 : f.start;
+    const first = Math.max(Math.ceil(((key - 1e-4) * fps) / 24 - 1e-6), Math.ceil(from * fps - 1e-6)) / fps;
+    return stepN(first, 24, 0) === key ? first : Math.max(from, key / 24);
+  }
+
+  /**
+   * The frame that the page after the change at `at` is drawn for: the first one that shows it. The page then stays until the next change, so
+   * a page drawn for a later frame (after a seek, at the start of a part of a render) must be the same.
+   */
+  private changeFrame(f: Frame, at: number): Frame {
+    const t0 = Math.max(at, f.start);
+    if (this.continuousLive) return this.frameAt(f, Math.min(f.ft ?? f.t, Math.ceil(t0 * this.ctx.fps - 1e-6) / this.ctx.fps));
+    let key = stepN(t0, 24, 0);
+    while (this.stepStart(f, key) < at) key++;
+    return this.frameAt(f, this.stepStart(f, key));
+  }
+
+  /** `f` at the song time t. */
+  private frameAt(f: Frame, t: number): Frame {
+    if (t === f.t) return f;
+    const { audio } = this.ctx, beat = audio.beatAt(t), bar = audio.barAt(t);
+    return { ...f, t, ft: t, lt: t - f.start, p: (t - f.start) / (f.end - f.start), beat, bar, beatPhase: beat - Math.floor(beat), barPhase: bar - Math.floor(bar), a: audio.sample(t) };
+  }
+
   render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
-    const tf = f.ft ?? f.t;
-    const key = this.continuousLive ? Math.round(tf * 1000) : stepN(f.t, 24);
-    if (key !== this.lastKey || !this.lastOpts) {
+    const key = this.continuousLive ? Math.round((f.ft ?? f.t) * 1000) : stepN(f.t, 24), early = this.early(f);
+    if (key !== this.lastKey || early !== this.lastEarly || !this.lastOpts) {
       this.lastKey = key;
-      const pf = tf === f.t ? f : { ...f, t: tf };
+      // (the page before the start is not the page of the first step)
+      if (early !== this.lastEarly) this.shown = -1;
+      this.lastEarly = early;
+      const pf = !this.continuousLive ? this.pageFrame(f, key) : f.ft === undefined || f.ft === f.t ? f : { ...f, t: f.ft };
+      const tf = pf.t;
       const ch = this.changes;
       // the changes made by tf
       let n = 0;
@@ -462,7 +504,7 @@ export abstract class PageScene extends Scene {
           this.shown = n;
           const m0 = marks().length;
           this.layer.clear();
-          this.lastOpts = this.draw(c, pf);
+          this.lastOpts = this.draw(c, ch && !early ? this.changeFrame(f, n > 0 ? ch[n - 1]! : f.start) : pf);
           this.cachedMarks = marks().slice(m0);
           if (ch && this.hasLive) {
             if (!this.still) {

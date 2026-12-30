@@ -302,8 +302,8 @@ export default class Epigone extends PageScene {
   private margins(c: CanvasRenderingContext2D, t: number, gen: number) {
     const ish = this.ish;
     if (!ish) return;
-    const d = 0.1 + 0.85 * this.dens(t);
-    const dStep = Math.floor(d * 60);
+    // (the density of the step, not of t: the canvas stays for the whole step)
+    const dStep = Math.floor((0.1 + 0.85 * this.dens(t)) * 60), d = dStep / 60;
     const key = `${gen}:${dStep}`;
     if (!this.mCv) {
       const { cv, c: mc } = makeCanvas();
@@ -620,6 +620,7 @@ export default class Epigone extends PageScene {
       this.base = new Layer2D();
       this.base.clear();
       const [drawn, a, at] = [this.drawn, this.anchor, this.anchorT];
+      this.drawn = []; // (`page` notes its glyphs: they are not on the page of this frame)
       this.page(this.base.ctx, this.tBase, genAt(this.copies, this.ctx.lyrics, this.tBase));
       [this.drawn, this.anchor, this.anchorT] = [drawn, a, at];
     }

@@ -323,12 +323,14 @@ export default class New extends PageScene {
       this.base = this.freshBase();
     }
     const base = this.base;
-    this.writings.forEach((w, i) => {
-      if (!done[i] || base.done[i]) return;
+    // (in the order they finish, as in playback, also when a seek adds several at once: strokes that cross blend in this order)
+    const fresh = this.writings.map((_, i) => i).filter((i) => done[i] && !base.done[i]).sort((a, b) => this.writings[a]!.lockEnd - this.writings[b]!.lockEnd);
+    for (const i of fresh) {
+      const w = this.writings[i]!;
       base.c.fillStyle = w.red ? RED : INK;
       writeStrokes(base.c, w.strokes, 1, w.em);
       base.done[i] = true;
-    });
+    }
     c.drawImage(base.c.canvas, 0, 0, W, H);
 
     // Draw in-progress writings (and flying era shards in assembly mode)

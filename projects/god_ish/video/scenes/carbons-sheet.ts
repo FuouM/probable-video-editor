@@ -178,11 +178,12 @@ export class Sheets {
       const cells = this.strikes.slice(0, n)
         .filter((s, i) => i >= sheet.n || (turn !== sheet.turn && s.line === TURN))
         .flatMap((s) => s.cells);
-      // wide enough for the glyph, its scatter and the slip
+      // wide enough for the glyph, its scatter and the slip. On whole px: a clip through a px paints it twice at half strength, and the
+      // sheet then depends on the strikes that were painted before
       const r = G + 12;
       this.paint(sheet, k, n, turn, [
-        Math.min(...cells.map((cl) => cl.x)) - r, Math.min(...cells.map((cl) => cl.y)) - r,
-        Math.max(...cells.map((cl) => cl.x)) + r, Math.max(...cells.map((cl) => cl.y)) + r,
+        Math.floor(Math.min(...cells.map((cl) => cl.x)) - r), Math.floor(Math.min(...cells.map((cl) => cl.y)) - r),
+        Math.ceil(Math.max(...cells.map((cl) => cl.x)) + r), Math.ceil(Math.max(...cells.map((cl) => cl.y)) + r),
       ]);
     }
     c.drawImage(sheet.cv, sx, sy, SW, SH);

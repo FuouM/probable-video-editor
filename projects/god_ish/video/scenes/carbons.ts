@@ -268,20 +268,15 @@ export default class Carbons extends PageScene {
   private noise(c: CanvasRenderingContext2D, k: number, t: number) {
     let n = 0;
     while (n < this.kept.length && this.kept[n]!.t + this.kept[n]!.life <= t) n++;
-    let s = this.noiseC[k];
+    // (a new scratch after a seek back: `put` turns there and back, and the rounding of the glyphs before stays in the transform)
+    let s = n < this.noiseN[k]! ? null : this.noiseC[k];
     if (!s) {
+      this.noiseN[k] = 0;
       const cv = document.createElement('canvas');
       cv.width = Math.round((SW + 2 * NPAD) * SCALE);
       cv.height = Math.round((SH + 2 * NPAD) * SCALE);
       s = this.noiseC[k] = scaleContext2D(cv.getContext('2d', { willReadFrequently: true })!, SCALE);
       this.sheets.slip(s, k, NPAD, NPAD);
-    }
-    if (n < this.noiseN[k]!) {
-      s.save();
-      s.setTransform(1, 0, 0, 1, 0, 0);
-      s.clearRect(0, 0, s.canvas.width, s.canvas.height);
-      s.restore();
-      this.noiseN[k] = 0;
     }
     for (let i = this.noiseN[k]!; i < n; i++) {
       const w = this.kept[i]!;

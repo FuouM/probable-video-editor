@@ -10,15 +10,15 @@ Use: find the module and the export here, then read only that range (`file:line`
 |---|---|---|
 | `bored.ts` | 891 | _page, _era_screen, bored-fx |
 | `broadsheet.ts` | 419 | _page, _era_press, broadsheet-body, broadsheet-type |
-| `carbons.ts` | 357 | _page, _era_typewriter, carbons-tray, carbons-sheet |
+| `carbons.ts` | 352 | _page, _era_typewriter, carbons-tray, carbons-sheet |
 | `divider.ts` | 362 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
 | `drums.ts` | 130 | _page, _era_riso, riso-drums, riso |
 | `entries.ts` | 972 | _page, _era_modern, voice-call |
-| `epigone.ts` | 902 | _page, _era_textish, epigone-ish, epigone-page |
+| `epigone.ts` | 903 | _page, _era_textish, epigone-ish, epigone-page |
 | `feed.ts` | 377 | _page, original, feed-plan, carbons-tray |
 | `forme.ts` | 489 | _page, carbons-sheet, carbons-tray, carbons, broadsheet, broadsheet-body, forme-gl |
 | `last.ts` | 459 | _page, _era_textish, epigone-ish, last-stamps |
-| `new.ts` | 458 | _page, _era_script, new-script, new-hand, _knot, new-looks |
+| `new.ts` | 460 | _page, _era_script, new-script, new-hand, _knot, new-looks |
 | `original.ts` | 314 | _page, _era_manuscript, voice-call, new-script, _era_script, original-shakyo, original-illuminated, feed-plan |
 | `parrot.ts` | 611 | _page, _era_parrot, parrot-ngram, parrot-ime, parrot-ui |
 | `peel.ts` | 419 | _page, epigone-ish |
@@ -144,7 +144,7 @@ Imported by: new-looks, new, original-illuminated.
 - `drawSnail(c, x, y, eye)` (_knot.ts:271) — The snail at the root of the vine: a coiled shell over a soft foot, the head raised with two feelers.
 - `drawBird(c, x, y)` (_knot.ts:319) — A perched marginalia bird on the top of the vine, filled and outlined with red plumage accents.
 
-### _page.ts (521 lines)
+### _page.ts (563 lines)
 
 The page of god_ish (treatment.md): every plate draws one clean page in Canvas2D, and the surface pass prints it in the material of its era. The canvas is a code, not a picture: alpha 0          a hole in the page: the red substrate shows (rule "Red") pure red #ff0000 red ink (rubric, a seal drawn in ink) gray (r = g …
 
@@ -236,7 +236,7 @@ Imported by: broadsheet-body, broadsheet.
   - begin(key), grain(x0, y0, x1, y1, size, seed, starved), print(dst, box, op)
 - `latinWood(c, text, x, y, h, fill)` (broadsheet-type.ts:225) — Latin wood type, drawn: a heavy condensed gothic (the poster face of the press), letters T H E N D.
 
-### carbons-sheet.ts (285 lines)
+### carbons-sheet.ts (286 lines)
 
 The typed sheets of plate 1: the original and its carbons. Each strike is one written unit at its onset, set in a vertical column (one column per line, read right to left). The same strike prints on every sheet of the stack: each carbon fainter, softer and further off register, and each strike lands a little apart on …
 
