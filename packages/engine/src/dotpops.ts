@@ -5,7 +5,7 @@
 //   vanished  a line stops in the middle of the picture: not at the edge, not behind something, and no other line draws in its place
 //   once      a line draws in one frame only
 //   jump      a part of the picture changes far more in one frame than in the frames round it (this one looks at the dots, so it also finds what is written into the page)
-// What comes with a cut, or on one of the `hits`, is counted and not listed: there it is wanted. `projects/meltdown/video/dots.ts --pops` is a full example.
+// What comes with a cut, or on one of the `hits`, is counted and not listed: there it is wanted. The command is `pve dots <from..to> --pops`.
 import { DotPage } from './dotpage';
 import { apart } from './dotscale';
 
