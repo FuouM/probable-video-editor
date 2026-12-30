@@ -91,9 +91,9 @@ export const BENCH: readonly EffectBench[] = [...post, ...cpu, ...engine, ...til
  *  only the boards of `pve props` and `pve rig` (`rigCapture` and `rigPart` are a branch each in a video frame).
  *  `pae/cuts` and `pae/movies` read a cut list and decode movies: `pae/scene.bench` draws with them.
  *  `figure/ink` holds the ink context of a figure draw (no drawing of its own), `figure/proportions` the type of the
- *  numbers of a body (no code), `figure/part` the part contract (types only). `swf/movie` finds a movie folder. `swf/symbols` draws only the board of
+ *  numbers of a body (no code), `figure/part` the part contract and `dotvideo` what `pve dots` asks of a video (types only). `swf/movie` finds a movie folder. `swf/symbols` draws only the board of
  *  `pve swf symbols`. The Flash player and its renderers are in the package swfkit: its benches (swfkit/bench) run
  *  here through `swf/kit.bench`. `footagepicture`, `footagepixels` and its worker make the pictures of footageFrames:
  *  `footage.picture1080` measures them. `bake` keeps noise on a software renderer (`glsl.print` and `print.pass` draw with it), `software` tells
  *  if there is one, and `cpu/noise` and `cpu/thread.worker` belong to `cpu/cpu`. `dotpops` and `dottext` are checks and pictures for a tool. */
-export const NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcss', 'domread', 'dotpops', 'dottext', 'figure/ink', 'figure/part', 'figure/proportions', 'footagepicture', 'footagepixels', 'footagepixels.worker', 'lyrics', 'marks', 'memo', 'options', 'pae/cuts', 'pae/movies', 'palette', 'props', 'repeat', 'rig', 'scale', 'scene', 'skew', 'software', 'swf/movie', 'swf/symbols', 'typing', 'util'] as const;
+export const NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcss', 'domread', 'dotpops', 'dottext', 'dotvideo', 'figure/ink', 'figure/part', 'figure/proportions', 'footagepicture', 'footagepixels', 'footagepixels.worker', 'lyrics', 'marks', 'memo', 'options', 'pae/cuts', 'pae/movies', 'palette', 'props', 'repeat', 'rig', 'scale', 'scene', 'skew', 'software', 'swf/movie', 'swf/symbols', 'typing', 'util'] as const;
