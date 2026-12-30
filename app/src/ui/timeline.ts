@@ -339,12 +339,7 @@ export class NleTimeline {
     const C = this.C;
     c.fillStyle = C.ruler;
     c.fillRect(0, 0, w, TRACK_RULER.h);
-    c.strokeStyle = C.laneBorder;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, TRACK_RULER.h + 0.5);
-    c.lineTo(w, TRACK_RULER.h + 0.5);
-    c.stroke();
+    this.laneEdge(c, TRACK_RULER.h);
 
     const pxPerSec = w / this.viewDuration;
     const step = RULER_STEPS.find((s) => s * pxPerSec >= 70) ?? 300;
@@ -397,15 +392,20 @@ export class NleTimeline {
     }
   }
 
+  /** The line under a lane, whose lower edge is at y. */
+  private laneEdge(c: CanvasRenderingContext2D, y: number) {
+    c.strokeStyle = this.C.laneBorder;
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(0, y + 0.5);
+    c.lineTo(this.width, y + 0.5);
+    c.stroke();
+  }
+
   private drawClips(c: CanvasRenderingContext2D, now: number) {
     const y0 = TRACK_CLIPS.y, th = TRACK_CLIPS.h;
     const C = this.C;
-    c.strokeStyle = C.laneBorder;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, y0 + th + 0.5);
-    c.lineTo(this.width, y0 + th + 0.5);
-    c.stroke();
+    this.laneEdge(c, y0 + th);
 
     const t0 = this.viewStart, t1 = this.viewStart + this.viewDuration;
     for (const clip of this.data.timeline) {
@@ -514,12 +514,7 @@ export class NleTimeline {
   private drawTransitions(c: CanvasRenderingContext2D) {
     const y0 = TRACK_OVER.y, th = TRACK_OVER.h;
     const C = this.C;
-    c.strokeStyle = C.laneBorder;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, y0 + th + 0.5);
-    c.lineTo(this.width, y0 + th + 0.5);
-    c.stroke();
+    this.laneEdge(c, y0 + th);
     const t0 = this.viewStart, t1 = this.viewStart + this.viewDuration;
     for (const tr of this.data.timeline) {
       if (!tr.over || tr.end < t0 || tr.start > t1) continue;
@@ -560,12 +555,7 @@ export class NleTimeline {
     const C = this.C;
     c.fillStyle = C.ruler;
     c.fillRect(0, y0, this.width, th);
-    c.strokeStyle = C.laneBorder;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, y0 + th + 0.5);
-    c.lineTo(this.width, y0 + th + 0.5);
-    c.stroke();
+    this.laneEdge(c, y0 + th);
 
     const sections = this.data.timing?.sections;
     if (!sections) return;
@@ -595,12 +585,7 @@ export class NleTimeline {
   private drawLyrics(c: CanvasRenderingContext2D) {
     const y0 = TRACK_LYRICS.y, th = TRACK_LYRICS.h;
     const C = this.C;
-    c.strokeStyle = C.laneBorder;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, y0 + th + 0.5);
-    c.lineTo(this.width, y0 + th + 0.5);
-    c.stroke();
+    this.laneEdge(c, y0 + th);
 
     const lyrics = this.data.lyrics;
     if (!lyrics) return;
@@ -637,12 +622,7 @@ export class NleTimeline {
     const C = this.C;
     c.fillStyle = C.laneAlt;
     c.fillRect(0, y0, w, th);
-    c.strokeStyle = C.laneBorder;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, y0 + th + 0.5);
-    c.lineTo(w, y0 + th + 0.5);
-    c.stroke();
+    this.laneEdge(c, y0 + th);
 
     const rms = this.data.features?.envelopes?.rms;
     if (!rms || rms.length === 0) return;

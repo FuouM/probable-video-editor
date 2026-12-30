@@ -369,16 +369,17 @@ export class NleStudio {
         this.library.focusSearch();
         return;
       }
+      if (ev.key === 'PageUp') {
+        ev.preventDefault();
+        this.prevSection();
+        return;
+      } else if (ev.key === 'PageDown') {
+        ev.preventDefault();
+        this.nextSection();
+        return;
+      }
       if (document.fullscreenElement) {
-        if (ev.key === 'PageUp') {
-          ev.preventDefault();
-          this.prevSection();
-          return;
-        } else if (ev.key === 'PageDown') {
-          ev.preventDefault();
-          this.nextSection();
-          return;
-        } else if (ev.key === 'ArrowUp') {
+        if (ev.key === 'ArrowUp') {
           ev.preventDefault();
           this.volume.step(0.05);
           return;
@@ -393,16 +394,6 @@ export class NleStudio {
         } else if (ev.key === 'f' || ev.key === 'F') {
           ev.preventDefault();
           if (!ev.repeat) this.toggleFullscreen();
-          return;
-        }
-      } else {
-        if (ev.key === 'PageUp') {
-          ev.preventDefault();
-          this.prevSection();
-          return;
-        } else if (ev.key === 'PageDown') {
-          ev.preventDefault();
-          this.nextSection();
           return;
         }
       }
