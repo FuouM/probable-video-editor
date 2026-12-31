@@ -11,7 +11,7 @@
 //   textures   `maskOfTexture(tex)`: the mask of a texture whose image is such a canvas, or of a texture that
 //              `maskTextureOf` names (the sheet's composite), for the mask pass of the 3D rig.
 import * as THREE from 'three';
-import { keepOnGpu } from '@pve/engine/gl';
+import { FSPass, engineRenderer, keepOnGpu } from '@pve/engine/gl';
 
 interface Mask {
   cv: HTMLCanvasElement;
@@ -25,6 +25,113 @@ interface Mask {
   at: [number, number];
   /** With `coverMask`: the cells of the canvas (CELL device px) that hold text, and whether any does. */
   cells?: { w: number; h: number; on: Uint8Array; any: boolean };
+  /** With `coverMask`: the upload of the cells with text alone. */
+  pack?: MaskPack;
+}
+
+/** Device px of a cell of `Mask.cells`. */
+const CELL = 16;
+/** Cell rows of a band: the cells of a band go up together. */
+const BAND = 4;
+
+const UNPACK_FRAG = /* glsl */ `
+uniform highp sampler2D tMap;   // per cell: column and row of its cell in the atlas, alpha 0 for a cell without text
+uniform highp sampler2D tAtlas;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy), cell = p / ${CELL};
+  vec4 at = texelFetch(tMap, cell, 0);
+  fragColor = at.a < 0.5 ? vec4(0.0) : texelFetch(tAtlas, ivec2(at.xy * 255.0 + 0.5) * ${CELL} + p - cell * ${CELL}, 0);
+}`;
+
+/**
+ * The texture of a mask from an upload of its cells with text alone (text lies on a small part of a page, and in some
+ * browsers the time of an upload goes with its size): the bands of cells with text side by side on a small canvas, which
+ * a pass puts back in their places. The px are those of a full upload.
+ */
+class MaskPack {
+  /** The version of the mask that `texture` holds. */
+  at = -1;
+  /** The mask, or null when so much of it holds text that the caller uploads it whole. */
+  texture: THREE.Texture | null = null;
+  private readonly rt: THREE.WebGLRenderTarget;
+  private readonly map: THREE.DataTexture;
+  private readonly pass = new FSPass(UNPACK_FRAG, { tMap: { value: null }, tAtlas: { value: null } });
+  /** One small canvas per height (in bands), made when it is first used. */
+  private readonly atlases = new Map<number, { c: CanvasRenderingContext2D; tex: THREE.CanvasTexture }>();
+  /** The runs of cells to copy: source column and row, atlas column and row, length. */
+  private readonly runs: number[] = [];
+
+  constructor(width: number, height: number, readonly w: number, readonly h: number) {
+    this.rt = new THREE.WebGLRenderTarget(width, height, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.map = new THREE.DataTexture(new Uint8Array(w * h * 4), w, h);
+    this.pass.u.tMap!.value = this.map;
+    this.pass.warm(engineRenderer());
+  }
+
+  private atlas(bands: number) {
+    let a = this.atlases.get(bands);
+    if (!a) {
+      const cv = document.createElement('canvas');
+      cv.width = this.w * CELL;
+      cv.height = bands * BAND * CELL;
+      const c = cv.getContext('2d')!;
+      c.imageSmoothingEnabled = false;
+      const tex = new THREE.CanvasTexture(cv);
+      tex.flipY = false;
+      tex.premultiplyAlpha = true;
+      tex.minFilter = tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      this.atlases.set(bands, (a = { c, tex }));
+    }
+    return a;
+  }
+
+  update(cv: HTMLCanvasElement, on: Uint8Array) {
+    const { w, h, runs } = this, map = this.map.image.data as Uint8Array;
+    map.fill(0);
+    runs.length = 0;
+    let ax = 0, ay = 0;
+    for (let j = 0; j < h; j += BAND) {
+      const rows = Math.min(BAND, h - j);
+      const used = (i: number) => {
+        for (let r = 0; r < rows; r++) if (on[(j + r) * w + i]) return true;
+        return false;
+      };
+      for (let i = 0; i < w;) {
+        if (!used(i)) { i++; continue; }
+        if (ax === w) { ax = 0; ay++; }
+        const from = i, x = ax;
+        while (i < w && ax < w && used(i)) {
+          for (let r = 0; r < rows; r++) {
+            const k = ((j + r) * w + i) * 4;
+            map[k] = ax;
+            map[k + 1] = ay * BAND + r;
+            map[k + 3] = 255;
+          }
+          i++;
+          ax++;
+        }
+        runs.push(from, j, x, ay * BAND, i - from);
+      }
+    }
+    const bands = 2 ** Math.ceil(Math.log2(ay + 1));
+    if (bands * BAND * 2 > h) {
+      this.texture = null;
+      return;
+    }
+    const { c, tex } = this.atlas(bands);
+    keepOnGpu(c);
+    P.clearRect.call(c, 0, 0, c.canvas.width, c.canvas.height);
+    for (let k = 0; k < runs.length; k += 5) {
+      const len = runs[k + 4]! * CELL, high = BAND * CELL;
+      P.drawImage.call(c, cv, runs[k]! * CELL, runs[k + 1]! * CELL, len, high, runs[k + 2]! * CELL, runs[k + 3]! * CELL, len, high);
+    }
+    tex.needsUpdate = this.map.needsUpdate = true;
+    const r = engineRenderer(), keep = r.getRenderTarget();
+    this.pass.draw(this.rt, { tAtlas: tex });
+    r.setRenderTarget(keep);
+    this.texture = this.rt.texture;
+  }
 }
 
 const proto = CanvasRenderingContext2D.prototype;
@@ -171,6 +278,13 @@ export function clearMask(cv: HTMLCanvasElement) {
 export function maskOfCanvas(cv: HTMLCanvasElement, flipY: boolean): THREE.Texture | null {
   const m = masks.get(cv);
   if (!m || m.n === 0) return null;
+  if (m.pack && !flipY) {
+    if (m.pack.at !== m.v) {
+      m.pack.update(m.cv, m.cells!.on);
+      m.pack.at = m.v;
+    }
+    if (m.pack.texture) return m.pack.texture;
+  }
   const i = flipY ? 1 : 0;
   let t = m.tex[i];
   if (!t) {
@@ -212,8 +326,6 @@ export function maskOfTexture(tex: THREE.Texture): { mask: THREE.Texture; flip: 
 
 // ---------- covered text ----------
 
-/** Device px of a cell of `Mask.cells`. */
-const CELL = 16;
 /** The device box of the cells with text that the last `hitCells` found. */
 const HIT: [number, number, number, number] = [0, 0, 0, 0];
 const setT = proto.setTransform as (this: CanvasRenderingContext2D, a: number, b: number, c: number, d: number, e: number, f: number) => void;
@@ -309,6 +421,7 @@ export function coverMask(c: CanvasRenderingContext2D): () => void {
   const g = m.g;
   m.cells = { w: Math.ceil(m.cv.width / CELL), h: Math.ceil(m.cv.height / CELL), on: new Uint8Array(0), any: false };
   m.cells.on = new Uint8Array(m.cells.w * m.cells.h);
+  m.pack = new MaskPack(m.cv.width, m.cv.height, m.cells.w, m.cells.h);
   // live: text was drawn this frame, the mirror runs. depth: the saves of `c`. clipFloor: the lowest depth with a clip
   // that the mask does not have. pathOk: the mask holds the current path of `c`. dirty: the transform of `c` changed
   let live = false, depth = 0, clipFloor = Infinity, pathOk = false, dirty = true;
