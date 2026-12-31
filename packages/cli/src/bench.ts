@@ -55,6 +55,7 @@ export async function runBench(a: BenchArgs): Promise<BenchRun> {
     const chrome = browserVersion(browser);
     return { chrome, res: await page.evaluate((o) => (window as unknown as PveWindow).__pve!.bench(o), opts) };
   });
+  if (res.skipped.length) console.log(`skipped, this browser cannot run them: ${res.skipped.join(', ')}`);
   if (!res.results.length) throw new Error(`no benchmark matches ${a.names.join(', ') || '(all)'}`);
   const ts = new Date().toISOString();
   const records: BenchRecord[] = res.results.map((r) => ({ ...r, ts, commit, dirty, machine: machine(res.gpu, chrome), project: a.project, scale: res.scale }));

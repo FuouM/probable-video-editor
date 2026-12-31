@@ -99,10 +99,11 @@ export async function runBench(engine: Engine, opts: BenchOptions = {}): Promise
   };
 
   const ctx: BenchCtx = { engine, renderer };
-  const results: BenchResult[] = [];
+  const results: BenchResult[] = [], skipped: string[] = [];
   try {
     for (const b of BENCH) {
       if (!wanted(b.id)) continue;
+      if (b.supported && !(await b.supported())) { skipped.push(b.id); continue; }
       const state = await b.setup(ctx);
       try {
         // the first iteration: shader compile and link, texture upload, plus the run
@@ -134,5 +135,5 @@ export async function runBench(engine: Engine, opts: BenchOptions = {}): Promise
     syncRT.dispose();
   }
 
-  return { gpu, method, scale: SCALE, results };
+  return { gpu, method, scale: SCALE, results, skipped };
 }

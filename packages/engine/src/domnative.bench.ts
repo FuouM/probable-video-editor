@@ -22,6 +22,7 @@ async function open(changes: boolean) {
 const bench1 = (id: string, changes: boolean) => defineBench({
   id,
   kind: 'helper',
+  supported: async () => (await import('./domnative')).hasNativeDom(),
   setup: () => open(changes),
   async run({ renderer }, s) {
     const t = s.k++ / 30;

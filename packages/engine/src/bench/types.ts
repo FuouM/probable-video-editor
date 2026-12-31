@@ -24,6 +24,8 @@ export interface EffectBench<S = unknown> {
   /** Stable id `<area>.<effect>[.<variant>]`, e.g. `post.down`, `lines.10k`. */
   id: string;
   kind: Exclude<BenchKind, 'scene'>;
+  /** False: this browser cannot run it, and the run leaves it out (`BenchPageResult.skipped`). Default: every browser can. */
+  supported?(): boolean | Promise<boolean>;
   /** Allocate targets and fill inputs once. */
   setup(ctx: BenchCtx): S | Promise<S>;
   /** The GPU work of one iteration. */
@@ -70,6 +72,8 @@ export interface BenchPageResult {
   method: BenchMethod;
   scale: number;
   results: BenchResult[];
+  /** The ids that this browser cannot run (`EffectBench.supported`). */
+  skipped: string[];
 }
 
 /** One line of bench/results.jsonl: one line per benchmark (DESIGN 12.3). */
