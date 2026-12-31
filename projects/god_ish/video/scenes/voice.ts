@@ -56,6 +56,13 @@ void main() {
   fragColor = vec4(mix(base, dc, d.a), 1.0);
 }
 `;
+/** The debris canvas (premultiplied, as it uploads fast) with straight alpha, which COMP_FRAG filters. */
+const STRAIGHT_FRAG = /* glsl */ `
+uniform sampler2D src;
+void main() {
+  vec4 v = texelFetch(src, ivec2(gl_FragCoord.xy), 0);
+  fragColor = v.a > 0.0 ? vec4(v.rgb / v.a, v.a) : vec4(0.0);
+}`;
 export default class Voice extends PageScene {
   private copies: number[] = [];
   private text = 'Gott ist tot';
@@ -66,9 +73,11 @@ export default class Voice extends PageScene {
   private words: { text: string; t: number }[] = [];
   private voiceRT = this.own(makeRT());
   private nextRT = this.own(makeRT());
-  private maskLayer = this.own(new Layer2D(W, H, SCALE, { gpu: false }));
+  private maskLayer = this.own(new Layer2D(W, H, SCALE, { readback: false }));
   private maskKey = '';
   private debrisLayer!: Layer2D;
+  private debrisRT!: THREE.WebGLRenderTarget;
+  private straight!: FSPass;
   private debrisKey = '';
   private lastNextStep = -1;
   private wholeAt = 0;
@@ -83,22 +92,25 @@ export default class Voice extends PageScene {
     await this.warm([this.era], this.era === TEXTISH);
     await this.clipStill(this.nextId, this.ctx.start, this.nextRT);
     // (only the screen era has debris here: 33 MB of clear pixels are slow to upload, and 2 of them read the same)
-    this.debrisLayer = this.own(new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960, { gpu: false }));
-
-    this.maskLayer.texture.flipY = false;
-    this.debrisLayer.texture.flipY = false;
-    this.debrisLayer.texture.premultiplyAlpha = false;
-    this.debrisLayer.texture.colorSpace = THREE.NoColorSpace;
-    this.maskLayer.texture.premultiplyAlpha = true;
+    this.debrisLayer = this.own(new Layer2D(W, H, this.era === TEXTISH ? 2 : 1 / 960, { readback: false }));
+    // both go up as the canvas holds them: a conversion of the 33 MB of the debris takes about 40 ms
+    for (const { texture } of [this.maskLayer, this.debrisLayer]) {
+      texture.flipY = false;
+      texture.premultiplyAlpha = true;
+      texture.colorSpace = THREE.NoColorSpace;
+    }
+    const { width, height } = this.debrisLayer.canvas;
+    this.debrisRT = this.own(new THREE.WebGLRenderTarget(width, height, { depthBuffer: false }));
+    this.straight = this.own(new FSPass(STRAIGHT_FRAG, { src: { value: this.debrisLayer.texture } }));
     this.compPass = this.own(new FSPass(COMP_FRAG, {
       uVoice: { value: this.voiceRT.texture },
       uNext: { value: this.nextRT.texture },
       uMask: { value: this.maskLayer.texture },
-      uDebris: { value: this.debrisLayer.texture },
+      uDebris: { value: this.debrisRT.texture },
       uSortMask: { value: this.layer.texture },
     }));
     this.maskLayer.upload();
-    this.debrisLayer.upload();
+    this.uploadDebris();
     this.compPass.warm(this.ctx.renderer);
     this.lastNextStep = Math.floor(this.ctx.start * 24);
     this.copies = copyTimes(this.ctx.lyrics);
@@ -120,6 +132,10 @@ export default class Voice extends PageScene {
       acc = acc ? `${acc} ${w}` : w;
       return { text: acc, t: v.start + (span * i) / ws.length };
     });
+  }
+  private uploadDebris() {
+    this.debrisLayer.upload();
+    this.straight.render(this.ctx.renderer, this.debrisRT);
   }
   private word(t: number): { text: string; t: number } | null {
     let r: { text: string; t: number } | null = null;
@@ -241,12 +257,12 @@ export default class Voice extends PageScene {
           this.debris(dc, f.t);
           dc.restore();
         }
-        this.debrisLayer.upload();
+        this.uploadDebris();
       }
     } else if (this.debrisKey !== 'empty') {
       this.debrisKey = 'empty';
       this.debrisLayer.clear();
-      this.debrisLayer.upload();
+      this.uploadDebris();
     }
 
     this.compPass.render(this.ctx.renderer, out);
