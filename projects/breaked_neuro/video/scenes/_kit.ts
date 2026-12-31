@@ -2,7 +2,7 @@
 // the letterbox walls and the syllable timeline. Every plate draws its layers with Canvas2D in
 // paper / ink / grays with alpha, then runs Print over them.
 import * as THREE from 'three';
-import { FSPass, H, Layer2D, makeCanvas, SCALE, W } from '@pve/engine/gl';
+import { FRAME_SKEW, FSPass, H, Layer2D, makeCanvas, SCALE, W } from '@pve/engine/gl';
 import { PRINT_SCREEN_GLSL } from '@pve/engine/glsl/print';
 import { stepN, stepT } from '@pve/engine/util';
 import { syllables, type Line, type Lyrics, type Syl } from '@pve/engine/lyrics';
@@ -339,25 +339,25 @@ export abstract class PrintScene extends Scene {
   protected print = this.own(new Print());
   protected plane: PlaneDef = {};
   private planeBoard: GPULife | null = null;
-  private lastDrawKey: string | number | null = null;
+  private lastDraw: number | null = null;
   private lastPrintOpts: PrintOpts = {};
   private cachedMarks: Mark[] = [];
 
   abstract draw(c: CanvasRenderingContext2D, f: Frame): PrintOpts | void;
-  drawKey(f: Frame): string | number | null {
-    return `${stepT(f.t, 10)}:${stepT(f.t, 12)}:${stepT(f.t, 15)}:${stepT(f.t, 24)}:${stepT(f.t, 30)}`;
-  }
   render(f: Frame, out: THREE.WebGLRenderTarget): PostOverrides {
-    const key = this.drawKey(f);
-    if (key !== null && key === this.lastDrawKey) {
+    // the drawing holds song time on the 30 fps grid of the export: live playback uploads one canvas per output frame
+    const at = Math.max(f.start, stepT(f.t, 30));
+    if (at === this.lastDraw) {
       if (this.cachedMarks.length) pushMarks(this.cachedMarks);
       this.printOut(this.layer.texture, out, f, this.lastPrintOpts);
       return POST;
     }
-    this.lastDrawKey = key;
+    this.lastDraw = at;
     const markStart = marks().length;
     this.layer.clear();
-    const o = this.draw(this.layer.ctx, f) ?? {};
+    // (the scene adds the skew of a motion-blur sub-frame itself, in `stepT`)
+    const t = at - FRAME_SKEW.value;
+    const o = this.draw(this.layer.ctx, { ...f, t, lt: t - f.start, p: (t - f.start) / (f.end - f.start) }) ?? {};
     this.lastPrintOpts = o;
     this.cachedMarks = marks().slice(markStart);
     this.printOut(this.layer.upload(), out, f, o);

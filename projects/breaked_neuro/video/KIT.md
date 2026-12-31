@@ -218,7 +218,7 @@ Imported by: _ascii, _broken_calendar, _broken_doom, _broken_hotel, _broken_tran
 - type `PlaneDef` (_kit.ts:323) — The plane of a plate: the board seed (default: from the clip id), its parts, its constant rate.
 - `idSeed(id)` (_kit.ts:325)
 - class `PrintScene` (_kit.ts:336) — A plate of this video: draw binarizable layers into `c` (paper / ink / grays, alpha; transparent shows the bl…
-  - drawKey(f), render(f, out), dispose()
+  - render(f, out), dispose()
 - const `REBATE` (_kit.ts:396)
 - `rebate(c, text, x, y, align, tone)` (_kit.ts:397)
 - const `READOUT_X` (_kit.ts:406) — x of the readouts from the left and the right frame edge: 6 ASCII cells.
