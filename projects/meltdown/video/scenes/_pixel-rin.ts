@@ -170,6 +170,14 @@ export function crownOf(p: PixelPose): Dot {
   return [(p.lean ?? 0) + (p.head?.[0] ?? 0), (p.sink ?? 0) + (p.head?.[1] ?? 0) - low - (p.air ?? 0)];
 }
 
+/** A row of the head where only the hair goes `n` dots to the side. Her cheek, her chin and their line stay (the director: her chin went with her hair). Where the hair leaves the face, its last dot fills the gap. */
+function swung(row: string, n: number): string {
+  if (!n) return row; const c = [...row], out = c.map(() => '.'); let a = c.findIndex((q) => 'sSx'.includes(q)), b = c.findLastIndex((q) => 'sSx'.includes(q));
+  if (a < 0) { a = c.length; b = c.length; } else { while (c[a - 1] === 'o') a--; while (c[b + 1] === 'o') b++; }
+  for (let i = 0; i < c.length; i++) { const x = i + n; if (i >= a && i <= b) out[i] = c[i]!; else if (i < a ? x >= 0 && x < a : x > b && x < c.length) out[x] = c[i]!; }
+  if (a < c.length) { for (let i = a + n; i < a; i++) out[i] = c[a - 1]!; for (let i = b + 1; i <= b + n; i++) out[i] = c[b + 1]!; } return out.join('');
+}
+
 function face(d: Dots, h: Head, x: number, y: number, p: PixelPose) {
   const e = p.eyes ?? 'open', nod = p.nod ?? 0, m = p.mouth ?? 'none';
   h.eyes.forEach(([a, b], k) => {
@@ -272,21 +280,22 @@ function build(p: PixelPose): Rows {
   const drawHead = () => {
     const seenWay = way + (flip ? -1 : 1) * (p.look ?? 0), hw = ((seenWay % 8) + 8) % 8, hf = hw > 4, seen = VIEW[hf ? 8 - hw : hw]!, hv = seen === 'side' ? 'three' : seen, h = HEADS[hv], nod = p.nod ?? 0;
     const hx = CX - 8 + Math.round(lean + (p.head?.[0] ?? 0) * (side ? 1 : sin(yaw))), hy = top - 13 + (p.head?.[1] ?? 0) - (hv === 'back' || hv === 'rear' ? 0 : 1) + (hv === 'front' || hv === 'three' ? 1 : 0);
-    const own = new Dots(PIXEL_W, PIXEL_H), w = 16, trailing = p.hair ?? 0, long = p.long !== undefined;
+    // (the page of the head has `room` on each side, so that hair that swings keeps its line)
+    const own = new Dots(PIXEL_W, PIXEL_H), room = 3, w = 16 + 2 * room, edge = '.'.repeat(room), trailing = p.hair ?? 0, long = p.long !== undefined;
     knot = [hx + 8, hy + 1];
     // the inner self has hair over her ears, no headphones, and no ends of a bob
     const rows = long ? [...h.rows.slice(0, LONG_HEADS[hv].from).map((r) => [...r].map((c, i) => ('quy'.includes(c) ? (i === 0 || r[i + 1] === '.' ? 'o' : 'h') : c)).join('')), ...LONG_HEADS[hv].rows] : h.rows;
-    own.stamp(rows, 0, 8, { shift: (j) => (long || j < h.tips ? 0 : trailing * (hf ? -1 : 1) * Math.min(1, (j - h.tips + 1) / 2)) });
-    face(own, h, 0, 8, p);
+    own.stamp(rows.map((r, j) => swung(edge + r + edge, long || j < h.tips ? 0 : Math.round(trailing * (hf ? -1 : 1) * Math.min(1, (j - h.tips + 1) / 2)))), 0, 8);
+    face(own, h, room, 8, p);
     const [bx, by] = p.bow ?? [0, 0], bow = BOWS[Math.max(-1, Math.min(1, by)) as -1 | 0 | 1];
-    if (!p.bare) own.stamp(bow, 0, 8 - bow.length + (nod < 0 ? 1 : 0), { shift: (j) => (j < bow.length - 1 ? bx * (hf ? -1 : 1) : 0) });
+    if (!p.bare) own.stamp(bow, room, 8 - bow.length + (nod < 0 ? 1 : 0), { shift: (j) => (j < bow.length - 1 ? bx * (hf ? -1 : 1) : 0) });
     let crown = own.rows().map((s) => s.slice(0, w));
     // without the bow: hair where its knot and its shadow were, and the line that closes the top of her head
-    if (p.bare) crown = crown.map((s, j) => (j === 7 ? h.rows[0]!.slice(0, w).replace(/[^.]/g, 'o').replace(/^(\.*)o(.*)o(\.*)$/, '$1.$2.$3') : j === 8 || j === 9 ? s.replace(/[bBD]/g, 'h') : j === 10 ? s.replace(/hhhhh/, 'hllhh') : s));
-    if (p.bare && !long) for (const [j, ...at] of BAND[hv]) crown[8 + j] = [...crown[8 + j]!].map((c, i) => (at.includes(i) ? 'q' : c)).join('');
+    if (p.bare) crown = crown.map((s, j) => (j === 7 ? (edge + h.rows[0]!.slice(0, 16) + edge).replace(/[^.]/g, 'o').replace(/^(\.*)o(.*)o(\.*)$/, '$1.$2.$3') : j === 8 || j === 9 ? s.replace(/[bBD]/g, 'h') : j === 10 ? s.replace(/hhhhh/, 'hllhh') : s));
+    if (p.bare && !long) for (const [j, ...at] of BAND[hv]) crown[8 + j] = [...crown[8 + j]!].map((c, i) => (at.includes(i - room) ? 'q' : c)).join('');
     // the line round her head stops where the long hair goes on
-    if (long || p.flow) crown = crown.map((s, j) => (j < 10 ? s : [...s].map((c, i) => ((c === 'o' || c === 'H' || (c === 'D' && j > 15)) && 'hHDlz'.includes(String.fromCharCode(g.a[(hy - 7 + j) * PIXEL_W + hx + (hf ? w - 1 - i : i)]!)) ? 'h' : c)).join('')));
-    g.stamp(crown, hx, hy - 8 + 1, { flip: hf });
+    if (long || p.flow) crown = crown.map((s, j) => (j < 10 ? s : [...s].map((c, i) => ((c === 'o' || c === 'H' || (c === 'D' && j > 15)) && 'hHDlz'.includes(String.fromCharCode(g.a[(hy - 7 + j) * PIXEL_W + hx - room + (hf ? w - 1 - i : i)]!)) ? 'h' : c)).join('')));
+    g.stamp(crown, hx - room, hy - 8 + 1, { flip: hf });
   };
 
   const onTop = view === 'rear' || view === 'back' || side; if (!onTop) drawHair();

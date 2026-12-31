@@ -104,7 +104,7 @@ hand.spr(she.rows, PIXEL_INKS, she.x, she.y);
 - `beat` puts her steps on the beat. `on` of the result says when a step or a landing comes on.
 - `with` changes a part of a clip: `{ hold: 'umbrella', arms }` on a walk.
 - `mouth` takes a function of time. `mouthFor(vowel)` gives the mouth of a sung vowel.
-- Bow, hair and hem trail by themselves. She blinks by herself.
+- Bow, hair and hem trail by themselves. She blinks by herself. Only the hair of a row trails (`swung`): her cheek and her chin stay with her face.
 
 ### Her proportions
 
