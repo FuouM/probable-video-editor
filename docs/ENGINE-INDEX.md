@@ -53,8 +53,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:88
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:99 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:89
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:100 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -66,7 +66,7 @@ In-page GPU benchmark (docs/DESIGN.md section 12): runs the registry and one `sc
 
 Benchmark contract (docs/DESIGN.md section 12), shared by the effect bench files (`packages/engine/src/<module>.bench.ts`), the in-page runner (`bench/runner.ts`), the app hook (`window.__pve.bench`) and the CLI (`pve bench`, `pve render`).
 
-- types: `BenchMethod` :8, `BenchKind` :11, `BenchCtx` :13, `EffectBench` :23, `BenchOptions` :41, `BenchResult` :53, `BenchPageResult` :68, `BenchRecord` :76
+- types: `BenchMethod` :8, `BenchKind` :11, `BenchCtx` :13, `EffectBench` :23, `BenchOptions` :43, `BenchResult` :55, `BenchPageResult` :70, `BenchRecord` :80
 
 ## @pve/engine/blendcam
 
@@ -1537,6 +1537,22 @@ Typography: font registry (Canvas2D via FontFace + outlines via opentype.js), gl
   - text(), has(), grow(), draw()
 - fn `bigText(f: PixelFont, text: string, n: number, r1: number, r2 = 0): { ink: Mask; edge: Mask; outer: Mask | null }` type.ts:525 — Big type: `text` scaled n times, an inner outline of r1 px in `edge` and an outer one of r2 px in `outer`.
 - types: `Glyph` :93, `TextLayout` :99, `VCell` :259, `Pixels` :333, `PixelGlyph` :335
+
+## @pve/engine/typeset
+
+Type set glyph by glyph: each character of a text with its size and its place, so that a scene can move, turn or time one character without touching the rest. Japanese can be set by hand rules (`rules`): particles smaller, the first charac…
+
+- const `HAND_SET: Readonly<TypeRules>` typeset.ts:71 — The default rules.
+- fn `particlesOf(line: Line): Set<number>` typeset.ts:87 — The characters of a line as written (`line.written.jp`) that are particles, by index.
+- fn `setType(font: HbFont, text: string, o: HbSetOpts): SetText` typeset.ts:208 — Sets `text` in an HbFont.
+- fn `setType2d(c: CanvasRenderingContext2D, text: string, o: CanvasSetOpts): SetText` typeset.ts:235 — Sets `text` for Canvas2D, across the page.
+- fn `progressOf(p: Progress, g: SetGlyph)` typeset.ts:255
+- fn `charStarts(parts: readonly TimedText[]): number[]` typeset.ts:258 — The time of each character of a text (s), by index, from its timed parts: `charStarts(writtenParts(line))`.
+- fn `sungAt(starts: readonly number[], t: number, dur: number, lead = 0): Progress` typeset.ts:261 — A `Progress` on the sung times: a character goes from 0 to 1 in `dur` s.
+- fn `posed(g: SetGlyph, x: number, y: number, p: GlyphPose = {}): Pick<GlyphOpts, 'x' | 'y' | 'size' | 'rot' | 'scaleX'>` typeset.ts:267 — The place of a glyph in a pose, for `GlyphBatch.add`.
+- fn `addSet(batch: GlyphBatch, set: SetText, o: AddSetOpts)` typeset.ts:284 — Adds the glyphs of a SetText to a 2D batch.
+- fn `drawSet(c: CanvasRenderingContext2D, set: SetText, x: number, y: number, each?: (g: SetGlyph) => boolean | void)` typeset.ts:295 — Draws a SetText of `setType2d` with its origin at (x, y), in the fill of the context.
+- types: `SetGlyph` :20, `SetText` :39, `TypeRules` :55, `SetOpts` :131, `HbSetOpts` :200, `CanvasSetOpts` :229, `Progress` :254, `GlyphPose` :264, `AddSetOpts` :273
 
 ## @pve/engine/typing
 
