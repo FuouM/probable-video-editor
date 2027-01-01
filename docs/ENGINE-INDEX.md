@@ -53,8 +53,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:94
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:106 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:95
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:107 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## pve/engine/bench/runner
 
@@ -1026,6 +1026,15 @@ Image assets as textures. A picture that a scene loads with an <img> element dec
 
 - fn `imageTexture(ctx: Pick<SceneCtx, 'asset' | 'renderer'>, id: string, o: ImageTextureOptions = {}): Promise<THREE.Texture>` image.ts:21 — The picture of image asset `id` as a texture that is ready to draw: decoded and on the GPU.
 - types: `ImageTextureOptions` :7
+
+## pve/engine/inksmear
+
+An ink smear: the trail of a fast thing in a drawing on twos or threes. The thing stays sharp, and dry brush strands drag out of the side that it came from. They are solid at the thing, tear into strands with the ground between them, and e…
+
+- fn `smearShapes(shape: SmearRing | readonly SmearRing[], place: SmearPlace, at: number, o: SmearOpts): [number, number][][]` inksmear.ts:125 — The smear at the drawing `at` as closed outlines in px, for a nonzero fill.
+- fn `inkSmear(c: CanvasRenderingContext2D, shape: SmearRing | readonly SmearRing[], place: SmearPlace, at: number, o: SmearOpts & { color: string })` inksmear.ts:229 — Fills the smear of a thing at the drawing `at` in `color`.
+- fn `glyphRings(contours: readonly (readonly PathCmd[])[], scale: number): [number, number][][]` inksmear.ts:243 — The outlines of a glyph (`HbFont.contours`, y up) as the shape of a smear: px at `scale` (size / upem), y dow…
+- types: `SmearRing` :23, `SmearPlace` :25, `SmearOpts` :27
 
 ## pve/engine/jpeg-light
 
