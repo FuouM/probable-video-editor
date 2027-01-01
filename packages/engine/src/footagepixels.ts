@@ -52,3 +52,18 @@ export function opaqueBox(px: Uint8ClampedArray, w: number, h: number, pad = 0):
   const x = Math.max(0, left - pad) & ~1, y = Math.max(0, top - pad) & ~1;
   return { x, y, w: (Math.min(w, right + 1 + pad) + 1 & ~1) - x, h: (Math.min(h, bottom + 1 + pad) + 1 & ~1) - y };
 }
+
+/**
+ * The pixels of a frame that the browser converted to RGB (see RGB_FRAG in footage.ts): Firefox gives such frames. With
+ * `alpha`, the alpha picture is below the colour. It runs on the page and in a worker (OffscreenCanvas).
+ */
+export function rgbPixels(b: ImageBitmap, w: number, h: number, alpha: boolean): Uint8ClampedArray<ArrayBuffer> {
+  const c = new OffscreenCanvas(w, b.height).getContext('2d', { willReadFrequently: true })!;
+  c.drawImage(b, 0, 0);
+  const out = c.getImageData(0, 0, w, h).data;
+  if (alpha) {
+    const low = c.getImageData(0, h, w, h).data;
+    for (let p = 0; p < low.length; p += 4) out[p + 3] = low[p + 1] === 0 ? 0 : low[p + 1] === 255 ? 255 : (low[p + 1]! * 219 + 15 * 255) / 253;
+  }
+  return out as Uint8ClampedArray<ArrayBuffer>;
+}

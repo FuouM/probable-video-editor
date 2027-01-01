@@ -1,7 +1,7 @@
 // The pictures of footageFrames: the planes of a decoded frame -> an ImageBitmap. The conversion of one 1080p frame takes
 // tens of milliseconds, so it runs in a worker: pictures that load while the song plays do not hold up the page. The
 // pixels are the same on both sides (the same function).
-import { opaqueBox, planesToRgba, type PixelBox } from './footagepixels';
+import { opaqueBox, planesToRgba, rgbPixels, type PixelBox } from './footagepixels';
 import type { PictureDone, PictureJob } from './footagepixels.worker';
 
 export interface FramePicture { image: ImageBitmap; box: PixelBox }
@@ -41,31 +41,24 @@ async function here(px: Uint8ClampedArray<ArrayBuffer>, w: number, h: number, tr
   return { image: await createImageBitmap(new ImageData(px, w, h), box.x, box.y, box.w, box.h), box };
 }
 
+/** False: the worker of this browser cannot read an RGB frame (no 2D canvas in a worker). The page reads these itself. */
+let rgbInWorker = true;
+
 /** The picture of a frame. `trim`: cut the clear border off, but for this many pixels (null: keep the whole frame). */
 export async function framePicture(b: Uint8Array | ImageBitmap, w: number, h: number, alpha: boolean, trim: number | null): Promise<FramePicture> {
-  if (!(b instanceof Uint8Array)) return here(rgbPixels(b, w, h, alpha), w, h, trim);
+  const rgb = !(b instanceof Uint8Array);
   if (worker === undefined) worker = start();
-  if (worker) {
+  if (worker && !(rgb && !rgbInWorker)) {
     const n = jobs++, { promise, resolve, reject } = Promise.withResolvers<FramePicture>();
     waiting.set(n, { resolve, reject });
+    // (an RGB frame goes as a copy: the footage keeps its own)
     worker.postMessage({ n, planes: b, w, h, alpha, trim } satisfies PictureJob);
     try {
       return await promise;
     } catch (e) {
-      if (e !== GONE) throw e;
+      if (e !== GONE && !rgb) throw e;
+      if (e !== GONE) rgbInWorker = false;
     }
   }
-  return here(planesToRgba(b, w, h, alpha), w, h, trim);
-}
-
-/** The pixels of a frame that the browser converted to RGB (see RGB_FRAG in footage.ts). */
-function rgbPixels(b: ImageBitmap, w: number, h: number, alpha: boolean): Uint8ClampedArray<ArrayBuffer> {
-  const c = new OffscreenCanvas(w, b.height).getContext('2d', { willReadFrequently: true })!;
-  c.drawImage(b, 0, 0);
-  const out = c.getImageData(0, 0, w, h).data;
-  if (alpha) {
-    const low = c.getImageData(0, h, w, h).data;
-    for (let p = 0; p < low.length; p += 4) out[p + 3] = low[p + 1] === 0 ? 0 : low[p + 1] === 255 ? 255 : (low[p + 1]! * 219 + 15 * 255) / 253;
-  }
-  return out as Uint8ClampedArray<ArrayBuffer>;
+  return here(rgb ? rgbPixels(b, w, h, alpha) : planesToRgba(b, w, h, alpha), w, h, trim);
 }

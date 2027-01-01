@@ -89,6 +89,8 @@ const SYNONYMS = [
   'explode explosion burst shatter crack fracture shard',
   'glitch datamosh mosh',
   'mosaic pixelate pixel pixelart retro 8bit dither palette quantize',
+  'preload cache store stream lazy memory budget',
+  'warm warmup rehearse compile stall freeze',
   'walk gait run stride step',
   'mouth lip lipsync viseme',
   'blink gaze eye eyes',

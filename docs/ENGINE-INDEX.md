@@ -53,8 +53,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:92
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:104 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:94
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:106 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -74,6 +74,14 @@ A perspective camera whose projection can be a blend with the orthographic proje
 
 - class `class BlendCamera extends THREE.PerspectiveCamera` blendcam.ts:10 — `mix` 0: orthographic, the frame `2 * aimDist * tan(fov / 2)` high at the distance `aimDist`; 1: the plain pe…
   - mix, aimDist, updateProjectionMatrix()
+
+## @pve/engine/canvaswarm
+
+A rehearsal of a Canvas2D scene at load. Chrome compiles a program at the first use of each kind of drawing on a GPU canvas (a line with round ends, a glow, a filter), and the picture stops for 65 to 170 ms. A Rehearsal runs the draw of a …
+
+- class `class Rehearsal` canvaswarm.ts:20
+  - pictures(), warm()
+- types: `CanvasDraw` :18
 
 ## @pve/engine/chrome2d
 
@@ -885,7 +893,7 @@ Footage in the picture, frame-exact by song time. `pve assets intra <id>` encode
 
 The pictures of footageFrames: the planes of a decoded frame -> an ImageBitmap. The conversion of one 1080p frame takes tens of milliseconds, so it runs in a worker: pictures that load while the song plays do not hold up the page. The pixe…
 
-- fn `framePicture(b: Uint8Array | ImageBitmap, w: number, h: number, alpha: boolean, trim: number | null): Promise<FramePicture>` footagepicture.ts:45 — The picture of a frame.
+- fn `framePicture(b: Uint8Array | ImageBitmap, w: number, h: number, alpha: boolean, trim: number | null): Promise<FramePicture>` footagepicture.ts:48 — The picture of a frame.
 - types: `FramePicture` :7
 
 ## @pve/engine/footagepixels
@@ -894,13 +902,14 @@ The pixels of a decoded footage frame for a Canvas2D picture: the conversion and
 
 - fn `planesToRgba(b: Uint8Array, w: number, h: number, alpha: boolean, px = new Uint8ClampedArray(w * h * 4)): Uint8ClampedArray<ArrayBuffer>` footagepixels.ts:8 — The planes of a decoded frame (Footage.planes) `w` x `h` px -> sRGB pixels with straight alpha: the picture t…
 - fn `opaqueBox(px: Uint8ClampedArray, w: number, h: number, pad = 0): PixelBox` footagepixels.ts:37 — The part of an RGBA picture `w` x `h` that is not clear (an alpha of 1 in 255 is noise of the encoder), with …
+- fn `rgbPixels(b: ImageBitmap, w: number, h: number, alpha: boolean): Uint8ClampedArray<ArrayBuffer>` footagepixels.ts:60 — The pixels of a frame that the browser converted to RGB (see RGB_FRAG in footage.ts): Firefox gives such fram…
 - types: `PixelBox` :30
 
 ## @pve/engine/footagepixels.worker
 
 The worker of footageFrames: the planes of a decoded frame -> an ImageBitmap, off the main thread (footagepicture.ts starts it).
 
-- types: `PictureJob` :4, `PictureDone` :5
+- types: `PictureJob` :5, `PictureDone` :6
 
 ## @pve/engine/frost
 
@@ -1229,6 +1238,18 @@ Baked physics (Rapier, deterministic build): rigid bodies, joints between them, 
 - class `class Baked` physics.ts:504 — Stored result of `bake`.
   - count, t0, t1, hz, steps, data, soft, pose(), matrix(), instances(), hit()
 - types: `ShapeSpec` :14, `Pose` :25, `BodySpec` :30, `BakeSpec` :54, `JointSpec` :69, `SoftSpec` :88
+
+## @pve/engine/picturestore
+
+Pictures that load when the song needs them, for a scene that puts its frames together from many of them (takes that show by cue, a puppet, cutouts). The scene tells the store what each moment shows (`plan`), asks for the pictures of the f…
+
+- const `WHOLE: StoredPicture['at']` picturestore.ts:16 — The `at` of a picture that is the whole frame.
+- fn `pictureKey(source: string, frame: number): PictureKey` picturestore.ts:32
+- class `class PictureStore` picturestore.ts:49
+  - plan(), drawing(), has(), picture(), need(), dispose()
+- fn `footageSource(ctx: Pick<SceneCtx, 'asset' | 'assetInfo'>, id: string): Promise<PictureSource>` picturestore.ts:325 — The frames of footage asset `id` as a source.
+- fn `halfPicture(image: ImageBitmap): Promise<ImageBitmap>` picturestore.ts:351 — A copy of `image` at half its width and height.
+- types: `PictureKey` :10, `StoredPicture` :13, `PictureSource` :19
 
 ## @pve/engine/post
 
