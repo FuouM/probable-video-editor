@@ -42,7 +42,7 @@
     "@types/opentype.js": "1.3.10",
     "@types/three": "0.186.0",
     "codemirror": "6.0.2",
-    "lyric-sync": "github:FuouM/Lyric-Sync#1dcb920c1862692add8440820d5706177a0cd15c",
+    "lyric-sync": "github:FuouM/Lyric-Sync#28e0037deb85e1824dd7879d6ace65b38b77cc6b",
     "marked": "18.2.1",
     "mediabunny": "1.66.8",
     "onnxruntime-node": "1.31.1",
