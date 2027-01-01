@@ -1,6 +1,6 @@
 // What fills a place: the people far away and near, wires, birds, washing. Every thing here has two
 // drawings and its own rhythm, so that a place moves in many small parts and never as one.
-import { hash, stepT } from '@pve/engine/util';
+import { hash, stepT } from 'pve/engine/util';
 import { H, W, type Hand, type P2 } from './_hand';
 
 export const TAU = Math.PI * 2;

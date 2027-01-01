@@ -1,8 +1,8 @@
 // The unloading of the world in chorus 3 (treatment v9 plate 9, "The world gets unloaded"), on the engine's chunks
-// (`@pve/engine/chunks`). The world loses its materials from the left, behind the train: first the far hills, then the town and the
+// (`pve/engine/chunks`). The world loses its materials from the left, behind the train: first the far hills, then the town and the
 // loop of chorus 2, then the street of the straight. The edge closes in on the rear car. This module says when each place unloads.
-import { ChunkGrid, Unload } from '@pve/engine/chunks';
-import { smooth } from '@pve/engine/util';
+import { ChunkGrid, Unload } from 'pve/engine/chunks';
+import { smooth } from 'pve/engine/util';
 import { T_CUT } from './_outro';
 import { T0, T_EXIT, xAt } from './_c3stage';
 

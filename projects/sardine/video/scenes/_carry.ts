@@ -1,7 +1,7 @@
 // The pick-up hand on the map: the world point of its grip, and the pose of the fish that it carries and lets go (`ride.ts`).
 import * as THREE from 'three';
-import { smooth } from '@pve/engine/util';
-import { LH, LW, v3 } from '@pve/engine/lit';
+import { smooth } from 'pve/engine/util';
+import { LH, LW, v3 } from 'pve/engine/lit';
 import type { Fish } from './_fish';
 import type { CarryState } from './_playerTypes';
 

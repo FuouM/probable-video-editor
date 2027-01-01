@@ -7,8 +7,8 @@
 //
 // Everything is a pure function of t (`pose`).
 import * as THREE from 'three';
-import { hashSin } from '@pve/engine/util';
-import { Builder, allFaces, at, instanced, litMesh, type Face, type LitAtlas } from '@pve/engine/lit';
+import { hashSin } from 'pve/engine/util';
+import { Builder, allFaces, at, instanced, litMesh, type Face, type LitAtlas } from 'pve/engine/lit';
 import { easeOut3 } from './_ease';
 
 /** The phases of a floor (s from its onset): the frame slides in, the walls close, the netting comes off. */

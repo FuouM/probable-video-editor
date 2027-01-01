@@ -10,13 +10,13 @@
 //   n=4 maximal: strobes, stacked outlines, 0.99999…; the 9s multiply until the string is a thread,
 //       which switches off into the loom's weft line (FIG. 13).
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { HEX, rgba } from '@pve/engine/palette';
-import { F, font, measure, layout, type TextLayout } from '@pve/engine/type';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { HEX, rgba } from 'pve/engine/palette';
+import { F, font, measure, layout, type TextLayout } from 'pve/engine/type';
 import { PDoom, formatPDoom } from './pdoom';
-import type { Word } from '@pve/engine/lyrics';
-import { clamp, ease, hash, lerp, noise1, prog, pulse, smoothstep, frameIdx } from '@pve/engine/util';
+import type { Word } from 'pve/engine/lyrics';
+import { clamp, ease, hash, lerp, noise1, prog, pulse, smoothstep, frameIdx } from 'pve/engine/util';
 import { sparkHead2D } from './_motifs';
 
 const CAP = 0.686; // Archivo cap height / em

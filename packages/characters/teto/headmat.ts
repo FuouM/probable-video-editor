@@ -1,5 +1,5 @@
 // The GPU art of Teto's face cards (`TETO_FACE.cards` of `face.ts`): fragment shaders for `CardGpu.frag` of
-// `@pve/engine/figure/face` (linear colours of a final picture, made for `sheetMat`: ink 0.0035 -> 0, paper 0.89 -> 1).
+// `pve/engine/figure/face` (linear colours of a final picture, made for `sheetMat`: ink 0.0035 -> 0, paper 0.89 -> 1).
 // The head, its features and their cel shaders are the engine's (`figure/head`, `figure/face`).
 
 /** The plaster: a rounded red pill with an ink border, two pad seams and a highlight tick (`vert: 'morph'`). */

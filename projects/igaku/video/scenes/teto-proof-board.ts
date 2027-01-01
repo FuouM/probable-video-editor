@@ -1,16 +1,16 @@
-// Proof board of Teto (`CAST` of `_cast.ts`, Teto of `@pve/characters`), printed clean (no print look).
+// Proof board of Teto (`CAST` of `_cast.ts`, Teto of `pve/characters`), printed clean (no print look).
 // `pve board video/scenes/teto-proof-board.ts -p igaku --at a,b,.. --sheet out.png`. Board times 0..0.5 draw her on the GPU
 // (`DRAWER` of `_cast.ts`, as the plates draw her), 0.5..1 the same pages with Canvas2D. The page time u = (time mod 0.5) * 2:
 //   u 0.00..0.10  turnaround: the figure and the head at nine turns, back to back through the side and the front
 //   u 0.10..0.30  the ten acting poses; the time is the phase of their motion (one loop per 1.41 s)
 //   u 0.30..0.45  motion: a hop with squash and stretch, and a dash that brakes; each strip is one figure at
 //                 successive times, so the springs show their lag (drills, ahoge, skirt, tail, straps)
-//   u 0.45..0.65  variants: the twenty genera of `GENERA` (`@pve/characters/teto/genes`), sub-variant 0..3 for each 0.05 of u
+//   u 0.45..0.65  variants: the twenty genera of `GENERA` (`pve/characters/teto/genes`), sub-variant 0..3 for each 0.05 of u
 //   u 0.65..0.75  drills: the head and the two helix drills close up at eight turns
 //   u 0.75..1.00  turntable: one turn a 0.25 of u, figure and head
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { P, label, print2d, type Print2D } from './_print2d';
 import { ACTS, CAST, DRAWER, GENERA, act, express, variantAt, type CastPose } from './_cast';
 

@@ -1,5 +1,5 @@
 // Shaders for FIG. 13 (loom): the log-polar Droste recursion of self-upgrades.
-import { SS_TAP_GLSL } from '@pve/engine/gl';
+import { SS_TAP_GLSL } from 'pve/engine/gl';
 
 /**
  * Droste recursion over a source plate: rectangular nesting with scale s, optional log-polar

@@ -14,18 +14,18 @@
 // 4 "i am losing my existence": an identity record; each syllable redacts one of its fields in blue, and on
 //   "existence" its status is struck VOID. On "dis|fi" the record comes apart into cells that are drawn into
 //   one line, the pencil that writes "gured" on the blueprint of Verse 4.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { convexHull } from '@pve/engine/puppet';
-import { clamp, countUpTo, ease, lastBefore, pad0, prog, stepT } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { convexHull } from 'pve/engine/puppet';
+import { clamp, countUpTo, ease, lastBefore, pad0, prog, stepT } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
 import {
   BAR, BEAT, BLUE, BOX_H, INK, PAPER, PrintScene, brickRect, drawBars, gray, hashI, readout, sylLine, sylOfChar,
   type PrintOpts, type SylLine,
 } from './_kit';
 import { headOffset } from './_motifs';
 import { CardFold, cardLineRect, drawCard } from './_cardfold';
-import { mark } from '@pve/engine/marks';
+import { mark } from 'pve/engine/marks';
 
 const MW = 40, MH = 18, MC = 34; // maze cells
 const MX = Math.round((W - MW * MC) / 2), MY = BAR + 120;

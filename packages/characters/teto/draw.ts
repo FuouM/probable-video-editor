@@ -1,6 +1,6 @@
 // The draw of Teto on a host (`TetoHost`: a Canvas2D sheet with GPU figure layers between its cuts, as the print of
 // igaku). Two parts:
-//   HostGL      the GPU route of any character (`Character` of `@pve/engine/figure/character`): one painter
+//   HostGL      the GPU route of any character (`Character` of `pve/engine/figure/character`): one painter
 //               (`CharacterGL`) for each host, its instances held while a key stays (`hold`), spares made ahead for a
 //               crowd (`reserve`), the draw layers of held figures solved ahead (`prebuild`), the crispness of the
 //               figures (`printed`). Where a host takes no figure layer (another canvas, a plate without GPU figures,
@@ -10,15 +10,15 @@
 // The depth buffer decides what is in front; the materials' ranks and the surfaces' keys fix the order at an equal
 // depth. Colours are the host's bytes (premultiplied sRGB).
 import type * as THREE from 'three';
-import type { FigureMotion, FigurePose, Layers } from '@pve/engine/figure/body';
-import { CharacterGL, type Character, type CharacterGLOpts, type CharacterSolve, type SolveOpts } from '@pve/engine/figure/character';
-import { CanvasFigures } from '@pve/engine/figure/oncanvas';
-import { deviceTransform } from '@pve/engine/gl';
-import type { DrillState } from '@pve/engine/figure/drill';
-import type { HairPartState } from '@pve/engine/figure/hair';
-import type { HandArm } from '@pve/engine/figure/hand';
-import type { GpuFigures } from '@pve/engine/figure/layer';
-import { figureKind, recordFigure, type FigureKind, type FigureSurface } from '@pve/engine/figure/show';
+import type { FigureMotion, FigurePose, Layers } from 'pve/engine/figure/body';
+import { CharacterGL, type Character, type CharacterGLOpts, type CharacterSolve, type SolveOpts } from 'pve/engine/figure/character';
+import { CanvasFigures } from 'pve/engine/figure/oncanvas';
+import { deviceTransform } from 'pve/engine/gl';
+import type { DrillState } from 'pve/engine/figure/drill';
+import type { HairPartState } from 'pve/engine/figure/hair';
+import type { HandArm } from 'pve/engine/figure/hand';
+import type { GpuFigures } from 'pve/engine/figure/layer';
+import { figureKind, recordFigure, type FigureKind, type FigureSurface } from 'pve/engine/figure/show';
 import { COARSE_BELOW, type LagKey, type TetoCharacter, type TetoPose } from './character';
 
 /**
@@ -160,7 +160,7 @@ export class TetoDrawer<P extends TetoPose, D extends TetoDrawn = TetoDrawn> {
   readonly gl: HostGL<P, HandArm, LagKey>;
   /** The index of her hair part (`TetoDrawn.drills`). */
   private readonly hair: number;
-  /** Teto for the figure pass (`@pve/engine/figure/show`): a call is drawn again on the host sheet it was drawn on,
+  /** Teto for the figure pass (`pve/engine/figure/show`): a call is drawn again on the host sheet it was drawn on,
    *  with the host's GPU setting of that moment. */
   private readonly kind: FigureKind<[number, number, number, P, FigureMotion<P> | undefined]>;
 

@@ -1,6 +1,6 @@
 # Teto as an exportable character (research)
 
-Status: done, kept as a record. The package `packages/characters` (`@pve/characters`) came from this plan. The text below describes the code before the move, so its file names and line numbers in `projects/igaku/video/scenes/` are old. For the code of today, read "Puppets" in [`docs/ENGINE.md`](../ENGINE.md).
+Status: done, kept as a record. The package `packages/characters` (`pve/characters`) came from this plan. The text below describes the code before the move, so its file names and line numbers in `projects/igaku/video/scenes/` are old. For the code of today, read "Puppets" in [`docs/ENGINE.md`](../ENGINE.md).
 
 Scope: how to turn Teto (the main character of `igaku`) into a character that other projects, the studio, the web player or outside tools can use. Every claim about the code has a `file:line` reference. A claim that this research did not check in the code or by a run has the tag `[INFERENCE]`.
 
@@ -110,14 +110,14 @@ Two facts limit any move:
 
 ### 2a. A character package in the repo
 
-A workspace package, such as `packages/characters` with the import path `@pve/characters/teto/*`. The root workspaces already include `packages/*` (`package.json:5`). The engine exports its files as `./*` (`packages/engine/package.json:5-7`), and a new package can do the same.
+A workspace package, such as `packages/characters` with the import path `pve/characters/teto/*`. The root workspaces already include `packages/*` (`package.json:5`). The engine exports its files as `./*` (`packages/engine/package.json:5-7`), and a new package can do the same.
 
 A top-level `characters/teto/` folder that is not a workspace needs relative imports, its own `include` in a tsconfig (`AGENTS.md:118`) and a Vite path. A folder `projects/_teto/` does not work: the root and app tsconfigs exclude `projects/_*` (`tsconfig.json:5`, `app/tsconfig.json:5`).
 
 API shape (a sketch, not code to merge):
 
 ```ts
-// @pve/characters/teto/character.ts
+// pve/characters/teto/character.ts
 export interface TetoPose extends FigurePose, HandParams, HairParams, FaceParams<'band', 'taped'> {
   skirtSway?: number
   drape?: boolean
@@ -139,7 +139,7 @@ export function tetoCharacter<P extends TetoPose>(style: FigureStyle, slots?: Te
 export function tetoProbe(ch, p, t?, at?): RigProbe
 export function tetoBody(ch, p, motion?, scale?, layers?)
 
-// @pve/characters/teto/draw.ts
+// pve/characters/teto/draw.ts
 export interface TetoHost {          // the print sheet, or an engine FigureLayer
   readonly renderer: THREE.WebGLRenderer
   cut(figs: GpuFigures, crisp?: number): number
@@ -154,11 +154,11 @@ export function tetoDrawer<P extends TetoPose>(ch, o: { host: (c: CanvasRenderin
 }
 export interface TetoDrawn { drills: DrillTrack[] }  // in place of the module value `lastDrills`
 
-// @pve/characters/teto/acts.ts
+// pve/characters/teto/acts.ts
 export function act(ch, name: Act, t: number, yaw?: number): TetoPose
 export function mixPoses(ps: readonly [TetoPose, number][]): TetoPose
 
-// @pve/characters/teto/board.ts
+// pve/characters/teto/board.ts
 export function tetoRig(o): RigFigure<TetoPose>   // as mannequinRig
 ```
 
@@ -298,7 +298,7 @@ Golden and determinism use the default backend: the approved and golden pictures
 
 1. Who must use Teto first: another pve video, the web player, a web page outside pve, or outside tools? The order of steps 7 and 8 follows the answer.
 2. Does the TWINDRILL guideline allow use outside igaku (other videos, a public widget, sprite sheets for outside tools)?
-3. Package place and name: `packages/characters` (`@pve/characters/teto`) or another name?
+3. Package place and name: `packages/characters` (`pve/characters/teto`) or another name?
 4. Which items are Teto's and which are igaku's: the PATIENT blindfold, the smiley sticker, the cheek plaster, the phone? This research puts the genes and the phone in igaku and the face cards in Teto.
 5. Must the package carry the print look (halftone, sheet calibration), or a neutral style plus the print style in igaku?
 6. When can the move start? After the final render, or between review rounds?

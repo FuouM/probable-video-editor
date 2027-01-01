@@ -2,11 +2,11 @@
 // a crimson feedback ring closes on the box over one beat and slams into the cut as a flash (`pre`), then shatters
 // Chorus 2's Dr. Kidori chat cards outward from the overloaded Black Box (`post`) over Outro.
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { clamp01, lerp, rnd } from '@pve/engine/util';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { clamp01, lerp, rnd } from 'pve/engine/util';
 import { H, P, W, frameT, label, print2d, type Print2D } from './_print2d';
-import { burst, circle, inkRect } from '@pve/engine/draw2d';
+import { burst, circle, inkRect } from 'pve/engine/draw2d';
 import { ease } from './_kit';
 import { BEAT } from './_time';
 

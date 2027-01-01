@@ -2,7 +2,7 @@
 // cursor's aim) and the window factories: the CONTINUE / DAY 1 modal, the LOAD ERROR modal, the ERR and WARNING
 // windows and the `[FISH CAM]` window.
 import type { Fonts } from './_fonts';
-import { LH, LW } from '@pve/engine/lit';
+import { LH, LW } from 'pve/engine/lit';
 import { chromeWidth, isWide } from './_playerChrome';
 import { BORDER, STATUS_H, TITLE_H, contentRect, type Rect, type TextLine, type Vec2, type WinBody, type WinSpec } from './_playerTypes';
 

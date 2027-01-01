@@ -3,9 +3,9 @@
 // makes a project from a SWF (`swfInit`). No ActionScript runs, and the engine reads only the movie folder.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { validateVideo, type VideoJson } from '@pve/core';
-import { ID_RE, idFromName } from '@pve/core/library';
-import { PROJECT_ID_RE } from '@pve/core/projects';
+import { validateVideo, type VideoJson } from 'pve/core';
+import { ID_RE, idFromName } from 'pve/core/library';
+import { PROJECT_ID_RE } from 'pve/core/projects';
 import { movieDoc, playRange, SwfError, type PlayRange } from 'swfkit/format';
 import { swfAudio, type SwfAudio } from 'swfkit/node/audio';
 import { importSwf, load, type SwfImport } from 'swfkit/node/import';
@@ -120,6 +120,6 @@ export function swfInit(file: string, projectsDir: string, o: { id?: string; bpm
   mkdirSync(path.join(dir, 'video', 'scenes'), { recursive: true });
   writeFileSync(path.join(dir, 'video', 'video.json'), JSON.stringify(video, null, 2) + '\n');
   writeFileSync(path.join(dir, 'video', 'treatment.md'), '');
-  writeFileSync(path.join(dir, 'video', 'scenes', 'swf.ts'), "// Plays the converted Flash movie (clip params: movie, from, to). See docs/SWF.md.\nimport { SwfScene } from '@pve/engine/swf/scene';\n\nexport default class Movie extends SwfScene {}\n");
+  writeFileSync(path.join(dir, 'video', 'scenes', 'swf.ts'), "// Plays the converted Flash movie (clip params: movie, from, to). See docs/SWF.md.\nimport { SwfScene } from 'pve/engine/swf/scene';\n\nexport default class Movie extends SwfScene {}\n");
   return { id, dir, from, to, seconds, video: !!doc.video, audio, movie: imported };
 }

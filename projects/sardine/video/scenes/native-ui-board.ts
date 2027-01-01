@@ -1,13 +1,13 @@
-// Board of `@pve/engine/domnative`: a media player whose CSS the DOM interpreter of `@pve/engine/dom` refuses. The glass
+// Board of `pve/engine/domnative`: a media player whose CSS the DOM interpreter of `pve/engine/dom` refuses. The glass
 // is `backdrop-filter`, the disc has a `clip-path` and a repeating gradient, the title is gradient text, the queue fades
 // with a mask, a card stands in CSS 3D, the wave is an `<svg>` and the bar of light is a CSS animation.
 // `bun run pve board video/scenes/native-ui-board.ts -p sardine --at 0.1,0.35,0.6,0.85 --sheet <png>`: one second of the
 // board is `SECONDS` of the interface.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { pixelCamera } from '@pve/engine/dom';
-import { nativeUi, type NativeUi } from '@pve/engine/domnative';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { pixelCamera } from 'pve/engine/dom';
+import { nativeUi, type NativeUi } from 'pve/engine/domnative';
 
 const SECONDS = 4, FPS = 24;
 const QUEUE = ['Platform 8', 'Last service', 'Moon over the yard', 'Tinned light', 'Return ticket'];

@@ -5,8 +5,8 @@
 // loops the stroke does not have. Corners are sharp, the nib is one width, cuts are square. Parallel strokes the
 // skeleton keeps a hair apart are pushed apart so they do not print as one. Each stroke starts on a disc (the
 // pen-down), ends on a small disc, and sharp hooks carry a ring: the skeleton that survived every copy.
-import { polylineArcLength as arcLen, resamplePolyline as resample } from '@pve/engine/stroke';
-import { mulberry32 } from '@pve/engine/util';
+import { polylineArcLength as arcLen, resamplePolyline as resample } from 'pve/engine/stroke';
+import { mulberry32 } from 'pve/engine/util';
 import { body, rawOf, type P, type PStroke, type Skel } from './new-script';
 
 const BOX = 109;

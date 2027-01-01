@@ -1,6 +1,6 @@
 // Dr. Kidori's bell curve: the normal distribution that the plates draw on the print sheet (`_print2d.ts`), and the
 // place of a z-score on it.
-import { clamp01 } from '@pve/engine/util';
+import { clamp01 } from 'pve/engine/util';
 import { P, label, type Pt } from './_print2d';
 
 /** The z range of the bell curve drawn across its width. */

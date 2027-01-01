@@ -19,11 +19,11 @@ export function sceneTemplate(name: string): string {
 // A pure function of f.t: no Math.random, Date.now or performance.now (use hash and noise1 from util).
 // Before you write a helper here, run: pve api "<job>".
 import type * as THREE from 'three';
-import { FSPass, H, Layer2D, W } from '@pve/engine/gl';
-import { LIN, rgba } from '@pve/engine/palette';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { F, font } from '@pve/engine/type';
-import { ease, prog } from '@pve/engine/util';
+import { FSPass, H, Layer2D, W } from 'pve/engine/gl';
+import { LIN, rgba } from 'pve/engine/palette';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { F, font } from 'pve/engine/type';
+import { ease, prog } from 'pve/engine/util';
 
 export default class ${cls} extends Scene {
   /** Full-frame shader: the background. FSPass gives vUv (0..1) and the GLSL_COMMON helpers. The scene frees what it owns. */

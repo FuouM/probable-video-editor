@@ -22,7 +22,7 @@ describe('pve api', () => {
 
   test('a hit has the import line, the place and a real use', () => {
     const [h] = searchApi('ease.outBack', { entries });
-    expect(h).toMatchObject({ kind: 'fn', use: "import { ease } from '@pve/engine/util';", file: 'packages/engine/src/util.ts' });
+    expect(h).toMatchObject({ kind: 'fn', use: "import { ease } from 'pve/engine/util';", file: 'packages/engine/src/util.ts' });
     expect(h!.example!.file).toMatch(/^projects\/.+\.ts$/);
     expect(h!.example!.code).toContain('ease.outBack');
     expect(formatHit(h!)).toContain('used in');

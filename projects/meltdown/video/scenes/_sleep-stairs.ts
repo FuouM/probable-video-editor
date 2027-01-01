@@ -7,7 +7,7 @@
 //   109.85  the crowded place goes down out of the picture, slowly, until 118.6, and most clouds go away (the director: it was too crowded with the sun)
 //   115.64  the wet sun, alone behind the loop. Rin follows her on the same loop, and is always some steps behind
 //   121.45  the stairs get soft and run, and the bank of cloud runs down and is a curtain. The inner self stops, and Rin comes up to her
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { chords, struck } from './_midi';
 import type { PixelPose } from './_pixel-rin';
 import { ACTS } from './_pixel-rin-acts';
@@ -23,7 +23,7 @@ import { bank, faraway, farClouds, flowAt, frontClouds, kumo, landing, midClouds
 import { CLOSED } from './_sleep-tug-cloth';
 import type { Part } from './_sleep-stage';
 import { english } from './_sleep-type';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const FROM = 102.54545, CRASH = 104, CLOUDS = CRASH + 4 * BAR, SUN = CRASH + 8 * BAR, MELT = CRASH + 12 * BAR, TO = 125.81818;
 

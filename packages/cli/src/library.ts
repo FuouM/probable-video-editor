@@ -1,4 +1,4 @@
-// pve assets adopt|add|list|find|info|usage|tag|set|mv|rm|refresh: the asset registry video/library.json (@pve/core/library).
+// pve assets adopt|add|list|find|info|usage|tag|set|mv|rm|refresh: the asset registry video/library.json (pve/core/library).
 // A scene asks for an asset by id (SceneCtx.asset). An asset is used where its whole id is a string literal in the code
 // of video/ (a scene, a module it imports, player.ts) or a string value of the params of a clip in video.json.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -6,11 +6,11 @@ import path from 'node:path';
 import {
   carriedUse, ENGINE_FILES, freeId, formatLibrary, ID_RE, idFromName, kindOf, LIBRARY_FILE, searchAssets, USE_RANK,
   type Asset, type AssetUse as AssetRightsUse, type Library, type MediaInfo,
-} from '@pve/core/library';
-import { assetPath, LINKS_FILE, readLinks, writeLinks } from '@pve/core/links';
-import { REPO } from '@pve/core/projects';
-import { codeTokens, SyntaxKind } from '@pve/core/tokens';
-import { assetHash, closure, codeStrings, fileHash, readLibrary, setFiles } from '@pve/core/versions';
+} from 'pve/core/library';
+import { assetPath, LINKS_FILE, readLinks, writeLinks } from 'pve/core/links';
+import { REPO } from 'pve/core/projects';
+import { codeTokens, SyntaxKind } from 'pve/core/tokens';
+import { assetHash, closure, codeStrings, fileHash, readLibrary, setFiles } from 'pve/core/versions';
 import { ASSETS_DIR } from './assets';
 import { CliError, type Problem } from './out';
 import type { ProjectRef } from './project';

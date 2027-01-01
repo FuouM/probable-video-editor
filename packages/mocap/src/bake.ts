@@ -2,7 +2,7 @@
 // then the clean-up (gaps, two-sided smoothing), the records, the foot contacts, the face and the pose of each rig
 // with its planted feet held (`MocapRig.plant`).
 // Nothing here writes files: `pve track` writes the channels and the header (packages/cli/src/track.ts).
-import { encodePose, fadeGaps, unwrapRows, type MocapRig } from '@pve/engine/figure/mocap';
+import { encodePose, fadeGaps, unwrapRows, type MocapRig } from 'pve/engine/figure/mocap';
 import { fillGaps, fillRows, footContacts, smoothSeries } from './clean';
 import { decodeFrames, probeVideo, type VideoInfo } from './decode';
 import { blendshapeMeasure, faceFields, faceMeasure, NO_FACE, type FaceMeasure, type FaceRows } from './face';

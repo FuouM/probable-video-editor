@@ -5,9 +5,9 @@
 // syllable. A landed tile turns to ink, the bricks of its syllable rise from it. The wave eats the card left to
 // right, so the line is made of the record. dust and flock both call CardFold.draw with the same time: the frame
 // is a pure function of t, so the cut shows no jump.
-import { H, W } from '@pve/engine/gl';
-import { ease, lerp, prog } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
+import { H, W } from 'pve/engine/gl';
+import { ease, lerp, prog } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
 import { BAR, BLUE, BOX_H, INK, PAPER, brickRect, bricks, gray, hashI, rebate, type SylLine } from './_kit';
 
 export type Iso = (x: number, y: number, z: number) => [number, number];

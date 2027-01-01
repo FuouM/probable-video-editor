@@ -1,12 +1,12 @@
-// Standalone 3D boot turnaround board (`makeBoot` of `@pve/engine/figure/footwear`, `TETO_BOOT`): 9 yaw angles
+// Standalone 3D boot turnaround board (`makeBoot` of `pve/engine/figure/footwear`, `TETO_BOOT`): 9 yaw angles
 // (-3..+3 rad) of Teto's pair of 3D combat boots in orthographic print ink, matching the framing of
 // `boot_yaw_before.png` so we can verify smooth rotation consistency.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { print2d, type Print2D } from './_print2d';
 import { drawTiles, printSheet, tileCamera } from './_tiles';
-import { makeBoot } from '@pve/engine/figure/footwear';
+import { makeBoot } from 'pve/engine/figure/footwear';
 import { CAST, TETO_BOOT } from './_cast';
 
 const YAWS = [[-3, -2.25, -1.5, -0.75, 0], [0.75, 1.5, 2.25, 3]];

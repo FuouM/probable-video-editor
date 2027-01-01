@@ -1,4 +1,4 @@
-// Teto's head and face as data (`@pve/engine/figure/head`, `@pve/engine/figure/face`): the reference sheet
+// Teto's head and face as data (`pve/engine/figure/head`, `pve/engine/figure/face`): the reference sheet
 // (`teto_misprint_spritesheet.jpg`). Her head space: the head bone of her body, y down, +z the front, +x her left.
 //   TETO_HEAD  her sculpted head (the rings, the brow, the eye orbits, the small upturned nose, the lips, the chin, the
 //              cheek, the back skull tucked into the neck, the profile morph), her ears, her skin, her neck, her
@@ -8,9 +8,9 @@
 //              (the bent line, the open bowl with the teeth and the tongue, the side view), her blush, her nose, and
 //              her cards: the red plaster on her left cheek, the PATIENT blindfold (`eyes: 'band'`), the green smiley
 //              sticker (`mouth: 'taped'`), the sweat drop on her left temple. Their art is in `headmat.ts`.
-import { Lathe, type V3 } from '@pve/engine/puppet';
-import type { HeadDef } from '@pve/engine/figure/head';
-import type { FaceDef } from '@pve/engine/figure/face';
+import { Lathe, type V3 } from 'pve/engine/puppet';
+import type { HeadDef } from 'pve/engine/figure/head';
+import type { FaceDef } from 'pve/engine/figure/face';
 import { BAND_FRAG, PLASTER_FRAG, STICKER_FRAG, SWEAT_FRAG } from './headmat';
 
 const INK: [number, number, number] = [0.0035, 0.0035, 0.0035];

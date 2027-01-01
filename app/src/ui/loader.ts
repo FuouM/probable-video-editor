@@ -2,7 +2,7 @@
 // (project data, fonts, scenes, audio) with their own state, a chip for every scene that turns green when it is
 // ready, one bar over all steps, the time that has passed. The engine reports the first three (Engine.init), the
 // audio engine the last. The look is styles/loader.css (.ld-*) on SoulWindow primitives (.daw-chip, .ds-progress-*).
-import type { InitProgress } from '@pve/engine/engine';
+import type { InitProgress } from 'pve/engine/engine';
 
 export type StepId = 'data' | 'fonts' | 'scenes' | 'audio';
 type State = 'wait' | 'run' | 'done' | 'error';

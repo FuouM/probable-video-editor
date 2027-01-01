@@ -1,4 +1,4 @@
-// Teto's variant part (`@pve/engine/figure/part`): a variant's genes (`TetoPose.geneHair`, `geneLegs`, `geneStamp`
+// Teto's variant part (`pve/engine/figure/part`): a variant's genes (`TetoPose.geneHair`, `geneLegs`, `geneStamp`
 // of `genes.ts`) and a scene's own drawings (`TetoPose.hair`, `under`, `hips`, `over`; a scene's `hair` replaces
 // `geneHair`, its `under` replaces `geneLegs`). The genes are geometry
 // (`genesgl.ts`). A scene's drawings are painted on pictures in figure space (`VARIANT_BOX`): the hair behind all of
@@ -6,9 +6,9 @@
 // skirt (`HIPS_FRONT`), `over` over her head in head space. A picture is painted again only when a drawing or its
 // transform changes (`drawKey`).
 import * as THREE from 'three';
-import type { Xf } from '@pve/engine/puppet';
-import { CARD_FRAG, Picture, shader } from '@pve/engine/figure/gpu';
-import { HAIR_DEPTH, type Part } from '@pve/engine/figure/part';
+import type { Xf } from 'pve/engine/puppet';
+import { CARD_FRAG, Picture, shader } from 'pve/engine/figure/gpu';
+import { HAIR_DEPTH, type Part } from 'pve/engine/figure/part';
 import type { TetoPose } from './character';
 import { buildGenes, poseGenes, type GenesGL } from './genesgl';
 

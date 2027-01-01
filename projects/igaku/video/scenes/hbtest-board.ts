@@ -6,11 +6,11 @@
 //                from font.outline(), the wght axis sweeping 100..900
 // Init prints the glyph and atlas counts as one console warning ('hbtest: ...').
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { clearRT, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN } from '@pve/engine/palette';
-import { GlyphAtlas, GlyphBatch, loadHb, type GlyphRef, type HbFont, type PathCmd } from '@pve/engine/hbtext';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { clearRT, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN } from 'pve/engine/palette';
+import { GlyphAtlas, GlyphBatch, loadHb, type GlyphRef, type HbFont, type PathCmd } from 'pve/engine/hbtext';
 import { layout, pose, SANS_ID, type Placed } from './_hbtest';
 
 const ZOOM_MAX = 400;

@@ -1,13 +1,13 @@
-// Teto's sleeves (`teto_misprint_spritesheet.jpg`) as the data of `@pve/engine/figure/sleeve` (`TETO_SLEEVE`): white on
+// Teto's sleeves (`teto_misprint_spritesheet.jpg`) as the data of `pve/engine/figure/sleeve` (`TETO_SLEEVE`): white on
 // her right, black on her left, red dashed seams, a flared cuff with its stitch and a V mark, the shield badge on the
 // black upper arm.
 // One swept tube from the armhole (welded to the bodice, `BODICE_RINGS`) through a rounded elbow to the flared cuff,
 // its dark inside and the wrist; the cuff lip, the cuff stitch, the outer seam, the V mark and the shield crest on the
 // black sleeve in its shader. Coordinates: chest space, +y down, +z front, -x her right.
-import type { SleeveDef } from '@pve/engine/figure/sleeve';
+import type { SleeveDef } from 'pve/engine/figure/sleeve';
 import { BODICE_RINGS } from './top';
 
-/** Her sleeves (`@pve/engine/figure/sleeve`): [her right (white), her left (black)]. */
+/** Her sleeves (`pve/engine/figure/sleeve`): [her right (white), her left (black)]. */
 export const TETO_SLEEVE: SleeveDef = {
   gpu: {
     rings: 30, cols: 24, back: 4, fillet: 0.14,

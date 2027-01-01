@@ -1,6 +1,6 @@
 // A WebCodecs export that the page completes alone: Mediabunny writes the MP4, and no server or ffmpeg takes part. The
 // picture is the H.264 stream of the VideoEncoder, not encoded again. The sound is the mix, cut to the samples of the same
-// frames (soundSamples in @pve/core, as the dev server cuts them) and encoded to AAC.
+// frames (soundSamples in pve/core, as the dev server cuts them) and encoded to AAC.
 // The AAC encoder is the WebAssembly build of the ffmpeg encoder (@mediabunny/aac-encoder), in every browser: the encoder of
 // the browser is missing on some systems, has lower bit rates on others, and does not report its start delay. This one
 // starts 1024 samples early, and the edit list of the MP4 takes them off, as in the files of ffmpeg.
@@ -10,7 +10,7 @@ import {
   AudioSample, AudioSampleSource, BufferSource, BufferTarget, EncodedPacket, EncodedVideoPacketSource, FLAC, Input, MP3, MP4,
   Mp4OutputFormat, OGG, Output, Quality, StreamTarget, WAVE, type StreamTargetChunk,
 } from 'mediabunny';
-import { soundSamples } from '@pve/core';
+import { soundSamples } from 'pve/core';
 import type { ExportedFile, ExportSink, VideoChunk } from './export-sink';
 import { download, type SaveFile } from './save-files';
 

@@ -1,7 +1,7 @@
 // What Rin sees under her arm when she looks at her watch (_sleep-world-watch.ts), at 4:53.8 of "Sleep": it is her own view, so it goes down (the director). The top
 // of the page is away from her. There is the water, seen from above, then the edge of the last roof with small waves at it, and near her the slabs of the
 // roof with the tips of her shoes.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { H, W, dither, hash, held, type Hand } from './_sleep-kit';
 import { sine, waterAt } from './_sleep-water';
 

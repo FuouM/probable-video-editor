@@ -1,8 +1,8 @@
 // The shared parts of the room kit (`_home.ts`): the room measures and the build context that the area builders use (`_homeCells.ts`,
 // `_homeShell.ts`, `_homeTv.ts`, `_homeFurniture.ts`, `_homeBoxes.ts`, `_homeDecor.ts`, `_homeTown.ts`). Units are metres, y up.
 import * as THREE from 'three';
-import { Builder, litMesh, type Cell, type Face, type LitAtlas } from '@pve/engine/lit';
-import type { PixelFont } from '@pve/engine/type';
+import { Builder, litMesh, type Cell, type Face, type LitAtlas } from 'pve/engine/lit';
+import type { PixelFont } from 'pve/engine/type';
 
 /** The height of the floor (the top of the tatami). */
 export const FL = 0.05;

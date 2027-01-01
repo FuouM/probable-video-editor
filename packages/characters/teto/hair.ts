@@ -1,10 +1,10 @@
-// Teto's hair as data for the hair part of the engine (`@pve/engine/figure/hair`, `figure/drill`): her crimson
+// Teto's hair as data for the hair part of the engine (`pve/engine/figure/hair`, `figure/drill`): her crimson
 // shell with five pointed nape tips, her swept bangs with the nose-bridge lock, her cheek locks, the red cross clip,
 // the crescent ahoge and her two helix drills. The numbers follow the reference sheet
 // (`user_input/teto_misprint_spritesheet.jpg`).
 // `TETO_HAIR_PLAIN` is her plain variant (`TetoPose.plain`): straight-cut bangs, no ahoge, and no clip.
-import type { V3 } from '@pve/engine/puppet';
-import type { HairDef, Hem, Tuft } from '@pve/engine/figure/hair';
+import type { V3 } from 'pve/engine/puppet';
+import type { HairDef, Hem, Tuft } from 'pve/engine/figure/hair';
 
 /** The GPU shell rings (head space). The 偽 stamp of a variant sticks on them (the gene geometry). */
 export const SHELL_RINGS = [

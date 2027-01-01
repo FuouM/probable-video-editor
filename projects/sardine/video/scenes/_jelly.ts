@@ -12,7 +12,7 @@
 // InstancedMeshes once per call; nothing is kept between frames and no geometry is rebuilt. The pale blue is the colour of this
 // creature only: no other element of the video uses it.
 import * as THREE from 'three';
-import { Builder, LH, LW, allFaces, instanced, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { Builder, LH, LW, allFaces, instanced, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 
 /** The height of the jellyfish at size 1 (m): the bell and its longest tentacle. */
 export const JELLY_HEIGHT = 1.68;

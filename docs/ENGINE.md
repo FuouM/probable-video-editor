@@ -1,12 +1,12 @@
 # Engine guide (for scene authors)
 
-The engine is the workspace package `@pve/engine` (`packages/engine/`, TypeScript + three.js). The web app (`app/`, run with bun + Vite) plays one project, `projects/<id>/`, chosen with `?project=<id>`. It renders any song time `t` deterministically at 1920×1080 (or at 2× that, 3840×2160, with `?scale=2`. See "Output scale" below). The same code drives the live preview and the offline 60 fps export.
+The engine is `pve/engine` (`packages/engine/`, TypeScript + three.js). The web app (`app/`, run with bun + Vite) plays one project, `projects/<id>/`, chosen with `?project=<id>`. It renders any song time `t` deterministically at 1920×1080 (or at 2× that, 3840×2160, with `?scale=2`. See "Output scale" below). The same code drives the live preview and the offline 60 fps export.
 
 ## Running things
 
 `skills/pve/SKILL.md` has the work loop. `bun run pve help <command>` lists the options of a command. Output goes to `projects/<id>/out/`. This section holds what the help does not say.
 
-- **Preview:** `cd app && bunx --bun vite`, then http://localhost:5173/?project=pdoom_original&t=23.0. `README.md` lists the keys.
+- **Preview:** `bun run pve studio`, then http://localhost:5173/?project=pdoom_original&t=23.0. `README.md` lists the keys.
 - **4K:** add `--scale 2` to `still`, `look` or `render`. Check your scene at both scales: downscaled, the 4K frame should look like the 1080p one, only sharper.
 - **`pve check`** reads the banned calls (`Math.random()`, `Date.now()`, `performance.now()`, `new Date()`) and the `export default class` of a scene from the TypeScript tokens. Text in comments, strings and template text does not count. The code in a `${...}` interpolation counts.
 - **Errors:** a console error (a shader that does not compile, a scene that throws) makes `still`, `look`, `bench` and `render` fail. A page that logs an error while it boots, or that cannot open a WebGL context, fails the command at once. A page step that takes too long (`PVE_READY_TIMEOUT` for boot and scene init, default 60 s, `PVE_FRAME_TIMEOUT` for one frame, default 30 s) fails it with exit code 1: a scene that loops is a bug in the scene.
@@ -23,20 +23,20 @@ The engine is the workspace package `@pve/engine` (`packages/engine/`, TypeScrip
 
 ## Data
 
-- `lyrics` (`@pve/engine/lyrics`): `lines[]` with `i,text,start,end,words[]`, each word `{w,start,end,syl?,line,index,gi}` (word-level, aligned to the vocal, where `syl` holds `[start, end]` per syllable on words with two or more). Find lines by content, never hard-code times: `const l = this.ctx.lyrics.get('sudden drop')` → `l.words[3].start` (`get` throws when the text is missing, and `get(text, n)` takes the n-th match). Queries: `find(text)` (all matching lines), `linesIn(t0, t1)` (the lines of a clip: `linesIn(ctx.start, ctx.end)`), `lineAt(t)`, `lastLine(t)`, `nextLine(t)`, `wordAt(t)`, `lastWord(t)`, `findWords('P(doom)')`. Helpers: `Lyrics.wordProgress(word, t)` (0..1 sung progress, by syllable when known), `Lyrics.lineCharProgress(line, t)` (chars sung so far — for per-glyph wipes).
+- `lyrics` (`pve/engine/lyrics`): `lines[]` with `i,text,start,end,words[]`, each word `{w,start,end,syl?,line,index,gi}` (word-level, aligned to the vocal, where `syl` holds `[start, end]` per syllable on words with two or more). Find lines by content, never hard-code times: `const l = this.ctx.lyrics.get('sudden drop')` → `l.words[3].start` (`get` throws when the text is missing, and `get(text, n)` takes the n-th match). Queries: `find(text)` (all matching lines), `linesIn(t0, t1)` (the lines of a clip: `linesIn(ctx.start, ctx.end)`), `lineAt(t)`, `lastLine(t)`, `nextLine(t)`, `wordAt(t)`, `lastWord(t)`, `findWords('P(doom)')`. Helpers: `Lyrics.wordProgress(word, t)` (0..1 sung progress, by syllable when known), `Lyrics.lineCharProgress(line, t)` (chars sung so far — for per-glyph wipes).
 - A song with `user_input/lyrics.map.json` gives each line `written` (`LineWritten` in `lyrics.ts`): `jp` and `en` (the written lines), `units` (each Japanese glyph with the syllables it is sung on: `from`, `to` index `syllables(line)`, with `start`, `end`), `phrases` (each English phrase with `from`, `to`, `loose`, `start`, `end`) and `ghosts` (indexes of sync-only syllables, never draw them). Without a map, `written` is undefined.
-- `audio` (`@pve/engine/audio`): `beats[]`, `downbeats[]`, `sections[]`, `beatAt(t)` (continuous beat index), `barAt(t)`, `timeOfBeat(i)`, `nearestBeat(t)`, `events('kick'|'snare'|'hat'|'vocal', t0, t1)`, `env(name, t)` for `rms|low|mid|high|vocal|drums|bass|other` (0..1), `hit(kind, t, halfLife)` decaying pulses. A song has the stem envelopes and the onset kinds that Lyric-Sync computed: `pve check` names each one that a scene reads and the song lacks.
+- `audio` (`pve/engine/audio`): `beats[]`, `downbeats[]`, `sections[]`, `beatAt(t)` (continuous beat index), `barAt(t)`, `timeOfBeat(i)`, `nearestBeat(t)`, `events('kick'|'snare'|'hat'|'vocal', t0, t1)`, `env(name, t)` for `rms|low|mid|high|vocal|drums|bass|other` (0..1), `hit(kind, t, halfLife)` decaying pulses. A song has the stem envelopes and the onset kinds that Lyric-Sync computed: `pve check` names each one that a scene reads and the song lacks.
 - Every `Frame` carries `f.a` = `{rms,low,mid,high,vocal,drums,bass,other,kick,snare,hat,vonset}`, and `f.beat`, `f.bar` (continuous indices: 12.5 is half way from beat 12 to beat 13, beat 0 is the first beat, and bar 0 is the first downbeat) with `f.beatPhase`, `f.barPhase` (their fractional parts, 0..1).
 - Palette keys (`rgba(key)`, `LIN[key]`, GLSL `C_<KEY>`): `ink` (background black), `ink2` (raised black), `graphite` (dim lines), `ash` (mid grey), `bone` (paper white, primary text), `signal` (hazard orange), `ember` (light orange), `blood` (deep red-orange), `acid` (rare accent). A project replaces them in `video/assets/palette.json`.
 
 ## Writing a scene
 
-One file `projects/<id>/video/scenes/<name>.ts`, default-exporting a class extending `Scene` (`@pve/engine/scene`). A clip in `video/video.json` names it with `"scene": "<name>"`. A clip without a `scene` renders the storyboard card (`@pve/engine/storyboard`: clip id, `brief`, bar.beat with a beat pulse, the lyric line sung now).
+One file `projects/<id>/video/scenes/<name>.ts`, default-exporting a class extending `Scene` (`pve/engine/scene`). A clip in `video/video.json` names it with `"scene": "<name>"`. A clip without a `scene` renders the storyboard card (`pve/engine/storyboard`: clip id, `brief`, bar.beat with a beat pulse, the lyric line sung now).
 
 ```ts
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H, clearRT } from '@pve/engine/gl';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H, clearRT } from 'pve/engine/gl';
 
 export default class MyScene extends Scene {
   bg = this.own(new FSPass(`uniform float t; void main(){ fragColor = vec4(C_INK, 1.0); }`, { t: { value: 0 } }));
@@ -77,7 +77,7 @@ Rules:
 
 ## Project overlay and assets
 
-- `video.json` `"overlay": "<name>"` names a module in `video/scenes/` that default-exports a class extending `Overlay` (`@pve/engine/scene`). One instance draws over every clip into the HUD layer (Canvas2D, logical px), after the crop marks: `draw(c, t, { paper, params })`. `params` are the `overlay` post overrides of the active scene. pdoom's corner P(doom) gauge is `projects/pdoom_original/video/scenes/hud.ts` (shown with `{ overlay: { gauge: 1 } }`).
+- `video.json` `"overlay": "<name>"` names a module in `video/scenes/` that default-exports a class extending `Overlay` (`pve/engine/scene`). One instance draws over every clip into the HUD layer (Canvas2D, logical px), after the crop marks: `draw(c, t, { paper, params })`. `params` are the `overlay` post overrides of the active scene. pdoom's corner P(doom) gauge is `projects/pdoom_original/video/scenes/hud.ts` (shown with `{ overlay: { gauge: 1 } }`).
 - `video/assets/palette.json` replaces palette colours by key (`{ "signal": "#22C3FF" }`, keys of `DEFAULT_HEX` in `palette.ts`). The page applies it before the engine modules load, so `HEX`, `LIN`, `rgba()` and the GLSL constants all use it.
 - `video/assets/fonts/<path>` replaces the engine font file `app/public/fonts/<path>` of the same path (e.g. `fonts/src/IBMPlexMono-Regular.ttf`, `fonts/stroke/EMSAllure.svg`). The family names do not change.
 
@@ -111,18 +111,18 @@ Rules:
 
 - Proportional text gets the font kerning: whole strings through Canvas2D get it automatically. Glyph-by-glyph drawing must use `layout()` / `glyphX()`. Adjacent runs in different fonts or sizes have no kerning between them. Set that gap by eye.
 - Lyrics come with typographic punctuation (`don’t`, `’cause`, `“Just`): `Word.w` and `Line.text` go through `smart()`, and `lyrics.get()` matches straight or curly quotes. Hardcoded display strings use `’ “ ” … – — × −` too. Mono text (IBM Plex Mono) is the UI/terminal voice and keeps typewriter quotes (`plain()` for a lyric shown as typed input).
-- **GPU text** (`@pve/engine/hbtext`, opt-in): type that moves, zooms or changes its axes. The fragment shader draws each glyph from its curves, so it is sharp at every size, and 1500 moving glyphs cost 2.5 ms on the reference machine against 337 ms with Canvas2D. In `init`: `const hb = await loadHb(); this.batch = new GlyphBatch(new GlyphAtlas(), 2000); this.sans = hb.family(F.archivo(100, 700))` (`hb.font(url)` for a TTF of the project, variable fonts too). In `render`: `batch.clear(); addText(batch, sans, 'words', { x, y, size, color, each: (o, g) => { o.y += ... } }); batch.render(renderer, out)`. `each` moves, turns or drops single glyphs. `new GlyphBatch(atlas, n, { world: true })` puts glyphs on planes in 3D. Set `batch.gamma = CANVAS_GAMMA` next to Canvas2D type. Keep Canvas2D for text that is drawn once and for type under 24 px. The atlas never frees a glyph: set `atlas.varStep` when an axis moves. See `docs/HARFBUZZ.md`.
-- **Text over several lines** (`@pve/engine/textblock`): do not write a greedy wrap by hand. It leaves one short word alone under a full line. `breakLines(text, (s) => c.measureText(s).width, max, { mode })` looks at all the breaks at once: `balance` (the default, lines of near-equal width, for lyrics and titles), `rag` (full lines and no short last line, for a paragraph) or `greedy`. `lines: n` asks for a number of lines. It keeps "a | party" and "12 | px" together, and Japanese text follows the kinsoku rules and keeps runs of kanji and katakana whole where it can. On 202 wrapped lyric lines of four projects, the last line is under 30% of the width 78 times with `greedy`, once with `rag` and never with `balance`.
+- **GPU text** (`pve/engine/hbtext`, opt-in): type that moves, zooms or changes its axes. The fragment shader draws each glyph from its curves, so it is sharp at every size, and 1500 moving glyphs cost 2.5 ms on the reference machine against 337 ms with Canvas2D. In `init`: `const hb = await loadHb(); this.batch = new GlyphBatch(new GlyphAtlas(), 2000); this.sans = hb.family(F.archivo(100, 700))` (`hb.font(url)` for a TTF of the project, variable fonts too). In `render`: `batch.clear(); addText(batch, sans, 'words', { x, y, size, color, each: (o, g) => { o.y += ... } }); batch.render(renderer, out)`. `each` moves, turns or drops single glyphs. `new GlyphBatch(atlas, n, { world: true })` puts glyphs on planes in 3D. Set `batch.gamma = CANVAS_GAMMA` next to Canvas2D type. Keep Canvas2D for text that is drawn once and for type under 24 px. The atlas never frees a glyph: set `atlas.varStep` when an axis moves. See `docs/HARFBUZZ.md`.
+- **Text over several lines** (`pve/engine/textblock`): do not write a greedy wrap by hand. It leaves one short word alone under a full line. `breakLines(text, (s) => c.measureText(s).width, max, { mode })` looks at all the breaks at once: `balance` (the default, lines of near-equal width, for lyrics and titles), `rag` (full lines and no short last line, for a paragraph) or `greedy`. `lines: n` asks for a number of lines. It keeps "a | party" and "12 | px" together, and Japanese text follows the kinsoku rules and keeps runs of kanji and katakana whole where it can. On 202 wrapped lyric lines of four projects, the last line is under 30% of the width 78 times with `greedy`, once with `rag` and never with `balance`.
 - **A line that shows word by word**: `textBlock(glossParts(line), width, { max, leading, align })` lays the whole text out once. `drawBlock(c, block, x, y, f.t)` draws the words whose time has come. Every word has its last place from the start, so no word jumps to the next row. `writtenParts(line)` gives the written units. Use the same font and `letterSpacing` to measure and to draw. In interface code (`DomUi`), the CSS `text-wrap: balance` does the same job.
-- **Type set glyph by glyph** (`@pve/engine/typeset`): `setType(font, text, { size, rules: true })` gives a `SetText`: each character with its size, its place and its centre. `addSet(batch, set, { x, y, color, each })` draws it with GPU text. `posed(g, x, y, { rot, sx, sy })` turns or scales a character about its centre. `setType2d` and `drawSet` do the same with Canvas2D (across only). Without `rules` the characters stand where `addText` puts them.
+- **Type set glyph by glyph** (`pve/engine/typeset`): `setType(font, text, { size, rules: true })` gives a `SetText`: each character with its size, its place and its centre. `addSet(batch, set, { x, y, color, each })` draws it with GPU text. `posed(g, x, y, { rot, sx, sy })` turns or scales a character about its centre. `setType2d` and `drawSet` do the same with Canvas2D (across only). Without `rules` the characters stand where `addText` puts them.
   - `rules: true` sets Japanese as a person sets it by hand: particles at 78 %, the first character at 118 %, kana 0.12 em closer together, 0.2 em between Latin and Japanese (`HAND_SET`). Change one with `rules: { head: 1 }`. The ink of two kana never comes closer than 0.05 em.
   - Give the particles of a lyric with `particles: particlesOf(line)`: the sung words name them. Without it the letters decide, and a particle next to a kana word can stay large.
   - `sungAt(charStarts(writtenParts(line)), f.t, 0.25)` is a `Progress`: for each character 0 before its syllable, and 1 at 0.25 s after it. Read it with `progressOf(p, g)`. Board: `projects/igaku/video/scenes/typeset-board.ts`.
-- **Kanji that move stroke by stroke** (`@pve/engine/glyphstrokes`): `addStrokes(batch, set, { x, y, color, p, move })` draws a text of `setType` with its glyphs taken apart along the font outlines. `p` is a `Progress`: 0 draws nothing and 1 draws the plain glyph. `p: sungAt(charStarts(writtenParts(line)), f.t, 0.45, 0.2)` brings each kanji together on its own syllable.
+- **Kanji that move stroke by stroke** (`pve/engine/glyphstrokes`): `addStrokes(batch, set, { x, y, color, p, move })` draws a text of `setType` with its glyphs taken apart along the font outlines. `p` is a `Progress`: 0 draws nothing and 1 draws the plain glyph. `p: sungAt(charStarts(writtenParts(line)), f.t, 0.45, 0.2)` brings each kanji together on its own syllable.
   - `strokeMoves.gather` flies the strokes in, `stamp` lands them one by one, and `scatter` bursts the glyph (let `p` run from 1 to 0). A scene can pass its own `StrokeMove`: it gets one stroke with its progress and gives its place, turn, size and alpha. `lag` spreads the strokes over the time of the glyph.
   - The font decides how far a glyph comes apart. At weight 700 the kanji of igaku have 9.7 strokes on average in Noto Sans JP and 11.2 in Noto Serif JP (both variable). A font with merged outlines gives one to three parts, and a part moves as a whole.
   - The order of the strokes is a guess from their places: left before right, top before bottom. For true strokes in true order, see the KanjiVG brush of `projects/god_ish`. Give the batch about 10 instances for each kanji. Board: `projects/igaku/video/scenes/strokes-board.ts`.
-- **A line that turns into the next one** (`@pve/engine/textmorph`): `matchText(a, b)` in `init` pairs the characters that two texts of `setType` share. `addMorph(batch, m, { from: [x, y], color, p })` draws the picture on the way: shared characters glide to their new places, the rest of the old line melts down, and the new characters come out of a blur. `p` as a number turns the whole line. `p: sungAt(charStarts(writtenParts(next)), f.t, 0.35, 0.1)` moves each character on its own syllable.
+- **A line that turns into the next one** (`pve/engine/textmorph`): `matchText(a, b)` in `init` pairs the characters that two texts of `setType` share. `addMorph(batch, m, { from: [x, y], color, p })` draws the picture on the way: shared characters glide to their new places, the rest of the old line melts down, and the new characters come out of a blur. `p` as a number turns the whole line. `p: sungAt(charStarts(writtenParts(next)), f.t, 0.35, 0.1)` moves each character on its own syllable.
   - The batch must take a blur: `new GlyphBatch(atlas, n, { blur: true })`. Then each `add` takes `blur` in px, also outside a morph. A batch without the option has the same shader and the same cost as before.
   - The pairs keep the order of the line first, so characters do not cross. A character left over takes the nearest one of its kind (`cross: false` leaves it to melt). `to` moves the new line to another place, and `fromColor` gives the old line its own colour. Board: `projects/igaku/video/scenes/textmorph-board.ts`.
 - No outlined or haloed type.
@@ -226,7 +226,7 @@ Key architectural modules for procedural animation and simulations:
 
 ## Physics
 
-`@pve/engine/physics` bakes physics (Rapier, deterministic build): rigid bodies, joints between them, cloth and ropes. Every frame must be a pure function of song time, and frames render out of order. So a scene never steps a live world. It simulates once and then samples stored poses.
+`pve/engine/physics` bakes physics (Rapier, deterministic build): rigid bodies, joints between them, cloth and ropes. Every frame must be a pure function of song time, and frames render out of order. So a scene never steps a live world. It simulates once and then samples stored poses.
 
 - Call `await bake(spec)` in `init()`. It steps a fixed-rate world from `t0` to `t1`, stores every pose in one `Float32Array` (7 floats per body per step: position, then quaternion x y z w) and the particles of each soft body in another, and frees the world. It uses no wall clock and no `Math.random`. The same spec gives the same bytes.
 - `spec`: `{ t0, t1, hz = 120, gravity, bodies, joints?, soft? }`. A body has `shape` (`box`, `ball`, `capsule`, `hull`, or an array for a compound body, each with an optional `local` pose), `pose`, `type` (`dynamic`, `fixed`, `kinematic`), and optional `drive(t)`, `vel`, `spin`, `density`, `friction`, `restitution`, `damping`, `gravityScale`. `wakeAt` holds a dynamic body still, or on its `drive`, until that song time. Then it is released with the velocity of `drive` or with `vel` and `spin`.
@@ -237,7 +237,7 @@ Key architectural modules for procedural animation and simulations:
   - Material: `mass`, `stiffness` and `bend` (Hz), `radius`, `friction`, `damping`. `selfContact` makes a sheet collide with itself and costs about 3 to 5 times the bake. Set it for a sheet that falls in a heap. A flag or a drape does not need it.
   - Wind: `wind(t)` (units/s) pushes a sheet along its normals. `drag` is how fast it takes the cloth with it. `gust` (default 0.5) adds noise that moves with the wind: a sheet that lies along an even wind never flaps.
 - `baked.soft[k]` gives the particles: `positions(t, out?)` for a rope (draw a line through them), `geometry()` once and `update(geometry, t)` for each frame for the mesh of a cloth. Draw the mesh with a double-sided material.
-- Use this cloth for flags, curtains, sheets and capes in a 3D scene. Use the garments of a figure (`@pve/engine/cloth`, see "Garments") for clothes on a puppet: they are solved for each pose, without a bake.
+- Use this cloth for flags, curtains, sheets and capes in a 3D scene. Use the garments of a figure (`pve/engine/cloth`, see "Garments") for clothes on a puppet: they are solved for each pose, without a bake.
 - The board `projects/sardine/video/scenes/physics-board.ts` shows each of these in motion.
 - Memory of soft bodies: particles × 3 × 4 bytes × hz × seconds. A cloth of 24 × 16 for 4 s takes about 2 MB.
 - Memory: bodies × 7 × 4 bytes × hz × seconds. 1500 bodies for 4 s at 120 Hz take about 20 MB. Fixed bodies store one pose. Lower `hz` or `t1 - t0` before you drop bodies.
@@ -245,7 +245,7 @@ Key architectural modules for procedural animation and simulations:
 
 ## Puppets (2.5D characters)
 
-`@pve/engine/puppet` rigs a 2D character for Canvas2D in the manner of Live2D. The art stays vector drawing. A tree of 3D bones and an orthographic camera put it on the screen. Every function is a pure function of its input, so a frame is the same in any render order.
+`pve/engine/puppet` rigs a 2D character for Canvas2D in the manner of Live2D. The art stays vector drawing. A tree of 3D bones and an orthographic camera put it on the screen. Every function is a pure function of its input, so a frame is the same in any render order.
 
 - `Skeleton(bones)`: each bone has a `name`, a `parent` and a rest pivot `at` in model space. `solve(pose, root?)` gives each bone an `Xf`. A bone pose has `rot` (yaw, pitch, roll), `scale` and `move`. `xf.apply(p)` puts a rest point of the bone where the bone is now. `xf.dir(v)` turns a direction. `xf.affine()` is the Canvas2D transform of the bone's x-y plane. Axes: x right, y down, z to the camera. Yaw + turns the front to +x, pitch + turns the front down, roll + turns like `rotate`. `squash(s)` is the scale of a volume-keeping squash.
 - `Lathe(rings)`: a body made of ellipse rings (`y`, half-width `a`, half-depth `b`, centre `x`, `z`): a head, a torso, a skirt. Write the art for the front view. `uv(x, y)` and `phiOf(x, y)` put a front-view point on the surface (angle `phi`, height `y`). Then one drawing turns from front to 3/4 to side to back with no popping.
@@ -255,7 +255,7 @@ Key architectural modules for procedural animation and simulations:
   - `outline`, `facingMiddle`, `facing`, `at`, `local` are the parts of these.
 - `ik2({ root, target, l1, l2, pole, hinge, soft })`: 2-bone IK in 3D. The middle joint bends to the pole. With `hinge` (an axis, as for a knee) the middle joint goes along hinge × (target - root): the chain bends to one side only and never flips, also when the target passes the pole. A target out of reach eases to full stretch over the `soft` part of the reach, so the limb does not snap. To blend FK and IK, blend the end target with `lerp3` and solve once.
 - `springs(signal, t, opts)`: spring-damper followers of a signal (`hz`, `zeta` for each channel). The followers start at rest a window before `t` and step on the absolute time grid `k / rate`. So the value depends only on `t`. `signal(t)` must be a pure function of time. It runs once per step, so keep it cheap. Use the lag (follower minus signal) to swing hair, a skirt, straps.
-- Strands (`@pve/engine/strands`): hair (locks, tails, an ahoge), ribbons and tassels that bend along their length. `solveStrands(strands, at, t, opts)` gives the points of each strand at time t in the space of its root (a head). Put them in the world with `root.apply(p)`, then draw a lock, a tube or a ribbon along them. The solve has no state: it replays the motion of a window before t, as `springs` does, so a frame depends only on t.
+- Strands (`pve/engine/strands`): hair (locks, tails, an ahoge), ribbons and tassels that bend along their length. `solveStrands(strands, at, t, opts)` gives the points of each strand at time t in the space of its root (a head). Put them in the world with `root.apply(p)`, then draw a lock, a tube or a ribbon along them. The solve has no state: it replays the motion of a window before t, as `springs` does, so a frame depends only on t.
   - A `Strand` is its rest curve `rest` (root space, drawn as the hair hangs) and how it moves: `hz` (the stiffness at the root and at the tip, low is soft and slow), `zeta` (damping), `loose` (0 a stiff spray, 1 a chain), `drag` (how much the air takes it), `weight` (gravity when the root tilts), `r` (half its thickness on a body). Start with a short lock `hz: [6, 2.3]` or a long tail `hz: [4.5, 1], loose: 0.75`. Give locks next to each other slightly different values.
   - `at(u)` is a `StrandFrame` at any time near t: the `root`, the `wind` (units/s) and the `bodies` (capsules in the world, such as shoulders). It must be a pure function of u. In a figure part, `f.motion` is the recent motion: `f.body.bones(f.motion.at(u).pose).head` is the head at u. Add the place of the figure (`x / scale`, `y / scale`), or the hair does not trail when she walks.
   - A root that is still, upright and in still air gives the rest curve exactly. The wind blows in gusts that run past the strands (`gust`, `size`). `skull` keeps the strands out of the head (`latheBody(lathe)`). A root that jumps (a cut, a loop that starts again) takes its strands with it.
@@ -264,14 +264,14 @@ Key architectural modules for procedural animation and simulations:
   - `tip(s, r)` is the middle line for a limb of capsules. `fold(p, side)` keeps a point of another surface, such as a solved cuff, on its side of the fold. `crease(r)` is the line of the fold, to draw in ink.
   - `droop(frame, amount, down)` lets a hand hang from its wrist: the full amount for a level hand, none for one that points up or down. Leave a hand that holds something as it is.
   - The benchmark is `figure.joint`.
-- Garments (`@pve/engine/drape`): `new DrapedLathe(lathe, xf, capsules, opts)` drapes a lathe (a skirt) over the limbs for one pose. It is a `Lathe`, so `patch`, `curve` and `local` draw the draped cloth. The solve is a grid of cloth points (meridians from the waist down, rows round the ring) relaxed in rounds, without state: the same pose gives the same cloth in any order. Each round pulls each point toward its rest shape below the point above it (`stiff`), lets a ring edge shorten but stretch only to `slack` times its rest length, gives each meridian edge its rest length (the hem rides up over a raised thigh), then moves the points and the middles of the cell diagonals out of the capsules plus `margin`. The waistband row is pinned: start a thigh collider where the thigh leaves the hips, not at the hip joint. The capsules move from their rest place (`from`, bone space) into the pose over the first 60% of the rounds, so a thigh that lifts under the cloth carries it on top. When no rest point is within reach of a capsule, the cloth is the rest lathe (`rest`, no solve). The rounds stop early when no point moves more than 0.05 units. Use `cols`, `rows` and `iters` to trade detail for time (a crowd figure takes a coarse grid). A `Capsule` can taper (`r` at `a`, `rb` at `b`). `taper(a, b, ra, rb, n)` makes one or more of them along a limb.
+- Garments (`pve/engine/drape`): `new DrapedLathe(lathe, xf, capsules, opts)` drapes a lathe (a skirt) over the limbs for one pose. It is a `Lathe`, so `patch`, `curve` and `local` draw the draped cloth. The solve is a grid of cloth points (meridians from the waist down, rows round the ring) relaxed in rounds, without state: the same pose gives the same cloth in any order. Each round pulls each point toward its rest shape below the point above it (`stiff`), lets a ring edge shorten but stretch only to `slack` times its rest length, gives each meridian edge its rest length (the hem rides up over a raised thigh), then moves the points and the middles of the cell diagonals out of the capsules plus `margin`. The waistband row is pinned: start a thigh collider where the thigh leaves the hips, not at the hip joint. The capsules move from their rest place (`from`, bone space) into the pose over the first 60% of the rounds, so a thigh that lifts under the cloth carries it on top. When no rest point is within reach of a capsule, the cloth is the rest lathe (`rest`, no solve). The rounds stop early when no point moves more than 0.05 units. Use `cols`, `rows` and `iters` to trade detail for time (a crowd figure takes a coarse grid). A `Capsule` can taper (`r` at `a`, `rb` at `b`). `taper(a, b, ra, rb, n)` makes one or more of them along a limb.
 - Straps: `hangStrap({ a, b?, length, down, bodies, limbs, from, lift })` hangs a strap from one pin (or a loop from two) over surfaces (`latheBody(lathe, lift)`, a draped lathe gives its draped surface) and limbs (capsules that move in from `from` like the drape's). `lift` keeps the middle line of the strap half its thickness off a limb. Each round checks the points and the pieces between them, so a strap does not cut a limb between two points.
 - Deformers: `bend(p, len, angle)` curves an axis into an arc. `Lattice` is a bilinear warp of a box. `morph(keys, v)` interpolates the keyforms of a shape on one parameter.
 - `blend(a, b, w)` mixes parameter sets and presets: numbers and number arrays interpolate, objects blend key by key, other values switch at 0.5.
 - Drawing: `trace(c, pts)` adds a smooth outline (corner points stay sharp). `capsule(c, a, b, ra, rb)` adds a tapered limb segment. To ink a limb with no kink at the joint, add all its capsules to one path, stroke the path at twice the line width, then fill it. `paint(items)` draws back to front by `z`. `inkScale(scale)` keeps line widths visible on a small figure and thin on a close-up.
 - The benchmark is `puppet.figure`. Teto (`packages/characters/teto/character.ts`) is a full example.
 
-### The figure kit (`@pve/engine/figure/*`)
+### The figure kit (`pve/engine/figure/*`)
 
 The painters of a character take their inks and line widths from a style and an ink context, not from module state. The same figure then draws the same in any render order.
 
@@ -289,9 +289,9 @@ The painters of a character take their inks and line widths from a style and an 
 - `figure/top`, `figure/sleeve`, `figure/legwear`: a top with its collar, its sleeves, and what the legs wear, as parts with their designs as data (see "Tops", "Sleeves" and "Legwear").
 - `figure/hair`, `figure/drill`: hair (a shell, bangs, side locks, an accessory, an ahoge) and drill twin-tails as a part, with the hair as data (see "Hair").
 - `figure/head`, `figure/face`: the head (a sculpted head, ears, a neck, anchors, a hull) and the face (a solve of the expression, eyes, brows, a mouth with visemes, a blush, a nose, cards) as data, the head and the face as parts (see "Head and face").
-- The benchmarks are `figure.dots`, `figure.paint2d`, `figure.capsules`, `figure.bake`, `figure.body`, `figure.volumes`, `figure.gait`, `figure.charactergl`, `figure.charactergl.held`, `figure.layer`, `figure.oncanvas`, `figure.mannequin`, `figure.garment2d`, `figure.garmentgl`, `figure.handgl`, `figure.bootgl`, `figure.topgl`, `figure.sleevegl`, `figure.legweargl`, `figure.hairgl`, `figure.drill2d`, `figure.headgl`, and `figure.facegl`. Teto (`tetoCharacter` of `@pve/characters/teto/character`, drawn by `TetoDrawer` of `@pve/characters/teto/draw`. Igaku's `CAST` and `DRAWER` in `_cast.ts`) is the first character on the kit.
+- The benchmarks are `figure.dots`, `figure.paint2d`, `figure.capsules`, `figure.bake`, `figure.body`, `figure.volumes`, `figure.gait`, `figure.charactergl`, `figure.charactergl.held`, `figure.layer`, `figure.oncanvas`, `figure.mannequin`, `figure.garment2d`, `figure.garmentgl`, `figure.handgl`, `figure.bootgl`, `figure.topgl`, `figure.sleevegl`, `figure.legweargl`, `figure.hairgl`, `figure.drill2d`, `figure.headgl`, and `figure.facegl`. Teto (`tetoCharacter` of `pve/characters/teto/character`, drawn by `TetoDrawer` of `pve/characters/teto/draw`. Igaku's `CAST` and `DRAWER` in `_cast.ts`) is the first character on the kit.
 
-### A page of dots (`@pve/engine/dotpage`)
+### A page of dots (`pve/engine/dotpage`)
 
 Use it for a whole scene of large dots (pixel art). The page is a list of packed colours on the CPU, so a shape has hard edges from the start, and a scene can read each dot and change it. `projects/meltdown/video/scenes/_hand.ts` extends it for a full video.
 
@@ -306,18 +306,18 @@ Use it for a whole scene of large dots (pixel art). The page is a list of packed
 - **To the picture:** `dotTexture(page.dots, w, h)` gives the dots to the GPU as hard squares. Set `needsUpdate` for each frame. `show(c)` draws the page on a canvas, which is slower.
 - The benchmarks are `dotpage.scene`, `dotlight.lamps`, `dotcast.crowd`, `dotdepth.crowd`, `dotsolid.place`, `dotscale.zoom` and `dotview.zoom`.
 
-**Light (`@pve/engine/dotlight`).** `haze` and `glow` put one flat colour on the page in a pattern. `veil` and `shine` are softer: they have ten steps, with dots only between two steps. `shade` moves all colours of a box toward one colour. `new DotLights(w, h)` collects all the lights of a page: `start(page)`, `add` for each lamp, `shut` for a box without light, `room` for a box with its own light, and then `fall(page)`. `give` hands the lights to the GPU instead. `new Falloff(power)` is for a light in a loop of your own: `floor(k, d, add)` gives the step of the light without the slow power.
+**Light (`pve/engine/dotlight`).** `haze` and `glow` put one flat colour on the page in a pattern. `veil` and `shine` are softer: they have ten steps, with dots only between two steps. `shade` moves all colours of a box toward one colour. `new DotLights(w, h)` collects all the lights of a page: `start(page)`, `add` for each lamp, `shut` for a box without light, `room` for a box with its own light, and then `fall(page)`. `give` hands the lights to the GPU instead. `new Falloff(power)` is for a light in a loop of your own: `floor(k, d, add)` gives the step of the light without the slow power.
 
 **Slow functions in a loop over dots.** In Chrome, `Math.hypot`, `%` on numbers with a part after the point, and `**` with a part after the point take 5 to 20 times as long as a multiplication. Use `hypot` and `modWhole` of `util`, and `Falloff`. They give the same bits, so no dot changes.
 
-**Figures in a place (`@pve/engine/dotcast`).** An actor is a function that draws something with its feet at (x, y). `new DotCast(() => new MyPage())` draws it alone and takes its dots, so an actor does not know the place. The page class needs a time `t`.
+**Figures in a place (`pve/engine/dotcast`).** An actor is a function that draws something with its feet at (x, y). `new DotCast(() => new MyPage())` draws it alone and takes its dots, so an actor does not know the place. The page class needs a time `t`.
 
 - A `Place` has its `lamps`, and can have `air` (a colour for the distance), a `shade` and a `wet` floor.
 - `stand(page, x, y, actor, place)` puts one actor there: light on the edges that look to a lamp, a shadow that goes away from the lamp, and a mirror image in the wet floor.
 - `troupe(page, players, place)` does this for many, from the back to the front.
 - `cut`, `lightOn`, `castShadow`, `castMirror` and `putCut` are the steps on their own. An actor must fit into the box (default 48 dots to each side, 72 up and 8 down).
 
-**Who is in front (`@pve/engine/dotdepth`).** `new DotDepth(() => new MyPage())` draws the things of a scene from the back to the front, whatever the order in which the scene gives them. Use it when things move past each other, or when something thin goes between them.
+**Who is in front (`pve/engine/dotdepth`).** `new DotDepth(() => new MyPage())` draws the things of a scene from the back to the front, whatever the order in which the scene gives them. Use it when things move past each other, or when something thin goes between them.
 
 - **`add({ name, z, draw })`** gives it a thing. `z` is the row of its feet on the floor, and a larger `z` is nearer to us. `draw` gets an empty page. `draw(page)` then draws all of them and makes the list empty for the next frame.
 - **`on: 'name'`** gives a thing the place of another one: a cat on a television, a cup in a hand. With `under` it is behind that thing. `rank` is the order of things in the same place.
@@ -331,20 +331,20 @@ Use it for a whole scene of large dots (pixel art). The page is a list of packed
 - **`inDepth(things)`** gives only the order, for a scene that draws on a page of another kind. For a view into the distance, `z` is how far a thing is, below 0.
 - `projects/meltdown/video/scenes/_sleep-raft.ts` is a full example.
 
-**Solids (`@pve/engine/dotsolid`).** `new Solid(w, h)` draws boxes on a grid, seen from a corner. The nearest box wins, in any order. `box`, `stairs`, `arches`, `tower` and `tribar` (a triangle that cannot be) build a place, and `put` builds in the axes of a `Stand`, so stairs can hang from a ceiling. `done()` gives a `Sheet`: a material and a tone for each dot, and how near it is. The scene gives the colours, so one sheet can have many lights. Draw it at load, and put its dots on the page for each frame. `flights` lists the stairs that a figure can walk on. `projects/meltdown/video/scenes/_sleep-maze.ts` is a full example.
+**Solids (`pve/engine/dotsolid`).** `new Solid(w, h)` draws boxes on a grid, seen from a corner. The nearest box wins, in any order. `box`, `stairs`, `arches`, `tower` and `tribar` (a triangle that cannot be) build a place, and `put` builds in the axes of a `Stand`, so stairs can hang from a ceiling. `done()` gives a `Sheet`: a material and a tone for each dot, and how near it is. The scene gives the colours, so one sheet can have many lights. Draw it at load, and put its dots on the page for each frame. `flights` lists the stairs that a figure can walk on. `projects/meltdown/video/scenes/_sleep-maze.ts` is a full example.
 
-**Sizes (`@pve/engine/dotscale`).** A thing from far and the same thing from near must match, and no colour may be mixed. All functions take the dots of a page.
+**Sizes (`pve/engine/dotscale`).** A thing from far and the same thing from near must match, and no colour may be mixed. All functions take the dots of a page.
 
 - **`new DotShrink(w, h, w2, h2).of(dots)`** makes a whole picture smaller (1 to 3 times). Each small dot takes a colour that is there, and a line of one dot stays one dot. It makes only the changed part again.
 - **`reduced(dots, w, h, x, y, f, keep)`** gives one dot of a view that shows the picture `f` times smaller, for a zoom that goes on. A dot in `keep` is never lost: an eye, a mouth.
 - **`finer(from, w, h, to)`** makes twice as many dots, with smooth slants and square corners.
 - **`new HalfDots(w, h)`** is a page of half dots under a page of whole dots. Use it for what turns or grows slowly, because with whole dots its edges jitter. Draw on the two pages in turns: `flush` brings new whole dots to it, and `coarse` gives its picture back to the page.
 
-**A zoom on the GPU (`@pve/engine/dotview`).** `new DotView(ctx, DOT_VIEW + shader, pages, uniforms)` is one pass over the full picture, and `draw(now)` gives its texture. `pageTexture(dots, w, h)` makes a page for it, with smaller sizes, so a small dot does not flicker. In the shader, `look` and `lookAt` read a page with hard dots at each size, `focus` goes from a rough drawing to a fine one in fine grain, and `steps` puts light in steps.
+**A zoom on the GPU (`pve/engine/dotview`).** `new DotView(ctx, DOT_VIEW + shader, pages, uniforms)` is one pass over the full picture, and `draw(now)` gives its texture. `pageTexture(dots, w, h)` makes a page for it, with smaller sizes, so a small dot does not flicker. In the shader, `look` and `lookAt` read a page with hard dots at each size, `focus` goes from a rough drawing to a fine one in fine grain, and `steps` puts light in steps.
 
-**Checks of a page (for tools).** `findPops` of `@pve/engine/dotpops` runs a scene and lists what vanishes, blinks or jumps in one frame, with the line of the scene that drew it. `popReport` makes the list for a console. `FigureWatch` of `@pve/engine/dotfigures` knows who is who: the function of a project that draws a figure calls `saw`, and `pve dots --figures` lists where a figure is missing for a moment or changes its face, light or outline in one frame, also on a drum hit. Give the watch as `figures` in `video/dots.ts`. A picture that a scene draws only now and then goes through `keep`. `letters` of `@pve/engine/dottext` gives a page as letters with their colours, in the form of a drawing in a scene, and `tones` gives it as signs from dark to bright. `pve dots -p <id> <time|from..to>` uses all of them (`--pops`, `--order`, `--changes`, `--ascii`, `--tones`), without a browser. A scene that keeps its page in a field needs nothing for it. For letters, for things that you want to see alone and for a page in another place, write `video/dots.ts` with a `DotVideo` (`@pve/engine/dotvideo`). `projects/meltdown/video/dots.ts` is a full example.
+**Checks of a page (for tools).** `findPops` of `pve/engine/dotpops` runs a scene and lists what vanishes, blinks or jumps in one frame, with the line of the scene that drew it. `popReport` makes the list for a console. `FigureWatch` of `pve/engine/dotfigures` knows who is who: the function of a project that draws a figure calls `saw`, and `pve dots --figures` lists where a figure is missing for a moment or changes its face, light or outline in one frame, also on a drum hit. Give the watch as `figures` in `video/dots.ts`. A picture that a scene draws only now and then goes through `keep`. `letters` of `pve/engine/dottext` gives a page as letters with their colours, in the form of a drawing in a scene, and `tones` gives it as signs from dark to bright. `pve dots -p <id> <time|from..to>` uses all of them (`--pops`, `--order`, `--changes`, `--ascii`, `--tones`), without a browser. A scene that keeps its page in a field needs nothing for it. For letters, for things that you want to see alone and for a page in another place, write `video/dots.ts` with a `DotVideo` (`pve/engine/dotvideo`). `projects/meltdown/video/dots.ts` is a full example.
 
-### Pixel art figures (`@pve/engine/sprite`)
+### Pixel art figures (`pve/engine/sprite`)
 
 Use it for a figure on a coarse dot grid, where a scaled rig loses its face. The head, the clothes and the shoes stay hand-drawn. The limbs follow joints, so one pose gives every direction. `projects/meltdown/video/scenes/_pixel-rin.ts` is a full example.
 
@@ -359,9 +359,9 @@ Use it for a figure on a coarse dot grid, where a scaled rig loses its face. The
 
 Keep the drawings that you made in a map from the pose. Quantize the time of a scene to the drawings (`momentOf` does it).
 
-### The figure body (`@pve/engine/figure/body`)
+### The figure body (`pve/engine/figure/body`)
 
-A figure body is code plus numbers. The code is the same for every character. The numbers are the `Proportions` of one body. A taller, wider or other-headed body is only other numbers. The engine has no character's numbers: `@pve/characters` gives Teto's as `TETO_PROPORTIONS` (`teto/character.ts`).
+A figure body is code plus numbers. The code is the same for every character. The numbers are the `Proportions` of one body. A taller, wider or other-headed body is only other numbers. The engine has no character's numbers: `pve/characters` gives Teto's as `TETO_PROPORTIONS` (`teto/character.ts`).
 
 Space: figure units, the feet at y = 0, y down, +z toward the camera, the figure's right side at -x in the front view. A point that a side mirrors is given for the left side (+x). Angles are in rad.
 
@@ -439,7 +439,7 @@ Depth-sorted passes (Canvas2D has no depth buffer): a piece with `join: { pass, 
 
 `CharacterGL(ch, renderer, { coarse, orderFrom })` is the GPU painter of a character: figure instances (a three.js group each, the parts' meshes built once, 640 capsule impostors) on the cuts of a `FigureLayer`. `draw(m, x, y, scale, S, cut, hold)` places an instance and sets its meshes: `S` is a solve or a function that solves (it gets `coarse`: the device px a unit is under the option `coarse`, a crowd figure). With `hold` (a key that names the figure's whole build), an instance built under the same key and the same turn and scale is placed again without a solve or a build (a figure on twos). At `clear` a held instance that the frame did not place becomes a spare, and `reserve(n)` makes spares ahead (a crowd that comes on one frame takes built instances). The instances of a frame draw in the order of their `draw` calls (the group's render order, from `orderFrom`, default 1. three.js gives the piece groups inside an instance the order 0, so at 0 the first instance's own surfaces sort with the pieces by rank and depth, at 1 after them: a character keeps the one its approved pictures were made with). Within an instance the materials' ranks and the surfaces' keys fix the order at an equal depth (`figureSort`), so the parts' builds (in list order) give the same picture on every page. `FigureLayer` (`figure/layer`) is a `FigureSurface`: a Canvas2D layer whose canvas a GPU figure cuts where it draws (`cut(figs)`): what the canvas holds so far becomes a layer of its own, the figures of the cut go over it, and what is drawn on the canvas after the figure (the bones of `pve rig show`) goes over them. `end(out)` composites the cuts, their figures and the canvas into `out` in linear colour with straight alpha. `figureLayerOf(c)` finds the layer of a canvas.
 
-Teto (`tetoCharacter(style, slots)` of `@pve/characters/teto/character`, and igaku's `CAST` in `_cast.ts`) is `figure({ proportions, style, springs, hooks, parts })` with her garments (`garmentPart`), her head (`headPart` of `TETO_HEAD`), her face (`facePart` of `TETO_FACE`), her hair (`hairPart` of `TETO_HAIR`, the swap pictures left to the variant), a variant's drawings (`variantPart`: gene geometry, and pictures at the hair's depths), her legs (`legwearPart`: the shin 24 units into the boot) and boots (`footwearPart`), her sleeves and hands (`push`), the props of the slots (igaku: the phone and the mic of `_tetoprops.ts`. Their GPU update writes their sheet px into the draw record, `DRAWER.drawn.props`), her jacket (`topPart`: the hem on the cloth's `peplum`). `TetoDrawer` (`@pve/characters/teto/draw`) draws her on a host (`TetoHost`: `renderer`, `gpu`, `cut`, `surface`, such as igaku's `Print2D`): `draw` hands her to `HostGL`, a `CharacterGL` a host (`coarse` 0.45, `orderFrom` 0) with held figures (`hold`, `prebuild`, `reserve`, `printed`). `solve` solves a pose and writes her drills into the draw record (`drawn.drills`). A held GPU figure solves and builds nothing, so the record keeps the values of the solve before.
+Teto (`tetoCharacter(style, slots)` of `pve/characters/teto/character`, and igaku's `CAST` in `_cast.ts`) is `figure({ proportions, style, springs, hooks, parts })` with her garments (`garmentPart`), her head (`headPart` of `TETO_HEAD`), her face (`facePart` of `TETO_FACE`), her hair (`hairPart` of `TETO_HAIR`, the swap pictures left to the variant), a variant's drawings (`variantPart`: gene geometry, and pictures at the hair's depths), her legs (`legwearPart`: the shin 24 units into the boot) and boots (`footwearPart`), her sleeves and hands (`push`), the props of the slots (igaku: the phone and the mic of `_tetoprops.ts`. Their GPU update writes their sheet px into the draw record, `DRAWER.drawn.props`), her jacket (`topPart`: the hem on the cloth's `peplum`). `TetoDrawer` (`pve/characters/teto/draw`) draws her on a host (`TetoHost`: `renderer`, `gpu`, `cut`, `surface`, such as igaku's `Print2D`): `draw` hands her to `HostGL`, a `CharacterGL` a host (`coarse` 0.45, `orderFrom` 0) with held figures (`hold`, `prebuild`, `reserve`, `printed`). `solve` solves a pose and writes her drills into the draw record (`drawn.drills`). A held GPU figure solves and builds nothing, so the record keeps the values of the solve before.
 
 ### One look on every canvas (`figure/oncanvas`)
 
@@ -611,7 +611,7 @@ Teto: `TETO_HEAD` and `TETO_FACE` (`teto/face.ts`) are her head and her face: he
 
 ### The figure pass (`pve still --figures`)
 
-`pve still --figures` renders the figures of the video alone. Use it to find out whether a change of the picture is on a figure or on the scene around it. The page opens with `?figures=only` (`setFigureMode('only')` of `@pve/engine/figure/show`). Each frame then works like this:
+`pve still --figures` renders the figures of the video alone. Use it to find out whether a change of the picture is on a figure or on the scene around it. The page opens with `?figures=only` (`setFigureMode('only')` of `pve/engine/figure/show`). Each frame then works like this:
 
 1. The scenes run once at t, as in a normal frame. The poses, places, sizes and motion of the figures are the scenes' own. The engine does not use the picture of the scenes.
 2. Each figure draw is recorded: its kind, its surface, the canvas transform and the arguments, in call order. The draw then goes on as usual, so every value that a scene reads after the draw (the draw record `DRAWER.drawn` in igaku) is the same as in a normal frame.
@@ -642,14 +642,14 @@ igaku: `DRAWER.draw` records each call (on a figure layer and as pixels). The su
 
 ### The rig alone (`pve rig`)
 
-`@pve/engine/rig` shows a figure rig alone and checks it. A project module describes the figure in a `RigFigure` and default-exports `rigBoard(make)` (default file `video/scenes/rig.ts`. `--rig <file>` names another):
+`pve/engine/rig` shows a figure rig alone and checks it. A project module describes the figure in a `RigFigure` and default-exports `rigBoard(make)` (default file `video/scenes/rig.ts`. `--rig <file>` names another):
 
 - `height`: the height of the figure in units. The board fits it to the frame.
 - `poses`: named poses, each a pose at time t.
 - `params` and `set(p, key, v)`: the settings that `--set key=v` changes: a number range, or named choices (`{ choices, doc }`, such as eye shapes).
 - `draw(c, x, y, scale, p, t, at)`: the figure with its feet at (x, y).
 - `probe(p)`: a `RigProbe` of the pose, in figure units (feet at 0, y down, z to the camera). It gives the joints (the first one is the root), the two-bone limbs with their bone lengths and IK targets, the body volumes (capsules), the end joints that must stay out of them, the soles and their anchors (the joint a planted sole keeps over the same ground), the ground under a figure that walks in place, and the draw layers of parts that change layer.
-- `surface` (optional): the surface that the board draws on, when the figure needs the project's own: a `FigureSurface` of `@pve/engine/figure/show` (see "The figure pass"). `begin()` gives its canvas (1920 x 1080 units). `end(out, t)` writes it into the frame. The board paints the canvas with paper first. The igaku rig gives its print sheet with GPU figures on (`Print2D.surface(true)`), so the board shows the Teto of the video. Without it the board draws on a plain 2D layer. `pve rig cost` times the draw on the surface of its renderer, with its `end`.
+- `surface` (optional): the surface that the board draws on, when the figure needs the project's own: a `FigureSurface` of `pve/engine/figure/show` (see "The figure pass"). `begin()` gives its canvas (1920 x 1080 units). `end(out, t)` writes it into the frame. The board paints the canvas with paper first. The igaku rig gives its print sheet with GPU figures on (`Print2D.surface(true)`), so the board shows the Teto of the video. Without it the board draws on a plain 2D layer. `pve rig cost` times the draw on the surface of its renderer, with its `end`.
 - `renderers` (optional): the renderers of the figure, each a name with its own `draw` and `surface` where they differ from `draw` and `surface`. The first is the default. igaku Teto: `gpu` (the video's) and `canvas` (the same figure as pixels, on the sheet with GPU figures off). The mannequin: `gpu` and `canvas`.
 - `regress` (optional): the regression frames (`RigRegress`: a name, a pose at t, the turn `yaw`, the renderer, other settings, the debug colours).
 
@@ -696,7 +696,7 @@ A step where the whole figure switches gives no `jump` and no `slide`. Two kinds
 
 ### The character page
 
-The character page shows one rig large while you edit its code. Start the dev server (`cd app && bunx --bun vite`) and open `http://localhost:5173/character.html`, or press "Characters" in the studio. `?c=igaku/rig` opens one character, and `?scale=2` draws at 3840x2160.
+The character page shows one rig large while you edit its code. Start the dev server (`bun run pve studio`) and open `http://localhost:5173/character.html`, or press "Characters" in the studio. `?c=igaku/rig` opens one character, and `?scale=2` draws at 3840x2160.
 
 The list has every scene file whose default export is `rigBoard(...)`, of every project. So a character needs one rig file (see "The rig alone") and no clip in `video.json`.
 
@@ -757,7 +757,7 @@ How it works: each version runs in its own hidden frame (`app/src/character/fram
 
 ### Images
 
-A scene gets an image asset as a texture with `imageTexture` (`@pve/engine/image`). It decodes the file in the background and uploads it while the scene loads. An `<img>` element or a `TextureLoader` decodes the picture when it is first drawn, which can take longer than a frame.
+A scene gets an image asset as a texture with `imageTexture` (`pve/engine/image`). It decodes the file in the background and uploads it while the scene loads. An `<img>` element or a `TextureLoader` decodes the picture when it is first drawn, which can take longer than a frame.
 
 ```ts
 // in init
@@ -770,15 +770,15 @@ this.plate = await imageTexture(this.ctx, 'plates', { file: 'fig01.jpg' }); // a
 
 ### Footage
 
-A scene shows a footage asset frame-exact by song time with `footageLayer` (`@pve/engine/footage`). The same song time always gives the same frame and the same pixels, in stills, in exports and in any render order.
+A scene shows a footage asset frame-exact by song time with `footageLayer` (`pve/engine/footage`). The same song time always gives the same frame and the same pixels, in stills, in exports and in any render order.
 
 1. Make the intra pack. The commands that open a page (`still`, `look`, `render` and the others) make the missing packs of the footage of their clips, once per file. For the studio, run `pve assets intra <id> -p <project>` or use the Library pane. The pack is an H.264 stream from ffmpeg (a key frame every 15 frames, no B-frames, 8-bit 4:2:0, BT.709, at most 1920 px wide, at the exact frame rate of the asset). ffmpeg writes `intra.h264` and its index `intra.json` (codec, size, fps, the byte range and the time of each frame) to the cache folder of the asset, `out/cache/assets/<sha[0:2]>/<sha>/`. Git ignores that folder. `--force` makes the pack again.
 2. In `init`, ask for a layer. In `render`, ask for the texture of the frame time.
 
 ```ts
 import type * as THREE from 'three';
-import { footageLayer, type FootageLayer } from '@pve/engine/footage';
-import { Scene, type Frame } from '@pve/engine/scene';
+import { footageLayer, type FootageLayer } from 'pve/engine/footage';
+import { Scene, type Frame } from 'pve/engine/scene';
 
 export default class Footage extends Scene {
   private layer!: FootageLayer;
@@ -811,7 +811,7 @@ c.drawImage(this.mouths.image(mouth), mx, my, mw, mh);
 ```
 
 - Colour: HD footage that names no YCbCr matrix is read as BT.709, SD footage as BT.601. HDR footage (PQ, HLG) becomes SDR, with diffuse white at 203 nits and a tone curve for the highlights. Its whites come out a little darker than in an SDR file. This needs an ffmpeg with the `zscale` filter.
-- The post pass changes the colours of footage as it does for each scene. To keep the colours of the file, return `{ ...NO_FILM_POST, tone: 0 }` (`@pve/engine/post`) from `render`.
+- The post pass changes the colours of footage as it does for each scene. To keep the colours of the file, return `{ ...NO_FILM_POST, tone: 0 }` (`pve/engine/post`) from `render`.
 - Variable frame rate: when the base rate of the file is only the tick of its clock (such as 1000 fps in a screen recording), the pack gets the lowest usual rate that is not below the average rate.
 - Without a current pack, `footageLayer` throws an error that names `pve assets intra <id>`.
 - Do not show footage in a stateful scene: its preroll renders frames that `Engine.prepare` did not decode.
@@ -829,7 +829,7 @@ A track is the motion of a performer in footage, baked for a figure. The bake ru
 - The planted feet: the bake holds each planted foot of each rig still (`plantTrack`, through `MocapRig.plant` and `Body.plant`). A run of planted frames holds the ankle joint at the mean place of its frames, on the floor, with the turn of the foot (`footYawR`, `footYawL`) held while the hips turn. A foot that moves more than `PLANT.tol` (0.05 performer heights) across the picture, or turns more than `PLANT.turn` (0.15 turn units), starts a new hold. The foot moves from one hold to the next, and into and out of a run, over `PLANT.ease` (0.12 s). The bake smooths the root (sigma 0.25 s), and the holds are against it: a scene that moves the figure by `trk.root(t)` shows the planted feet still. The depth of a foot holds too, because 2D footage does not show it and the retarget guess flips.
 - The face: eye openness, the gaze, brow lift and tilt, and the mouth (`open`, `wide`, `round`, `smile`), each measured against the performer's own range over the clip (the 5th and 95th percentiles). `--face` (default `mp-face-landmarks`) takes them from the 52 blendshapes of the MediaPipe Face Landmarker (Apache-2.0): a 256 px crop of the face, turned so the eyes are level and placed from the 68 face points, gives 478 face mesh points, and 146 of them give the blendshapes (`blendshapeMeasure`: the eyes are 1 - blink, the brows inner up against down, the mouth jaw open, stretch against pucker, pucker or funnel, smile against frown). The presence of the face is the face score. About 12 ms a frame more. `--face points` measures the 68 face points of the pose model instead (ratios of point distances). On a small face (100 px across in the tap clip) the two agree little: the 68 points are coarse there.
 - The gaze: the blendshapes give it, and the 68 points do not (they have no iris). It is `lookX` and `lookY` in the face channel and `look` in the pose of a rig, -1..1 each, x toward the performer's left and y down, as the `look` of a face. 0 is the performer's usual gaze in the clip (the median), so a performer beside the camera still looks straight ahead. A full look is a fixed change of the blendshapes (0.7), not the performer's own range, so steady eyes stay steady. Each eye counts by how open it is, and the gaze moves on through a blink, because closed lids read as a look down. The gaze is against the head, not against the camera. A track with `--face points`, or from before the gaze, has no `look`: the scene keeps the gaze of its base pose.
-- The retarget: `retarget2d(body, record, height)` gives the body fields of a pose for any figure body. It uses the limb directions in the picture, how short each limb looks against its longest length in the clip (a limb that points at the camera looks short), the turn from the widths of the shoulders and the hips, and the side of the turn from the nose. A record with a 3D body (`MocapRecord.dir3`, `footTurnR`, `footTurnL`) gives the bone directions and the turns instead, and the feet get their turn (`footYawR`, `footYawL`). Where the picture cannot tell front from back, an arm goes in front of the chest, a thigh goes forward, and a shin bends back from its thigh. The lower foot stands on the floor unless the performer is off it. `mocapParts(record)` gives the face and the hands (`open` or `fist` from the finger curl). The rigs are `TETO_MOCAP` (`@pve/characters/teto/mocap`) and `MANNEQUIN_MOCAP` (`figure/mannequin`). `--rigs teto,mannequin` chooses them.
+- The retarget: `retarget2d(body, record, height)` gives the body fields of a pose for any figure body. It uses the limb directions in the picture, how short each limb looks against its longest length in the clip (a limb that points at the camera looks short), the turn from the widths of the shoulders and the hips, and the side of the turn from the nose. A record with a 3D body (`MocapRecord.dir3`, `footTurnR`, `footTurnL`) gives the bone directions and the turns instead, and the feet get their turn (`footYawR`, `footYawL`). Where the picture cannot tell front from back, an arm goes in front of the chest, a thigh goes forward, and a shin bends back from its thigh. The lower foot stands on the floor unless the performer is off it. `mocapParts(record)` gives the face and the hands (`open` or `fist` from the finger curl). The rigs are `TETO_MOCAP` (`pve/characters/teto/mocap`) and `MANNEQUIN_MOCAP` (`figure/mannequin`). `--rigs teto,mannequin` chooses them.
 - The files: the header `video/assets/track/<name>.json` and the channels `video/assets/<name>.time.f64` (footage seconds), `.kp2d.f32` (133 points: x, y source px, score), `.kp3d.f32` (with `--body`: 70 MHR points, x, y, z in metres, camera space, z away from the camera), `.root.f32` (x, y in performer heights from the first frame, the size in px), `.contact.u8` (right, left planted), `.face.f32` and `.pose.<rig>.f32` (the fields of the rig, listed in the header). The header holds the SHA-256 of each channel. `pve track` registers each file as a derived asset of the footage: the library keeps the footage's SHA-256, the command, the settings and the models with their licences, so `pve check` reports a track whose footage changed. The `use` of a track is the most restrictive of the footage and the models.
 - The sync is manual: `--offset s` is the song time of the first tracked frame. The footage plays at speed 1.
 - In a scene: `const trk = await loadMocap(this.ctx, 'tap', ['teto'])` in `init`, then `trk.pose<CastPose>('teto', t, { hold: 24 })` gives the pose at song time t. Numbers interpolate linearly between two frames, a choice (a hand, a viseme) switches at the half. `hold` samples on a grid of that many frames a second. `trk.root(t)`, `trk.face(t)` and `trk.contact(t)` give the other channels. The scene decides whether the figure travels. `blendMouth(lip, face, w)` mixes the tracked mouth with the lip-sync mouth: the viseme stays the lip-sync one while a syllable is sung. Write the header id as a string literal: the code version of the scene hashes the header, and the header holds the SHA-256 of each channel.
@@ -838,20 +838,20 @@ A track is the motion of a performer in footage, baked for a figure. The bake ru
 - `pve track check <name>` lists the gaps, the low-score ranges of each part, the front-back flips (the shoulders swap sides too fast) and the share of planted frames. `pve track sheet <name> <times...>` draws the footage frame with its points next to the video frame at each song time (`--crop` picks the figure). Then run `pve rig check --range` on the clip that plays the track.
 - The benchmark is `figure.mocap` (the sampler). A bake appends `track.bake.<pose model>+<body model>+<face model>` (without the parts of `--body 2d` and `--face points`, ms a frame) to `bench/results.jsonl` (`--no-record` does not).
 
-## Cuts of an audio editor session (`@pve/engine/pae/*`)
+## Cuts of an audio editor session (`pve/engine/pae/*`)
 
 `pae/scene` (`PaeScene`) shows the movie cuts of a Probable Audio Editor session (`pae/cuts.json`) from the original movies. A project scene file extends it. `pae/cuts` reads the cut list and finds the cut of a frame, `pae/movies` decodes the pictures. See `docs/PAE.md`.
 
-## Flash movies (`@pve/engine/swf/*`)
+## Flash movies (`pve/engine/swf/*`)
 
 `pve swf` converts a SWF into a movie folder (`video/assets/swf/<name>/`). The engine never reads a SWF file. `swf/play` (`SwfPlayer`) gives the display list at a frame. `swf/gpu` (`SwfGpuRenderer`) draws it on the GPU (fills triangulated once and batched into runs, stencil-then-cover for crossing contours, masks as stencil counts, filters as fullscreen passes), between `begin(bg)` and `end(out)`. `swf/draw` (`SwfRenderer`) draws it with Canvas2D: it is the reference that the GPU renderer must match. `swf/video` decodes embedded video (VP9 WebM) with WebCodecs in the scene's `prepare`. `swf/scene` (`SwfScene`) is a scene that plays a movie folder (clip params `movie`, `from`, `to`, `background`, `renderer`: `"gpu"` or `"2d"`). A project scene file extends it: `export default class Movie extends SwfScene {}`. It returns post `tone: 0` (no tone shoulder) and no film effects, so the movie keeps its colours. To edit a movie as code: `swf/library` (`SwfLibrary`) draws any symbol alone, on any tick of its own timeline, and lets code change the art (`shape`, `warp`, `recolor`, `copy`, `define`). `swf/shot` (`SwfShot`) is the base of the scenes that `pve swf eject` writes (keyframe tracks per layer, `layersAt(k)` to override). See `docs/SWF.md`.
 
 ## Real interface code (the DOM interpreter)
 
-`@pve/engine/dom` shows real HTML and CSS as objects of a scene. The interface code lives in a hidden frame of the page. The browser parses it, applies the cascade and lays it out. The interpreter reads the computed style and the boxes, paints them on a canvas, and gives a textured object. The read is synchronous: a scene sets the state of the interface from the song time and calls `update()`, so a frame depends only on `t`.
+`pve/engine/dom` shows real HTML and CSS as objects of a scene. The interface code lives in a hidden frame of the page. The browser parses it, applies the cascade and lays it out. The interpreter reads the computed style and the boxes, paints them on a canvas, and gives a textured object. The read is synchronous: a scene sets the state of the interface from the song time and calls `update()`, so a frame depends only on `t`.
 
 ```ts
-import { DomUi, pixelCamera, type Surface } from '@pve/engine/dom';
+import { DomUi, pixelCamera, type Surface } from 'pve/engine/dom';
 
 async init() {
   // `ui` is a set asset: the folder video/assets/ui/ (pve assets adopt --set ui)
@@ -900,10 +900,10 @@ Cost on the reference machine (`pve bench dom`, a window of about 60 elements at
 
 ### Interface code that Chrome paints
 
-`nativeUi` of `@pve/engine/domnative` shows the picture that the browser itself makes of an element (the HTML-in-Canvas API, Chrome 157 and later). Every CSS property works, also those that the painter above refuses: `filter`, `backdrop-filter`, `clip-path`, masks, blend modes, CSS 3D on descendants, gradient text, `<svg>` and form controls. `projects/sardine/video/scenes/native-ui-board.ts` shows them.
+`nativeUi` of `pve/engine/domnative` shows the picture that the browser itself makes of an element (the HTML-in-Canvas API, Chrome 157 and later). Every CSS property works, also those that the painter above refuses: `filter`, `backdrop-filter`, `clip-path`, masks, blend modes, CSS 3D on descendants, gradient text, `<svg>` and form controls. `projects/sardine/video/scenes/native-ui-board.ts` shows them.
 
 ```ts
-import { nativeUi, type NativeUi } from '@pve/engine/domnative';
+import { nativeUi, type NativeUi } from 'pve/engine/domnative';
 
 async init() {
   this.ui = await nativeUi(this.ctx, {
@@ -934,18 +934,18 @@ render(f, out) {
 Cost (`pve bench domnative`, the window of `pve bench dom`, software GPU): a step with a change 17 ms, of which most is the wait for the next frame of the browser. A step with no change 0.4 ms.
 
 ## Object marks and probing
-Scenes can annotate rendered objects with bounding boxes using `mark()` from `@pve/engine/marks`:
+Scenes can annotate rendered objects with bounding boxes using `mark()` from `pve/engine/marks`:
 ```ts
-import { mark } from '@pve/engine/marks'
+import { mark } from 'pve/engine/marks'
 mark('word:break', x, y, width, height, [r, g, b])
 ```
 Use `pve probe` in the CLI to inspect these marks:
 - `pve probe <from..to> -t <name>` tracks an object bounding box and saves a crop strip.
 - `pve probe --lyrics <clip>` verifies that sung lyrics stay inside screen bounds. It does not check a sync-only (ghost) syllable such as `(o)`, because no scene draws it. It also does not check a syllable that starts after the last frame of the clip. The summary line counts the syllables that it did not check.
 
-Scenes can report a value that they compute with `metric()` from `@pve/engine/marks`:
+Scenes can report a value that they compute with `metric()` from `pve/engine/marks`:
 ```ts
-import { metric } from '@pve/engine/marks'
+import { metric } from 'pve/engine/marks'
 metric('load.u', u)          // one number
 metric('car.pos', x, y, z)   // a vector
 ```
@@ -958,9 +958,9 @@ Metrics and cameras are bookkeeping only. They do not change the picture.
 - `pve motion` also graphs the song, from `generated/features.json` (Lyric-Sync computes it: pve does no audio analysis). `env:<name|glob>` is an envelope (0..1, at the features' 100 fps), `onset:<name|glob>` is an onset list (a stem per onset, as tall as its strength), and `stems` is every onset list and every stem envelope. An envelope whose name ends in `_pitch` is a pitch contour: the graph draws its notes as dots (0 is no note). The audio lanes share the time axis, bars and clips of the motion channels, so one graph shows whether a thing moves with the music: `pve motion 46.9..58 --of onset:kick,env:bass,mark:door*`. A graph of audio only renders no frames. Without `--of`, the list also gives what each stem does in the range (onset count, envelope mean and peak, how much of a pitch contour has notes).
 
 ## Models alone (`pve props`)
-A module names the models of a place in a `PropTable` from `@pve/engine/props`: each entry builds one new `THREE.Object3D` in world metres, with its own materials. The scene builds the place from the same table, so the board always shows the real models. The module default-exports the board:
+A module names the models of a place in a `PropTable` from `pve/engine/props`: each entry builds one new `THREE.Object3D` in world metres, with its own materials. The scene builds the place from the same table, so the board always shows the real models. The module default-exports the board:
 ```ts
-import { propBoard, type PropTable } from '@pve/engine/props'
+import { propBoard, type PropTable } from 'pve/engine/props'
 const TABLE: PropTable = { chair: () => buildChair(), mug: () => buildMug() }
 export default propBoard(TABLE)
 ```

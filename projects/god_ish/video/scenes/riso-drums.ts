@@ -6,7 +6,7 @@
 // black drum has its own canvas, because it knocks shapes out of itself (っぽいな out of the slab). Where pink
 // and yellow must not overprint, the shader knocks the pink out of the yellow (see _era_riso.ts). A colour drum
 // knocks a shape out of itself with `knock` ('difference' with its own full ink removes only its channel).
-import { H, SCALE, scaleContext2D, W } from '@pve/engine/gl';
+import { H, SCALE, scaleContext2D, W } from 'pve/engine/gl';
 
 export type Drum = 'pink' | 'yellow' | 'blue';
 const CODE: Record<Drum, string> = { pink: '255,0,0', yellow: '0,255,0', blue: '0,0,255' };

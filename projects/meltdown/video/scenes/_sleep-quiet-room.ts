@@ -1,13 +1,13 @@
 // "Sleep": her real bedroom, wide and quiet, seen from the side. It is the room of the intro (`herRoom` in _sleep-house.ts, and the
 // near wall in _sleep-zoom.ts) with the shelf and the lamp of verse 1: the same wall, the same quilt, the same calendar. The still
 // part is drawn once in four lights (night, blue hour, rose, gold), and each frame goes from one of them to the next.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { aerial, disc } from './_sleep-city';
 import { CROSS, PAPER } from './_sleep-house';
 import { keyboard } from './_sleep-keys';
 import { smallShelf } from './_sleep-shelf';
 import { H, Hand, W, clamp01, dither, hash, haze, held, mix, ramp, soft, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** Where the things are, for hands, light and notes: the middle of a thing, or the point that it stands on. */
 export const ROOM = {

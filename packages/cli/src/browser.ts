@@ -8,15 +8,17 @@
 import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import path from 'node:path';
 import type { Browser, BrowserContext, ConsoleMessage, Page } from 'playwright-core';
-import type { BenchOptions, BenchPageResult } from '@pve/engine/bench/types';
-import type { AdaptiveSampling } from '@pve/engine/engine';
-import type { CamRecord, Mark, Metric } from '@pve/engine/marks';
-import type { Lyrics } from '@pve/engine/lyrics';
-import { PROJECTS } from '@pve/core/projects';
+import type { BenchOptions, BenchPageResult } from 'pve/engine/bench/types';
+import type { AdaptiveSampling } from 'pve/engine/engine';
+import type { CamRecord, Mark, Metric } from 'pve/engine/marks';
+import type { Lyrics } from 'pve/engine/lyrics';
+import { PROJECTS, PVE, REPO } from 'pve/core/projects';
 import { browserKind, chromeId, chromeLaunch, firefoxLaunch, firefoxPrefs, loadChromium, loadFirefox, type BrowserKind } from './chrome';
 
-export const ROOT = path.resolve(import.meta.dir, '../../..');
-export const APP = path.join(ROOT, 'app');
+export const ROOT = REPO;
+export const APP = path.join(PVE, 'app');
+/** The command line of pve itself, for a command that starts another one. */
+export const PVE_CMD: readonly string[] = [process.execPath, path.join(import.meta.dir, 'main.ts')];
 /** The path of `file` from the repository root, with forward slashes. */
 export const fromRoot = (file: string) => path.relative(ROOT, file).replaceAll('\\', '/');
 
@@ -32,7 +34,7 @@ export interface StreamFrame {
   wallMs: number;
 }
 
-/** A figure drawn in the figure pass (`@pve/engine/figure/show` `FigureCall`): its kind and where it stands in frame
+/** A figure drawn in the figure pass (`pve/engine/figure/show` `FigureCall`): its kind and where it stands in frame
  *  px (null when its kind does not say). */
 export interface FigureCallInfo { kind: string; at: [number, number] | null }
 
@@ -49,9 +51,9 @@ export interface PveExport {
   /** Awaits the scenes' async work (Engine.prepare), then renders. */
   still(t: number, samples?: number | AdaptiveSampling, shutter?: number, fps?: number): Promise<number>;
   png(): Promise<string>;
-  /** The named objects of the last rendered frame (scenes call `mark` from @pve/engine/marks). */
+  /** The named objects of the last rendered frame (scenes call `mark` from pve/engine/marks). */
   marks(): Mark[];
-  /** The values that scenes reported for the last rendered frame (`metric` from @pve/engine/marks). */
+  /** The values that scenes reported for the last rendered frame (`metric` from pve/engine/marks). */
   metrics(): Metric[];
   /** The cameras of the last rendered frame; recorded only after `recordCams(true)`. */
   cameras(): CamRecord[];
@@ -115,11 +117,11 @@ async function reachable(url: string) {
 }
 
 /**
- * The command that starts Vite from `app/`: the Bun that runs this command, as `bun x --bun vite`. It needs no `bunx`
- * on PATH (a minimal Bun install can lack that link). `--bun`: the project loader in vite.config.ts reads prompt.yaml
- * with Bun.YAML, so Vite runs in the Bun runtime, not in Node. `pve doctor` runs it with `--version`.
+ * The command that starts Vite from `app/`: the Bun that runs this command, with the Vite of pve. `--bun`: the project
+ * loader in vite.config.ts reads prompt.yaml with Bun.YAML, so Vite runs in the Bun runtime, not in Node. `pve doctor`
+ * runs it with `--version`.
  */
-export const VITE_CMD: readonly string[] = [process.execPath, 'x', '--bun', 'vite'];
+export const VITE_CMD: readonly string[] = [process.execPath, '--bun', path.join(path.dirname(Bun.resolveSync('vite/package.json', import.meta.dir)), 'bin/vite.js')];
 
 /** Stop a child process and its children (on Windows `bun` can be a shim with the real process as a child). */
 export function killTree(proc: { pid: number; kill: () => void }) {
@@ -260,7 +262,7 @@ export interface OpenOptions {
   gpuCanvas?: boolean;
   /** The precision of the lit HDR targets: `half` (16-bit float, the default) or `float` (32-bit: free of the GPU's 16-bit blend rounding, for the checks). */
   hdr?: 'half' | 'float';
-  /** Every frame shows the figures alone, clean, on a transparent ground (`@pve/engine/figure/show`). */
+  /** Every frame shows the figures alone, clean, on a transparent ground (`pve/engine/figure/show`). */
   figures?: boolean;
   /**
    * Reuse a warm page of the render server (`pve serve`) with the same URL and the current sources, and keep it warm
@@ -485,9 +487,8 @@ function sourceStamp(project: string): number {
       else if (s.mtimeMs > newest) newest = s.mtimeMs;
     }
   };
-  for (const d of ['app/src', 'app/index.html', 'packages/engine/src', 'packages/core/src', `projects/${project}`]) {
-    const f = path.join(ROOT, d);
-    if (d.endsWith('.html')) newest = Math.max(newest, statSync(f).mtimeMs);
+  for (const f of [...['app/src', 'app/index.html', 'packages/engine/src', 'packages/core/src'].map((d) => path.join(PVE, d)), path.join(PROJECTS, project)]) {
+    if (f.endsWith('.html')) newest = Math.max(newest, statSync(f).mtimeMs);
     else walk(f);
   }
   return newest;

@@ -1,11 +1,11 @@
 // The places of the run in "Sleep" (_sleep-run.ts): the open gallery of her house, the roofs of the city, the houses behind them, and the road of giant
 // piano keys. The drawings that do not change are made once at load, on wide pages in world dots.
-import { DotPage, abgr, blend } from '@pve/engine/dotpage';
+import { DotPage, abgr, blend } from 'pve/engine/dotpage';
 import { aerial } from './_sleep-city';
 import { H, W, bayer, clamp01, dither, hash, held, mix, pickOf, ramp, soft, type Hand, type Kit } from './_sleep-kit';
 import { CRASH, DOOR_X, GALLERY, HITS, KEYS, PACE, RISEN, SINKS, ROAD, ROOF_B, ROOF_C, TANK, camOf, drowned, toeOf, keyRow, lastHit, swell, timeOf } from './_sleep-run-way';
 import { sine } from './_sleep-water';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** A wide page that starts at the world place `left`. 0 is empty. */
 class Strip extends DotPage {

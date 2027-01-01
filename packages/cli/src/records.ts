@@ -4,7 +4,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { BenchRecord } from '@pve/engine/bench/types';
+import type { BenchRecord } from 'pve/engine/bench/types';
 import { angleOf, ROOT } from './browser';
 import { browserKind } from './chrome';
 import { table } from './out';

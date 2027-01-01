@@ -4,14 +4,14 @@
 // frame from the bottom left corner, close to the lens and large: it is the subject. A jellyfish from the rest of the video sits on
 // the seat. The logo is over the picture: three words in three colours, as on the box of a game.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Compositor, FSPass, makeRT } from '@pve/engine/gl';
-import { LH, LW } from '@pve/engine/lit';
-import { hashSin } from '@pve/engine/util';
-import { TextLayer } from '@pve/engine/textlayer';
-import { Mask, type Pixels } from '@pve/engine/type';
-import { Ui } from '@pve/engine/ui';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Compositor, FSPass, makeRT } from 'pve/engine/gl';
+import { LH, LW } from 'pve/engine/lit';
+import { hashSin } from 'pve/engine/util';
+import { TextLayer } from 'pve/engine/textlayer';
+import { Mask, type Pixels } from 'pve/engine/type';
+import { Ui } from 'pve/engine/ui';
 import { loadFonts, type Fonts } from './_fonts';
 import { drawCursor } from './_playerChrome';
 import { Fish } from './_fish';

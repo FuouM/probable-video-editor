@@ -3,7 +3,7 @@
 // the start of the range with the people that the detector finds there (GET .../assets/people), numbered left to right
 // as `--person` counts them: a click on a box picks that person. The fields are the options of the bake. Track puts
 // the job in the line of the asset jobs (POST .../assets/jobs/track); its progress shows in the pane's status line.
-import type { Asset } from '@pve/core/library';
+import type { Asset } from 'pve/core/library';
 import { apiUrl } from './api';
 import { h } from './dom';
 

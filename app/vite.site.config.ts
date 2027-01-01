@@ -16,8 +16,9 @@ import { soulwindow } from 'soulwindow/vite';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { REPO, listProjects, projectDir } from '@pve/core/projects';
-import { publicAssetFiles } from '@pve/core/versions';
+import { PVE, REPO, listProjects, projectDir } from 'pve/core/projects';
+import { repoProjects } from './scripts/repo';
+import { publicAssetFiles } from 'pve/core/versions';
 import { packName, releaseFiles, siteDir, staleSources, type SiteManifest } from './scripts/site-sources';
 import { PLAYER_OPTIONS } from './src/ui/soulwindow-options';
 
@@ -100,12 +101,25 @@ function siteData(ids: string[]): Plugin {
   };
 }
 
+/** A repository that has pve as a dependency can hold its own player (site/) and files that go to the root of the site (public/). */
+const own = (dir: string) => (REPO !== PVE && existsSync(path.join(REPO, dir)) ? path.join(REPO, dir) : undefined);
+
+function ownFiles(dir: string | undefined): Plugin {
+  return {
+    name: 'pve-own-files',
+    generateBundle() {
+      for (const f of dir ? files(dir) : []) this.emitFile({ type: 'asset', fileName: f, source: readFileSync(path.join(dir!, f)) });
+    },
+  };
+}
+
 export default defineConfig({
-  root: path.join(import.meta.dirname, 'site'),
+  root: own('site') ?? path.join(import.meta.dirname, 'site'),
   base: process.env.PVE_SITE_BASE ?? './',
   publicDir: path.join(import.meta.dirname, 'public'),
-  plugins: [siteData(projectIds()), soulwindow(PLAYER_OPTIONS)],
+  plugins: [repoProjects(), siteData(projectIds()), ownFiles(own('public')), soulwindow(PLAYER_OPTIONS)],
+  resolve: { dedupe: ['three'] },
   define: { 'import.meta.env.VITE_PVE_DATA': JSON.stringify('data/') },
-  server: { fs: { allow: [REPO] } },
+  server: { fs: { allow: [REPO, PVE] } },
   build: { target: 'esnext', assetsInlineLimit: 0, outDir: path.join(REPO, 'out/site'), emptyOutDir: true },
 });

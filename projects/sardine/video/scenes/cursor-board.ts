@@ -1,15 +1,15 @@
-// Board of `@pve/engine/cursor` and `@pve/engine/typing`: a search box that is clicked and typed into (one key goes
+// Board of `pve/engine/cursor` and `pve/engine/typing`: a search box that is clicked and typed into (one key goes
 // wrong), a slider that is dragged and a button that is pressed. The dots are the cursor's place on each 1/60 s: far apart
 // where it is fast. The second of the board shows 8 s.
 // `bun run pve board video/scenes/cursor-board.ts -p sardine --at 0.2,0.45,0.7,0.99 --cols 2 --sheet <png>`.
 import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT, Layer2D } from '@pve/engine/gl';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
-import { cursorTrack, drawCursor } from '@pve/engine/cursor';
-import { typing } from '@pve/engine/typing';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT, Layer2D } from 'pve/engine/gl';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
+import { cursorTrack, drawCursor } from 'pve/engine/cursor';
+import { typing } from 'pve/engine/typing';
 
 const BOX = { x: 260, y: 220, w: 900, h: 84 }, BTN = { x: 1300, y: 760, w: 300, h: 96 };
 const RAIL = { x0: 360, x1: 1160, y: 560 };

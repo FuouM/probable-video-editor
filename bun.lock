@@ -5,98 +5,27 @@
     "": {
       "name": "pve",
       "dependencies": {
-        "@pve/characters": "workspace:*",
-        "@pve/engine": "workspace:*",
-        "three": "^0.186.0",
-      },
-      "devDependencies": {
-        "@types/bun": "latest",
-        "@types/three": "^0.186.0",
-        "typescript": "^7.0.2",
-      },
-    },
-    "app": {
-      "name": "app",
-      "dependencies": {
-        "@codemirror/commands": "^6.11.1",
-        "@codemirror/lang-markdown": "^6.5.2",
-        "@codemirror/state": "^6.7.6",
-        "@codemirror/view": "^6.43.15",
-        "@mediabunny/aac-encoder": "^1.66.8",
-        "@pve/core": "workspace:*",
-        "@pve/engine": "workspace:*",
-        "codemirror": "^6.0.2",
-        "marked": "^18.2.1",
-        "mediabunny": "^1.66.8",
-        "opentype.js": "^2.0.0",
+        "@codemirror/commands": "6.11.1",
+        "@codemirror/lang-markdown": "6.5.2",
+        "@codemirror/state": "6.7.6",
+        "@codemirror/view": "6.43.15",
+        "@dimforge/rapier3d-deterministic-compat": "0.21.0",
+        "@mediabunny/aac-encoder": "1.66.8",
+        "@types/bun": "1.5.0",
+        "@types/opentype.js": "1.3.10",
+        "@types/three": "0.186.0",
+        "codemirror": "6.0.2",
+        "lyric-sync": "github:FuouM/Lyric-Sync#1dcb920c1862692add8440820d5706177a0cd15c",
+        "marked": "18.2.1",
+        "mediabunny": "1.66.8",
+        "onnxruntime-node": "1.31.1",
+        "opentype.js": "2.0.0",
+        "playwright-core": "1.64.1",
         "soulwindow": "github:FuouM/soulwindow#83985e0778fd94b419fa43c4fa174ff2f40b08a9",
         "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
-        "three": "^0.186.0",
-      },
-      "devDependencies": {
-        "@types/bun": "latest",
-        "@types/opentype.js": "^1.3.10",
-        "@types/three": "^0.186.0",
-        "vite": "^8.3.0",
-      },
-      "peerDependencies": {
-        "typescript": "^7.0.2",
-      },
-    },
-    "packages/aviutl": {
-      "name": "@pve/aviutl",
-    },
-    "packages/characters": {
-      "name": "@pve/characters",
-      "dependencies": {
-        "@pve/engine": "workspace:*",
-        "three": "^0.186.0",
-      },
-      "devDependencies": {
-        "@types/three": "^0.186.0",
-      },
-    },
-    "packages/cli": {
-      "name": "@pve/cli",
-      "bin": {
-        "pve": "./src/main.ts",
-      },
-      "dependencies": {
-        "@pve/aviutl": "workspace:*",
-        "@pve/characters": "workspace:*",
-        "@pve/core": "workspace:*",
-        "@pve/engine": "workspace:*",
-        "@pve/mocap": "workspace:*",
-        "lyricsync": "link:lyricsync",
-        "playwright-core": "^1.63.0",
-        "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
-      },
-    },
-    "packages/core": {
-      "name": "@pve/core",
-      "dependencies": {
-        "@pve/engine": "workspace:*",
-        "lyricsync": "link:lyricsync",
-      },
-    },
-    "packages/engine": {
-      "name": "@pve/engine",
-      "dependencies": {
-        "@dimforge/rapier3d-deterministic-compat": "0.21",
-        "opentype.js": "^2.0.0",
-        "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
-        "three": "^0.186.0",
-      },
-      "devDependencies": {
-        "@types/opentype.js": "^1.3.10",
-        "@types/three": "^0.186.0",
-      },
-    },
-    "packages/mocap": {
-      "name": "@pve/mocap",
-      "dependencies": {
-        "@pve/engine": "workspace:*",
-        "onnxruntime-node": "^1.30.0",
+        "three": "0.186.1",
+        "typescript": "7.0.2",
+        "vite": "8.3.7",
       },
     },
   },
@@ -160,18 +89,6 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
 
-    "@pve/aviutl": ["@pve/aviutl@workspace:packages/aviutl"],
-
-    "@pve/characters": ["@pve/characters@workspace:packages/characters"],
-
-    "@pve/cli": ["@pve/cli@workspace:packages/cli"],
-
-    "@pve/core": ["@pve/core@workspace:packages/core"],
-
-    "@pve/engine": ["@pve/engine@workspace:packages/engine"],
-
-    "@pve/mocap": ["@pve/mocap@workspace:packages/mocap"],
-
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.19", "", { "os": "android", "cpu": "arm" }, "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A=="],
 
     "@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.2.19", "", { "os": "android", "cpu": "arm64" }, "sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA=="],
@@ -184,17 +101,17 @@
 
     "@rolldown/binding-linux-arm-gnueabihf": ["@rolldown/binding-linux-arm-gnueabihf@1.2.19", "", { "os": "linux", "cpu": "arm" }, "sha512-/lYCba5NO0yq4S0jGMH8QTBtkvQxoXjoQWzF5BcWp9MjB9jxVRD1GQDNofkVjcOj30DWyhLIN/4Oe60JKzaONw=="],
 
-    "@rolldown/binding-linux-arm64-gnu": ["@rolldown/binding-linux-arm64-gnu@1.2.19", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA=="],
+    "@rolldown/binding-linux-arm64-gnu": ["@rolldown/binding-linux-arm64-gnu@1.2.19", "", { "os": "linux", "cpu": "arm64" }, "sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA=="],
 
-    "@rolldown/binding-linux-arm64-musl": ["@rolldown/binding-linux-arm64-musl@1.2.19", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg=="],
+    "@rolldown/binding-linux-arm64-musl": ["@rolldown/binding-linux-arm64-musl@1.2.19", "", { "os": "linux", "cpu": "arm64" }, "sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg=="],
 
-    "@rolldown/binding-linux-ppc64-gnu": ["@rolldown/binding-linux-ppc64-gnu@1.2.19", "", { "os": "linux", "cpu": "ppc64", "libc": "glibc" }, "sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q=="],
+    "@rolldown/binding-linux-ppc64-gnu": ["@rolldown/binding-linux-ppc64-gnu@1.2.19", "", { "os": "linux", "cpu": "ppc64" }, "sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q=="],
 
-    "@rolldown/binding-linux-s390x-gnu": ["@rolldown/binding-linux-s390x-gnu@1.2.19", "", { "os": "linux", "cpu": "s390x", "libc": "glibc" }, "sha512-BrtEHT24SNXj9HiXqy+s/kXiSiQGt6EKCPUlRirAoIioVxKGnbXBUEkbZASAei7iZJB0/Ynm+0JP00Ipx7AnSw=="],
+    "@rolldown/binding-linux-s390x-gnu": ["@rolldown/binding-linux-s390x-gnu@1.2.19", "", { "os": "linux", "cpu": "s390x" }, "sha512-BrtEHT24SNXj9HiXqy+s/kXiSiQGt6EKCPUlRirAoIioVxKGnbXBUEkbZASAei7iZJB0/Ynm+0JP00Ipx7AnSw=="],
 
-    "@rolldown/binding-linux-x64-gnu": ["@rolldown/binding-linux-x64-gnu@1.2.19", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q=="],
+    "@rolldown/binding-linux-x64-gnu": ["@rolldown/binding-linux-x64-gnu@1.2.19", "", { "os": "linux", "cpu": "x64" }, "sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q=="],
 
-    "@rolldown/binding-linux-x64-musl": ["@rolldown/binding-linux-x64-musl@1.2.19", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A=="],
+    "@rolldown/binding-linux-x64-musl": ["@rolldown/binding-linux-x64-musl@1.2.19", "", { "os": "linux", "cpu": "x64" }, "sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A=="],
 
     "@rolldown/binding-openharmony-arm64": ["@rolldown/binding-openharmony-arm64@1.2.19", "", { "os": "none", "cpu": "arm64" }, "sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA=="],
 
@@ -210,7 +127,7 @@
 
     "@tybys/wasm-util": ["@tybys/wasm-util@0.10.5", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA=="],
 
-    "@types/bun": ["@types/bun@1.4.3", "", { "dependencies": { "bun-types": "1.4.3" } }, "sha512-N67Pqy8JXbAY/j0tNraS3V5mubGvc6rrrNDmDCtZLlFzccbUJPDb0tvgUBC5q4m8ybkP93Jcn1QB+RYQ6PvBhw=="],
+    "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
     "@types/dom-mediacapture-transform": ["@types/dom-mediacapture-transform@0.1.12", "", { "dependencies": { "@types/dom-webcodecs": "*" } }, "sha512-d7/QsLRwF864A5mgIM/YrfiglHoYn7zgCcAoJgW404r+2DwnNr7EBbLnCWpmOMgH8y0te73L1AV6H1bmauaWFw=="],
 
@@ -268,9 +185,7 @@
 
     "adm-zip": ["adm-zip@0.6.1", "", {}, "sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ=="],
 
-    "app": ["app@workspace:app"],
-
-    "bun-types": ["bun-types@1.4.3", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-tinRJNGOmUN+tEAsn2y2e942n9JHRHR42iUYzDH75NmhJqVBokGSQkkfSFdNWwsANIdrK6ACH9t01M452YyTwg=="],
+    "bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
 
     "codemirror": ["codemirror@6.0.2", "", { "dependencies": { "@codemirror/autocomplete": "^6.0.0", "@codemirror/commands": "^6.0.0", "@codemirror/language": "^6.0.0", "@codemirror/lint": "^6.0.0", "@codemirror/search": "^6.0.0", "@codemirror/state": "^6.0.0", "@codemirror/view": "^6.0.0" } }, "sha512-VhydHotNW5w1UGK0Qj96BwSk/Zqbp9WbnyK2W/eVMv4QyF41INRGpjUhFJY7/uDNuudSc33a/PKr4iDqRduvHw=="],
 
@@ -326,7 +241,7 @@
 
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
-    "lyricsync": ["lyricsync@link:lyricsync", { "bin": { "lyricsync": "./dist/cli.js" } }],
+    "lyric-sync": ["lyric-sync@github:FuouM/Lyric-Sync#1dcb920", {}, "FuouM-Lyric-Sync-1dcb920", "sha512-AJUC0ZguMK0+IIWx8PC7/GhF8yC9pdIwYb1iu+NZ/o8MINy6y4OMob4+YJH39LQCX+XD9ONdIt2HoHm+g936EQ=="],
 
     "marked": ["marked@18.2.1", "", { "bin": { "marked": "bin/marked.js" } }, "sha512-ii4bxCTCqqwpT86XZWgJNs+ZnAIZksmLGYMViWA7PDIXYIeNo1x6cDdX3JOip9NM/cI6p8z57FxliACboTruMA=="],
 
@@ -360,7 +275,7 @@
 
     "serialize-error": ["serialize-error@8.1.0", "", { "dependencies": { "type-fest": "^0.20.2" } }, "sha512-3NnuWfM6vBYoy5gZFvHiYsVbafvI9vZv/+jlIigFn4oP4zjNPK3LhcY0xSCgeb1a5L8jO71Mit9LlNoi2UfDDQ=="],
 
-    "soulwindow": ["soulwindow@github:FuouM/soulwindow#83985e0", { "peerDependencies": { "@solidjs/web": "^2.0.0", "bootstrap-icons": "^1.11.0", "lucide": "^1.0.0", "solid-js": "^2.0.0" }, "optionalPeers": ["@solidjs/web", "bootstrap-icons", "lucide", "solid-js"], "hasInstallScript": true }, "FuouM-soulwindow-83985e0", "sha512-0CjNqZh/v70bhba5BwBGosjiSZQJdwE1PnQYeN5f6TTFtZ1pAEzfb9ucaaN/xCWb5ESGs3xcDb1krD5R5TceQQ=="],
+    "soulwindow": ["soulwindow@github:FuouM/soulwindow#83985e0", { "peerDependencies": { "@solidjs/web": "^2.0.0", "bootstrap-icons": "^1.11.0", "lucide": "^1.0.0", "solid-js": "^2.0.0" }, "optionalPeers": ["@solidjs/web", "bootstrap-icons", "lucide", "solid-js"] }, "FuouM-soulwindow-83985e0", "sha512-0CjNqZh/v70bhba5BwBGosjiSZQJdwE1PnQYeN5f6TTFtZ1pAEzfb9ucaaN/xCWb5ESGs3xcDb1krD5R5TceQQ=="],
 
     "source-map-js": ["source-map-js@1.3.0", "", {}, "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=="],
 
@@ -385,9 +300,5 @@
     "w3c-keyname": ["w3c-keyname@2.2.8", "", {}, "sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ=="],
 
     "@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
-
-    "app/@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
-
-    "app/@types/bun/bun-types": ["bun-types@1.5.0", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w=="],
   }
 }

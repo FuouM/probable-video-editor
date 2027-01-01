@@ -10,15 +10,15 @@
 // on "nervous". "that's no surprise": surprisal −log p = 0.00 nats; the sheet cools to black and the
 // pen slides down to where `loss` starts its curve.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, textPathCommands, type TextLayout } from '@pve/engine/type';
-import { strokeText } from '@pve/engine/stroke';
-import { Lyrics, norm, type Line, type Word } from '@pve/engine/lyrics';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, textPathCommands, type TextLayout } from 'pve/engine/type';
+import { strokeText } from 'pve/engine/stroke';
+import { Lyrics, norm, type Line, type Word } from 'pve/engine/lyrics';
 import { sparkHead, sparkParticles } from './_motifs';
-import { clamp, lerp, ease, prog, pulse, noise1, noise3, hash, TAU } from '@pve/engine/util';
+import { clamp, lerp, ease, prog, pulse, noise1, noise3, hash, TAU } from 'pve/engine/util';
 import { type P, type Part, pt, ellipse, arc, rect, poly, lengths, at, unicorn, octilinear, offset, mix, EYE } from './open-geo';
 
 type RGB = [number, number, number];

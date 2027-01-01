@@ -1,6 +1,6 @@
 // "Sleep", 4:44 to 4:54.6: the scenery of the goodbye and the merge. The sky before dawn, the wide water, and the last roof.
-import { shine } from '@pve/engine/dotlight';
-import { abgr, blend } from '@pve/engine/dotpage';
+import { shine } from 'pve/engine/dotlight';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { H, W, depthSpace, dither, hash, mix, ramp, soft, type Hand } from './_sleep-kit';
 import { sine } from './_sleep-water';
 

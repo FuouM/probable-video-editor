@@ -1,14 +1,14 @@
 // The page of "Sleep": 320 x 180 dots for everything in the picture, the figures too. No smooth edge, no second dot size. The drawing is the page of
-// the engine (`@pve/engine/dotpage`). Here it gets the time, and shapes that are drawn again a little differently three times a second (`boil`), as a
+// the engine (`pve/engine/dotpage`). Here it gets the time, and shapes that are drawn again a little differently three times a second (`boil`), as a
 // person would draw them.
-import { DotPage, abgr, type DotInks, type DotPoint } from '@pve/engine/dotpage';
-import { hash } from '@pve/engine/util';
-export type { Rows } from '@pve/engine/sprite';
+import { DotPage, abgr, type DotInks, type DotPoint } from 'pve/engine/dotpage';
+import { hash } from 'pve/engine/util';
+export type { Rows } from 'pve/engine/sprite';
 /** A letter of a sprite and its colour. A letter that is not here is empty. */
 export type Inks = DotInks;
 export type P2 = DotPoint;
 export const W = 320, H = 180;
-/** The size of the page of half dots (`HalfDots` of `@pve/engine/dotscale`). The spiral of chorus 2 with its photos and the fall of chorus 1 are on it: they turn and get larger slowly,
+/** The size of the page of half dots (`HalfDots` of `pve/engine/dotscale`). The spiral of chorus 2 with its photos and the fall of chorus 1 are on it: they turn and get larger slowly,
  *  and with whole dots their edges jitter (the director). All other things have whole dots. */
 export const W2 = W * 2, H2 = H * 2;
 

@@ -1,9 +1,9 @@
 // The town of "Sleep" on a strip that closes on itself, and the sheep that jump over its roofs, each with a kana of
 // "subete ga kyuusoku ni kawaru". The strip can lie round a circle: the rim of the cup (_sleep-cup.ts), and the planet in the lamp.
-import { abgr } from '@pve/engine/dotpage';
-import type { Kana } from '@pve/engine/lyrics';
+import { abgr } from 'pve/engine/dotpage';
+import type { Kana } from 'pve/engine/lyrics';
 import { H, LAMPS, W, glow, hash, jolt, mix, ramp, slam, type Hand, type Inks, type Kit, type P2, type Rows } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const TAU = Math.PI * 2;
 // The town is a strip of ten lots of 32 dots that closes on itself. `s` is a place along it. The 13 sheep stand on the roofs

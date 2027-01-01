@@ -1,10 +1,10 @@
 // The last level of the bridge of "Sleep" (_sleep-bridge-view.ts): a night beach where televisions come ashore. The same code draws it two times:
 // all of it in dots of 1, and the part round the first television in dots of 1/3, so a thing has the same place and shape in both.
 // Until 210.5 each television has its own programme. From "allegro" on they are one screen: one wave goes through all of them (the director).
-import { inDepth } from '@pve/engine/dotdepth';
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
-import { LIGHT, fades, lighted } from '@pve/engine/dotlight';
+import { inDepth } from 'pve/engine/dotdepth';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
+import { LIGHT, fades, lighted } from 'pve/engine/dotlight';
 import { H, W, bayer, clamp01, dither, hash, held, mix, ramp, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { smallSheep } from './_sleep-bridge-studio';
 import { AGAIN, AIR, ALLEGRO, BEACH, HEAVY, LAUGHS, NEAR, OFF, SHORE, TO_BEACH, WORDS, blow, paint, passed, swell } from './_sleep-bridge-view';

@@ -7,10 +7,10 @@
 // letter draw in like a construction drawing. Red herrings from later plates flash on the low hits.
 // Last bar: the 256 sub-cells burst outward, hang, and fly one for one into the first sung lyric, the
 // "i" high on the wall of Verse 1, where walls takes it over on its first frame.
-import type { Frame } from '@pve/engine/scene';
-import { mark } from '@pve/engine/marks';
-import { ease, pad0, prog, stepT } from '@pve/engine/util';
-import { H, W } from '@pve/engine/gl';
+import type { Frame } from 'pve/engine/scene';
+import { mark } from 'pve/engine/marks';
+import { ease, pad0, prog, stepT } from 'pve/engine/util';
+import { H, W } from 'pve/engine/gl';
 import { BEAT, BEAT0, INK, Life, PAPER, PrintScene, bricks, brickRect, gray, hashI, readout, rebate, type PrintOpts } from './_kit';
 import { FIRST_I, I_CELLS, ceilingGrid } from './_motifs';
 

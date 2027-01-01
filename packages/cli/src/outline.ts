@@ -1,5 +1,5 @@
 // pve outline and pve find (DESIGN 8.2): the resolved edit and the song, as text or JSON.
-import { foldText, resolveAnchor, straighten, type TimingData } from '@pve/core';
+import { foldText, resolveAnchor, straighten, type TimingData } from 'pve/core';
 import { fmtBarBeat, fmtBeatOffset, fmtTime, table } from './out';
 import type { Project, View } from './project';
 

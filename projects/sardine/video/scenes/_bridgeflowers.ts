@@ -9,8 +9,8 @@
 //                goes through the car. `sv_wind 0` stops them where they are and takes their colour.
 // `FlowerWalls.pose(t)` writes the instances for time t: a pure function of t.
 import * as THREE from 'three';
-import { mulberry32, stepT, smooth } from '@pve/engine/util';
-import { Builder, instanced, litMaterial, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { mulberry32, stepT, smooth } from 'pve/engine/util';
+import { Builder, instanced, litMaterial, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 import { T_LAUNCH, T_WALLS, T_WIND, rampY, type TrainPath } from './_bridgepath';
 
 export const FLOWER_PALETTE = ['#ff2a1a', '#ff7a10', '#ffc21a', '#d01030', '#ff5a20'];

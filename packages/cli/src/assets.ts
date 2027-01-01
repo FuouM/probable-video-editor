@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { readLibrary } from '@pve/core/versions';
+import { readLibrary } from 'pve/core/versions';
 import { CliError } from './out';
 import type { ProjectRef } from './project';
 

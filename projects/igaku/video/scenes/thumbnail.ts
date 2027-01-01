@@ -6,9 +6,9 @@
 // diagonal slash, the solid black right half features a cracked-open green-and-white halftone capsule pill spilling
 // pellets above the bold `イガク` title lockup, subtle medical cross accents, and a crimson ECG heartbeat trace.
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { circle, poly, polyline } from '@pve/engine/draw2d';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { circle, poly, polyline } from 'pve/engine/draw2d';
 import { FONT, H, P, Plate, W, label, tone } from './_print2d';
 import { DRAWER, type CastPose } from './_cast';
 

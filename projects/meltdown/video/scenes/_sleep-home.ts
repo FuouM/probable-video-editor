@@ -18,7 +18,7 @@ import { OTHER_INKS } from './_sleep-other';
 import { inRoom } from './_sleep-plane';
 import { ROOM, bedroom, warmRoom } from './_sleep-quiet-room';
 import type { Part } from './_sleep-stage';
-import { inksIn } from '@pve/engine/dotpage';
+import { inksIn } from 'pve/engine/dotpage';
 
 const FROM = 314.90909, AAA = 56, STABS = chords('stab', FROM, 321).map((c) => c.at);
 /** The last chord, and her last action: each step is on a beat of the song, which goes on in silence. */

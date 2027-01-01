@@ -7,7 +7,7 @@
 //   135.45  the words are like foam: each kana comes up in small bubbles
 //   137.27  the drums and the wind stop. Then the words let go, and they are petals. They lie on the floor (the director)
 //   140.36  the gust tears the curtain off, and the room goes down in pieces on the drums. The chorus is behind it (`strike` in _sleep-fall.ts)
-import { lerp, hypot } from '@pve/engine/util';
+import { lerp, hypot } from 'pve/engine/util';
 import { CLOSED, GUST, OPENS, drawCloth, on, rings, shape, tonesAt, tornRings, weave, windAt } from './_sleep-tug-cloth';
 import { FLOOR, SET_GONE, behind, cameraAt, emptyRoom, roomPage, setDown, sunlight } from './_sleep-tug-room';
 import { flight, pair } from './_sleep-tug-ribbon';

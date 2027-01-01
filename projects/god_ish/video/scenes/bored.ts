@@ -18,11 +18,11 @@
 //   sticker pops in the free right side of the list.
 // - Hat: the typing dots step and hop; you type one spam character into the input bar; past glyphs turn into
 //   typos with a red squiggle for 2 steps (more with the plate).
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { hash, roundRectFill } from '@pve/engine/util';
-import { lineNo, units, type Line, type WrittenPhrase, type WrittenUnit } from '@pve/engine/lyrics';
-import { font } from '@pve/engine/type';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { hash, roundRectFill } from 'pve/engine/util';
+import { lineNo, units, type Line, type WrittenPhrase, type WrittenUnit } from 'pve/engine/lyrics';
+import { font } from 'pve/engine/type';
 import {
   copyTimes, fnt, genAt, INK, MONO, PageScene, PAPER, RED, SANS, seal, sungOnsets, tone, type SurfaceOpts,
 } from './_page';

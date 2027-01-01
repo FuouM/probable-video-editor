@@ -1,10 +1,10 @@
-// pve rig: work with the rig of a 2D figure through its board (`rigBoard` of @pve/engine/rig, a project module,
+// pve rig: work with the rig of a 2D figure through its board (`rigBoard` of pve/engine/rig, a project module,
 // default video/scenes/rig.ts). Subcommands: list, show, sweep, matrix, film, check, cost, diff, regress. See
 // `pve help rig`.
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
-import type { RigApi, RigCaptured, RigIssue, RigProbe, RigRegress, RigSpec, RigTile, RigValue } from '@pve/engine/rig';
+import type { RigApi, RigCaptured, RigIssue, RigProbe, RigRegress, RigSpec, RigTile, RigValue } from 'pve/engine/rig';
 import { addBoard, BOARD_T0 } from './board';
 import { deadline, FRAME_MS, READY_MS, type PveWindow } from './browser';
 import { fmtTime, table, UsageError } from './out';
@@ -52,7 +52,7 @@ const label = (s: RigSpec) => `${s.pose}@${s.t}${s.set?.length ? '  ' + s.set.ma
 async function board(page: Page, src: string, id: string, tiles: RigTile[]) {
   await addBoard(page, src, id, BOARD_T0, Math.max(1, tiles.length), { tiles });
   const ok = await page.evaluate(() => !!(window as unknown as RigWindow).__pveRig);
-  if (!ok) throw new UsageError(`${src}: its default export is not a rigBoard() of @pve/engine/rig`);
+  if (!ok) throw new UsageError(`${src}: its default export is not a rigBoard() of pve/engine/rig`);
 }
 
 /** The part of the frame a tile shows: the figure stands in the middle. */

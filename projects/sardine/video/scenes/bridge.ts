@@ -22,14 +22,14 @@
 //   85.333  Hard cut (the cracks go on in the CRT glass of the room, `interlude.ts`).
 // Every frame is a pure function of t.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { H, W, makeRT } from '@pve/engine/gl';
-import { LW, LitAtlas, camera, enableShadows, litMaterial } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import { clamp, projectToRect, smooth } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { H, W, makeRT } from 'pve/engine/gl';
+import { LW, LitAtlas, camera, enableShadows, litMaterial } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import { clamp, projectToRect, smooth } from 'pve/engine/util';
 import { loadFonts, type Fonts } from './_fonts';
 import { carriedPass } from './_ticket';
 import {
@@ -49,7 +49,7 @@ import { BridgeLights, rayOf, type BridgeMidi } from './_bridgelights';
 import { BassHeave } from './_bassheave';
 import { FarLine, FlockLine, MoonRing, type FarKind } from './_bridgeletters';
 import { OobWorld } from './_oob';
-import { Frost } from '@pve/engine/frost';
+import { Frost } from 'pve/engine/frost';
 import { aimRide, popup, rideWindow } from './_sceneKit';
 
 /** The map window: top left, under the title bar of the maximized window. */

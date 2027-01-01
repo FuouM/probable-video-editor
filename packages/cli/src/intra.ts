@@ -7,10 +7,10 @@
 // and time). recipe.json there gives the recipe version of each file: a pack of an older recipe is not current.
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { Asset } from '@pve/core/library';
-import { assetPath } from '@pve/core/links';
-import { readLibrary } from '@pve/core/versions';
-import type { IntraIndex } from '@pve/engine/footage';
+import type { Asset } from 'pve/core/library';
+import { assetPath } from 'pve/core/links';
+import { readLibrary } from 'pve/core/versions';
+import type { IntraIndex } from 'pve/engine/footage';
 import { assetCacheDir, readRecipe, RECIPE_FILE } from './assetcache';
 import { assetUsage } from './library';
 import { CliError } from './out';

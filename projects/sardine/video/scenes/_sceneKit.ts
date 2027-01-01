@@ -1,8 +1,8 @@
 // The parts that the game scenes (bridge, interlude, chorus 2, chorus 3) share: the ride window, windows that the game opens and the
 // player clicks shut, the train dot of a minimap, the aim of the ride camera, the warm-up of key frames, and the sky of the map.
 import type * as THREE from 'three';
-import type { LitView, Output, Sky } from '@pve/engine/litview';
-import type { TextLayer } from '@pve/engine/textlayer';
+import type { LitView, Output, Sky } from 'pve/engine/litview';
+import type { TextLayer } from 'pve/engine/textlayer';
 import { FR } from './_time';
 import { clickAt, type PlayerInput, type Rect, type Vec2, type WinSpec } from './_playerTypes';
 import type { RideCam } from './_playerCams';

@@ -4,7 +4,7 @@
 // not matter. Level 2 (`blendshapeMeasure`): from the 52 blendshapes of the MediaPipe face model. Either way the
 // fields are normalised by the performer's own range over the clip (the 5th and 95th percentiles):
 // the performer's usual face is a neutral face. The gaze comes from level 2 only: the 68 points have no iris.
-import { MOCAP_FACE, MOCAP_GAZE } from '@pve/engine/figure/mocap';
+import { MOCAP_FACE, MOCAP_GAZE } from 'pve/engine/figure/mocap';
 import { quantile } from './clean';
 
 const F0 = 23;

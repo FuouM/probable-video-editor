@@ -1,7 +1,7 @@
 // The model of the paper plane of "Sleep": a dart folded from the letter with the flowers. It has two wings, a keel of two sides, a second layer of
 // paper next to the fold, and its flowers and words lie on the paper. It is a true shape in space, so that it can turn, climb and lean, and each of its
 // faces takes the light. _sleep-plane.ts flies it. Units: the plane is 20 long. At size 1 a unit is one dot.
-import { cross3, dot3, norm3, type V3 } from '@pve/engine/puppet';
+import { cross3, dot3, norm3, type V3 } from 'pve/engine/puppet';
 import type { Hand } from './_sleep-kit';
 
 /** Forward (its nose), up, and to its right. */

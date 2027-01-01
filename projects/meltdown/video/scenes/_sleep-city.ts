@@ -1,7 +1,7 @@
 // "Sleep", 0:32.0 to 0:36.9: the city of her memory, four bars in one view. It gets cold and empty.
-import { abgr, blend, bright } from '@pve/engine/dotpage';
+import { abgr, blend, bright } from 'pve/engine/dotpage';
 import { canopy, person, poseOf, resident, stroll, type Look } from './_people';
-import type { Place } from '@pve/engine/dotcast';
+import type { Place } from 'pve/engine/dotcast';
 import { stand, type Actor } from './_cast';
 import { TAU, bird, sag } from './_hand-life';
 import { chords, struck } from './_midi';
@@ -11,7 +11,7 @@ import type { Shot } from './_show';
 import { BEAT, H, LAMPS, NIGHT, W, bar, clamp01, depthSpace, dither, glow, hash, haze, held, lit, mix, ramp, rin, slam, soft, type Hand, type Inks, type P2, type Kit, type Rows } from './_sleep-kit';
 import { english } from './_sleep-type';
 import { blown } from './_sleep-other';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 export const disc = (p: Hand, x: number, y: number, r: number, c: string) => { for (let j = -Math.floor(r); j <= r; j++) { const half = Math.floor(Math.sqrt(r * r + r * 0.6 - j * j)); p.rect(x - half, y + j, half * 2 + 1, 1, c); } };
 

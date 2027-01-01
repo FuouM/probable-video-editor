@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { validateNotes } from '@pve/core';
+import { validateNotes } from 'pve/core';
 import { checkProject } from '../src/check';
 import { noteRows, readMarkdownNotes, readNotes, readProjectNotes, resolveNote } from '../src/notes';
 import { openProject } from '../src/project';

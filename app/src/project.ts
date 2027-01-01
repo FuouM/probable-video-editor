@@ -1,12 +1,12 @@
-// The project the page plays (inputs.ts): video/video.json resolved with @pve/core against the song timing,
+// The project the page plays (inputs.ts): video/video.json resolved with pve/core against the song timing,
 // plus the engine's audio, lyrics, overlay, assets URL and font replacements.
-import { resolveVideo, TimingData, validateVideo, type SceneVersion } from '@pve/core';
-import { Assets } from '@pve/engine/assets';
-import { AudioData } from '@pve/engine/audio';
-import type { EngineProject, TimelineEntry } from '@pve/engine/engine';
-import { Lyrics } from '@pve/engine/lyrics';
-import type { OverlayClass, SceneClass } from '@pve/engine/scene';
-import { StoryboardCard } from '@pve/engine/storyboard';
+import { resolveVideo, TimingData, validateVideo, type SceneVersion } from 'pve/core';
+import { Assets } from 'pve/engine/assets';
+import { AudioData } from 'pve/engine/audio';
+import type { EngineProject, TimelineEntry } from 'pve/engine/engine';
+import { Lyrics } from 'pve/engine/lyrics';
+import type { OverlayClass, SceneClass } from 'pve/engine/scene';
+import { StoryboardCard } from 'pve/engine/storyboard';
 import { DATA, fetchInputs, type ProjectInputs } from './inputs';
 
 // Scene modules of every project, loaded on demand: only the open project's scenes are fetched.

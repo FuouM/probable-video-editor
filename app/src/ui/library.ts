@@ -3,9 +3,9 @@
 // of app/scripts/api-assets.ts. Bins and smart collections on the left, the assets in a virtual list or tile grid (only
 // the rows in view are in the DOM), the inspector (Info, Usage, Rights) below. The pane changes on events only: input,
 // scroll, a write, the event pve:library of the dev server. It does no work per frame.
-import type { AssetMap } from '@pve/engine/assets';
-import type { TimelineEntry } from '@pve/engine/engine';
-import { carriedUse, searchAssets, USE_RANK, type Asset, type AssetKind, type AssetUse, type Library } from '@pve/core/library';
+import type { AssetMap } from 'pve/engine/assets';
+import type { TimelineEntry } from 'pve/engine/engine';
+import { carriedUse, searchAssets, USE_RANK, type Asset, type AssetKind, type AssetUse, type Library } from 'pve/core/library';
 import { progressBar, segmented, splitter } from 'soulwindow/vanilla';
 import { apiUrl } from './api';
 import { factGrid, h } from './dom';

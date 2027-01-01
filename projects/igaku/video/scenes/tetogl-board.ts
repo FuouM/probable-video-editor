@@ -8,8 +8,8 @@
 //               hand, the crouch on her boots, her back (head and jacket), her chin over the collar while she nods
 //               and sings, Tagame (the water-bug legs under the skirt)
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { label, print2d, type Print2D } from './_print2d';
 import { CAST, DRAWER, act, express, variantAt, type CastPose } from './_cast';
 

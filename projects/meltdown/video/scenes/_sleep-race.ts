@@ -4,8 +4,8 @@
 //   84.55  the lanes end at a line of chequers. On "to" she jumps off the end, and the marbles go with her
 //   86.55  the core is water. She dives into it on the crash (_sleep-baptism.ts)
 // One thing of size 1 is as large as its drawing at the depth 1. `far` is the depth: a thing at `far` 2 is half as large.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { since, struck } from './_midi';
 import type { PixelPose } from './_pixel-rin';
 import { H, W, clamp01, depthSpace, dither, glow, hash, held, lit, mix, ramp, rin, soft, type Hand } from './_sleep-kit';

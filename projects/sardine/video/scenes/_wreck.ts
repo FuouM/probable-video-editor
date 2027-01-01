@@ -14,13 +14,13 @@
 // `pose(t, back)` places everything. `back` (0..1) is how far every part jumps toward its unbroken pose: the failed loads of
 // 105.111-106.667 use 0.5 for two frames. A frame depends only on t.
 import * as THREE from 'three';
-import { bake, type Baked, type BodySpec, type ShapeSpec } from '@pve/engine/physics';
-import { clamp01, mulberry32, smooth, hashSin } from '@pve/engine/util';
-import { Builder, LitAtlas, allFaces, at, col, instanced, litMesh, point, sun, ambient, v3, type BoxFaces, type Cell, type Face } from '@pve/engine/lit';
-import type { Sky } from '@pve/engine/litview';
-import { Mask, type PixelFont } from '@pve/engine/type';
+import { bake, type Baked, type BodySpec, type ShapeSpec } from 'pve/engine/physics';
+import { clamp01, mulberry32, smooth, hashSin } from 'pve/engine/util';
+import { Builder, LitAtlas, allFaces, at, col, instanced, litMesh, point, sun, ambient, v3, type BoxFaces, type Cell, type Face } from 'pve/engine/lit';
+import type { Sky } from 'pve/engine/litview';
+import { Mask, type PixelFont } from 'pve/engine/type';
 import { Train } from './_train';
-import { buildTrack, trackFaces } from '@pve/engine/track';
+import { buildTrack, trackFaces } from 'pve/engine/track';
 
 type V3 = THREE.Vector3;
 type Q = THREE.Quaternion;

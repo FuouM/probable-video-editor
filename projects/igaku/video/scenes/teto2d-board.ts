@@ -1,14 +1,14 @@
 // Board of Teto (`DRAWER` of `_cast.ts`) on the print sheet. `pve board video/scenes/teto2d-board.ts -p igaku --at a,b,..`:
 // before 0.25 the whole figure and her head close up. 0.25..0.5 three close-ups (chest, skirt, boots) framed like the
-// reference crops. 0.5..0.75 the named poses of the kit. From 0.75 the genera of `GENERA` (`@pve/characters/teto/genes`),
+// reference crops. 0.5..0.75 the named poses of the kit. From 0.75 the genera of `GENERA` (`pve/characters/teto/genes`),
 // one sub-variant per frame.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { print2d, label, type Print2D } from './_print2d';
 import { DRAWER, express, variantAt, type CastPose } from './_cast';
 import { teto } from './_kit';
-import type { ExprName, Viseme } from '@pve/engine/puppet';
+import type { ExprName, Viseme } from 'pve/engine/puppet';
 
 function view(c: CanvasRenderingContext2D, box: [number, number, number, number], ux: number, uy: number, x: number, y: number, scale: number, pose: CastPose = {}) {
   c.save();

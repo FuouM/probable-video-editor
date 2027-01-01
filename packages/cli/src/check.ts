@@ -5,9 +5,9 @@
 //   TypeScript scanner: text in comments, strings and templates is not code.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { codeTokens, SyntaxKind, type CodeToken } from '@pve/core/tokens';
-import { lintVideo, markerAmbiguities, OFF_BEAT_TOLERANCE_SEC, type Features } from '@pve/core';
-import { VIDEO_FILE } from '@pve/core/projects';
+import { codeTokens, SyntaxKind, type CodeToken } from 'pve/core/tokens';
+import { lintVideo, markerAmbiguities, OFF_BEAT_TOLERANCE_SEC, type Features } from 'pve/core';
+import { VIDEO_FILE } from 'pve/core/projects';
 import { assetsError, MANIFEST_FILE, readManifest, verifyAssets } from './assets';
 import { CliError, fmtBarBeat, fmtTime, type Problem } from './out';
 import { readNotes } from './notes';
@@ -217,7 +217,7 @@ export async function checkProject(ref: ProjectRef): Promise<CheckReport> {
       problems.push({
         severity: 'error', rule: 'banned-call', file, at: `line ${b.line}`,
         message: `${b.call} makes the frame depend on when it renders`,
-        fix: 'derive everything from f.t: use hash(), noise1() or mulberry32(seed) from @pve/engine/util',
+        fix: 'derive everything from f.t: use hash(), noise1() or mulberry32(seed) from pve/engine/util',
       });
     }
     if (project) {

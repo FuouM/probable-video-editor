@@ -1,23 +1,23 @@
 // The cast of igaku: the character that plays the lead and everything igaku takes from her. This is the one module
-// that names her: the other modules reach the lead through it. She is Teto of `@pve/characters` in the inks of the
+// that names her: the other modules reach the lead through it. She is Teto of `pve/characters` in the inks of the
 // print (`_print2d.ts`), with igaku's props in her hands (`heldProps` of `_tetoprops.ts`), drawn on the print sheet
 // (`DRAWER`: the print is her host, `sheetOf`).
 import { P, PIECE_SHEET, sheetOf, tone } from './_print2d';
 import { heldProps, type HeldProp, type PropPlaces } from './_tetoprops';
-import { tetoCharacter, tetoStyle, type TetoPose } from '@pve/characters/teto/character';
-import { TetoDrawer, type TetoDrawn } from '@pve/characters/teto/draw';
-import { TETO_HAND } from '@pve/characters/teto/hand';
+import { tetoCharacter, tetoStyle, type TetoPose } from 'pve/characters/teto/character';
+import { TetoDrawer, type TetoDrawn } from 'pve/characters/teto/draw';
+import { TETO_HAND } from 'pve/characters/teto/hand';
 
-export type { Eyes, LagKey, Mouth, TetoSlots } from '@pve/characters/teto/character';
-export { drawDrillAt, drawDrillSpiral, drillInks, tetoBody, tetoClothOf, tetoProbe, tetoSprings } from '@pve/characters/teto/character';
-export { ACTS, act, type Act } from '@pve/characters/teto/acts';
-export { VICTORY_LEGS, mixPoses, namedPose, type PoseName } from '@pve/characters/teto/poses';
-export { QUICK_DUTY, QUICK_STEP, SPIDER } from '@pve/characters/teto/motion';
-export { GENERA, WILD, express, variantAt, type Genes, type Hair, type Legs } from '@pve/characters/teto/genes';
-export { makeHead, poseHead } from '@pve/characters/teto/head';
-export { TETO_TOP } from '@pve/characters/teto/top';
-export { TETO_SLEEVE } from '@pve/characters/teto/sleeve';
-export { TETO_BOOT } from '@pve/characters/teto/boot';
+export type { Eyes, LagKey, Mouth, TetoSlots } from 'pve/characters/teto/character';
+export { drawDrillAt, drawDrillSpiral, drillInks, tetoBody, tetoClothOf, tetoProbe, tetoSprings } from 'pve/characters/teto/character';
+export { ACTS, act, type Act } from 'pve/characters/teto/acts';
+export { VICTORY_LEGS, mixPoses, namedPose, type PoseName } from 'pve/characters/teto/poses';
+export { QUICK_DUTY, QUICK_STEP, SPIDER } from 'pve/characters/teto/motion';
+export { GENERA, WILD, express, variantAt, type Genes, type Hair, type Legs } from 'pve/characters/teto/genes';
+export { makeHead, poseHead } from 'pve/characters/teto/head';
+export { TETO_TOP } from 'pve/characters/teto/top';
+export { TETO_SLEEVE } from 'pve/characters/teto/sleeve';
+export { TETO_BOOT } from 'pve/characters/teto/boot';
 export { TETO_HAND };
 
 /** A pose of the lead: the character's pose and a 3D prop in her right or left hand (`phonePart`, `micPart`). */

@@ -11,9 +11,9 @@
 // `Shoal` is a bed of small sardines that grow tail first out of soil (one InstancedMesh). `setGrowth(k)` buries
 // them (0) or stands them half out (1). `pose(t)` writes the instances. Put `shoal.root` on the soil surface.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
+import { mulberry32 } from 'pve/engine/util';
 import { bodyRing, finPlate } from './_fishparts';
-import { Builder, allFaces, at, instanced, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { Builder, allFaces, at, instanced, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 
 // ---------------------------------------------------------------- shape
 

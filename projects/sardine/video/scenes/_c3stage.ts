@@ -9,14 +9,14 @@
 //   `StarLines`   lead lines 31-37: each glyph is a constellation in the sky, its stars on the strokes, linked along them.
 // `pose(t)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import { Mask, type PixelFont } from '@pve/engine/type';
-import { Builder, allFaces, at, col, glowMaterial, instanced, litMesh, v3, type Face, type LitAtlas } from '@pve/engine/lit';
-import type { Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import { hashSin, smooth } from '@pve/engine/util';
+import type { Line } from 'pve/engine/lyrics';
+import { Mask, type PixelFont } from 'pve/engine/type';
+import { Builder, allFaces, at, col, glowMaterial, instanced, litMesh, v3, type Face, type LitAtlas } from 'pve/engine/lit';
+import type { Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import { hashSin, smooth } from 'pve/engine/util';
 import { SPB, bar } from './_time';
-import { buildTrack } from '@pve/engine/track';
+import { buildTrack } from 'pve/engine/track';
 import { GROUND_Y } from './_station';
 import { c3Exit } from './_route';
 import { LAP, SPEED, T_CROSS, lapAt } from './_c2shared';

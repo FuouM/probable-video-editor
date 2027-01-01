@@ -23,15 +23,15 @@
 // Carriers (treatment "Lyric carriers"): line 9 the flap board, line 10 one tooltip at the cursor, line 11 the news ticker, line 12 the
 // tooltip of the clear tool, whose letters fall into the hole. English via `subtitle`, called last. Every frame is a pure function of t.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { clamp01, countUpTo, lerp, mulberry32, projectToRect, smooth, hashSin } from '@pve/engine/util';
-import { setMissing } from '@pve/engine/gl';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { clamp01, countUpTo, lerp, mulberry32, projectToRect, smooth, hashSin } from 'pve/engine/util';
+import { setMissing } from 'pve/engine/gl';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { FALL_CUT } from './day';
-import { Builder, allFaces, at, camera, enableShadows, instanced, litMesh, v3 } from '@pve/engine/lit';
-import { LitView, type Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Builder, allFaces, at, camera, enableShadows, instanced, litMesh, v3 } from 'pve/engine/lit';
+import { LitView, type Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { BAR, FR } from './_time';
 import { loadFonts, type Fonts } from './_fonts';
 import { PaintedText, drawNewsTicker } from './_captionCarriers';

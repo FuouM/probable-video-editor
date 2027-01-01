@@ -1,9 +1,9 @@
 // "Sleep", 1:37.2 to 1:42.5, interlude 1: the shore (the director: watched from the shore, very watery). The wave of _sleep-baptism.ts brought her here,
 // and the view has turned from above to this place. She sits on the sand in front of the sea. The waves come, break, run up the sand and go back, each in its own time (the director: not with the chords). Each bell is a light on the water.
 // Houses stand in the sea, and one window is on. Then it rains, and the rain is on a window.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
-import { castShadow } from '@pve/engine/dotcast';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
+import { castShadow } from 'pve/engine/dotcast';
 import { cut } from './_cast';
 import { chords } from './_midi';
 import { aerial, disc } from './_sleep-city';

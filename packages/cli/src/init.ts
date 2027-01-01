@@ -5,9 +5,9 @@
 // 3. video/ gets a storyboard video.json (one clip without a scene per section) and an empty treatment.md.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { foldText, resolveVideo, TimingData, validateVideo, type ResolvedVideo, type SongSection, type VideoJson } from '@pve/core';
-import { loadSong } from '@pve/core/load';
-import { PROJECT_ID_RE } from '@pve/core/projects';
+import { foldText, resolveVideo, TimingData, validateVideo, type ResolvedVideo, type SongSection, type VideoJson } from 'pve/core';
+import { loadSong } from 'pve/core/load';
+import { PROJECT_ID_RE } from 'pve/core/projects';
 
 export interface InitResult {
   id: string;

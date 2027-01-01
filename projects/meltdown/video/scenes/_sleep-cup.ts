@@ -1,8 +1,8 @@
 // "Sleep", 0:36.9 to 0:43.0, bars 27 to 30: the wet street is the coffee in a cup. She floats on it with her blanket, she is
 // the hand of a clock, and the city comes out of the rim, with the sheep on its roofs. All in one view (the director).
-import type { DotDepth } from '@pve/engine/dotdepth';
-import { abgr, blend, spun } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import type { DotDepth } from 'pve/engine/dotdepth';
+import { abgr, blend, spun } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { TAU } from './_hand-life';
 import { struck } from './_midi';
 import { pixelRin, type PixelPose } from './_pixel-rin';

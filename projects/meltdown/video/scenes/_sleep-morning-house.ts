@@ -2,10 +2,10 @@
 // in day light, and some that only the morning has. The world is in dots of the facade: a flat is 104 x 60, the roof of her
 // house is at y 0 and its left edge at x 0. On its left is a lane, and over the lane the house with the lamp that was on all
 // night. `near` draws it dot for dot on a page. `Street` is the same world on the GPU, for each size of the view.
-import { abgr } from '@pve/engine/dotpage';
+import { abgr } from 'pve/engine/dotpage';
 import * as THREE from 'three';
-import { DotView } from '@pve/engine/dotview';
-import type { SceneCtx } from '@pve/engine/scene';
+import { DotView } from 'pve/engine/dotview';
+import type { SceneCtx } from 'pve/engine/scene';
 import { H, Hand, W, type P2 } from './_hand';
 import { bird, washingOn } from './_hand-life';
 import { perform, person, resident, type Look } from './_people';
@@ -13,7 +13,7 @@ import { disc } from './_sleep-city';
 import { knot } from './_sleep-other';
 import { bicycle, papered, ROOMS, steam } from './_sleep-house';
 import { BAR, hash, haze, held, mix, pickOf, ramp, shade, soft } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const INK = '#2c1830', RW = 80, RH = 42, FEET = 40;
 export const BAY = 104, FLOOR = 60, LANE = 88;

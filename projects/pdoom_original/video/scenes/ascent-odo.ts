@@ -1,8 +1,8 @@
 // FIG. 6 / movement 4: a mechanical odometer of 31 digit drums (engraved cylinders).
 // Odometer space: px at zoom 1, origin at the centre of the row, y UP.
 import * as THREE from 'three';
-import { FSPass, SCALE } from '@pve/engine/gl';
-import { F, font } from '@pve/engine/type';
+import { FSPass, SCALE } from 'pve/engine/gl';
+import { F, font } from 'pve/engine/type';
 
 export const ODO = { N: 31, pitch: 50, face: 42, group: 170, gap: 20, winH: 48, R: 86 };
 /** Right edge of the ones drum (so the whole row is centred). */

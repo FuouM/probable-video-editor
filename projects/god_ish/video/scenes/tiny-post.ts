@@ -9,9 +9,9 @@
 // card pops in on the line's first onset (too small, too large, in place); the counters pop on their drum (like:
 // kick, with a burst of red dots; repost: snare, the arrows turn; reply: hat). A screenshot is frozen: its counters
 // stand where they were when it was taken.
-import type { Line, WrittenPhrase, WrittenUnit } from '@pve/engine/lyrics';
-import { font } from '@pve/engine/type';
-import { formatTime, stepN } from '@pve/engine/util';
+import type { Line, WrittenPhrase, WrittenUnit } from 'pve/engine/lyrics';
+import { font } from 'pve/engine/type';
+import { formatTime, stepN } from 'pve/engine/util';
 import { fnt, INK, MONO, PAPER, RED, SANS, seal, tone } from './_page';
 
 /** Invented users (set dressing, rule 6). `seal`: the 神 seal is the avatar. */

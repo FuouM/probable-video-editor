@@ -1,12 +1,12 @@
 // How the spiral of chorus 2 in "Sleep" is drawn: its beams and the city on them, in half dots, with the lamps and the painted words. The way of the two and of the view is in
 // _sleep-penrose.ts. All of it is computed for each dot, in the units of the beam that is the floor now.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { HalfDots } from '@pve/engine/dotscale';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { HalfDots } from 'pve/engine/dotscale';
 import { W2 } from './_hand';
 import { H, W, hash, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { COS, DIVE, FRONT, MID, OUT, STEP, THIRD, WIDE, beatOf, type View } from './_sleep-penrose';
 import { keysAt, kickAt, snareAt } from './_sleep-penrose-music';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 // ---- the colours --------------------------------------------------------------------------------------------------------------------------------
 /** The three ways that a face can look: up (the floor), to the side, and to us (under the floor). The light does not turn with the place. The last

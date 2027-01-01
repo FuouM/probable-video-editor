@@ -1,9 +1,9 @@
 // Board of pixel Rin, no clip of the video (PIXEL-ART.md): her eight directions and faces, the drawings of each act,
 // and the close-up. Page n of N stands at (n - 0.5) / N. `PIXEL_PAGES` is N.
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Layer2D, clearRT } from '@pve/engine/gl';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Layer2D, clearRT } from 'pve/engine/gl';
 import { Hand, W } from './_hand';
 import { PIXEL_INKS, pixelRin, type Eyes, type Mouth, type Way } from './_pixel-rin';
 import { ACTS, perform, type ActName } from './_pixel-rin-acts';

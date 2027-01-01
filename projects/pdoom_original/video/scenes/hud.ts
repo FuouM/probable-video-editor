@@ -1,11 +1,11 @@
 // The project overlay (video.json "overlay": "hud"): the corner P(doom) gauge. It is hidden by default:
 // P(doom) is staged inside the plates. A scene shows it by returning post overrides
 // { overlay: { gauge: 0..1, text?: 'NaN', corruption?: 0..1 } }.
-import { H } from '@pve/engine/gl';
-import { rgba } from '@pve/engine/palette';
-import { Overlay, type OverlayState } from '@pve/engine/scene';
-import { F, font } from '@pve/engine/type';
-import { clamp, hash } from '@pve/engine/util';
+import { H } from 'pve/engine/gl';
+import { rgba } from 'pve/engine/palette';
+import { Overlay, type OverlayState } from 'pve/engine/scene';
+import { F, font } from 'pve/engine/type';
+import { clamp, hash } from 'pve/engine/util';
 import { PDoom } from './pdoom';
 
 export default class Hud extends Overlay {

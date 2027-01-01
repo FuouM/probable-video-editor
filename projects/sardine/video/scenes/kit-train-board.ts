@@ -2,11 +2,11 @@
 // 0.10 night exterior with an open door beside a platform, 0.35 inside from the seat anchor, 0.60 inside from the
 // aisle anchor, 0.85 the day side view.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, sun } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, sun } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { Train } from './_train';
 import { concretePaint, grassPaint, woodPaint } from './_boardpaint';
 

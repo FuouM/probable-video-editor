@@ -17,8 +17,8 @@
 //   the moon      the disc, from the catch to the ram.
 // The train is a marker. `pose(t, quat)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import { mulberry32, smooth } from '@pve/engine/util';
-import { Builder, allFaces, ambient, at, col, instanced, litMesh, sun, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { mulberry32, smooth } from 'pve/engine/util';
+import { Builder, allFaces, ambient, at, col, instanced, litMesh, sun, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 import { T_DIVE, T_DROP, T_PULL, T_WIND, type TrainPath } from './_bridgepath';
 import { groundY, type BridgeWorld } from './_bridgeworld';
 

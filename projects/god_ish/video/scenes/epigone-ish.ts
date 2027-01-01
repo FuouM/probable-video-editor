@@ -1,9 +1,9 @@
 // Text-ish glyphs (treatment rule 5): pseudo-kanji made of real parts of the song's kanji. One kanji is clipped
 // to its left (or top) part and joined to the right (or bottom) part of another, sometimes across faces. They are
 // texture in the outer margins only. Never lyrics, never inside the page.
-import { H } from '@pve/engine/gl';
+import { H } from 'pve/engine/gl';
 import { fnt, SANS, SERIF } from './_page';
-import { hash } from '@pve/engine/util';
+import { hash } from 'pve/engine/util';
 
 /** Song kanji with a left/right build (偏 + 旁), and with a top/bottom build (冠 + 脚). All are in the subset fonts. */
 export const LR = [...'例健作何代判別味孤張性怯憧批揺敬物独理祈神絵評語辞邪難飲飽権測深活況灯版服眠解転歌新'];

@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { TimingData } from '@pve/core';
+import { TimingData } from 'pve/core';
 import { fmtBarBeat, fmtBeatOffset, fmtProblem, fmtTime, table } from '../src/out';
 import { makeProject, VIDEO } from './fixture';
 

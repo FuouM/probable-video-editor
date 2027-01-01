@@ -3,7 +3,7 @@
 // before it are white and the tokens after it are grey. A subtitle file has no running highlight, so every change
 // of state is its own cue: the whole line again, with another token lit.
 // A song with a lyric map gets a Japanese file of two rows, the romaji on top of the Japanese, and an English file.
-import { buildCues, quantizeCues, renderCues, type Cue, type CueLine, type SubFormat } from 'lyricsync/formats';
+import { buildCues, quantizeCues, renderCues, type Cue, type CueLine, type SubFormat } from 'lyric-sync/formats';
 import { LANGUAGE_TRACKS, showGroups, type SubTrack, type Subtitles } from '../../../app/src/subtitles';
 
 export type Format = SubFormat;

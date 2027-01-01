@@ -7,9 +7,9 @@
 //   3:04.7  she looks into it, and we cut to what she sees (_sleep-drift-moon.ts): the shell of the cannon hits the moon, and the moon is the clock of the bridge
 // What plays what: kick and snare are Rin's steps, each bell is a lamp on the wire, the low bell is a knot, the hats are the
 // stars, the snare also moves the hands of the clocks and the oars, `air` is the mist, and `pad` is the light of the sky.
-import { lighted, shine, veil } from '@pve/engine/dotlight';
-import { abgr, blend, bright } from '@pve/engine/dotpage';
-import { countUpTo, lerp, hypot } from '@pve/engine/util';
+import { lighted, shine, veil } from 'pve/engine/dotlight';
+import { abgr, blend, bright } from 'pve/engine/dotpage';
+import { countUpTo, lerp, hypot } from 'pve/engine/util';
 import { far } from './_hand-life';
 import { disc } from './_sleep-city';
 import { alarm, angler, bedBoat, bench, booth, clock, cuckoo, cupBoat, farPane, guest, koi, lantern, lonelyDoor, napCat, paneWalk, phoneBox, plop, raft, seaTrain, skyDoor, skyPane, stall, stroller, sweeper, tub, umbrellaSheep, whale, winder } from './_sleep-drift-things';
@@ -22,7 +22,7 @@ import { FIGURES, H, Hand, W, clamp01, depthSpace, dither, hash, held, jolt, lit
 import { OTHER_INKS, other, otherPose, ribbon } from './_sleep-other';
 import { anchorsOf, type PixelPose } from './_pixel-rin';
 import { ACTS } from './_pixel-rin-acts';
-import type { Place } from '@pve/engine/dotcast';
+import type { Place } from 'pve/engine/dotcast';
 import { stand } from './_cast';
 import { stroll } from './_people';
 import type { Part } from './_sleep-stage';

@@ -23,11 +23,11 @@
 //                              crash to the floor at her feet (K.O.), and on ん she strikes her victory pose over
 //                              them: 生存. On beat 4 the curtain closes from both sides on her pose
 // Every function is a pure function of song time. The crowd is on twos (`onTwos`) and `chorus.ts` solves it ahead.
-import type { AudioData } from '@pve/engine/audio';
-import { glyphStart, type Line, type Lyrics } from '@pve/engine/lyrics';
-import { expression } from '@pve/engine/puppet';
-import { clamp01, lerp, rnd, springImpulse } from '@pve/engine/util';
-import { burst, circle } from '@pve/engine/draw2d';
+import type { AudioData } from 'pve/engine/audio';
+import { glyphStart, type Line, type Lyrics } from 'pve/engine/lyrics';
+import { expression } from 'pve/engine/puppet';
+import { clamp01, lerp, rnd, springImpulse } from 'pve/engine/util';
+import { burst, circle } from 'pve/engine/draw2d';
 import { FONT, H, P, W, hold, label, tone, type LabelOpts, type Pt } from './_print2d';
 import { backOut, bonnou, clone, ease, easeIn, easeIO, onTwos, stabLines, teto } from './_kit';
 import { STRIP_TOP, kanji, strip, sung } from './_type2d';
@@ -35,7 +35,7 @@ import { BEAT, barBeat } from './_time';
 import { DRAWER, WILD, express, mixPoses, variantAt, type CastPose } from './_cast';
 import { yu } from './_chorus';
 import type { Two } from './_chorus2';
-import type { JpegOpts } from '@pve/engine/jpeg';
+import type { JpegOpts } from 'pve/engine/jpeg';
 
 /** The floor line under the fighters (the lyric strip starts at 870). */
 const FLOOR = 858;

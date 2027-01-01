@@ -39,7 +39,7 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 ### 4. `igaku`
 - **Track**: Haraguchi Sasuke feat. Kasane Teto, "イガク" (Igaku, "Medicine"). 170 BPM (120.353 s duration).
 - **Idea**: Dr. Kidori is an LLM that diagnoses outliers and prescribes regression to the mean. The patient is Kasane Teto, an outlier with crooked red twin drills. Every treatment makes her weirder, not more normal. In chorus 2 she wins a rigged fight against her own average copies, and the Black Box of Dr. Kidori blows up behind her. The treatment is in [`projects/igaku/video/treatment.md`](projects/igaku/video/treatment.md).
-- **Architecture**: 8 clips and 2 transitions on a 2D sheet in a grungy 3-ink print, with real 3D at the breaks. Teto is data for the engine figure system (`@pve/engine/figure`, the character in `packages/characters/`): drawn in Canvas2D or on the GPU, with XPBD cloth, springs, hands and lip-sync.
+- **Architecture**: 8 clips and 2 transitions on a 2D sheet in a grungy 3-ink print, with real 3D at the breaks. Teto is data for the engine figure system (`pve/engine/figure`, the character in `packages/characters/`): drawn in Canvas2D or on the GPU, with XPBD cloth, springs, hands and lip-sync.
 - **Making Of**: [`docs/making_of/igaku.md`](docs/making_of/igaku.md).
 
 ### 5. `meltdown`
@@ -56,12 +56,12 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 ## Repository Layout
 
 - `projects/<id>/` — Project workspaces (`breaked_neuro`, `god_ish`, `sardine`, `igaku`, `meltdown`, `pdoom_original`, `chirumiru`). Each project holds timing files from Lyric-Sync, edit definitions in `video/video.json`, scene modules in `video/scenes/`, and assets in `video/assets/`.
-- `packages/engine/` — `@pve/engine`: Three.js renderer core, post-processing pipeline (bloom, halation, grain, blur), typography, GPU line batches, HUD, the figure system for characters, and benchmark harness.
-- `packages/characters/` — `@pve/characters`: characters for the figure system (Kasane Teto).
-- `packages/mocap/` — `@pve/mocap`: Pose tracking of footage for `pve track`.
-- `packages/aviutl/` — `@pve/aviutl`: Reader of AviUtl projects for `pve aup`.
-- `packages/core/` — `@pve/core`: Schema validation for `video.json`, time expression resolver, lyric queries, and project loader.
-- `packages/cli/` — `@pve/cli`: Command-line tools for agents and human directors. `bun run pve help` lists the commands, and `AGENTS.md` describes each one.
+- `packages/engine/` — `pve/engine`: Three.js renderer core, post-processing pipeline (bloom, halation, grain, blur), typography, GPU line batches, HUD, the figure system for characters, and benchmark harness.
+- `packages/characters/` — `pve/characters`: characters for the figure system (Kasane Teto).
+- `packages/mocap/` — `pve/mocap`: Pose tracking of footage for `pve track`.
+- `packages/aviutl/` — `pve/aviutl`: Reader of AviUtl projects for `pve aup`.
+- `packages/core/` — `pve/core`: Schema validation for `video.json`, time expression resolver, lyric queries, and project loader.
+- `packages/cli/` — `pve/cli`: Command-line tools for agents and human directors. `bun run pve help` lists the commands, and `AGENTS.md` describes each one.
 - `app/` — Web application: Bun and Vite NLE studio, program monitor, transport with audio metronome, canvas timeline, inspector, notes pins, and WebCodecs export.
 - `tests/` — Golden image regression tests and timeline parity test suites.
 
@@ -71,9 +71,33 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 - Google Chrome. To use another Chrome or Chromium build, set `PVE_CHROME` to the path of its executable.
 - Firefox (optional), the second browser: `--browser firefox` renders and measures in it. The commands find an installed Firefox, or a portable one in `out/cache/firefox/`. `PVE_FIREFOX` sets another path.
 - FFmpeg and ffprobe (with libx264 and AAC support). `pve render` encodes with NVENC by default. Without an NVIDIA GPU, use `--encoder x264`. For WebM output, FFmpeg also needs libopus and libsvtav1 (or libvpx).
-- Sibling repository `../Lyric-Sync` (see Setup in `AGENTS.md`)
+- A song folder from [Lyric-Sync](https://github.com/FuouM/Lyric-Sync) for a new video. `bun install` gets the part of Lyric-Sync that reads it
 
 Run `bun run pve doctor` to check these tools.
+
+## Your own videos
+
+Your repository does not need a copy of pve. It can have pve as a dependency, pinned to one commit:
+
+```json
+"dependencies": { "pve": "github:FuouM/probable-video-editor#<commit>" }
+```
+
+Make such a repository from a checkout of pve, then work in it:
+
+```sh
+bun run pve new ../my-videos
+cd ../my-videos
+bun install
+bun pve init <song folder>
+bun pve studio
+```
+
+- Your videos live in `projects/<id>/`, as in this repository. Every command works there as `bun pve <command>`.
+- The source of pve is in `node_modules/pve/`, as TypeScript, with its docs. The videos of this repository are there as examples. `bun pve api "<job>"` finds an engine function and shows where a video uses it.
+- To change pve itself, run `bun patch pve`, edit `node_modules/pve/`, then run `bun patch --commit node_modules/pve`. Bun keeps your change as a small file in `patches/` and applies it at each install.
+- For the web player, run `bun pve site data <id>` and `bun pve site build`. A folder `site/` replaces the pages of the player, and the files of `public/` go to the root of the site.
+- To update pve, set another commit and run `bun install`.
 
 ## Studio and Preview
 
@@ -81,8 +105,7 @@ Launch the web studio with Vite:
 
 ```sh
 bun install
-cd app
-bunx --bun vite
+bun run pve studio
 ```
 
 Open http://localhost:5173/?project=igaku, or name another project. Add `&t=40` to start at 40 seconds. Add `&scale=2` to preview at 4K resolution.

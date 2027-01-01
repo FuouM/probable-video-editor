@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from 'bun:test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { resolveAnchor } from '@pve/core';
+import { resolveAnchor } from 'pve/core';
 import { find, outline } from '../src/outline';
 import { openProject } from '../src/project';
 import { makeProject, VIDEO } from './fixture';

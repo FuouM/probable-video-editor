@@ -3,8 +3,8 @@
 // one trait from each era: the brush entry and exit of the manuscript, the bracketed serif of the press, joints
 // snapped to the modernist grid, the square block terminal of the JPEG. No era had all four.
 // Skeletons live in the KanjiVG box (109 units, y down). Placed strokes are in canvas px.
-import type { AssetUrl } from '@pve/engine/assets';
-import { parseSvgPathD as parseD, polylineArcLength as arcLen, resamplePolyline as resample, smoothBuffer } from '@pve/engine/stroke';
+import type { AssetUrl } from 'pve/engine/assets';
+import { parseSvgPathD as parseD, polylineArcLength as arcLen, resamplePolyline as resample, smoothBuffer } from 'pve/engine/stroke';
 
 export type P = [number, number];
 export type End = 'serif' | 'block' | 'taper' | 'flat';

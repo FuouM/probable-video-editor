@@ -9,7 +9,7 @@
 // Why: Chrome's GPU 2D canvas on ANGLE D3D11 rasters each wide stroke and each big concave fill as a software mask
 // and uploads it (about 0.25 ms each). The ranges took ~45 of them a frame, and the intro played at 29 fps.
 import * as THREE from 'three';
-import { FSPass, makeCanvas, SCALE } from '@pve/engine/gl';
+import { FSPass, makeCanvas, SCALE } from 'pve/engine/gl';
 import { label, tone, type Print2D, type SheetFigures } from './_print2d';
 
 /** A hill: mean x, σ px, height (sheet px), tag. */

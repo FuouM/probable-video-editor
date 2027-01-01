@@ -1,9 +1,9 @@
 // Shared motifs used by several plates so they look identical everywhere:
 //  - the SPARK: orange point with white-hot core, glow, and sputtering particles
 //  - the MASK: the bland "assistant smile" (bone disc, two dots, one curve)
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { hash, TAU } from '@pve/engine/util';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { hash, TAU } from 'pve/engine/util';
 
 type P2 = { x: number; y: number };
 

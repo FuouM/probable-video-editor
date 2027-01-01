@@ -2,9 +2,9 @@
 // people made up from seeds. Then all rooms: 1 to 16, 17 to 20 and those that sleep, the piano rooms, and the rooms that are
 // only seen from far away. Page n of N stands at (n - 0.5) / N, and N is 9.
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Layer2D, clearRT } from '@pve/engine/gl';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Layer2D, clearRT } from 'pve/engine/gl';
 import { Hand, W } from './_hand';
 import { LAMPS } from './_sleep-kit';
 import { ROOMS } from './_sleep-house';

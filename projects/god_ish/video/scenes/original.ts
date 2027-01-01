@@ -8,11 +8,11 @@
 //   'illuminated' (default): a European illuminated page with a knotwork initial and marginalia, written by brush
 //     (original-illuminated.ts)
 //   'shakyo': a sutra-copying grid written by brush in stroke order (original-shakyo.ts)
-import type { AssetUrl } from '@pve/engine/assets';
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { lineNo, units, type Line, type Lyrics, type WrittenUnit } from '@pve/engine/lyrics';
-import { clamp, hash, lastTime } from '@pve/engine/util';
+import type { AssetUrl } from 'pve/engine/assets';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { lineNo, units, type Line, type Lyrics, type WrittenUnit } from 'pve/engine/lyrics';
+import { clamp, hash, lastTime } from 'pve/engine/util';
 import { copyTimes, FRAKTUR, GLOSS, fnt, genAt, INK, PageScene, PAPER, RED, seal, SERIF, statusLine, tone, VOICE, type SurfaceOpts } from './_page';
 import { MANUSCRIPT } from './_era_manuscript';
 import { closeAt, drawCall, fitCall } from './voice-call';

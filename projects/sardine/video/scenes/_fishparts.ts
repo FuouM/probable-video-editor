@@ -1,6 +1,6 @@
 // The parts that the sardine (`_fish.ts`) and the tuna (`_tuna.ts`) share: the section of the body and the flat fins.
 import type * as THREE from 'three';
-import { v3, type Builder, type Face } from '@pve/engine/lit';
+import { v3, type Builder, type Face } from 'pve/engine/lit';
 
 /**
  * The eight corners of a body section at x, `up` high, `dn` deep and 2 x `hw` wide (local to a joint at x = dx): top, upper right, ...

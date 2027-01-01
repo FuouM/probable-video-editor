@@ -1,7 +1,7 @@
 // Board of the 3D rig (`pve board video/scenes/rigboard.ts -p igaku --at 0.1,0.35,0.6,0.85`): one tile per look and
 // camera mode on the same small world (a corridor from the gurney, a CT gantry, a slab with type on it).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
+import { Scene, type Frame } from 'pve/engine/scene';
 import { C, LOOKS, plane, rig, rigPost, type Rig, type World } from './_rig3d';
 import { setText, type SetRun } from './_type';
 

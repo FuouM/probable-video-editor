@@ -2,9 +2,9 @@
 // The sprite sheets are the PNG files in video/assets/. Their pixel size gives the cell size of each sheet.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { AupDecodeError, AupFormatError, decodeTimeline, parseAup, type Timeline } from '@pve/aviutl';
-import { TimingData } from '@pve/core';
-import { loadSong } from '@pve/core/load';
+import { AupDecodeError, AupFormatError, decodeTimeline, parseAup, type Timeline } from 'pve/aviutl';
+import { TimingData } from 'pve/core';
+import { loadSong } from 'pve/core/load';
 import { CliError } from './out';
 import type { ProjectRef } from './project';
 

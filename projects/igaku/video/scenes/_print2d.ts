@@ -9,15 +9,15 @@
 //
 // Every random thing takes a seed: a frame is a pure function of song time.
 import * as THREE from 'three';
-import { Scene, perRenderer, type Frame, type PostOverrides } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { NO_FILM_POST } from '@pve/engine/post';
-import type { FigureSurface } from '@pve/engine/figure/show';
-import { FSPass, H, Layer2D, SCALE, STATE_2D, W, makeRT } from '@pve/engine/gl';
-import { Jpeg, type JpegOpts } from '@pve/engine/jpeg';
-import { clamp01, stepN, stepT } from '@pve/engine/util';
-import { fillLabel } from '@pve/engine/draw2d';
-import { PRINT_GLSL } from '@pve/engine/glsl/print';
+import { Scene, perRenderer, type Frame, type PostOverrides } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { NO_FILM_POST } from 'pve/engine/post';
+import type { FigureSurface } from 'pve/engine/figure/show';
+import { FSPass, H, Layer2D, SCALE, STATE_2D, W, makeRT } from 'pve/engine/gl';
+import { Jpeg, type JpegOpts } from 'pve/engine/jpeg';
+import { clamp01, stepN, stepT } from 'pve/engine/util';
+import { fillLabel } from 'pve/engine/draw2d';
+import { PRINT_GLSL } from 'pve/engine/glsl/print';
 import { C } from './_rig3d';
 import { clearMask, coverMask, holdMask, maskOfCanvas, maskTextureOf, pixelFont } from './_textmask';
 import { FONT_IDS } from './_stage';
@@ -45,7 +45,7 @@ export function tone(v: number): string {
 }
 
 /** The output calibration of the cel-shaded GPU pieces of a figure on the sheet (`StyleSpec.sheet` of
- *  `@pve/engine/figure/style`): their linear ink becomes the sheet's ink, their lit paper its paper. */
+ *  `pve/engine/figure/style`): their linear ink becomes the sheet's ink, their lit paper its paper. */
 export const PIECE_SHEET = { ink: 0.0035, paper: 0.89 } as const;
 
 /** Font families of the sheet: Noto Sans JP and Noto Serif JP (variable weight), Fusion Pixel 12 px Japanese (the
@@ -208,7 +208,7 @@ export interface PrintOpts {
   clean?: boolean;
   /** A picture shown where the sheet is empty (a 3D break seen through a cut hole), instead of the ground. */
   under?: THREE.Texture | null;
-  /** JPEG re-saves of the printed frame (`@pve/engine/jpeg`): the frame as a lossy copy (default none). */
+  /** JPEG re-saves of the printed frame (`pve/engine/jpeg`): the frame as a lossy copy (default none). */
   jpeg?: JpegOpts;
 }
 
@@ -342,7 +342,7 @@ const SHEETS = new WeakMap<CanvasRenderingContext2D, Print2D>();
 /** The print whose sheet a context draws on, if it is a sheet's. */
 export const sheetOf = (c: CanvasRenderingContext2D): Print2D | undefined => SHEETS.get(c);
 
-/** The print sheet. It is the host of the lead's GPU figures (`TetoHost` of `@pve/characters/teto/draw`: `renderer`,
+/** The print sheet. It is the host of the lead's GPU figures (`TetoHost` of `pve/characters/teto/draw`: `renderer`,
  *  `gpu`, `cut`, `surface`; `_cast.ts` gives it to the drawer through `sheetOf`). */
 export class Print2D {
   /** The sheet: 1920x1080 logical px, y down. In a live browser it may raster on the GPU (nothing reads it back; it
@@ -536,7 +536,7 @@ export class Print2D {
     return this.sheet.ctx;
   }
 
-  /** The sheet as a figure surface (`FigureSurface` of @pve/engine/figure/show): `begin` clears it (figures on the GPU
+  /** The sheet as a figure surface (`FigureSurface` of pve/engine/figure/show): `begin` clears it (figures on the GPU
    *  when `gpu`), `end` prints it clean on a transparent ground. The rig board and the figure pass draw Teto on it. */
   surface(gpu: boolean): FigureSurface {
     return (this.surfaces[gpu ? 1 : 0] ??= {
@@ -762,7 +762,7 @@ export interface LabelOpts {
   rot?: number;
 }
 
-/** Plain type at x, y (`fillLabel` of `@pve/engine/draw2d`) in a sheet face (default mono) and a sheet colour (default
+/** Plain type at x, y (`fillLabel` of `pve/engine/draw2d`) in a sheet face (default mono) and a sheet colour (default
  *  ink). */
 export function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, o: LabelOpts = {}) {
   fillLabel(c, text, x, y, { ...o, family: FONT[o.font ?? 'mono'], color: o.color ?? P.ink });

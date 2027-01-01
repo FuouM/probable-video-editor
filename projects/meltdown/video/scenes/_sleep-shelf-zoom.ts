@@ -1,9 +1,9 @@
 // "Sleep", 0:48.4 to 0:48.9: from the lamp into the shelf on the wall. The shelf in the room is the large drawing of it, three times smaller. Its
-// fine dots come while the view goes in (`focus` in `@pve/engine/dotview`). The light of the lamp comes last, in the dots of the screen.
-import { abgr } from '@pve/engine/dotpage';
+// fine dots come while the view goes in (`focus` in `pve/engine/dotview`). The light of the lamp comes last, in the dots of the screen.
+import { abgr } from 'pve/engine/dotpage';
 import * as THREE from 'three';
-import type { SceneCtx } from '@pve/engine/scene';
-import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
+import type { SceneCtx } from 'pve/engine/scene';
+import { DOT_VIEW, DotView, pageTexture } from 'pve/engine/dotview';
 import { FIGURES, H, Hand, W, type Kit } from './_sleep-kit';
 import { FAR, NOOK, farDot } from './_sleep-shelf';
 

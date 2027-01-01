@@ -4,12 +4,12 @@
 //   0.6  packed and empty, grey dawn
 //   0.85 from the bed at night
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LitAtlas, camera, enableShadows, litMaterial } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import { PixelFont } from '@pve/engine/type';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LitAtlas, camera, enableShadows, litMaterial } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import { PixelFont } from 'pve/engine/type';
 import { Home, type Anchor } from './_home';
 
 /** A test picture for the CRT: noise, the title in kana and a yellow prompt (shaped like the title screen). */

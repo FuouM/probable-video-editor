@@ -1,5 +1,5 @@
 // The hour table of the room kit (`_home.ts`): the sky, the sun or the moon, the ambient and the town for each hour of the day.
-import { lerp } from '@pve/engine/util';
+import { lerp } from 'pve/engine/util';
 
 export interface HourKey {
   h: number;

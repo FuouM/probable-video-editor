@@ -1,13 +1,13 @@
-// The rig of Teto for `pve rig -p igaku` (see `@pve/engine/rig`). Poses:
+// The rig of Teto for `pve rig -p igaku` (see `pve/engine/rig`). Poses:
 //   idle, resist, coverEars, wave, sleep, victory   the named poses of `_kit.ts` at song time t (the drums move them)
-//   act:<name>                                      the acting loops of Teto (`act` of `@pve/characters/teto/acts`) at time t
+//   act:<name>                                      the acting loops of Teto (`act` of `pve/characters/teto/acts`) at time t
 //   squat                                           the wide squat of verse 1 (埋まった)
 //   pose:<name>@<k>                                 frame k of an imported pose (`POSE_LIB`, when the file is there)
 // Settings (`--set key=v`): every number field of `TetoPose`, the parts of its vectors as `hip.x`, `footR.y`,
 // `reachR.z`, `look.x`, and the named choices: eyes, mouth, hands, expression (`expr`), hands to the head, and
 // `drape=off` (the rest skirts that the legs cut, to compare with the draped ones), `plain=on` (the plain variant).
-import { rigBoard, type RigFigure, type RigParam, type RigValue } from '@pve/engine/rig';
-import { EXPRESSION, HAND } from '@pve/engine/puppet';
+import { rigBoard, type RigFigure, type RigParam, type RigValue } from 'pve/engine/rig';
+import { EXPRESSION, HAND } from 'pve/engine/puppet';
 import { pose } from './_kit';
 import { print2d } from './_print2d';
 import { ACTS, CAST, DRAWER, act, tetoProbe, tetoSprings, type CastPose, type Eyes, type Mouth, type PoseName } from './_cast';

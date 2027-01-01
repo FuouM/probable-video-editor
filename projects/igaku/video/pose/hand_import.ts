@@ -1,4 +1,4 @@
-// MANO -> Teto HandPose: for each finger the curl and spread whose `fingerJoints` (`@pve/engine/figure/hand` with
+// MANO -> Teto HandPose: for each finger the curl and spread whose `fingerJoints` (`pve/engine/figure/hand` with
 // `TETO_HAND` of `_handrig.ts`) bone directions
 // best match the MANO ones (`posebridge hands`: `dirs` and `samples.dirs`, Teto hand space), by a grid search on the
 // real finger model.

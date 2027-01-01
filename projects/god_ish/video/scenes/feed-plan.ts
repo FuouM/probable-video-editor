@@ -1,9 +1,9 @@
 // Seam 0 → 1, "glyphs become type": what the old plate and the transition share. On the strikes of 失 and 敬 the
 // brush glyphs of the manuscript pop off the page, a random half on each strike. original.ts takes a popped glyph
 // off its page (a pale impression stays); feed.ts flies it as a metal slug into the glyph tray of plate 1.
-import { SCALE } from '@pve/engine/gl';
-import { lineNo, units, type Lyrics } from '@pve/engine/lyrics';
-import { hash } from '@pve/engine/util';
+import { SCALE } from 'pve/engine/gl';
+import { lineNo, units, type Lyrics } from 'pve/engine/lyrics';
+import { hash } from 'pve/engine/util';
 import { PAPER, tone } from './_page';
 import type { BStroke } from './original-brush';
 

@@ -1,9 +1,9 @@
 // The copy of the world of chorus 2 that unloads in chorus 3 (`chorus3.ts`). Every plain mesh of the world, as it stands at the first
-// frame, gets a copy that is cut into chunks (`@pve/engine/chunks`) in the stage frame. The scene hides the mesh and draws the copy.
+// frame, gets a copy that is cut into chunks (`pve/engine/chunks`) in the stage frame. The scene hides the mesh and draws the copy.
 // The other objects (instanced ones, those with a material of their own) stay as they are, and go when their place unloads.
 import * as THREE from 'three';
-import { chunkArrays, chunkedGeometry, type ChunkArrays, type ChunkKeep } from '@pve/engine/chunks';
-import { v3 } from '@pve/engine/lit';
+import { chunkArrays, chunkedGeometry, type ChunkArrays, type ChunkKeep } from 'pve/engine/chunks';
+import { v3 } from 'pve/engine/lit';
 import { settleC2, type C2Shared } from './_c2shared';
 import { C3_GRID, unloadAt } from './_c3unload';
 import { GW_TO_STAGE, T0, X_EXIT, X_WALL } from './_c3stage';

@@ -7,7 +7,7 @@
 //   the crash     all houses are on for a moment
 import { chords, runAt, strokes, struck } from './_midi';
 import { hash, ramp } from './_sleep-kit';
-import { abgr } from '@pve/engine/dotpage';
+import { abgr } from 'pve/engine/dotpage';
 import { CRASH } from './_sleep-run-way';
 
 const FROM = CRASH - 0.05, TO = 291, KICKS = struck('kick', FROM, TO), SNARES = struck('snare', FROM, TO), HATS = strokes('hat', FROM, TO), OPEN = struck('openHat', FROM, TO), HIT = 285.81818;

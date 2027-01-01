@@ -1,6 +1,6 @@
 // The picture of the character page: which cells a layout has, where they go on the 1920x1080 frame, and how a cell
 // frames the character.
-import type { RigFigure, RigIssue, RigProbe, RigValue } from '@pve/engine/rig';
+import type { RigFigure, RigIssue, RigProbe, RigValue } from 'pve/engine/rig';
 import type { Place } from './frame';
 
 export const W = 1920, H = 1080;

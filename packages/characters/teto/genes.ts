@@ -7,10 +7,10 @@
 //   shapes      the numbers that the GPU geometry (`genesgl.ts`) reads: the root of a hair gene (`GENE_ROOT`,
 //               `geneSwing`), its cords (`spikePts`, `ribbonPts`, `plugPts`), the legs (`tagameLegs`, `SPRING`,
 //               `springCoil`, `bladeSpine`, `WHEEL`, `tentacles`)
-import type { FigureStyle } from '@pve/engine/figure/style';
+import type { FigureStyle } from 'pve/engine/figure/style';
 import type { TetoPose } from './character';
-import type { V3, Xf } from '@pve/engine/puppet';
-import type { Capsule } from '@pve/engine/drape';
+import type { V3, Xf } from 'pve/engine/puppet';
+import type { Capsule } from 'pve/engine/drape';
 
 /** A point of a 2D shape (x, y). */
 export type Pt = [number, number];

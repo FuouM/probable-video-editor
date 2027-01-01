@@ -7,9 +7,9 @@
 // - `printKana`: act 1 type that a tool prints, with one landing motion (`PrintMotion`).
 //
 // Everything here is a pure function of t and of the arguments. Glyph masks are cached, never drawn per frame from the font.
-import type { Line } from '@pve/engine/lyrics';
-import type { Col } from '@pve/engine/lit';
-import { PixelFont, bigText, type Mask, type Pixels } from '@pve/engine/type';
+import type { Line } from 'pve/engine/lyrics';
+import type { Col } from 'pve/engine/lit';
+import { PixelFont, bigText, type Mask, type Pixels } from 'pve/engine/type';
 import type { Rect } from './_playerTypes';
 import { FPS } from './_time';
 import { HOLD, writtenOf, type Fonts } from './_fonts';

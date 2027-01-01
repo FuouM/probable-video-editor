@@ -3,7 +3,7 @@
 //   solve    the rig of a pose (layers steadied over the motion, or layers solved before), the lag of the springs,
 //            then each part in order: a part reads the volumes and the solve channels of the parts before it
 //   paint2d  every piece of every part on Canvas2D, sorted by its draw order. Each piece goes through `rigPart` of
-//            `@pve/engine/rig` with its debug tag, so `pve rig cost` times it and `pve rig --debug` tints it. A piece
+//            `pve/engine/rig` with its debug tag, so `pve rig cost` times it and `pve rig --debug` tints it. A piece
 //            that joins a depth-sorted pass draws in the pass of the piece that hosts it (`PartPiece.join`)
 //   probe    the body's probe and the parts' additions
 //   CharacterGL  the GPU painter of a character: figure instances (a three.js group each) between the cuts of a

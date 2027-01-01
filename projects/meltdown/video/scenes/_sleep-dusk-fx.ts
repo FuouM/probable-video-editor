@@ -1,9 +1,9 @@
 // The weather of verse 2 in "Sleep" (_sleep-stairs.ts): the sky in steps, rain on the glass, and the wet sun.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { chords } from './_midi';
 import { DUSK as SKY, CLOUDED, SILL, stepOf } from './_sleep-dusk-set';
 import { BAR, H, W, clamp01, dither, hash, held, mix, ramp, soft, type Hand, type Kana, type Kit, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const TO = 125.81818, CRASH = 104, SUN = CRASH + 8 * BAR, MELTS = CRASH + 12 * BAR;
 /** How the pad breathes: 0 to 1, up with each chord and slowly down. */

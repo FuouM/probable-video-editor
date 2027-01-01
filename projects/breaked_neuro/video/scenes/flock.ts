@@ -12,17 +12,17 @@
 // become the arrows that fly down the tunnel with us (build_up carries on with the same fall).
 // The flock is a fixed-step simulation (30 Hz) cached forward and recomputed after a seek back, so every
 // frame is a function of t. Rates: sheet and birds at 24 fps, the trail steps at 15.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { ease, pad0, prog, stepT } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { ease, pad0, prog, stepT } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
 import {
   BAR, BEAT, BOX_H, INK, Life, PAPER, PrintScene, drawBars, hashI, readout, rebate, sylLine, sylOfChar,
   type PrintOpts, type SylLine,
 } from './_kit';
 import { CardFold, drawDimension } from './_cardfold';
 import { DrosteFall, drawWarhead } from './_droste';
-import { mark } from '@pve/engine/marks';
+import { mark } from 'pve/engine/marks';
 
 const CELL = 15;
 const COS = Math.cos(Math.PI / 6), SIN = Math.sin(Math.PI / 6);

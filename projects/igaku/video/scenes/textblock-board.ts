@@ -1,12 +1,12 @@
-// Board of `@pve/engine/textblock`: three glosses and three written lines of the song, broken by a greedy wrap, as `rag`
+// Board of `pve/engine/textblock`: three glosses and three written lines of the song, broken by a greedy wrap, as `rag`
 // and as `balance`, in one column each. The words show in the order they are sung, over the second of the board: no word
 // moves to another row later. `bun run pve board video/scenes/textblock-board.ts -p igaku --at 0.3,0.99 --sheet <png>`.
 import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT, Layer2D } from '@pve/engine/gl';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LIN, rgba } from '@pve/engine/palette';
-import { drawBlock, glossParts, textBlock, writtenParts, type BreakMode, type TextBlock } from '@pve/engine/textblock';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT, Layer2D } from 'pve/engine/gl';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LIN, rgba } from 'pve/engine/palette';
+import { drawBlock, glossParts, textBlock, writtenParts, type BreakMode, type TextBlock } from 'pve/engine/textblock';
 
 const FAMILY = 'TextBlockBoard', MODES: BreakMode[] = ['greedy', 'rag', 'balance'];
 const COL = 560, X0 = 90, STEP = 620;

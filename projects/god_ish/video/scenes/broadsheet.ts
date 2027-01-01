@@ -6,10 +6,10 @@
 // ink spread and the set-off of its facing sheet. Lines 14-15: 夢 in wood type, growing linearly in time past the
 // sheet. Line 16: a stop-press box, and THE END in red wood type. Line 17: two impressions, one per うええい, each
 // doubling the sheet off register and cutting its うええい through it onto the red.
-import type { Frame } from '@pve/engine/scene';
-import { H, makeCanvas, SCALE, scaleContext2D, W } from '@pve/engine/gl';
-import { pad0 } from '@pve/engine/util';
-import { lineNo, rubyOf, syllables, units, type Line, type Lyrics, type Syl, type WrittenUnit } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, makeCanvas, SCALE, scaleContext2D, W } from 'pve/engine/gl';
+import { pad0 } from 'pve/engine/util';
+import { lineNo, rubyOf, syllables, units, type Line, type Lyrics, type Syl, type WrittenUnit } from 'pve/engine/lyrics';
 import { changesOf, copyTimes, CUT1, CUT2, genAt, INK, PageScene, PAPER, RED, SANS, seal, SERIF, statusLine, sungOnsets, type SurfaceOpts } from './_page';
 import { PRESS } from './_era_press';
 import { Body, BODY_X, TIER, TIERS, type Rect } from './broadsheet-body';

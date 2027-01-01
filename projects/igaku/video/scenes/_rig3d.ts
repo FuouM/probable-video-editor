@@ -9,14 +9,14 @@
 // Time: everything here is a pure function of song time. Camera bodies move at the video's 30 fps.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { perRenderer } from '@pve/engine/scene';
-import { BlendCamera } from '@pve/engine/blendcam';
-import { PRINT_GLSL } from '@pve/engine/glsl/print';
-import { FSPass, H, makeRT, W } from '@pve/engine/gl';
-import { markObject } from '@pve/engine/lit';
-import { NO_FILM_POST, type PostParams } from '@pve/engine/post';
-import { stepN } from '@pve/engine/util';
-import { GlyphBatch } from '@pve/engine/hbtext';
+import { perRenderer } from 'pve/engine/scene';
+import { BlendCamera } from 'pve/engine/blendcam';
+import { PRINT_GLSL } from 'pve/engine/glsl/print';
+import { FSPass, H, makeRT, W } from 'pve/engine/gl';
+import { markObject } from 'pve/engine/lit';
+import { NO_FILM_POST, type PostParams } from 'pve/engine/post';
+import { stepN } from 'pve/engine/util';
+import { GlyphBatch } from 'pve/engine/hbtext';
 import { stage, type RGB, type Stage } from './_stage';
 import { maskOfTexture } from './_textmask';
 

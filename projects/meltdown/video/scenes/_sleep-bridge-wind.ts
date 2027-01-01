@@ -2,10 +2,10 @@
 // The wind comes out of the televisions and goes to the left. All of it takes the same `blow`: the lines, the sand, the papers and both of them.
 // Everything here is drawn round (ox, oy), the place of the point (0, 0) of the beach: on the page of the beach first, and from AGAIN on, on the
 // page of the video, where the two stay as large as they are.
-import { abgr } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import type { Arm, Leg, PixelPose, Reach } from './_pixel-rin';
-import { fades, lighted } from '@pve/engine/dotlight';
+import { fades, lighted } from 'pve/engine/dotlight';
 import { H, W, depthSpace, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { middleOf, onTelly } from './_sleep-bridge-beach';
 import { AGAIN, AIR, ALLEGRO, CRASH, CUT, HEAVY, LAUGHS, OFF, SHORE, blow, lowAt, passed, seenAt, swell, viewAt } from './_sleep-bridge-view';

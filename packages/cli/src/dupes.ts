@@ -11,7 +11,8 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { scanFile, type FileScan } from './decls';
-import { ENGINE_SRC, engineModules, REPO, sourceFiles, type EngineModule } from './engine-index';
+import { PVE } from 'pve/core/projects';
+import { ENGINE_SRC, engineModules, pveFile, sourceFiles, type EngineModule } from './engine-index';
 import type { ProjectRef } from './project';
 
 export const IGNORE_FILE = 'video/dupes.ignore';
@@ -118,7 +119,7 @@ function unitsOf(scan: FileScan, file: string, exportedOnly: boolean): Unit[] {
 
 /** The units of the engine exports. */
 function engineUnits(mods: EngineModule[]): Unit[] {
-  return mods.flatMap((m) => unitsOf(m.scan, `${ENGINE_SRC}/${m.file}`, true).map((u) => ({ ...u, module: m.module })));
+  return mods.flatMap((m) => unitsOf(m.scan, pveFile(`${ENGINE_SRC}/${m.file}`), true).map((u) => ({ ...u, module: m.module })));
 }
 
 /** The prefixes and suffixes of a name with 4 characters or more, the name included. */
@@ -199,7 +200,7 @@ function engineSide(dir: string): EngineSide {
 /** The findings of the project, best score first. */
 export function findDupes(ref: ProjectRef, o: DupeOptions = {}): Finding[] {
   const min = o.min ?? MIN_SCORE;
-  const { df, byName, byAffix } = engineSide(o.engineDir ?? path.join(REPO, ENGINE_SRC));
+  const { df, byName, byAffix } = engineSide(o.engineDir ?? path.join(PVE, ENGINE_SRC));
   const ignore = o.all ? [] : readList(ref, IGNORE_FILE);
   const known = new Set(readList(ref, BASELINE_FILE));
   const videoDir = path.join(ref.dir, 'video');
@@ -273,7 +274,7 @@ export function writeBaseline(ref: ProjectRef, o: DupeOptions & { accept?: boole
   return { total: keys.length, added: keys.filter((k) => !before.includes(k)), removed: before.filter((k) => !of.has(k)), fresh: [...of.keys()].filter((k) => !keys.includes(k)) };
 }
 
-/** One line per finding: `video/scenes/_x.ts:12  lerp  =  @pve/engine/util lerp (packages/engine/src/util.ts:13)  0.95  same body`. */
+/** One line per finding: `video/scenes/_x.ts:12  lerp  =  pve/engine/util lerp (packages/engine/src/util.ts:13)  0.95  same body`. */
 export function formatDupe(f: Finding): string {
   return `${f.file}:${f.line}  ${f.symbol}  =  ${f.engine.module} ${f.engine.export} (${f.engine.file}:${f.engine.line})  ${f.score.toFixed(2)}  ${f.reason}${f.fresh ? '  NEW' : ''}`;
 }

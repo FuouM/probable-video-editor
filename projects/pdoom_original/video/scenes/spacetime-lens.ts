@@ -7,7 +7,7 @@
 // flipped secondary image; inside the shadow radius everything is black; a photon ring sits on
 // the shadow's edge. A frame-dragging swirl twists the source plane near the hole.
 import * as THREE from 'three';
-import { FSPass, W, H, SCALE, scaleContext2D } from '@pve/engine/gl';
+import { FSPass, W, H, SCALE, scaleContext2D } from 'pve/engine/gl';
 
 const FRAG = /* glsl */ `
 uniform vec2 uC;            // lens centre (screen px, y down)

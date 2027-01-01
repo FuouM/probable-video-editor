@@ -3,7 +3,7 @@
 // `?after=<seq>` (default 0) and its last seq (lower than the panel's last seq: the room was cleared).
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { projectDir } from '@pve/core/projects';
+import { projectDir } from 'pve/core/projects';
 import { CHAT_DIR, openRoom, readMessages } from '../../packages/cli/src/chat';
 import { errorText, json, routeProject, type ApiHandler } from './api';
 

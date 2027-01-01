@@ -1,6 +1,6 @@
 // THROWAWAY: a specimen board of the new script (all 31 glyphs of the plate), rendered with `pve board`.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
 import { fnt, INK, MONO, PageScene, PAPER, tone, type SurfaceOpts } from './_page';
 import { SCRIPT } from './_era_script';
 import { loadScript, writeStrokes } from './new-script';

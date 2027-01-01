@@ -1,13 +1,13 @@
 // The instant photos of chorus 2 (_sleep-fall.ts): what Rin remembers. Each one comes loose in the middle of the spiral and floats to us as a
 // real card in space, with a back and a thickness. How much of the card is there follows the depth of its NEAREST corner, as with the falling ceiling
 // of "breaked_neuro" (`CeilingFall`), so it melts into the lens and never touches it.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { cross3, dot3, type V3 } from '@pve/engine/puppet';
-import { hash, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { cross3, dot3, type V3 } from 'pve/engine/puppet';
+import { hash, hypot } from 'pve/engine/util';
 import { perform, resident, type ActName } from './_people';
 import { disc } from './_sleep-city';
 import { Hand, W, clamp01, ramp, type P2 } from './_sleep-kit';
-import type { HalfDots } from '@pve/engine/dotscale';
+import type { HalfDots } from 'pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { DIVE, beatOf, camOf, sizeAt } from './_sleep-penrose';
 

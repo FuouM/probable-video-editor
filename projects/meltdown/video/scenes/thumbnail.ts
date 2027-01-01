@@ -2,9 +2,9 @@
 // that melts. It shows nothing of the story after the intro.
 //   bun run pve board video/scenes/thumbnail.ts -p meltdown --out projects/meltdown/out/thumbnail.png
 import type * as THREE from 'three';
-import { abgr, blend } from '@pve/engine/dotpage';
-import { shine } from '@pve/engine/dotlight';
-import type { Frame, PostOverrides } from '@pve/engine/scene';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { shine } from 'pve/engine/dotlight';
+import type { Frame, PostOverrides } from 'pve/engine/scene';
 import { H, W, hash, mix, ramp, type Hand, type Kit, type Rows } from './_sleep-kit';
 import { MELTDOWN, TITLE } from './_sleep-wall';
 import Sleep from './sleep';

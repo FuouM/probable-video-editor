@@ -2,7 +2,7 @@
 // eye: imbricate scales around the orbit, sliding eyelids, an ember iris of radial fibres
 // and a vertical slit pupil. Eye space: x right, y UP, eye half-width = 1.
 import * as THREE from 'three';
-import { FSPass } from '@pve/engine/gl';
+import { FSPass } from 'pve/engine/gl';
 
 export const EYE = { A: 1.0, HU: 0.6, HL: 0.5, RI: 0.56, TILT: 0.06 };
 

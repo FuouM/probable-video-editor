@@ -3,13 +3,13 @@
 // Top row: 5-angle A-pose turnaround (back, side, 3/4, front, right-3/4).
 // Bottom row: 5 action poses (bent runner elbows, raised cheer, reaching toward camera to check 3D hollow cuff, crossed).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { norm3, type V3 } from '@pve/engine/puppet';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { norm3, type V3 } from 'pve/engine/puppet';
 import { print2d, type Print2D } from './_print2d';
 import { drawTiles, printSheet, tileCamera } from './_tiles';
-import { makeTop } from '@pve/engine/figure/top';
-import { makeSleeve } from '@pve/engine/figure/sleeve';
+import { makeTop } from 'pve/engine/figure/top';
+import { makeSleeve } from 'pve/engine/figure/sleeve';
 import { TETO_SLEEVE, TETO_TOP } from './_cast';
 
 const ARM1 = 132, ARM2 = 114;

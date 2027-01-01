@@ -8,9 +8,9 @@
 //
 // The module has no scene logic and no time: a scene gives it a state and a route position for the train.
 import * as THREE from 'three';
-import { mulberry32, hashSin, smooth } from '@pve/engine/util';
-import { Builder, LitAtlas, allFaces, ambient, at, instanced, litMaterial, litMesh, setLitLod, sun, v3, type BoxFaces, type Face } from '@pve/engine/lit';
-import { buildTrack, trackFaces, type TrackFaces } from '@pve/engine/track';
+import { mulberry32, hashSin, smooth } from 'pve/engine/util';
+import { Builder, LitAtlas, allFaces, ambient, at, instanced, litMaterial, litMesh, setLitLod, sun, v3, type BoxFaces, type Face } from 'pve/engine/lit';
+import { buildTrack, trackFaces, type TrackFaces } from 'pve/engine/track';
 import { Train, carJoint, poseCarJoint } from './_train';
 import { GROUND_Y, Station } from './_station';
 import type { Fonts } from './_fonts';

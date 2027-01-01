@@ -3,17 +3,17 @@
 // Other Self sees in the telescope: the shell lands in the eye of the moon, and its cap flies off. A ripple goes out from the eye, and behind it the moon
 // is the clock of the song. The shell falls out of it (the director). The stars become the other clocks (the director), and the round picture opens until it
 // is the page: the wall of clocks of the bridge.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { shine } from '@pve/engine/dotlight';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { shine } from 'pve/engine/dotlight';
 import { R, clocks, dial, dialEnglish, paper } from './_sleep-bridge-studio';
 import { CRASH as LANDS } from './_sleep-bridge-view';
 import { CRASH, END, GOES, PAD, UNIT, camX, camY, deck, passing, swell } from './_sleep-drift-way';
 import { disc } from './_sleep-city';
 import { Pen } from './_sleep-noise-things';
-import { HalfDots } from '@pve/engine/dotscale';
+import { HalfDots } from 'pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { H, Hand, W, dither, hash, held, jolt, lerp, mix, ramp, soft, type Kit, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The radius of the moon in the sky, and what this is as a size of the clock. */
 const SMALL = 15, FAR = SMALL / R;

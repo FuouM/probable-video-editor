@@ -10,8 +10,8 @@
 // and the tuna that catch the falling train and carry it. The camera never moves on the music.
 // `BridgeLights.pose(t)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import { countUpTo, mulberry32, stepT, smooth } from '@pve/engine/util';
-import { col, glowMaterial, instanced, type LitAtlas } from '@pve/engine/lit';
+import { countUpTo, mulberry32, stepT, smooth } from 'pve/engine/util';
+import { col, glowMaterial, instanced, type LitAtlas } from 'pve/engine/lit';
 import { TunaSchool } from './_tuna';
 import { T_CLIMB, T_DIVE, T_DROP, T_END, T_LAUNCH, T_MOON, T_PULL, T_START, T_WIND, type TrainPath } from './_bridgepath';
 

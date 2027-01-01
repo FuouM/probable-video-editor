@@ -2,10 +2,10 @@
 // READ OK) and the minimap of verse 2 (the train dot, the shake of the hit, and the faults of the failed loads: the trail of saved
 // places, wrong textures, wireframe and a warped projection). A frame depends only on t.
 import * as THREE from 'three';
-import { Ui } from '@pve/engine/ui';
-import { LH, LW } from '@pve/engine/lit';
-import type { TextLayer } from '@pve/engine/textlayer';
-import { clamp01, hashSin, projectToRect, smooth } from '@pve/engine/util';
+import { Ui } from 'pve/engine/ui';
+import { LH, LW } from 'pve/engine/lit';
+import type { TextLayer } from 'pve/engine/textlayer';
+import { clamp01, hashSin, projectToRect, smooth } from 'pve/engine/util';
 import { SPB } from './_time';
 import type { Fonts } from './_fonts';
 import type { Reread } from './_gameWorld';

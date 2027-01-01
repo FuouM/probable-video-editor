@@ -1,5 +1,5 @@
 // What the viewer of the web player may change in god_ish (app/site/player.ts reads `options`).
-import type { PlayerOption } from '@pve/engine/options';
+import type { PlayerOption } from 'pve/engine/options';
 import { GLOSS_FACES, setGlossFace, type GlossFace } from './scenes/_page';
 
 /** The scenes that set GLOSS (the small English text) and measure or cache it when they load. */

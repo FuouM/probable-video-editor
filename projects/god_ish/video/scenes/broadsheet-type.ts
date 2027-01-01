@@ -1,10 +1,10 @@
 // Plate 2 · Broadsheet: the type. A sort is one piece of movable type: it prints with the loss of its wear (kerning
 // drift, tilt, starved ink, squash, nicks of bare paper). Wood type (夢, THE END) prints with its grain. Ruby is
 // read from the sung syllables, not typed.
-import { H, makeCanvas, SCALE, W } from '@pve/engine/gl';
-import { hash } from '@pve/engine/util';
-import { rubyOf, type Syl, type WrittenUnit } from '@pve/engine/lyrics';
-import { vcells } from '@pve/engine/type';
+import { H, makeCanvas, SCALE, W } from 'pve/engine/gl';
+import { hash } from 'pve/engine/util';
+import { rubyOf, type Syl, type WrittenUnit } from 'pve/engine/lyrics';
+import { vcells } from 'pve/engine/type';
 import { fnt, INK, PAPER, SERIF, tone } from './_page';
 
 /** Wear of a sort after `age` impressions: 0 new .. 1 worn. */

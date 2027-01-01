@@ -1,6 +1,6 @@
 // Plate 6 · Bored: the moving parts of the chat (v4). Reactions that burst, stickers, typos with a red squiggle.
 // All of them are set dressing (rule 6) and pure functions of t and seeded hashes.
-import { hash, roundRectFill, stepN } from '@pve/engine/util';
+import { hash, roundRectFill, stepN } from 'pve/engine/util';
 import { fnt, RED, SANS, tone } from './_page';
 
 /** The type step. */

@@ -2,8 +2,8 @@
 // left. The title column ぽい辞書, then each entry in two columns: its headword in red brush (the rubric) with the
 // Fraktur gloss below it, and the sung line, one glyph to a cell, written by brush in real stroke order across each
 // unit's sung time.
-import { H } from '@pve/engine/gl';
-import type { Line } from '@pve/engine/lyrics';
+import { H } from 'pve/engine/gl';
+import type { Line } from 'pve/engine/lyrics';
 import { GLOSS, fnt, INK, RED, tone } from './_page';
 import { brushGlyph, writeBrush, type BStroke } from './original-brush';
 import type { Entry } from './original';

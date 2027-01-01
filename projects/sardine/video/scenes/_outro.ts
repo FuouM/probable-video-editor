@@ -13,16 +13,16 @@
 //
 // A frame depends only on t.
 import * as THREE from 'three';
-import { clamp01, hashSin, lerp, smooth } from '@pve/engine/util';
-import { bigText, type Mask } from '@pve/engine/type';
-import { LitAtlas, camera, instanced, litMaterial, v3 } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { clamp01, hashSin, lerp, smooth } from 'pve/engine/util';
+import { bigText, type Mask } from 'pve/engine/type';
+import { LitAtlas, camera, instanced, litMaterial, v3 } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { FR, bar, SPB } from './_time';
 import type { Fonts } from './_fonts';
 import { Home } from './_home';
 import { HeadCam } from './_playerCams';
-import { CrtTube, TUBE_PLAIN } from '@pve/engine/crt';
+import { CrtTube, TUBE_PLAIN } from 'pve/engine/crt';
 import { TITLE_INKS, TitleLogo, crtFill, pushToFill, type FillPose } from './_crt';
 import { Train } from './_train';
 import { Ticket } from './_ticket';

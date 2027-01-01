@@ -7,14 +7,14 @@
 // the dying era (gott1: metal sorts of the press; gott2: chips of the screen) blows out across the red in 12 fps
 // steps.
 import * as THREE from 'three';
-import type { Frame, PostOverrides } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
-import { hash } from '@pve/engine/util';
+import type { Frame, PostOverrides } from 'pve/engine/scene';
+import { FSPass, H, Layer2D, makeRT, SCALE, W } from 'pve/engine/gl';
+import { hash } from 'pve/engine/util';
 import { copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, POST, SANS, SERIF, tone, VOICE, type EraDef, type SurfaceOpts } from './_page';
 import { MODERN } from './_era_modern';
 import { TEXTISH } from './_era_textish';
 import { closeAt, fitCall, type CallSet } from './voice-call';
-import { syllables } from '@pve/engine/lyrics';
+import { syllables } from 'pve/engine/lyrics';
 
 /** The close of the page: two steps of 12 fps. */
 const CLOSE_DUR = 2 / 12 + 1e-6;

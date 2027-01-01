@@ -1,7 +1,7 @@
 // The shell of the room kit (`_home.ts`): the tatami, the walls, the ceiling and its lamp; the balcony door, the balcony with its
 // planter, laundry and curtains; and the outside stairs.
 import * as THREE from 'three';
-import { Builder, allFaces, at, v3 } from '@pve/engine/lit';
+import { Builder, allFaces, at, v3 } from 'pve/engine/lit';
 import { CEIL, DTOP, DX0, DX1, FL, X0, X1, Z0, Z1, type RoomKit } from './_homeKit';
 
 /** The planter on the balcony: the centre of the soil surface, its length along x, its depth along z. */

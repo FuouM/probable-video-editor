@@ -13,9 +13,9 @@ const write = (f: string, text: string) => {
 };
 
 test('a scene that shows the cuts of the audio editor has a new version when they change', () => {
-  write('video/scenes/base.ts', "import { PaeScene } from '@pve/engine/pae/scene';\nexport class Base extends PaeScene {}\n");
+  write('video/scenes/base.ts', "import { PaeScene } from 'pve/engine/pae/scene';\nexport class Base extends PaeScene {}\n");
   write('video/scenes/cuts.ts', "import { Base } from './base';\nexport default class Cuts extends Base {}\n");
-  write('video/scenes/other.ts', "// not '@pve/engine/pae/scene'\nexport default class Other {}\n");
+  write('video/scenes/other.ts', "// not 'pve/engine/pae/scene'\nexport default class Other {}\n");
   const versions = () => sceneVersions(dir, 'inputs', ['cuts', 'other']);
   const none = versions();
   write('pae/cuts.json', '{"revision":1}');

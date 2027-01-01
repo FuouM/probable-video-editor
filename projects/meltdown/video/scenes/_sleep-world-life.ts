@@ -1,7 +1,7 @@
 // "Sleep", 4:57 to 5:15: what lives round the houses and the round world, in dots of the picture: the sky with the sun, the moon and the stars, the clouds that go
 // round the world, the words of line 55, a train, balloons, birds, and the paper plane that flies in front of us on the way home.
 // A thing has its place in the world (`onBall`), so it goes the same way as the pages of the ball when the view moves.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { bird } from './_hand-life';
 import { disc } from './_sleep-city';
 import { PATH, BACK, CRASH, DOOR, HOUSE, ballIn, onBall, seen, viewAt, type View } from './_sleep-world-view';
@@ -9,10 +9,10 @@ import { CITY, GROUND, R, RAIL, TRACK, type Globe } from './_sleep-world-globe';
 import { H, W, clamp01, dither, hash, held, jolt, lerp, mix, ramp, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { HERS, windowOf } from './_sleep-morning-house';
 import { MAKERS, SONG, TITLE, banner } from './_sleep-credits';
-import type { V3 } from '@pve/engine/puppet';
+import type { V3 } from 'pve/engine/puppet';
 import { INTO, along, flies, roomWay, sizeOf } from './_sleep-plane';
 import { english } from './_sleep-type';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const TAU = Math.PI * 2, LINE = 55, [HX, HY] = windowOf(HERS);
 /** How far the view is out: 0 at the houses, 1 when the whole ball is there. */

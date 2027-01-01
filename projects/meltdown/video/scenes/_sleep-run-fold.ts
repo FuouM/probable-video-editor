@@ -5,11 +5,11 @@
 // The music plays its windows: _sleep-run-play.ts.
 // It is all of this until the merge, because until then this is a dream (the director).
 // A house keeps the number of its windows all the way, and each window is set on whole dots, so nothing glitters.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { BEAT, H, W, clamp01, hash, mix, ramp, soft, type Hand } from './_sleep-kit';
 import { breaksAt, stageAt, type Hat, type Voice } from './_sleep-run-play';
 import { CRASH, camOf } from './_sleep-run-way';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The eye is EYE over the street, and its horizon is the row of the sea of _sleep-one-place.ts. A thing at the distance FOCUS has the size of the page. */
 const EYE = 100, FOCUS = 190, ROW = 108, MID = W / 2;

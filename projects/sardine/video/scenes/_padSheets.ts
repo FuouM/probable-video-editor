@@ -1,9 +1,9 @@
 // The sheets of the tear-off pad on the wall of the room (`day.ts`, line 5 of chorus 1): one page tears off on each beat and flutters
 // down to the pile under the pad.
 import * as THREE from 'three';
-import { clamp01, lerp, mulberry32, smooth } from '@pve/engine/util';
-import { Builder, LitAtlas, at, litMaterial, litMesh, v3 } from '@pve/engine/lit';
-import { Mask } from '@pve/engine/type';
+import { clamp01, lerp, mulberry32, smooth } from 'pve/engine/util';
+import { Builder, LitAtlas, at, litMaterial, litMesh, v3 } from 'pve/engine/lit';
+import { Mask } from 'pve/engine/type';
 import { SPB } from './_time';
 import type { Fonts } from './_fonts';
 

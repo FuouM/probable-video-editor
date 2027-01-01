@@ -2,7 +2,7 @@
 // in its phrases (user_input/lyrics.map.json), each one when its Japanese is sung, and then it stays. It
 // comes in tokens, as a language model writes: a short word is one token, a long word is two or three, and a mark is its own.
 // Each token is there at once, on a syllable of the voice, so the English moves with the Japanese and the music.
-import { syllables, type Line } from '@pve/engine/lyrics';
+import { syllables, type Line } from 'pve/engine/lyrics';
 import { type Hand } from './_sleep-kit';
 
 /** Letters up to 5 dots wide and 7 tall, with 1 more dot under the line. Each pair of digits is a column, its lowest bit at the top. */

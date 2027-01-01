@@ -17,11 +17,11 @@
 //   a repost toast slides in. Hat: a set of replies pops around the post one by one; the badge counts up.
 // - Line 50 drops all of it: the nest of 49 scrolls up and away, the lone post stays. On its kicks it only tugs
 //   (pull to refresh, a spinner) and nothing new comes. After 143 s the drums stop and it stands still.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { lineNo, units } from '@pve/engine/lyrics';
-import { font } from '@pve/engine/type';
-import { hash, stepN } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { lineNo, units } from 'pve/engine/lyrics';
+import { font } from 'pve/engine/type';
+import { hash, stepN } from 'pve/engine/util';
 import { copyTimes, genAt, INK, MONO, PageScene, PAPER, sungOnsets, tone, type SurfaceOpts } from './_page';
 import { SCREEN } from './_era_screen';
 import { chrome, COL_X, FEED_TOP, type El } from './tiny-chrome';

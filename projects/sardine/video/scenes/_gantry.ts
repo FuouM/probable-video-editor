@@ -6,11 +6,11 @@
 // reached is not drawn (the camera would pass through it), so a line that has ended is gone.
 // `pose(t, upAt, eye)` writes the lamps and the boards for time t: a pure function of its arguments.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import type { PixelFont } from '@pve/engine/type';
-import { Builder, allFaces, at, col, instanced, litMesh, type Face, type LitAtlas } from '@pve/engine/lit';
-import { smooth } from '@pve/engine/util';
-import type { TrackFrame } from '@pve/engine/track';
+import type { Line } from 'pve/engine/lyrics';
+import type { PixelFont } from 'pve/engine/type';
+import { Builder, allFaces, at, col, instanced, litMesh, type Face, type LitAtlas } from 'pve/engine/lit';
+import { smooth } from 'pve/engine/util';
+import type { TrackFrame } from 'pve/engine/track';
 import { lampDots } from './_lamptext';
 
 export interface GantryPhrase {

@@ -10,8 +10,8 @@
 //   harmony (track 13)     a shooting star
 // The camera never moves on the music. Stage frame (`_c3stage.ts`). `pose(t)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import { col, glowMaterial, instanced } from '@pve/engine/lit';
-import { hashSin } from '@pve/engine/util';
+import { col, glowMaterial, instanced } from 'pve/engine/lit';
+import { hashSin } from 'pve/engine/util';
 import { bar, BAR } from './_time';
 
 export interface LightNote { track: number; start: number; pitch: number }

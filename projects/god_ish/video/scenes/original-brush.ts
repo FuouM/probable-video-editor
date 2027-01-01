@@ -2,7 +2,7 @@
 // their real stroke order. It is not the new script's pen: no serif, no block, no grid in the widths. The brush
 // presses in on landing, lifts through the middle of a long stroke, presses again to stop (tome), and runs dry into
 // bristle streaks at a sweep (harai) and across the fast middle of some long strokes (kasure).
-import { smoothBuffer } from '@pve/engine/stroke';
+import { smoothBuffer } from 'pve/engine/stroke';
 import { place, skel } from './new-script';
 
 /** Bristles of the dry streaks: offset across the width (-0.5..0.5), arc span, width at the span ends (of w). */

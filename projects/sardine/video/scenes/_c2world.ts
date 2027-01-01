@@ -12,16 +12,16 @@
 //
 // Station もと has no texture from the start: the save is broken there. Everything is a pure function of t after `bake()`.
 import * as THREE from 'three';
-import { DEG, clamp01, smooth, hashSin } from '@pve/engine/util';
-import { missingMaterial } from '@pve/engine/gl';
-import { Builder, allFaces, instanced, v3, type Face } from '@pve/engine/lit';
+import { DEG, clamp01, smooth, hashSin } from 'pve/engine/util';
+import { missingMaterial } from 'pve/engine/gl';
+import { Builder, allFaces, instanced, v3, type Face } from 'pve/engine/lit';
 import { Shoal } from './_fish';
 import { TunaSchool } from './_tuna';
 import { GROUND_Y } from './_station';
 import type { GameWorld } from './_gameWorld';
 import { LOOP_C, LOOP_R, twistLap } from './_route';
 import { Pit } from './_pit';
-import { frameMatrix } from '@pve/engine/track';
+import { frameMatrix } from 'pve/engine/track';
 
 export interface C2Times {
   /** The lap position (m, `twistLap`) of the middle of the front car at time t. */

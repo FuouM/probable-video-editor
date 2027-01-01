@@ -124,12 +124,12 @@ describe('declaration scan', () => {
 describe('engine index', () => {
   test('lists the exports of each module with kind, signature, file:line and doc, without benchmark files', () => {
     const text = engineIndex(engineModules(tree(ENGINE)));
-    expect(text).toContain('## @pve/engine/util\n\nSmall math helpers.\n');
+    expect(text).toContain('## pve/engine/util\n\nSmall math helpers.\n');
     expect(text).toContain('- fn `lerp(a: number, b: number, t: number)` util.ts:5 — Linear interpolation from a to b.');
     expect(text).toContain('- fn `mulberry32(seed: number)` util.ts:11 — Seeded random numbers in [0, 1).');
     expect(text).toContain('- class `class Pass` pass.ts:5 — A fullscreen pass.\n  - mat, render(), uniforms');
     expect(text).toContain('- types: `V2` :24');
-    expect(text).toContain("## @pve/engine/glsl/common\n\n- const `GLSL_COMMON = '…'` glsl/common.ts:1\n  - GLSL: `float hash12(vec2 p)` :2");
+    expect(text).toContain("## pve/engine/glsl/common\n\n- const `GLSL_COMMON = '…'` glsl/common.ts:1\n  - GLSL: `float hash12(vec2 p)` :2");
     expect(text).not.toContain('hidden');
     expect(text).not.toContain('benchOnly');
   });
@@ -138,7 +138,7 @@ describe('engine index', () => {
 describe('pve dupes', () => {
   test('a renamed copy of an engine function is a finding with the same body', () => {
     const r = dupes({ '_kit.ts': 'export const mix = (x: number, y: number, k: number) => x + (y - x) * k;\n' });
-    expect(r).toMatchObject([{ file: 'video/scenes/_kit.ts', line: 1, symbol: 'mix', kind: 'function', reason: 'same body', engine: { module: '@pve/engine/util', export: 'lerp', file: 'packages/engine/src/util.ts', line: 5 } }]);
+    expect(r).toMatchObject([{ file: 'video/scenes/_kit.ts', line: 1, symbol: 'mix', kind: 'function', reason: 'same body', engine: { module: 'pve/engine/util', export: 'lerp', file: 'packages/engine/src/util.ts', line: 5 } }]);
     expect(r[0]!.score).toBe(0.9);
   });
 
@@ -201,7 +201,7 @@ describe('pve dupes', () => {
     const ref = { id: 'song', dir: p.dir };
     const seen = async () => (await checkProject(ref)).problems.map((x) => [x.severity, x.rule, x.file, x.at]);
     expect(await seen()).toEqual([['error', 'engine-dupe', 'video/scenes/_kit.ts', 'line 1']]);
-    expect((await checkProject(ref)).problems[0]!.fix).toContain("import { lerp } from '@pve/engine/util'");
+    expect((await checkProject(ref)).problems[0]!.fix).toContain("import { lerp } from 'pve/engine/util'");
 
     // only accept adds a copy
     expect(writeBaseline(ref)).toEqual({ total: 0, added: [], removed: [], fresh: ['scenes/_kit.ts:mix'] });

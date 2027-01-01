@@ -4,14 +4,14 @@
 //   cast        Teto (`CAST` of `_cast.ts`) with a named pose, a blink, the lip-sync and drills that answer the drums; her
 //               mutant variants; the smoothed clone; a crowd on its own clock
 // The type is in `_type2d.ts`, the bell curve in `_bellcurve.ts`, the Black Box in `_blackbox.ts`. The impact star,
-// the reticle, the fill of the sheet and the zoom are in `@pve/engine/draw2d`.
+// the reticle, the fill of the sheet and the zoom are in `pve/engine/draw2d`.
 // Every function is a pure function of song time.
-import type { AudioData } from '@pve/engine/audio';
-import type { Lyrics } from '@pve/engine/lyrics';
-import { autoBlink, autoGaze, expression, lipSync } from '@pve/engine/puppet';
-import { rigCapture } from '@pve/engine/rig';
-import { clamp01, ease as curve, lerp, rnd, smoother, springImpulse } from '@pve/engine/util';
-import { poly } from '@pve/engine/draw2d';
+import type { AudioData } from 'pve/engine/audio';
+import type { Lyrics } from 'pve/engine/lyrics';
+import { autoBlink, autoGaze, expression, lipSync } from 'pve/engine/puppet';
+import { rigCapture } from 'pve/engine/rig';
+import { clamp01, ease as curve, lerp, rnd, smoother, springImpulse } from 'pve/engine/util';
+import { poly } from 'pve/engine/draw2d';
 import { H, P, W, hold, sheetOf, tone, warmPrint } from './_print2d';
 import { DRAWER, GENERA, VICTORY_LEGS, express, namedPose, variantAt, type CastPose, type Genes, type PoseName } from './_cast';
 import { BAR, BEAT } from './_time';

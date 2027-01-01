@@ -9,10 +9,10 @@
 // broadsheet clip, under the transition), its headline first. Every move is smooth. The camera never moves.
 // The page is flat; this act is 3D. Params: `last` and `first`, the last line of plate 1 and the first of plate 2.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT, H, makeRT, W } from '@pve/engine/gl';
-import { lineNo, units } from '@pve/engine/lyrics';
-import { hash, lerp } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT, H, makeRT, W } from 'pve/engine/gl';
+import { lineNo, units } from 'pve/engine/lyrics';
+import { hash, lerp } from 'pve/engine/util';
 import { loadType } from './_page';
 import { G, Sheets, SH, STACK, SW } from './carbons-sheet';
 import { Tray, TRAY_BOX } from './carbons-tray';

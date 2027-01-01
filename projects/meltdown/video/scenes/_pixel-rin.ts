@@ -1,7 +1,7 @@
 // Pixel Rin, the 40 dot figure of the video, with joints. The heads, the coat and the shoes are drawn dot by dot after
-// `_hand-lead.ts`. Her arms, legs and skirt follow the pose (`@pve/engine/sprite`), so one pose gives all eight directions.
+// `_hand-lead.ts`. Her arms, legs and skirt follow the pose (`pve/engine/sprite`), so one pose gives all eight directions.
 // Kagamine Rin (c) Crypton Future Media, INC. 2007, CC BY-NC (piapro.net). The clips are in `_pixel-rin-acts.ts`.
-import { Dots, quarter, trim, type Dot, type Rows } from '@pve/engine/sprite';
+import { Dots, quarter, trim, type Dot, type Rows } from 'pve/engine/sprite';
 import type { Inks } from './_hand';
 import { LEAD_INKS, LEAD_SIT, LEAD_SIT_BACK } from './_hand-lead';
 

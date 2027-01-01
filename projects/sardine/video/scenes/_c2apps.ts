@@ -1,9 +1,9 @@
 // The fake programs of chorus 2 (`chorus2.ts`): the reminders of the jellyfish, the small ERR boxes, the Close Program box of line 29
 // (Ctrl+Alt+Del) and the box that asks again for WINMGR.EXE. Each draws the inside of its window on the text layer as a pure
 // function of t.
-import type { Line } from '@pve/engine/lyrics';
-import type { TextLayer } from '@pve/engine/textlayer';
-import { hashSin } from '@pve/engine/util';
+import type { Line } from 'pve/engine/lyrics';
+import type { TextLayer } from 'pve/engine/textlayer';
+import { hashSin } from 'pve/engine/util';
 import { FR, SPB } from './_time';
 import type { Fonts } from './_fonts';
 import { printKana } from './_kana';

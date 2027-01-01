@@ -2,8 +2,8 @@
 // video/notes/<note>.md. GET lists them (newest first), POST `{ id, content }` writes one, DELETE removes one.
 import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { NOTES_DIR, readNoteFiles } from '@pve/core/notefiles';
-import { projectDir } from '@pve/core/projects';
+import { NOTES_DIR, readNoteFiles } from 'pve/core/notefiles';
+import { projectDir } from 'pve/core/projects';
 import { errorText, json, readBody, routeProject, type ApiHandler } from './api';
 
 const NOTES_ROUTE = /^\/api\/project(?:\/([^/?#]*))?\/notes(?:\/([^/?#]+))?(?:[?#].*)?$/;

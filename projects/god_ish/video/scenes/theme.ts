@@ -6,9 +6,9 @@
 // opposite (the dark panels become light, the light text dark), and a colour that is not a gray keeps its hue (the
 // red of the beam, the badges, the NEW divider). The layout does not move.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass } from '@pve/engine/gl';
-import { smoother, stepN } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass } from 'pve/engine/gl';
+import { smoother, stepN } from 'pve/engine/util';
 import { POST } from './_page';
 
 /** Steps of the switch (24 fps, the step of the page), half of them before the cut and half after it. */

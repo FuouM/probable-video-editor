@@ -1,13 +1,13 @@
-// Standalone inspection board for Teto's 3D cel-shaded hands (`makeHand` of `@pve/engine/figure/hand`, `TETO_HAND`).
+// Standalone inspection board for Teto's 3D cel-shaded hands (`makeHand` of `pve/engine/figure/hand`, `TETO_HAND`).
 // Top row: 5 canonical poses (open, spread, fist, point, peace) in palm-3/4 view.
 // Bottom row: 5 rotation & articulation checks (open back, open thumb-edge, fist side/knuckles, grab 3/4, wave).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import type { HandPreset } from '@pve/engine/puppet';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import type { HandPreset } from 'pve/engine/puppet';
 import { print2d, type Print2D } from './_print2d';
 import { drawTiles, printSheet, tileCamera, type Tile } from './_tiles';
-import { makeHand } from '@pve/engine/figure/hand';
+import { makeHand } from 'pve/engine/figure/hand';
 import { TETO_HAND } from './_cast';
 
 interface TileSpec {

@@ -1,7 +1,7 @@
 // The 埋まった simulation of Verse 1: answer cards fall on kicks and snares onto Teto's held stack and the floor.
 // It runs once in init() and stores 60 Hz frames. verse1.ts samples the frames for the boxes and Teto's lift.
-import type { AudioData } from '@pve/engine/audio';
-import { prog, rnd, springImpulse } from '@pve/engine/util';
+import type { AudioData } from 'pve/engine/audio';
+import { prog, rnd, springImpulse } from 'pve/engine/util';
 import { P } from './_print2d';
 import { easeIn } from './_kit';
 import { BEAT } from './_time';

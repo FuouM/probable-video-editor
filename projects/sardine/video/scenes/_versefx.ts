@@ -8,9 +8,9 @@
 //             the wheels of the front car throw sparks on the note
 // `pose(t)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import { mulberry32, smooth } from '@pve/engine/util';
-import { Builder, allFaces, at, col, glowMaterial, instanced, type LitAtlas } from '@pve/engine/lit';
-import type { TrackFrame } from '@pve/engine/track';
+import { mulberry32, smooth } from 'pve/engine/util';
+import { Builder, allFaces, at, col, glowMaterial, instanced, type LitAtlas } from 'pve/engine/lit';
+import type { TrackFrame } from 'pve/engine/track';
 
 export interface VerseNote { start: number; end: number; pitch: number }
 

@@ -46,9 +46,9 @@ The sheet goes to `projects/meltdown/out/dots.png`. `--out` gives it another pla
 | A new thing in a place | An actor in `_cast.ts`: a function that draws with its feet at (x, y), such as `bench` |
 | A small thing that never changes its size | Rows of letters with their inks, and `spr` or `rows` of the page |
 | A shape on the page itself | `box` (with its outline), `cross` and `rows` of the page, and `blob` of `Hand` in `_hand.ts` |
-| A pass of the GPU over the full picture | `DotView` of `@pve/engine/dotview`: give it a shader, pages and uniforms |
-| A thing that a zoom shows in more than one size | `DotShrink`, `reduced` and `finer` of `@pve/engine/dotscale` |
-| A thing that turns or grows slowly | `HalfDots` of `@pve/engine/dotscale` |
+| A pass of the GPU over the full picture | `DotView` of `pve/engine/dotview`: give it a shader, pages and uniforms |
+| A thing that a zoom shows in more than one size | `DotShrink`, `reduced` and `finer` of `pve/engine/dotscale` |
+| A thing that turns or grows slowly | `HalfDots` of `pve/engine/dotscale` |
 | Rin, the inner self | `rinDoes`, `otherDoes` of `_cast.ts`. The acts are in `_pixel-rin-acts.ts` |
 | Somebody else, two together, a crowd | `one`, `duo`, `crowd`, `row`, `parade` of `_cast.ts` |
 | Light, shadow and mirror image of a figure | `stand` or `troupe` of `_cast.ts`, with the lamps of the place |

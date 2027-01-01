@@ -26,7 +26,7 @@ Use: find the module and the export here, then read only that range (`file:line`
 | `theme.ts` | 60 | _page |
 | `thumbnail.ts` | 71 | _page, _era_modern |
 | `tiny.ts` | 372 | _page, _era_screen, tiny-chrome, tiny-pops, tiny-post |
-| `voice.ts` | 256 | _page, _era_modern, _era_textish, voice-call |
+| `voice.ts` | 272 | _page, _era_modern, _era_textish, voice-call |
 
 - `bored.ts`: Plate 6 · Bored (screen). A chat app in the dark: a server rail, a channel sidebar, the message list, an input bar, the members. The sermon (lines 37-40) is the history at the top of the channel; each sung line arrives as messages from the users, with a typing indicator before each one, and every message is a reply th…
 - `broadsheet.ts`: Plate 2 · Broadsheet (movable type). A Japanese newspaper front page: masthead with the 神 seal, tiers (段) of vertical body text, ruled. Each sung line is set as a headline on its onsets, with ruby read from the sung syllables and a small EN gloss. The press runs faster than the type: every syllable pulls an impression…

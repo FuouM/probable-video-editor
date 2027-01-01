@@ -16,10 +16,10 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync } from '
 import { once } from 'node:events';
 import type { IncomingMessage } from 'node:http';
 import path from 'node:path';
-import { LIBRARY_FILE, searchAssets, emptyLibrary, type Library } from '@pve/core/library';
-import { assetPath, readLinks } from '@pve/core/links';
-import type { AssetMap } from '@pve/engine/assets';
-import { projectDir } from '@pve/core/projects';
+import { LIBRARY_FILE, searchAssets, emptyLibrary, type Library } from 'pve/core/library';
+import { assetPath, readLinks } from 'pve/core/links';
+import type { AssetMap } from 'pve/engine/assets';
+import { projectDir } from 'pve/core/projects';
 import { assetCacheDir, cacheItems, readRecipe, RECIPES } from '../../packages/cli/src/assetcache';
 import { intraCurrent } from '../../packages/cli/src/intra';
 import { assetUsage, importFile, loadLibrary, removeAsset, saveLibrary, setAsset, staleSources, tagAsset, unregistered, type AssetUsage, type SetFields } from '../../packages/cli/src/library';

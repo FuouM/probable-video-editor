@@ -10,8 +10,8 @@
 //
 // The kit has no scene logic. The scene sets the doors, the interior light and the headlights each frame.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
-import { Builder, type BoxFaces, type Cell, type Face, type LitAtlas, type Painter, allFaces, at, glowMaterial, litMaterial, litMesh, point, spot, v3 } from '@pve/engine/lit';
+import { mulberry32 } from 'pve/engine/util';
+import { Builder, type BoxFaces, type Cell, type Face, type LitAtlas, type Painter, allFaces, at, glowMaterial, litMaterial, litMesh, point, spot, v3 } from 'pve/engine/lit';
 
 /** The body is 20 m long and 2.8 m wide, the roof peak is 3.66 m over the rail. */
 export const CAR_LENGTH = 20;

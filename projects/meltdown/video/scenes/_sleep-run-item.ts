@@ -2,12 +2,12 @@
 // water of the room until the wave is there. The wave knocks it up, and it falls into the foot of the wave. The foot throws it up the wall, and on 278.55, with the "n" of "tobikonde" (the director), it flies up out of the picture. A second later it comes down again (the director), and the inner self jumps for it and catches it on the kick
 // (the director: the wave pushes it, it flies, and she catches it). Then it is a thing in a video game (the director: "make it like video game pickup"): it is white for a
 // moment, stars fly, and it goes up over her head in a star of light. Then it breaks into sparks that go to her back, and there it hangs.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { floats } from './_sleep-friends';
 import { keyboard, tilted } from './_sleep-keys';
 import { Hand, W, bayer, clamp01, hash, held, jolt, lerp, ramp, soft, type P2 } from './_sleep-kit';
 import { CRASH, DOOR_X, camOf, timeOf } from './_sleep-run-way';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The step on which she takes it, the one on which it leaves the place over her head, and the one on which it is on her back. */
 export const TAKES = 31, LEAVES = 35, HAS = 36;

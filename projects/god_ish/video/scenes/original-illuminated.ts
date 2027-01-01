@@ -3,7 +3,7 @@
 // rubricated, the gloss is in Fraktur. All the Japanese is written by the copyist's brush (original-brush.ts) in
 // KanjiVG stroke order across each unit's sung time: 愛 in the initial, the sung lines in ink, the headwords in red.
 // In the margin a vine grows one step per sung syllable, with a snail at its root and a bird at its top.
-import { H, makeCanvas, W } from '@pve/engine/gl';
+import { H, makeCanvas, W } from 'pve/engine/gl';
 import { GLOSS, fnt, INK, RED, tone } from './_page';
 import { buildKnot, drawKnot, drawSnail, roundSquare, Vine } from './_knot';
 import { brushGlyph, writeBrush, type BStroke } from './original-brush';

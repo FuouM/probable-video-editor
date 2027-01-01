@@ -9,16 +9,16 @@
 // closes with its own wipe (a battle transition), the line runs across the frame and a save dialog stops at
 // 99 %; the echo "(save)" is not written: it flips the scene, the text turns blue.
 // Rates: images 15 fps, type 24 fps, the crane 24 fps.
-import type { Frame } from '@pve/engine/scene';
-import { W } from '@pve/engine/gl';
-import { clamp, ease, lastBefore, pad0, prog, stepT } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { W } from 'pve/engine/gl';
+import { clamp, ease, lastBefore, pad0, prog, stepT } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
 import {
   BAR, BEAT, BEAT0, BLUE, BOX_H, GlyphAtlas, INK, PAPER, PrintScene, brickRect, drawBars, gray, hashI, readout, rebate,
   sylLine, wrapLine, type Placed, type PrintOpts, type SylLine,
 } from './_kit';
 import { BAR_RECT, DIALOG, STUCK } from './_dialog';
-import { mark } from '@pve/engine/marks';
+import { mark } from 'pve/engine/marks';
 import { DrosteFall } from './_droste';
 import { simCrane, drawCraneGame, type CraneStep } from './_crane';
 import { FRACTALS, LEVELS, drawFalling, drawNarcissus, drawEye, wipeGrid, HAND_FILL, HAND_SVG } from './_without_cells';

@@ -1,8 +1,8 @@
 // The input model and the state types of the sardine player (treatment "The player", "Windows inside windows"), and the
 // rectangle helpers of the window chrome: the title bar buttons, the toolbars and the content rectangle. `PlayerTrack`
 // (`_playerTrack.ts`) compiles the inputs, `PlayerRig` (`_playerRig.ts`) draws the state.
-import { LH, LW, type Col } from '@pve/engine/lit';
-import type { TextLayer } from '@pve/engine/textlayer';
+import { LH, LW, type Col } from 'pve/engine/lit';
+import type { TextLayer } from 'pve/engine/textlayer';
 
 // ================================================================ basics
 

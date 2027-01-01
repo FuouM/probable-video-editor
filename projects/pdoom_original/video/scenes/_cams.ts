@@ -1,7 +1,7 @@
 // The cameras that several plates share: the flat camera over a page (bureau, fuse) and the camera on a target (loss, spacetime).
 import type * as THREE from 'three';
-import { H, W } from '@pve/engine/gl';
-import { lerp } from '@pve/engine/util';
+import { H, W } from 'pve/engine/gl';
+import { lerp } from 'pve/engine/util';
 
 // ------------------------------------------------------------------ over a page
 /** A camera over a page: it looks at page px (x, y) with zoom z and roll r. */

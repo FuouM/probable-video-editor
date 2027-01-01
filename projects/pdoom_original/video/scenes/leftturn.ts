@@ -17,13 +17,13 @@
 //     (skipped) to LAUNCH (ahead of schedule). Everything drains but the empty slot, which
 //     folds into the orange caret of the next prompt.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { rgba } from '@pve/engine/palette';
-import { F, font, layout } from '@pve/engine/type';
-import { Lyrics, norm, type Line, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, keys, lerp, prog, pulse } from '@pve/engine/util';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { rgba } from 'pve/engine/palette';
+import { F, font, layout } from 'pve/engine/type';
+import { Lyrics, norm, type Line, type Word } from 'pve/engine/lyrics';
+import { clamp, ease, keys, lerp, prog, pulse } from 'pve/engine/util';
 import { sparkHead, sparkParticles } from './_motifs';
 import { MAP, FACE, EYE_R, routeAt, ROUTE_LA, ROUTE_LC, ROUTE_EYE, mapTextures, makeMapPass, WorldLayer } from './leftturn-map';
 import { GANTT, Schedule } from './leftturn-gantt';

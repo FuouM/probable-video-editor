@@ -1,6 +1,6 @@
 // The CRT of the room kit (`_home.ts`) on its cabinet against the left wall, with the game console and the curved glass.
 import * as THREE from 'three';
-import { Builder, allFaces, at, litMesh, v3, type Face } from '@pve/engine/lit';
+import { Builder, allFaces, at, litMesh, v3, type Face } from 'pve/engine/lit';
 import { FL, KZ, X0, type RoomKit } from './_homeKit';
 
 /**

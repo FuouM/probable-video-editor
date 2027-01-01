@@ -1,8 +1,8 @@
 // The people of "Sleep", everybody but Rin: about 28 dots tall, with joints. `resident(seed)` makes somebody up (age, hair,
 // clothes, colours), `person` draws them in a pose, and `ACTS` has poses that need no furniture. A pose says where the
 // hands are, and the elbows follow. `napping` and `inBed` are the same people when they sleep. The board is `people.ts`.
-import { Dots, momentOf, onBeat, quarter, type Clip, type Dot, type Rows } from '@pve/engine/sprite';
-import { hash, hypot } from '@pve/engine/util';
+import { Dots, momentOf, onBeat, quarter, type Clip, type Dot, type Rows } from 'pve/engine/sprite';
+import { hash, hypot } from 'pve/engine/util';
 import type { Hand, Inks, P2 } from './_hand';
 import { mix } from './_sleep-kit';
 

@@ -1,11 +1,11 @@
 // The duckboard that falls through the platform, as a lit prop kit (see `_propKit.ts`). The kit is a `root` group (metres, y up) built
 // once; its setters only change state that a pure function of time can set again. It owns no light.
 import * as THREE from 'three';
-import type { Pose, ShapeSpec } from '@pve/engine/physics';
-import { mulberry32 } from '@pve/engine/util';
+import type { Pose, ShapeSpec } from 'pve/engine/physics';
+import { mulberry32 } from 'pve/engine/util';
 import type { Fonts } from './_fonts';
-import type { PixelFont } from '@pve/engine/type';
-import { Builder, LitAtlas, litMaterial, litMesh, at, type Cell, type Painter } from '@pve/engine/lit';
+import type { PixelFont } from 'pve/engine/type';
+import { Builder, LitAtlas, litMaterial, litMesh, at, type Cell, type Painter } from 'pve/engine/lit';
 import { hash, mixc } from './_propKit';
 
 /** One fragment of the duckboard: a mesh and the box that bakes with it. Poses are in the kit's root frame. */

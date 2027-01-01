@@ -1,12 +1,12 @@
-// The CRT of the room (treatment "Crossing between the worlds"), round the engine's tube (`@pve/engine/crt`). Shared by every scene
+// The CRT of the room (treatment "Crossing between the worlds"), round the engine's tube (`pve/engine/crt`). Shared by every scene
 // that shows the tube:
 //  - `TitleLogo`: the title screen of the game on the glass.
 //  - `crtFill`: the eye and the lens at which the glass fills the frame exactly. The push into the CRT travels to it.
 //  - `pushToFill`: the one travelling camera move of the video. It eases the head's eye to the fill pose.
 // Everything here is a pure function of its arguments.
 import * as THREE from 'three';
-import { bigText, type Mask, type Pixels } from '@pve/engine/type';
-import type { TextLayer } from '@pve/engine/textlayer';
+import { bigText, type Mask, type Pixels } from 'pve/engine/type';
+import type { TextLayer } from 'pve/engine/textlayer';
 import type { Home } from './_home';
 import type { Fonts } from './_fonts';
 

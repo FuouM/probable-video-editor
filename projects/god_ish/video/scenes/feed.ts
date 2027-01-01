@@ -14,10 +14,10 @@
 //     Slugs that wait for a later kick hang over the tray (the hats jog them) and stay clear of the sheets.
 // Params `look`: the look of plate 0 (as its clip), `at`: the resolved cut.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
-import { lineNo, units } from '@pve/engine/lyrics';
-import { ease, hash, lerp, stepN } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, H, Layer2D, makeRT, SCALE, W } from 'pve/engine/gl';
+import { lineNo, units } from 'pve/engine/lyrics';
+import { ease, hash, lerp, stepN } from 'pve/engine/util';
 import { fnt, SERIF, tone } from './_page';
 import { manuscriptPage } from './original';
 import { popTimes, strikes, type Ink } from './feed-plan';

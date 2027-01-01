@@ -21,7 +21,7 @@ An otomad cuts its picture together with its sound. PAE knows which movie shows 
 1. Write a scene, `video/scenes/cuts.ts`:
 
    ```ts
-   import { PaeScene } from '@pve/engine/pae/scene';
+   import { PaeScene } from 'pve/engine/pae/scene';
 
    export default class Cuts extends PaeScene {}
    ```
@@ -43,7 +43,7 @@ A saved edit in PAE shows in pve after about two seconds, without a page reload.
 
 ## The picture inside PAE
 
-While the pve studio server runs (`bunx --bun vite` in `app/`), PAE can show the pve picture in its Video monitor. pve connects to each running `pae open` of its projects and sends the address of the page `?project=<id>&view=picture` in the header `x-pve`. PAE embeds that page. The page shows only the picture, follows PAE at all times and takes no input. When the server stops, the connection closes and PAE drops the picture.
+While the pve studio server runs (`bun run pve studio`), PAE can show the pve picture in its Video monitor. pve connects to each running `pae open` of its projects and sends the address of the page `?project=<id>&view=picture` in the header `x-pve`. PAE embeds that page. The page shows only the picture, follows PAE at all times and takes no input. When the server stops, the connection closes and PAE drops the picture.
 
 ## Files
 

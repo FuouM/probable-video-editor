@@ -14,13 +14,13 @@
 //    reward-model panel (reward, KL penalty, preference tally) and the detector boxes of FIG. 4.
 // The thing is a fullscreen pass (ink, grid, the engraved tube mass); everything else is Canvas2D.
 import * as THREE from 'three';
-import { FSPass, W, H, type Layer2D } from '@pve/engine/gl';
-import { rgba } from '@pve/engine/palette';
-import { F, font, layout, type TextLayout } from '@pve/engine/type';
-import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
-import type { AudioData } from '@pve/engine/audio';
-import type { PostOverrides } from '@pve/engine/scene';
-import { clamp, countUpTo, ease, hash, lerp, prog, pulse, springStep, frameIdx } from '@pve/engine/util';
+import { FSPass, W, H, type Layer2D } from 'pve/engine/gl';
+import { rgba } from 'pve/engine/palette';
+import { F, font, layout, type TextLayout } from 'pve/engine/type';
+import { Lyrics, type Line, type Word } from 'pve/engine/lyrics';
+import type { AudioData } from 'pve/engine/audio';
+import type { PostOverrides } from 'pve/engine/scene';
+import { clamp, countUpTo, ease, hash, lerp, prog, pulse, springStep, frameIdx } from 'pve/engine/util';
 import { drawMask2D } from './_motifs';
 import { beatsIn } from './stack-kit';
 

@@ -1,7 +1,7 @@
 // WinForms / DAW Render & Export Dialog for pve-next NLE
 // Triggers WebCodecs direct GPU video encoding or headless backend render with live progress.
-import { newRunId, rationalRate, renderOutput } from '@pve/core';
-import type { Engine, TimelineEntry } from '@pve/engine/engine';
+import { newRunId, rationalRate, renderOutput } from 'pve/core';
+import type { Engine, TimelineEntry } from 'pve/engine/engine';
 import { fetchInputs } from '../inputs';
 import { apiJson, apiUrl, postJson } from './api';
 import type { ExportedFile, ExportSink } from './export-sink';

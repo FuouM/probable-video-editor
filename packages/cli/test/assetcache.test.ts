@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, test } from 'bun:test
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { readLinks } from '@pve/core/links';
+import { readLinks } from 'pve/core/links';
 import { packAssets } from '../src/assets';
 import { assetCacheDir, cacheAssets, cachePlan, pruneCache, readRecipe, RECIPES } from '../src/assetcache';
 import { addAssets, deriveAsset, libraryProblems, loadLibrary, rebakeAsset, refreshAssets, relinkAssets, removeAsset, renameAsset, setAsset } from '../src/library';

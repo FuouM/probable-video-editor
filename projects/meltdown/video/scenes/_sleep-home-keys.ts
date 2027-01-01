@@ -1,6 +1,6 @@
 // The keyboard of the last picture of "Sleep", as we see it: she sits behind it and looks to the bed, so we see the keys from the far side and a little
 // from above. It is the drawing of _sleep-keys.ts, turned round and with a slant. And the real notes of the piano, on its real keys.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { chords } from './_midi';
 import { keyboard } from './_sleep-keys';
 import { Hand, W, mix, ramp, soft, type P2 } from './_sleep-kit';

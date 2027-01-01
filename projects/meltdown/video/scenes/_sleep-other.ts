@@ -3,10 +3,10 @@
 // no headphones: she is the one who is heard by nobody. She is quiet and cute, never creepy: her face is always free, and she has the face of Rin.
 // And the ribbon that goes through the second half of the video.
 import { PIXEL_H, PIXEL_W, pixelRin, type PixelPose } from './_pixel-rin';
-import { inksIn } from '@pve/engine/dotpage';
+import { inksIn } from 'pve/engine/dotpage';
 import { PIXEL_INKS } from './_pixel-rin';
 import { FIGURES, clamp01, dither, hash, marksOf, mix, type Hand, type Inks, type P2 } from './_sleep-kit';
-import { hypot, lerp } from '@pve/engine/util';
+import { hypot, lerp } from 'pve/engine/util';
 
 /** Her colours. The line round her is not as dark as the night, so that she can be seen on a dark ground. `z` is a star in her hair. */
 export const OTHER_INKS: Inks = { ...inksIn(PIXEL_INKS, '#4a5cb4', 0.62), o: '#2e347c', h: '#8ca4f0', H: '#6c80dc', D: '#4c58b4', l: '#c8d8ff', z: '#ffe8a0', w: '#e8f0ff', b: '#a8b8f0', B: '#7c8cd0', s: '#f4e4f4', S: '#d0b4e0', x: '#ffe08c', E: '#5c3868', e: '#f4b848', n: '#f0a8c8', T: '#e8f4ff', u: '#ffffff', g: '#c0c4f0', G: '#989cdc', c: '#a8ace4', y: '#ffd880', k: '#5864bc', K: '#444ca0', t: '#e0ccec', r: '#e4e8ff', m: '#c06c98', M: '#7c3c78' };

@@ -1,7 +1,7 @@
 // The two in the run of "Sleep" (the director: the inner self takes Rin by the hand and runs for it). The inner self is in front. A foot that carries stays on its
 // dot of the ground, their hands meet in one point, and the ribbon goes from knot to knot in the wind. At the end they stand as
 // the next part (_sleep-one.ts) has them.
-import { lerp } from '@pve/engine/util';
+import { lerp } from 'pve/engine/util';
 import { anchorsOf, lookBack, type Leg, type PixelPose, type Reach } from './_pixel-rin';
 import { bond, knotAt, tiedOther } from './_sleep-bond';
 import { slung } from './_sleep-keys';

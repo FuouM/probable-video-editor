@@ -27,10 +27,10 @@
 //   114.8           the accident: a variant bumps the lever, the belt reverses, Dr. Kidori's own cartridge goes into
 //                   the Black Box on クチョォ
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { dialUp } from '@pve/engine/jpeg';
-import { clamp01 } from '@pve/engine/util';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { dialUp } from 'pve/engine/jpeg';
+import { clamp01 } from 'pve/engine/util';
 import { Plate, hold } from './_print2d';
 import { rig } from './_rig3d';
 import { backOut, prebuildTwos, pulse } from './_kit';

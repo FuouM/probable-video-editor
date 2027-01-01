@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FSPass, makeRT } from '@pve/engine/gl';
+import { FSPass, makeRT } from 'pve/engine/gl';
 
 // The Life under the plates:
 // - the plane: a toroidal board per scene (its own seed) of perpetual machinery. Glider guns fire

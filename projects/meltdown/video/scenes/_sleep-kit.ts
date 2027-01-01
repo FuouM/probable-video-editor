@@ -1,17 +1,17 @@
 // What the shots of "Sleep" (treatment.md) share: the page of 320 x 180 dots, the kana of the sung lines, light and
 // shade as dots, and Rin. All of it is a function of the song time.
-import { clamp01, hash, lerp, smoothstep, hypot } from '@pve/engine/util';
+import { clamp01, hash, lerp, smoothstep, hypot } from 'pve/engine/util';
 import type * as THREE from 'three';
-import { DotDepth } from '@pve/engine/dotdepth';
-import { FigureWatch } from '@pve/engine/dotfigures';
-import type { PixelFont } from '@pve/engine/type';
-import { kanaOf, syllables, type Kana, type Line } from '@pve/engine/lyrics';
-import { bayer, dither, inksIn, mix, turned } from '@pve/engine/dotpage';
-import { glow, haze, shade } from '@pve/engine/dotlight';
+import { DotDepth } from 'pve/engine/dotdepth';
+import { FigureWatch } from 'pve/engine/dotfigures';
+import type { PixelFont } from 'pve/engine/type';
+import { kanaOf, syllables, type Kana, type Line } from 'pve/engine/lyrics';
+import { bayer, dither, inksIn, mix, turned } from 'pve/engine/dotpage';
+import { glow, haze, shade } from 'pve/engine/dotlight';
 import { H, Hand, W, type Inks, type P2, type Rows } from './_hand';
 import { PIXEL_INKS, pixelRin, type Mouth, type PixelPose } from './_pixel-rin';
 import { mouthFor } from './_pixel-rin-acts';
-import type { HalfDots } from '@pve/engine/dotscale';
+import type { HalfDots } from 'pve/engine/dotscale';
 import type { WallView } from './_sleep-wall';
 import type { ShelfView } from './_sleep-shelf-zoom';
 import type { ZoomView } from './_sleep-zoom';
@@ -65,7 +65,7 @@ export const marksOf = ({ eyes = 'open', mouth = 'none', bare }: PixelPose) => (
 
 /** All orders in depth of the video, for the check of `pve dots --order`. */
 export const SPACES: DotDepth<Hand>[] = [];
-/** The order in depth of one scene (`@pve/engine/dotdepth`): each thing says where it stands, and no scene sorts by hand. A scene that draws another one has a space of its own. */
+/** The order in depth of one scene (`pve/engine/dotdepth`): each thing says where it stands, and no scene sorts by hand. A scene that draws another one has a space of its own. */
 export function depthSpace(): DotDepth<Hand> { const s = new DotDepth<Hand>(() => new Hand()); s.depths = false; SPACES.push(s); return s; }
 
 /** Words of the song that are written in katakana. */

@@ -11,13 +11,13 @@ import {
   songFolderPaths,
   type CalibrationDoc,
   type SongPrompt,
-} from 'lyricsync/song-folder';
+} from 'lyric-sync/song-folder';
 import { parseLyricMap, type LyricMapDoc, type RawLyrics } from './lyricmap.ts';
 import type { Features, SongTiming } from './song.ts';
 
-export type { CalibrationDoc, SongPrompt } from 'lyricsync/song-folder';
+export type { CalibrationDoc, SongPrompt } from 'lyric-sync/song-folder';
 /** The file paths of a song folder, as Lyric-Sync defines them. */
-export { songFolderPaths } from 'lyricsync/song-folder';
+export { songFolderPaths } from 'lyric-sync/song-folder';
 
 export type { Features, MixEnvelopeKey, OnsetKey, StemEnvelopeKey } from './song.ts';
 

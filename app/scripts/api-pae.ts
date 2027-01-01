@@ -4,8 +4,8 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PAE_LIVE_FILE, parsePaeLive, parsePaeTransport } from '@pve/core/paelive';
-import { listProjects, projectDir } from '@pve/core/projects';
+import { PAE_LIVE_FILE, parsePaeLive, parsePaeTransport } from 'pve/core/paelive';
+import { listProjects, projectDir } from 'pve/core/projects';
 import type { ViteDevServer } from 'vite';
 import { errorText, json, routeProject, type ApiHandler } from './api';
 

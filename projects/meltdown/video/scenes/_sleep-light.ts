@@ -1,7 +1,7 @@
 // The light of the oil lamp in "Sleep", 0:43.6 to 0:55: the steady light round the flame, and the radiance that goes with the
 // chords of the pad. The lamp room and the shelf from near use the same light, so one goes over into the other.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { chords } from './_midi';
 import { H, W, dither, ramp, soft, type Hand } from './_sleep-kit';
 

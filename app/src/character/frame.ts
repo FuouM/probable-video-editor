@@ -2,8 +2,8 @@
 // The page makes a new frame for each saved version and removes the old one: a removed frame frees its code, canvases and
 // WebGL context, which a page can not do with modules it imported. The frame draws nothing by itself: it gives the page a
 // `CharacterHandle`, and the page calls it with its own canvas.
-import type { RigFigure, RigIssue, RigProbe, RigRenderer } from '@pve/engine/rig';
-import type { SceneClass, SceneCtx } from '@pve/engine/scene';
+import type { RigFigure, RigIssue, RigProbe, RigRenderer } from 'pve/engine/rig';
+import type { SceneClass, SceneCtx } from 'pve/engine/scene';
 
 /** Where to draw: the feet at (x, y) of the 1920x1080 frame, `scale` px a unit. */
 export interface Place { x: number; y: number; scale: number }
@@ -29,9 +29,9 @@ async function load(): Promise<CharacterHandle> {
   // the palette goes in before the engine modules load, as in boot.ts
   const { fetchInputs } = await import('../inputs');
   const inputs = await fetchInputs().catch((e: unknown) => e as Error);
-  if (!(inputs instanceof Error) && inputs.assets.palette) (await import('@pve/engine/palette')).setPalette(inputs.assets.palette);
+  if (!(inputs instanceof Error) && inputs.assets.palette) (await import('pve/engine/palette')).setPalette(inputs.assets.palette);
   const [THREE, gl, rig, mod, song] = await Promise.all([
-    import('three'), import('@pve/engine/gl'), import('@pve/engine/rig'),
+    import('three'), import('pve/engine/gl'), import('pve/engine/rig'),
     import(/* @vite-ignore */ `/projects/${project}/video/scenes/${board}.ts`) as Promise<{ default: SceneClass }>,
     // a character that reads no song also shows when the song folder can not be read
     import('../project').then((m) => m.loadProject()).catch((e: unknown) => e as Error),
@@ -71,7 +71,7 @@ async function load(): Promise<CharacterHandle> {
   await scene.init();
   // the figure that the module gave to rigBoard: the board keeps it as `fig`
   const fig = Reflect.get(scene, 'fig') as RigFigure | undefined;
-  if (!fig?.draw) throw new Error(`video/scenes/${board}.ts: its default export is not a rigBoard() of @pve/engine/rig`);
+  if (!fig?.draw) throw new Error(`video/scenes/${board}.ts: its default export is not a rigBoard() of pve/engine/rig`);
   const main: RigRenderer | undefined = fig.renderers?.[0];
   const drawFig = main?.draw ?? fig.draw, surface = main?.surface ?? fig.surface;
 

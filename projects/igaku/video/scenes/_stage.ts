@@ -4,11 +4,11 @@
 //
 // Order of a frame: paper pass -> green cuts (holes in the page) -> hairlines -> glyphs. All 2D, logical px, y down.
 import * as THREE from 'three';
-import { perRenderer } from '@pve/engine/scene';
-import { FSPass } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN } from '@pve/engine/palette';
-import { GlyphAtlas, GlyphBatch, loadHb, type Hb, type HbFont } from '@pve/engine/hbtext';
+import { perRenderer } from 'pve/engine/scene';
+import { FSPass } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN } from 'pve/engine/palette';
+import { GlyphAtlas, GlyphBatch, loadHb, type Hb, type HbFont } from 'pve/engine/hbtext';
 
 export type RGB = [number, number, number];
 const RULE: RGB = LIN.graphite as RGB;

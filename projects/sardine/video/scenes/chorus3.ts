@@ -25,16 +25,16 @@
 // Before the clip, from あ, chorus 2 shows this scene's datamosh of its blue screen (`_c3mosh.ts`).
 // A frame depends only on t.
 import * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { hashSin, projectToRect, smooth } from '@pve/engine/util';
-import { makeRT, W, H } from '@pve/engine/gl';
-import { unloadMaterial, type Unload, chunkTree } from '@pve/engine/chunks';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LitAtlas, ambient, camera, col, enableShadows, glowMaterial, instanced, litMaterial, setLitLod, sun, v3 } from '@pve/engine/lit';
-import { LitView, posedOnce, type Output, type Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import type { TrackFrame } from '@pve/engine/track';
+import { Scene, type Frame, type SceneCtx } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { hashSin, projectToRect, smooth } from 'pve/engine/util';
+import { makeRT, W, H } from 'pve/engine/gl';
+import { unloadMaterial, type Unload, chunkTree } from 'pve/engine/chunks';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LitAtlas, ambient, camera, col, enableShadows, glowMaterial, instanced, litMaterial, setLitLod, sun, v3 } from 'pve/engine/lit';
+import { LitView, posedOnce, type Output, type Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import type { TrackFrame } from 'pve/engine/track';
 import { SPB, FR } from './_time';
 import { loadFonts, loadLanes, type Fonts } from './_fonts';
 import { Jellyfish } from './_jelly';

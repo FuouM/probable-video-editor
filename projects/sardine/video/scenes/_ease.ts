@@ -1,5 +1,5 @@
 // Shared easing curves of sardine (u is clamped to 0..1 first).
-import { clamp01 } from '@pve/engine/util';
+import { clamp01 } from 'pve/engine/util';
 
 /** Cubic ease-out: 1 - (1 - u)^3. */
 export const easeOut3 = (u: number) => 1 - (1 - clamp01(u)) ** 3;

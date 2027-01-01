@@ -6,12 +6,12 @@
 //   268.73  the inner self takes one end of her ribbon and ties it into the hair of Rin. The other end stays in hers: they share it (the director)
 //   270.36  the last crash: the bow stands. In the silence the water is round their feet
 //   273.45  the glass gets its first crack. She takes the hand of Rin and runs (_sleep-out.ts)
-import { blend, abgr } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { blend, abgr } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { bond, knotAt, tiedOther } from './_sleep-bond';
 import { OTHER_INKS, ribbon } from './_sleep-other';
 import { anchorsOf, type Leg, type PixelPose, type Reach } from './_pixel-rin';
-import type { Place } from '@pve/engine/dotcast';
+import type { Place } from 'pve/engine/dotcast';
 import { stand, type Actor } from './_cast';
 import { bubble } from './_sleep-noise-things';
 import { onBed } from './_sleep-quiet-room';

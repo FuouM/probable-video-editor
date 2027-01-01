@@ -2,9 +2,9 @@
 // video/make-thumbnail.ts. The frame is the intro's picture with the title large enough to read: the black
 // void, the blue through the holes of an R-pentomino's bloom, BREAKED laid in bricks. A crack runs through
 // the word. The blue shows in the gap, the two halves slip apart and the bricks at the crack come loose.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { pad0 } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { pad0 } from 'pve/engine/util';
 import { INK, Life, PAPER, PrintScene, bricks, brickRect, hashI, rebate, type PrintOpts } from './_kit';
 
 const LC = 24; // px per bloom cell

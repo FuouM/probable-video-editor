@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { Lyrics } from '@pve/engine/lyrics';
+import { Lyrics } from 'pve/engine/lyrics';
 import {
   EASE, EXPRESSION, HAND, Lathe, Skeleton, Xf, autoBlink, autoGaze, blend, expression, handPose, ik2, keyed,
   limbFrame, lipSync, solveHand, spring, springs, squash, syllableViseme, visemeShape, type Keyframe,
-} from '@pve/engine/puppet';
+} from 'pve/engine/puppet';
 
 describe('puppet engine', () => {
   test('exact spring solver stays stable at high natural frequency and matches analytical step', () => {

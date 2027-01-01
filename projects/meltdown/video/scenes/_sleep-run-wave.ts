@@ -1,6 +1,6 @@
 // The wave in the run of "Sleep" (_sleep-run.ts): a huge curl of water that follows them. The things that Rin was afraid of tumble in it, and it carries
 // them off (the director: it washes the fear away). Its shape is in _sleep-run-barrel.ts, and its way in _sleep-run-way.ts (`toeOf`, `crestOf`).
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { disc } from './_sleep-city';
 import { H, Hand, W, hash, held, ramp, soft, type P2 } from './_sleep-kit';
 import { Pen, clock, laugh } from './_sleep-noise-things';

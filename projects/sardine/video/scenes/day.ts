@@ -24,14 +24,14 @@
 // house, and each view draws the world first and the room in front of it (`LitView.renderInFront`). The town of the room kit is off.
 // Every frame is a pure function of t.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { clamp01, lerp, mulberry32, projectToRect, smooth } from '@pve/engine/util';
-import { bake, type Baked, type BodySpec } from '@pve/engine/physics';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, LitAtlas, allFaces, at, camera, enableShadows, instanced, litMaterial, litMesh, point, spot, v3 } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { clamp01, lerp, mulberry32, projectToRect, smooth } from 'pve/engine/util';
+import { bake, type Baked, type BodySpec } from 'pve/engine/physics';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, LitAtlas, allFaces, at, camera, enableShadows, instanced, litMaterial, litMesh, point, spot, v3 } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { BAR, SPB, FR } from './_time';
 import { loadFonts, type Fonts } from './_fonts';
 import { PaintedText } from './_captionCarriers';

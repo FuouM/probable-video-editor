@@ -13,11 +13,11 @@
 //   ring     v8: line 16 on the moon disc on top of the hip view (79-81 s)
 //   oob      v8: the world of the `[MAP: OUT OF BOUNDS]` window alone, full frame, as the train passes the gap (62.5-66 s)
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LitAtlas, camera, enableShadows, litMaterial } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LitAtlas, camera, enableShadows, litMaterial } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { loadFonts } from './_fonts';
 import { PlayerTrack } from './_playerTrack';
 import { MapCam, type RideCam } from './_playerCams';
@@ -26,7 +26,7 @@ import { BridgeWorld } from './_bridgeworld';
 import { BridgeLights, type BridgeMidi } from './_bridgelights';
 import { FarLine, MoonRing, arcPlaces } from './_bridgeletters';
 import { OobWorld } from './_oob';
-import { Frost } from '@pve/engine/frost';
+import { Frost } from 'pve/engine/frost';
 import { bridgeRide } from './bridge';
 
 export type BridgeMode = 'base' | 'petals' | 'boids' | 'frost' | 'disc' | 'lights' | 'letters' | 'ring' | 'oob';

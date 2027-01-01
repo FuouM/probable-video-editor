@@ -8,13 +8,13 @@
 // proscenium, word by word; in the silence the curtains close, the light leaking through the seam
 // collapses to a point at the exact centre of the frame: the spark the outro detonates.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, measure } from '@pve/engine/type';
-import { Lyrics, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, lerp, noise1, prog, pulse, smoothstep } from '@pve/engine/util';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, measure } from 'pve/engine/type';
+import { Lyrics, type Word } from 'pve/engine/lyrics';
+import { clamp, ease, lerp, noise1, prog, pulse, smoothstep } from 'pve/engine/util';
 import { sparkHead, sparkParticles } from './_motifs';
 import { IlyaRoom, project, type Cam, type V3 } from './ilya-room';
 import { ILYA } from './ilya-glsl';

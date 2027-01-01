@@ -13,12 +13,12 @@
 //          hair shell (`SHELL_RINGS`) as the taped sticker lies on her mouth: it turns and hides with her head.
 // All are depth-tested against her body. Nothing is painted or uploaded per draw.
 import * as THREE from 'three';
-import { Lathe, norm3, type V3, type Xf } from '@pve/engine/puppet';
-import type { FigureStyle, RGB } from '@pve/engine/figure/style';
-import { CAP_PART, CARD_FRAG, keyOrd, Picture, placeOn, sheetMat } from '@pve/engine/figure/gpu';
-import { inkHull } from '@pve/engine/figure/head';
-import { hairClipMat, type ClipLook } from '@pve/engine/figure/hair';
-import type { GpuFrame } from '@pve/engine/figure/part';
+import { Lathe, norm3, type V3, type Xf } from 'pve/engine/puppet';
+import type { FigureStyle, RGB } from 'pve/engine/figure/style';
+import { CAP_PART, CARD_FRAG, keyOrd, Picture, placeOn, sheetMat } from 'pve/engine/figure/gpu';
+import { inkHull } from 'pve/engine/figure/head';
+import { hairClipMat, type ClipLook } from 'pve/engine/figure/hair';
+import type { GpuFrame } from 'pve/engine/figure/part';
 import {
   BLADE_W, GENE_HIP, GENE_ROOT, HORN, HORN_RIDGES, SPRING, STAMP, STAMP_FAMILY, WHEEL, WING_FEATHERS, bladeSpine, geneSwing, paintStamp2d,
   plugPts, ribbonPts, spikePts, springCoil, tagameLegs, tentacles, type GeneHair, type GeneLegs, type Pt,

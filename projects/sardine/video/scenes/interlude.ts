@@ -33,15 +33,15 @@
 // world of verse 2 (`_interludeVerse.ts`) and the maps (`_interludeMap.ts`).
 // The English line is drawn last by `subtitle`. The room shots have no lyric and no game chrome.
 import * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
-import { hashSin, smooth } from '@pve/engine/util';
-import { metric } from '@pve/engine/marks';
-import type { Line } from '@pve/engine/lyrics';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { BlendCamera } from '@pve/engine/blendcam';
-import { LH, LW, camera, col, enableShadows, setLitTexture, v3, type Col } from '@pve/engine/lit';
-import { LitView, type Output, type Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame, type SceneCtx } from 'pve/engine/scene';
+import { hashSin, smooth } from 'pve/engine/util';
+import { metric } from 'pve/engine/marks';
+import type { Line } from 'pve/engine/lyrics';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { BlendCamera } from 'pve/engine/blendcam';
+import { LH, LW, camera, col, enableShadows, setLitTexture, v3, type Col } from 'pve/engine/lit';
+import { LitView, type Output, type Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { FR } from './_time';
 import { loadFonts, type Fonts } from './_fonts';
 import { T_HIT, V0 } from './_wreck';

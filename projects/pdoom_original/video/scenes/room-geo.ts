@@ -1,6 +1,6 @@
 // Geometry for the room plate's Chinese room: a long hairline library aisle (units ≈ metres).
 // x right, y up, z toward the camera; the back wall (slot) is at z = -RD, the door at z = ZF.
-import { mulberry32, lerp, clamp, TAU } from '@pve/engine/util';
+import { mulberry32, lerp, clamp, TAU } from 'pve/engine/util';
 
 export const RW = 3; // half width
 export const RH = 4; // height

@@ -1,9 +1,9 @@
 // What the parrot plate (parrot.ts) and the transition that ends it (divider.ts) share: the layout of the sermon
 // page, the prediction fan and the candidate window.
-import { H } from '@pve/engine/gl';
-import { font } from '@pve/engine/type';
-import { clamp, countUpTo, lerp, stepN } from '@pve/engine/util';
-import { lineNo, units, type Lyrics } from '@pve/engine/lyrics';
+import { H } from 'pve/engine/gl';
+import { font } from 'pve/engine/type';
+import { clamp, countUpTo, lerp, stepN } from 'pve/engine/util';
+import { lineNo, units, type Lyrics } from 'pve/engine/lyrics';
 import { fnt, INK, MONO, PAPER, RED, SERIF } from './_page';
 import type { Cand } from './parrot-ngram';
 import type { ImeCand } from './parrot-ime';

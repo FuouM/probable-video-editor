@@ -1,7 +1,7 @@
 // pve at: one call answers "what is at bar 111", "which frame is 1:23.4", "where is the lyric 'i think therefore'".
 // Agent-first: every answer is one compact JSON object per line. Times are seconds with 3 decimals, `f` is the
 // frame. Without the --frames flag the detail arrays hold seconds too.
-import type { MapLine } from '@pve/core';
+import type { MapLine } from 'pve/core';
 import { CliError, fmtBarBeat, fmtBeatOffset } from './out';
 import { find } from './outline';
 import { clipAt, timeOf, type View } from './project';

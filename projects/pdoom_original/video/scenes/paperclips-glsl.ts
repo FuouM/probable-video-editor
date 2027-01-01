@@ -1,6 +1,6 @@
 // Shaders for FIG. 9 (paperclips): engraved-steel wire shading, the top-down split layer,
 // and the raymarched infinite lattice (floor stack + descending ceiling stack).
-import { SS_TAP_GLSL } from '@pve/engine/gl';
+import { SS_TAP_GLSL } from 'pve/engine/gl';
 import { GLSL_CLIP } from './paperclips-geo';
 
 export const MAX_ITEMS = 64;

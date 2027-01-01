@@ -6,8 +6,8 @@ import { expect, test } from 'bun:test';
 // imports would load the modules before this line, so they load after it.
 Object.assign(globalThis, { CanvasRenderingContext2D: class {} });
 const { FONT, PIECE_SHEET } = await import('../projects/igaku/video/scenes/_print2d');
-const { STAMP_FAMILY } = await import('@pve/characters/teto/genes');
-const { GENE_SHEET } = await import('@pve/characters/teto/genesgl');
+const { STAMP_FAMILY } = await import('pve/characters/teto/genes');
+const { GENE_SHEET } = await import('pve/characters/teto/genesgl');
 
 test('the stamp font is the print font', () => {
   expect(STAMP_FAMILY).toBe(FONT.mincho);

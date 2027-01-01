@@ -7,17 +7,17 @@
 // typographic hierarchy inversion; the world rolls 180° on "boss" and dives into the minimum
 // (hard cut into the pre-chorus).
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { W, H, clearRT, Layer2D } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, plain, type TextLayout } from '@pve/engine/type';
-import { Lyrics, norm, type Line, type Word } from '@pve/engine/lyrics';
-import { GLSL_COMMON } from '@pve/engine/glsl/common';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { W, H, clearRT, Layer2D } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, plain, type TextLayout } from 'pve/engine/type';
+import { Lyrics, norm, type Line, type Word } from 'pve/engine/lyrics';
+import { GLSL_COMMON } from 'pve/engine/glsl/common';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { aim, orbit, projected, type AimCam as Cam, type P3, type Proj } from './_cams';
-import { clamp, lerp, ease, prog, pulse, noise1, smoothstep, TAU } from '@pve/engine/util';
+import { clamp, lerp, ease, prog, pulse, noise1, smoothstep, TAU } from 'pve/engine/util';
 
 // ------------------------------------------------------------------ terrain (JS + GLSL twins)
 // Terrain local coords: u = x - X0 (across), v = -z (along the canyon, away from the chart).

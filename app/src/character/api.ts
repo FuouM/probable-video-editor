@@ -1,6 +1,6 @@
 // What the character page (character.html) and the dev server (scripts/api-character.ts) tell each other.
 
-/** A character that the page can show: a scene module whose default export is `rigBoard(...)` of @pve/engine/rig. */
+/** A character that the page can show: a scene module whose default export is `rigBoard(...)` of pve/engine/rig. */
 export interface CharacterBoard {
   project: string;
   /** The file name of the module in `video/scenes/`, without `.ts`. */

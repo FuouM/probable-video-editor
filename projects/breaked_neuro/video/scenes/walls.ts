@@ -2,8 +2,8 @@
 // (`_wall.ts`) slides by slowly, as from a train window, the lyric written on it; mid-distance pipes and
 // posts go by faster, the alley in front fastest. mirror takes the same wall on from the cut.
 // Rates: wall and lyric 15 fps, mid 15, alley 12.
-import type { Frame } from '@pve/engine/scene';
-import { stepT } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { stepT } from 'pve/engine/util';
 import { PrintScene, drawBars, readout, type PrintOpts } from './_kit';
 import { MID_SPEED, NEAR_SPEED, WALL_SPEED, WallWorld } from './_wall';
 

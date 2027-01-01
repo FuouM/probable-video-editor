@@ -6,7 +6,7 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
-import type { CamRecord, MarkWorld } from '@pve/engine/marks';
+import type { CamRecord, MarkWorld } from 'pve/engine/marks';
 import { camStep, JUMP_FLOOR, jumps, mainCamera, nameMatcher, union, type FrameRecord } from './probe';
 
 /** One quantity of a thing over the times: its value, its rate of change per second, and the frames where its step jumps. */

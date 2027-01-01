@@ -10,12 +10,12 @@
 //   world    0.0125 / 3.5
 // Each page is the same drawing at another size, and only her house is made from the page before (`Shrink`). So a thing that is on two pages has the same shape
 // and the same place on both. From the town on, a house is plain: a wall, a side in the shade and a light roof, in whole dots, so that the city is sharp from far (the director).
-import { inDepth } from '@pve/engine/dotdepth';
-import { DotPage, abgr, blend } from '@pve/engine/dotpage';
+import { inDepth } from 'pve/engine/dotdepth';
+import { DotPage, abgr, blend } from 'pve/engine/dotpage';
 import { Hand, W, H, dither, hash, lerp, mix, pickOf } from './_sleep-kit';
-import { DotShrink } from '@pve/engine/dotscale';
+import { DotShrink } from 'pve/engine/dotscale';
 import { near, type Now } from './_sleep-morning-house';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 export const R = 15000;
 /** The point of the ground under the middle of her house. */

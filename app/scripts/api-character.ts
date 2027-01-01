@@ -10,7 +10,7 @@ import type { ServerResponse } from 'node:http';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
-import { listProjects, PROJECTS, REPO } from '@pve/core/projects';
+import { listProjects, PROJECTS, REPO } from 'pve/core/projects';
 import { boardKey, type CharacterBoard, type CharacterEvent } from '../src/character/api';
 import { errorText, json } from './api';
 

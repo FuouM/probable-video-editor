@@ -2,9 +2,9 @@
 // corridor of the chase. The scene owns one `Lines3D`. Each beat draws one line into `rt3d`, and the sheet prints it
 // under its transparent parts.
 import * as THREE from 'three';
-import { canvasTexture, makeRT } from '@pve/engine/gl';
-import { lerp, rnd, smooth } from '@pve/engine/util';
-import { circle } from '@pve/engine/draw2d';
+import { canvasTexture, makeRT } from 'pve/engine/gl';
+import { lerp, rnd, smooth } from 'pve/engine/util';
+import { circle } from 'pve/engine/draw2d';
 import { H, P, W, label, tone, type Pt } from './_print2d';
 import { LOOKS, type Rig, type World } from './_rig3d';
 import { COR, aimFlood, floodOut, floodSim, makeFloodMesh, placeFlood, type FloodSim } from './_flood3d';

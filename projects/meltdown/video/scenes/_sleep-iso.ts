@@ -1,5 +1,5 @@
-// What crowds the impossible place of verse 2 in "Sleep" (_sleep-maze.ts), made of the solids of the engine (`@pve/engine/dotsolid`).
-import { STANDS, type Cell, type Solid, type Stand } from '@pve/engine/dotsolid';
+// What crowds the impossible place of verse 2 in "Sleep" (_sleep-maze.ts), made of the solids of the engine (`pve/engine/dotsolid`).
+import { STANDS, type Cell, type Solid, type Stand } from 'pve/engine/dotsolid';
 import { hash } from './_sleep-kit';
 
 /** The materials of a place. */

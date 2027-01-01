@@ -2,8 +2,8 @@
 // notes yet.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { validateNotes, type Note, type NotesJson } from '@pve/core';
-import { readNoteFiles } from '@pve/core/notefiles';
+import { validateNotes, type Note, type NotesJson } from 'pve/core';
+import { readNoteFiles } from 'pve/core/notefiles';
 import { CliError, fmtBarBeat, fmtTime, table } from './out';
 import { clipAt, type Project, type ProjectRef } from './project';
 

@@ -7,9 +7,9 @@
 // (_era_riso.ts) and its drum motion (`drumReact`), on every frame, so they have its inks, screens and slip, the
 // yellow is knocked out around the pink, and the grain boils at the same rates (seed 12 fps, grain 8 fps).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, H, makeRT, W } from '@pve/engine/gl';
-import { stepN } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, H, makeRT, W } from 'pve/engine/gl';
+import { stepN } from 'pve/engine/util';
 import { copyTimes, genAt, PageScene, POST, type SurfaceOpts } from './_page';
 import { RISO } from './_era_riso';
 import { Drums as DrumSet, ink } from './riso-drums';

@@ -2,12 +2,12 @@
 // other, round lobes with a curl in them, a dark line round each layer and a light rim inside it. And the bank of cloud at the top of the page.
 // It has the words on it. At 121.45 it gets soft: its lower edge runs down in 13 runs, and these runs are the pleats of the curtain that
 // closes on the loud hit of the break (_sleep-tug-cloth.ts). It is the same drawing from the first cloud to the closed curtain.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { fillNear } from './_sleep-fill';
 import { BAR, H, W, clamp01, dither, hash, mix, ramp, slam, soft, type Hand } from './_sleep-kit';
 import { CLOSED, PLEATS, TOP, WIDE, pleat, rings, tonesAt } from './_sleep-tug-cloth';
 import { step } from './_sleep-white-cloth';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const MELT = 104 + 12 * BAR, HITS = fillNear(126).lights;
 

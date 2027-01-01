@@ -2,10 +2,10 @@
 // into, the tesseract, the head of a sliding line, the wireframe ceiling (Verse 2, and a red herring in the
 // intro), the vortex of "without a destination" and the crumpled page (room's paper ball opens into atone's
 // ledger page).
-import { H, W } from '@pve/engine/gl';
-import { mark } from '@pve/engine/marks';
-import { clamp, ease, prog } from '@pve/engine/util';
-import { sylAt, type Syl } from '@pve/engine/lyrics';
+import { H, W } from 'pve/engine/gl';
+import { mark } from 'pve/engine/marks';
+import { clamp, ease, prog } from 'pve/engine/util';
+import { sylAt, type Syl } from 'pve/engine/lyrics';
 import { BAR, BLUE, BOX_H, INK, PAPER, brickRect, bricks, gray, hashI, type SylLine } from './_kit';
 
 /**

@@ -2,9 +2,9 @@
 // - `loadFonts`: the pixel fonts of the lyrics and of the game chrome.
 // - `loadLanes`: the other voices, `ko` (the tuna) and `ca` (the double of the lead), lines in the same shape as the lead lane.
 // - `lineAt`, `writtenOf`, `HOLD`: the line that shows at a time, and its written form.
-import type { AssetUrl } from '@pve/engine/assets';
-import { Lyrics, type Line, type LineWritten, type LyricsInputLine } from '@pve/engine/lyrics';
-import { PixelFont } from '@pve/engine/type';
+import type { AssetUrl } from 'pve/engine/assets';
+import { Lyrics, type Line, type LineWritten, type LyricsInputLine } from 'pve/engine/lyrics';
+import { PixelFont } from 'pve/engine/type';
 import lanesFile from '../lanes.json';
 
 // The generated file is typed by what the JSON holds: it is the engine's LyricsInputLine (make-lanes.ts writes it from engineLines).

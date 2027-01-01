@@ -1,14 +1,14 @@
 // Board of the cast of "Sleep", no clip of the video: the acts as films, what two do together, and three places that show how
 // `troupe` puts light, shadow and mirrors on everybody. Page n of 8 stands at (n - 0.5) / 8.
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Layer2D, clearRT } from '@pve/engine/gl';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Layer2D, clearRT } from 'pve/engine/gl';
 import { bench, crates, crowd, duo, lampPost, one, otherDoes, parade, passer, rinDoes, row, table, troupe, type Player, type Together } from './_cast';
 import { Hand, H, W } from './_hand';
 import { ACTS, act, stroll, type ActName } from './_people';
 import { BEAT, dither, glow, mix } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const GROUND = '#8a8f7a', DARK = '#747a68';
 const plain = (p: Hand) => { p.fill(GROUND); for (let y = 0; y < H; y += 36) p.rect(0, y, W, 1, DARK); };

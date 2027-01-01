@@ -2,12 +2,12 @@
 //   0.1 side, close   0.35 three quarters, from above   0.6 on the loop, the inside of the bend   0.85 the cab front of the first car
 // `bun run pve board video/scenes/joint-board.ts -p sardine --at 0.1 --out <png>`
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { loadFonts } from './_fonts';
-import { LH, LW, camera, enableShadows, v3 } from '@pve/engine/lit';
-import { LitView, type Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { LH, LW, camera, enableShadows, v3 } from 'pve/engine/lit';
+import { LitView, type Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { GameWorld, LOOPED } from './_gameWorld';
 import { CAR_PITCH, STATIONS, carPose } from './_route';
 

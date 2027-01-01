@@ -3,11 +3,11 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
-import type { AdaptiveSampling } from '@pve/engine/engine';
-import type { BenchRecord } from '@pve/engine/bench/types';
+import type { AdaptiveSampling } from 'pve/engine/engine';
+import type { BenchRecord } from 'pve/engine/bench/types';
 import { browserVersion, consoleTime, deadline, FRAME_MS, gpuInfo, withPages, type FigureCallInfo, type PveWindow, type StreamFrame } from './browser';
-import { newRunId, segmentName, segmentRecordName, tempOutput } from '@pve/core';
-import { clearSegments, promoteOutput } from '@pve/core/renderfiles';
+import { newRunId, segmentName, segmentRecordName, tempOutput } from 'pve/core';
+import { clearSegments, promoteOutput } from 'pve/core/renderfiles';
 import { encodePngAsync } from './png';
 import { openSheet, saveSheet, type SheetWindow } from './tilesheet';
 
@@ -177,7 +177,7 @@ export interface SegmentRecord {
   shutter: number;
   /** How the frames were stored: ffv1, x264 or nvenc (lossless), or webcodecs (H.264 from the page). */
   codec: SegmentCodec | 'webcodecs';
-  /** The signature of the code and data of the segment (segmentSignatures in @pve/core/versions), or null when unknown. */
+  /** The signature of the code and data of the segment (segmentSignatures in pve/core/versions), or null when unknown. */
   signature: string | null;
 }
 

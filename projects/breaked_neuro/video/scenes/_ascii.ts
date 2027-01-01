@@ -2,8 +2,8 @@
 // A scene fills a Grid (a character and a tone per cell) and draws it; glyphs come from atlases of one
 // monospace face, one per tone, pre-drawn once. Text can be laid into the grid as brick letters whose every
 // sub-cell is a block of cells spelling the letter it belongs to (bricks breaking into code).
-import { makeCanvas, SCALE } from '@pve/engine/gl';
-import { F, font } from '@pve/engine/type';
+import { makeCanvas, SCALE } from 'pve/engine/gl';
+import { F, font } from 'pve/engine/type';
 import { INK, PAPER, bricks, gray } from './_kit';
 
 export const AW = 12, AH = 18;

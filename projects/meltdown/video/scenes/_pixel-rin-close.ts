@@ -1,7 +1,7 @@
 // Pixel Rin from near: head and shoulders, 140 dots tall, on the same dot grid and in the inks of the small one, for a
 // close shot. The same faces and mouths as `_pixel-rin.ts`. Her face turns a little (`turn`), and hair and bow trail.
 // Kagamine Rin (c) Crypton Future Media, INC. 2007, CC BY-NC (piapro.net).
-import { Dots, type Dot, type Rows } from '@pve/engine/sprite';
+import { Dots, type Dot, type Rows } from 'pve/engine/sprite';
 import type { Eyes, Mouth } from './_pixel-rin';
 
 export interface CloseUp {

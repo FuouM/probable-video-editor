@@ -6,8 +6,8 @@
 // 2.39:1 box, outside the window) until the crumple starts.
 // The pulses are the syllables of "without a doubt" (room passes them as `pulses`), then each beat after.
 // Motion holds at 12 fps from each pulse. Random choices come from hashI: pure functions of time.
-import { H, W } from '@pve/engine/gl';
-import { clamp, ease, lerp } from '@pve/engine/util';
+import { H, W } from 'pve/engine/gl';
+import { clamp, ease, lerp } from 'pve/engine/util';
 import { BAR, BEAT, BEAT0, GlyphAtlas, PAPER, gray, hashI } from './_kit';
 
 /** What room gives each frame. Insets are [top, bottom, left, right] in px. */

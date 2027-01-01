@@ -2,7 +2,7 @@
 // with the unigram by Witten-Bell (a context seen n times with T distinct followers keeps n / (n + T) of its
 // own counts and gives the rest to the unigram). Every probability on the plate comes from here.
 
-import type { Lyrics } from '@pve/engine/lyrics';
+import type { Lyrics } from 'pve/engine/lyrics';
 
 /** Punctuation and quotes are not glyphs of the language: they are left out of the counts. */
 const PUNCT = /[「」『』"'？！?!、。…・\s]/g;

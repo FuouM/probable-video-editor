@@ -3,9 +3,9 @@
 // at each size. The middle is the house of the climb, and round it are 240 flats that are all different. One flat is one
 // cell: `CELLS` says for each drum which cells have light, and which cells are a letter.
 import * as THREE from 'three';
-import { DotView } from '@pve/engine/dotview';
-import type { SceneCtx } from '@pve/engine/scene';
-import { countUpTo } from '@pve/engine/util';
+import { DotView } from 'pve/engine/dotview';
+import type { SceneCtx } from 'pve/engine/scene';
+import { countUpTo } from 'pve/engine/util';
 import { Hand, type P2, type Rows } from './_hand';
 import { struck } from './_midi';
 import type { Shot } from './_show';

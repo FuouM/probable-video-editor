@@ -2,8 +2,8 @@
 //   laid   a window, the sun or the moon is behind somebody: the shadow is the figure itself, and it lies on the floor toward us
 //   under  the light comes from all sides, or somebody runs: a small round shadow on the ground, which gets smaller when the feet leave it
 // Both have hard edges and one tone. The pull at the ribbon (_sleep-tug-ribbon.ts) and the shore (`moonShadow` in _sleep-shore.ts) have the first kind, too.
-import { castShadow } from '@pve/engine/dotcast';
-import { abgr, blend } from '@pve/engine/dotpage';
+import { castShadow } from 'pve/engine/dotcast';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { cut, type Actor } from './_cast';
 import type { Hand } from './_sleep-kit';
 

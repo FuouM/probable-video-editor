@@ -2,14 +2,14 @@
 // its line-side scenery and a plain box for a train. --at 0.25 is the night shot (view like the reimagined turn_15,
 // the platform from behind with the name board readable), --at 0.75 the day shot (along the platform like turn_09).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, type Cell, LitAtlas, ambient, at, camera, enableShadows, litMaterial, litMesh, sun } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import { PixelFont } from '@pve/engine/type';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, type Cell, LitAtlas, ambient, at, camera, enableShadows, litMaterial, litMesh, sun } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import { PixelFont } from 'pve/engine/type';
 import { Station, LineSide } from './_station';
-import { buildTrack } from '@pve/engine/track';
+import { buildTrack } from 'pve/engine/track';
 
 export default class KitStationBoard extends Scene {
   private atlas = new LitAtlas();

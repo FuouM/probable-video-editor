@@ -2,10 +2,10 @@
 // path, while sibling branches (the continuations not taken) sprout at every node with their tokens
 // and probabilities, and keep branching into the dark. World px, y down; the root sits exactly on
 // hook 4's exit (the reed's hairline at y=629, the shuttle's spark at x=300).
-import { rgba } from '@pve/engine/palette';
-import { F, font, measure } from '@pve/engine/type';
-import { Lyrics, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, hash, lerp, prog } from '@pve/engine/util';
+import { rgba } from 'pve/engine/palette';
+import { F, font, measure } from 'pve/engine/type';
+import { Lyrics, type Word } from 'pve/engine/lyrics';
+import { clamp, ease, hash, lerp, prog } from 'pve/engine/util';
 
 export const Y0 = 629;
 export const ROOT_X = 300;

@@ -1,7 +1,7 @@
 // The giant scissors of the map editor as a lit prop kit (see `_propKit.ts`). The kit is a `root` group (metres, y up) built once; it
 // builds its own materials on the atlas it is given and owns no light.
 import * as THREE from 'three';
-import { Builder, LitAtlas, litMaterial, litMesh, at, v3 } from '@pve/engine/lit';
+import { Builder, LitAtlas, litMaterial, litMesh, at, v3 } from 'pve/engine/lit';
 
 /**
  * The giant steel scissors, the map editor's scissors tool made real: two chunky blades with a bright bevel, a pivot

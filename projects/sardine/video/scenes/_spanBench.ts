@@ -1,6 +1,6 @@
 // The base of the benchmark scenes that play a short span of a real scene (`_c2Bench.ts`, `_c3Bench.ts`, `_interludeBench.ts`).
 import type * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
+import { Scene, type Frame, type SceneCtx } from 'pve/engine/scene';
 
 /** The window of the scene that a benchmark builds, and the span of song time it plays again and again. */
 export interface Span { window: readonly [number, number]; play: readonly [number, number] }

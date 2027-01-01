@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { deflateRawSync } from 'node:zlib';
-import { Body } from '@pve/engine/figure/body';
-import { MANNEQUIN_PROPORTIONS, NEUTRAL_BUILD, type MannequinPose } from '@pve/engine/figure/mannequin';
-import { MOCAP_FACE, MOCAP_GAZE, plantTrack } from '@pve/engine/figure/mocap';
+import { Body } from 'pve/engine/figure/body';
+import { MANNEQUIN_PROPORTIONS, NEUTRAL_BUILD, type MannequinPose } from 'pve/engine/figure/mannequin';
+import { MOCAP_FACE, MOCAP_GAZE, plantTrack } from 'pve/engine/figure/mocap';
 import { fillGaps, fillRows, footContacts } from '../src/clean.ts';
 import { blendshapeMeasure, faceFields, faceMeasure, NO_FACE, type FaceMeasure } from '../src/face.ts';
 import { BLENDSHAPES, decodeSimcc } from '../src/infer.ts';

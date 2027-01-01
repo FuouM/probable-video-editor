@@ -1,4 +1,4 @@
-// Igaku's props in the hands of the cast (`@pve/engine/figure/part`; the slots of her character, `heldProps`):
+// Igaku's props in the hands of the cast (`pve/engine/figure/part`; the slots of her character, `heldProps`):
 //   phone    a 3D smartphone held in both hands at her chest (`propR`/`propL: 'phone'`): placed between the reach
 //            targets of her wrists, its screen turned to her eyes (`phoneFrame`); her hands grip its sides
 //            (`phoneGrip`, the `grip` of her hands). Cel-shaded boxes. Its GPU update writes the sheet px of its middle
@@ -9,11 +9,11 @@
 //            thumb side. Cel-shaded lathes, a box and a ball with ink hulls, depth-tested in the fingers. Its GPU update
 //            writes the sheet px of its head there
 import * as THREE from 'three';
-import { Xf, cross3, norm3, sub3, type HandPose, type V3 } from '@pve/engine/puppet';
-import type { HandArm, HandDef } from '@pve/engine/figure/hand';
-import type { Bones } from '@pve/engine/figure/body';
-import { flatten, outline, outlineMat, placeOn } from '@pve/engine/figure/gpu';
-import { armPush, type Part } from '@pve/engine/figure/part';
+import { Xf, cross3, norm3, sub3, type HandPose, type V3 } from 'pve/engine/puppet';
+import type { HandArm, HandDef } from 'pve/engine/figure/hand';
+import type { Bones } from 'pve/engine/figure/body';
+import { flatten, outline, outlineMat, placeOn } from 'pve/engine/figure/gpu';
+import { armPush, type Part } from 'pve/engine/figure/part';
 import type { CastPose, LagKey, TetoSlots } from './_cast';
 
 /** A 3D prop held in her hand (rendered on the GPU, `phonePart` and `micPart`, depth-tested inside her fingers):

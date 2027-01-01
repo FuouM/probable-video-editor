@@ -54,7 +54,7 @@ describe('encoder check', () => {
 
 describe('Vite command', () => {
   test('Vite starts with the Bun that runs pve, not with a bunx on PATH', () => {
-    expect(VITE_CMD).toEqual([process.execPath, 'x', '--bun', 'vite']);
+    expect(VITE_CMD).toEqual([process.execPath, '--bun', expect.stringMatching(/vite[\\/]bin[\\/]vite\.js$/)]);
     const src = readFileSync(path.join(import.meta.dir, '../src/browser.ts'), 'utf8');
     expect(src).toContain('Bun.spawn([...VITE_CMD,');
     expect(src).not.toMatch(/\['bunx'/);

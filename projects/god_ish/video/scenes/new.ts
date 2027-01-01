@@ -12,10 +12,10 @@
 //   scale inside the Left Specimen Box.
 // - Loop seam exit (`201.78–202.10 s`): a fresh blank vellum sheet sweeps right-to-left over the completed
 //   codex, and the `神` seal punches through at `(330, 800)` onto red, settling into exact Frame 0 by `bar:114`.
-import type { Frame } from '@pve/engine/scene';
-import { H, makeCanvas, W } from '@pve/engine/gl';
-import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
-import { clamp, lastTime } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { H, makeCanvas, W } from 'pve/engine/gl';
+import { lineNo, units, type Line, type WrittenUnit } from 'pve/engine/lyrics';
+import { clamp, lastTime } from 'pve/engine/util';
 import { copyTimes, GLOSS, fnt, genAt, INK, MONO, PageScene, PAPER, RED, seal, statusLine, tone, type SurfaceOpts } from './_page';
 import { SCRIPT } from './_era_script';
 import { advance, loadScript, strokeSpans, writeStrokes, type PStroke } from './new-script';

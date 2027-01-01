@@ -1,16 +1,16 @@
-// Board of `@pve/engine/typeset`: lines of the song in a plain setting (left) and set by the hand rules (right): smaller
+// Board of `pve/engine/typeset`: lines of the song in a plain setting (left) and set by the hand rules (right): smaller
 // particles, a larger first character, closer kana. The last row runs down the page. Each character rises on its own syllable.
 // `bun run pve board video/scenes/typeset-board.ts -p igaku --at 0.9,1.5,3 --sheet <png>`.
 import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT } from '@pve/engine/gl';
-import { addText, GlyphAtlas, GlyphBatch, loadHb, type HbFont } from '@pve/engine/hbtext';
-import { lineNo } from '@pve/engine/lyrics';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LIN } from '@pve/engine/palette';
-import { writtenParts } from '@pve/engine/textblock';
-import { addSet, charStarts, particlesOf, progressOf, setType, sungAt, type SetText } from '@pve/engine/typeset';
-import { ease } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT } from 'pve/engine/gl';
+import { addText, GlyphAtlas, GlyphBatch, loadHb, type HbFont } from 'pve/engine/hbtext';
+import { lineNo } from 'pve/engine/lyrics';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LIN } from 'pve/engine/palette';
+import { writtenParts } from 'pve/engine/textblock';
+import { addSet, charStarts, particlesOf, progressOf, setType, sungAt, type SetText } from 'pve/engine/typeset';
+import { ease } from 'pve/engine/util';
 
 const ACROSS = [18, 27, 33], DOWN = [16, 7], SIZE = 78, SIZE_DOWN = 62, VARS = { wght: 800 };
 const COLS = [{ x: 90, rules: false }, { x: 1010, rules: true }];

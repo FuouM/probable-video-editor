@@ -3,8 +3,8 @@
 // with them, and all of them follow a point that swings through the sky. On the chord at 1:57.1, with "scatters", they burst apart, and then they find each
 // other again. While the sun melts they go with the chords of the pad (the director): on each chord the flock opens and swoops to the other side, and then it draws
 // together until the next one. The flock is made once at load, in steps of 1/60 s, so a frame depends only on its time.
-import { abgr } from '@pve/engine/dotpage';
-import { mulberry32 } from '@pve/engine/util';
+import { abgr } from 'pve/engine/dotpage';
+import { mulberry32 } from 'pve/engine/util';
 import { chords } from './_midi';
 import { H, W, clamp01, hash, mix, ramp, soft, type Hand } from './_sleep-kit';
 

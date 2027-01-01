@@ -4,14 +4,14 @@
 // of the small game map of the corner window.
 // Everything is a pure function of t: `BridgeWorld.pose(t)` writes the instances for time t.
 import * as THREE from 'three';
-import { hashSin, mulberry32, smooth, stepT } from '@pve/engine/util';
-import { Builder, ambient, allFaces, at, col, icosphere, instanced, litMesh, point, sun, v3, type Face, type LitAtlas } from '@pve/engine/lit';
-import type { Sky } from '@pve/engine/litview';
+import { hashSin, mulberry32, smooth, stepT } from 'pve/engine/util';
+import { Builder, ambient, allFaces, at, col, icosphere, instanced, litMesh, point, sun, v3, type Face, type LitAtlas } from 'pve/engine/lit';
+import type { Sky } from 'pve/engine/litview';
 import { Train } from './_train';
 import { SPB } from './_time';
 import { Fish } from './_fish';
 import { TunaSchool } from './_tuna';
-import { buildTrack, trackFaces } from '@pve/engine/track';
+import { buildTrack, trackFaces } from 'pve/engine/track';
 import {
   RAMP_END, T_DROP, T_END, T_FILL, T_MOON, T_PULL, T_SWING, T_WIND, rampSlope, rampY, type TrainPath,
 } from './_bridgepath';

@@ -1,6 +1,6 @@
 // The icons of the sardine game UI: the toolbar icons (v5) and the tool icons (v5 and v6), drawn with an engine Ui
 // round a centre (cx, cy).
-import type { Ui } from '@pve/engine/ui';
+import type { Ui } from 'pve/engine/ui';
 
 type Icon = (cx: number, cy: number) => void;
 

@@ -1,8 +1,8 @@
 // The packing boxes of the room kit (`_home.ts`): the shut boxes that come as the room is packed, the open versions of the two boxes
 // beside the CRT, and the box that gets taped shut in view.
 import * as THREE from 'three';
-import { lerp, smooth } from '@pve/engine/util';
-import { Builder, allFaces, at, litMesh } from '@pve/engine/lit';
+import { lerp, smooth } from 'pve/engine/util';
+import { Builder, allFaces, at, litMesh } from 'pve/engine/lit';
 import { FL, type OpenBox, type PackBox, type RoomKit } from './_homeKit';
 
 /** A box that is taped shut in view (`Home.makeTapeBox`): `shut` 0..1 folds the four flaps, `tape` 0..1 runs the strip of tape along the seam. */

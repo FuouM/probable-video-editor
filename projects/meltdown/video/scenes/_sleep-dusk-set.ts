@@ -1,10 +1,10 @@
 // The things in the picture of "Sleep", 1:41 to 2:07 (_sleep-dusk.ts): the house over the veranda with its metal stairs, the pots, the
 // furniture of her room, the sky as steps of colour, and how a thing gets soft and melts.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { sag } from './_hand-life';
 import { disc } from './_sleep-city';
 import { H, Hand, W, bayer, clamp01, dither, hash, haze, mix, soft, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The room is higher than the picture: the view goes down by `PAN` dots from the glass to the floor. The floor starts at `SILL`, seen from there. */
 export const PAN = 84, SILL = 96;

@@ -1,5 +1,5 @@
 // A small song in memory for the lyric tests: lines of one word each, a 120 BPM grid, no files.
-import { TimingData, type SongLine } from '@pve/core';
+import { TimingData, type SongLine } from 'pve/core';
 import type { View } from '../src/project';
 
 /** One line of one word. `syl` gives its syllables as [text, start, end]; without it the word is one syllable. */

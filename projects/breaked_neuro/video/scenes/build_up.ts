@@ -4,9 +4,9 @@
 // with us round its spiral; from "inner demon" Maxwell's two sealed chambers ride in the levels. In the last
 // half second Chorus 2's 4x2 grid of cells closes over the fall, its gutters opening onto the blue.
 // Rates: fall 24 fps.
-import type { Frame } from '@pve/engine/scene';
-import { W } from '@pve/engine/gl';
-import { clamp, ease, pad0, prog, stepT } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { W } from 'pve/engine/gl';
+import { clamp, ease, pad0, prog, stepT } from 'pve/engine/util';
 import { BAR, BEAT, BLUE, BOX_H, INK, PAPER, PrintScene, drawBars, readout, type PrintOpts } from './_kit';
 import { DrosteFall } from './_droste';
 

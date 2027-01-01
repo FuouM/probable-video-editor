@@ -2,12 +2,12 @@
 // kotatsu. The cracks of the ram stay on the CRT glass. The head looks left (a box is there twice), back, right (a sardine hangs still
 // under the ceiling) and back; from bar 51 the eye goes into the glass. A frame depends only on t.
 import * as THREE from 'three';
-import { makeRT, missingMaterial, H, W } from '@pve/engine/gl';
-import { LitAtlas, camera, litMaterial, point, v3 } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import { CrtTube, TUBE_PLAIN, plotGlassCrack } from '@pve/engine/crt';
-import { clamp01, smooth } from '@pve/engine/util';
+import { makeRT, missingMaterial, H, W } from 'pve/engine/gl';
+import { LitAtlas, camera, litMaterial, point, v3 } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import { CrtTube, TUBE_PLAIN, plotGlassCrack } from 'pve/engine/crt';
+import { clamp01, smooth } from 'pve/engine/util';
 import type { Fonts } from './_fonts';
 import { Home } from './_home';
 import { crtFill, pushToFill, type FillPose } from './_crt';

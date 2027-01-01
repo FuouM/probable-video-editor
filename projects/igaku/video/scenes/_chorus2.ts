@@ -1,14 +1,14 @@
 // The beats of chorus 2 (plate 6, `chorus.ts` with set 2) after the versus screen (`_versus.ts`): the coil, the 偽
 // idol and the covered ears. Each beat draws one part of the page on the sheet. `chorus.ts` picks the beat and prints.
-import type { AudioData } from '@pve/engine/audio';
-import type { Line, Lyrics } from '@pve/engine/lyrics';
-import { clamp01, lerp, prog, rnd, springImpulse } from '@pve/engine/util';
+import type { AudioData } from 'pve/engine/audio';
+import type { Line, Lyrics } from 'pve/engine/lyrics';
+import { clamp01, lerp, prog, rnd, springImpulse } from 'pve/engine/util';
 import { FONT, H, P, W, label, tone, type Pt } from './_print2d';
 import { clearMask } from './_textmask';
-import { circle, fillAll, flash, inkRect, reticle } from '@pve/engine/draw2d';
+import { circle, fillAll, flash, inkRect, reticle } from 'pve/engine/draw2d';
 import { backOut, clone, count, ease, easeIO, easeIn, pulse, teto } from './_kit';
 import { bubble, kanji, strip } from './_type2d';
-import { streamed } from '@pve/engine/lyricline';
+import { streamed } from 'pve/engine/lyricline';
 import { BEAT, barAt, barBeat } from './_time';
 import { CAST } from './_cast';
 import { yu } from './_chorus';

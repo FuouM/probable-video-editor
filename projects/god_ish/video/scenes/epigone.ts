@@ -26,11 +26,11 @@
 //   line 57      比況: the two halves side by side.   lines 58-59  その〇〇 entries; each cross-reference → 神,
 //                and their leaders all run into one hole onto red.
 //   line 60      a new seal opens red (relapse).   line 61  ぽい stamped three times, each a copy of the last.
-import type { Frame } from '@pve/engine/scene';
-import { H, Layer2D, makeCanvas, W } from '@pve/engine/gl';
-import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
-import { drawV } from '@pve/engine/type';
-import { clamp, countUpTo, hash, stepN } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { H, Layer2D, makeCanvas, W } from 'pve/engine/gl';
+import { lineNo, units, type Line, type WrittenUnit } from 'pve/engine/lyrics';
+import { drawV } from 'pve/engine/type';
+import { clamp, countUpTo, hash, stepN } from 'pve/engine/util';
 import {
   copyTimes, FRAKTUR, fnt, genAt, INK, PageScene, PAPER, SANS, seal, SERIF, statusLine, tone,
   VOICE, type SurfaceOpts,

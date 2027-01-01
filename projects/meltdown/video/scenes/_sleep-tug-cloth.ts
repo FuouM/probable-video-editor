@@ -1,8 +1,8 @@
 // The free curtain of pre-chorus 2 ("Sleep", _sleep-white-room.ts): one cloth on the rings of its rod, with nothing that binds it. A small net of
 // points hangs from the rings, with weight and with the wind on it. The net is worked out once for all of the part, in equal steps from its
 // start, so the picture at a time is always the same. The pleats are drawn on it, and they get narrow where the rings are near each other.
-import { abgr } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { fillNear } from './_sleep-fill';
 import { H, W, clamp01, hash, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { VEIL, step } from './_sleep-white-cloth';

@@ -9,7 +9,7 @@
 import '../ui/soulwindow';
 import { readTokens, TRANSPORT_ICONS as ICON } from 'soulwindow/runtime';
 import { segmented, timeSeek } from 'soulwindow/vanilla';
-import type { RigValue } from '@pve/engine/rig';
+import type { RigValue } from 'pve/engine/rig';
 import { onTheme, themeMenu } from '../ui/soulwindow';
 import { boardKey, type CharacterBoard, type CharacterEvent } from './api';
 import type { CharacterHandle, PoseAt } from './frame';

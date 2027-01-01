@@ -7,13 +7,13 @@
 //   42.34  次期 / には / 嘘に診えてクルゥ  wide vista as she jolts awake; giant 見 in the sky, bars turn, 診 slams over it
 //   46.52  ユ！                         the override: P(診) = 100%
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import type { Line } from '@pve/engine/lyrics';
-import { blend } from '@pve/engine/puppet';
-import { clamp01, countUpTo, lerp, prog, rnd, springImpulse } from '@pve/engine/util';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import type { Line } from 'pve/engine/lyrics';
+import { blend } from 'pve/engine/puppet';
+import { clamp01, countUpTo, lerp, prog, rnd, springImpulse } from 'pve/engine/util';
 import { FONT, P, Plate, hold, label, tone } from './_print2d';
-import { burst, circle, fillAll, flash, polyline, reticle, zoom } from '@pve/engine/draw2d';
+import { burst, circle, fillAll, flash, polyline, reticle, zoom } from 'pve/engine/draw2d';
 import { CAST, DRAWER, type CastPose } from './_cast';
 import { ease, easeIO, pose, pulse } from './_kit';
 import { kanji, shout, sung } from './_type2d';

@@ -8,14 +8,14 @@
 //     (the slab shatters it), action-safe, then the frame edge itself (the border bows out of
 //     shot and the crop marks splay, then snap) and "FENCE" overshoots the frame. A deadpan
 //     broadcast-QC log notes each violation with its timecode.
-import { W, H } from '@pve/engine/gl';
-import type { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, type TextLayout } from '@pve/engine/type';
-import type { Line, Word } from '@pve/engine/lyrics';
-import type { AudioData } from '@pve/engine/audio';
-import type { PostOverrides } from '@pve/engine/scene';
-import { clamp, ease, hash, lerp, prog, pulse, springStep, frameIdx } from '@pve/engine/util';
+import { W, H } from 'pve/engine/gl';
+import type { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, type TextLayout } from 'pve/engine/type';
+import type { Line, Word } from 'pve/engine/lyrics';
+import type { AudioData } from 'pve/engine/audio';
+import type { PostOverrides } from 'pve/engine/scene';
+import { clamp, ease, hash, lerp, prog, pulse, springStep, frameIdx } from 'pve/engine/util';
 import { beatsIn } from './stack-kit';
 
 export interface Rect { x0: number; y0: number; x1: number; y1: number }

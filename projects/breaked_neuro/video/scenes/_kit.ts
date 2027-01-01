@@ -2,13 +2,13 @@
 // the letterbox walls and the syllable timeline. Every plate draws its layers with Canvas2D in
 // paper / ink / grays with alpha, then runs Print over them.
 import * as THREE from 'three';
-import { FRAME_SKEW, FSPass, H, Layer2D, makeCanvas, SCALE, W } from '@pve/engine/gl';
-import { PRINT_SCREEN_GLSL } from '@pve/engine/glsl/print';
-import { stepN, stepT } from '@pve/engine/util';
-import { syllables, type Line, type Lyrics, type Syl } from '@pve/engine/lyrics';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { marks, pushMarks, type Mark } from '@pve/engine/marks';
-import { F, font } from '@pve/engine/type';
+import { FRAME_SKEW, FSPass, H, Layer2D, makeCanvas, SCALE, W } from 'pve/engine/gl';
+import { PRINT_SCREEN_GLSL } from 'pve/engine/glsl/print';
+import { stepN, stepT } from 'pve/engine/util';
+import { syllables, type Line, type Lyrics, type Syl } from 'pve/engine/lyrics';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { marks, pushMarks, type Mark } from 'pve/engine/marks';
+import { F, font } from 'pve/engine/type';
 import { GPULife, MACHINE_H, MACHINE_W, MACHINE_WARM, planeSeed } from './_machine';
 
 // ---------- colours (sRGB strings for Canvas2D; the print pass reads tone and coverage) ----------

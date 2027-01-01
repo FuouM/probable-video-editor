@@ -1,9 +1,9 @@
 // Over transition without -> cnn: the progress bar that stopped at 99 % breaks out of its dialog as a laser.
 // Across the cut the fill is left hanging where the dialog was, its last 1 % bursts, and a beam fires from
 // it straight to the right, out over the frame's edge; it thins and breaks into dashes that scatter and fade.
-import type { Frame } from '@pve/engine/scene';
-import { W } from '@pve/engine/gl';
-import { clamp, ease, prog, stepT } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { W } from 'pve/engine/gl';
+import { clamp, ease, prog, stepT } from 'pve/engine/util';
 import { INK, OverScene, PAPER, gray, hashI, type PrintOpts } from './_kit';
 import { BAR_RECT, STUCK } from './_dialog';
 

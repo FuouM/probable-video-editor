@@ -6,7 +6,7 @@ Use: before you write a helper in a scene (easing, a spring, seeded random, a re
 
 Kinds: `fn` function, `class` class with its public members, `const` value (a shader text lists its GLSL functions), `re-export` a name from another module. Types are listed by name.
 
-## @pve/engine/assets
+## pve/engine/assets
 
 The assets of a project as a scene asks for them. The project lists its files in video/library.json (`pve assets`), each with a stable id. A scene asks for the URL of an id (`ctx.asset('teto-dance')`), never for a path, so a moved or renam…
 
@@ -14,7 +14,7 @@ The assets of a project as a scene asks for them. The project lists its files in
   - info(), url()
 - types: `AssetKind` :7, `MediaInfo` :10, `AssetIntra` :24, `AssetInfo` :36, `AssetMap` :50, `AssetUrl` :53
 
-## @pve/engine/audio
+## pve/engine/audio
 
 Music analysis of the song (beats from generated/timing.ai.json, envelopes and onsets from generated/features.json, sections from user_input/lyrics.calibrated.json) sampled at arbitrary song time.
 
@@ -22,7 +22,7 @@ Music analysis of the song (beats from generated/timing.ai.json, envelopes and o
   - duration, bpm, beats, downbeats, sections, onsets, env(), envPeak(), hit(), events(), times(), lastHit(), nextHit(), hitCount(), sample(), beatAt(), timeOfBeat(), barAt(), nearestBeat(), section()
 - types: `AudioInput` :4, `AudioSample` :18
 
-## @pve/engine/bake
+## pve/engine/bake
 
 Noise that stays, on a software renderer (software.ts). Paper, ink wear and the boil of a print are noise of the pixel and of a seed, and a pass works them out again for every pixel of every frame. In a shader, `BAKE(p, expr)` marks such a…
 
@@ -31,7 +31,7 @@ Noise that stays, on a software renderer (software.ts). Paper, ink wear and the 
   - update()
 - types: `BakePart` :13, `BakeGroup` :16, `BakeDeps` :103
 
-## @pve/engine/bench/figures
+## pve/engine/bench/figures
 
 The parts that the benchmarks of the figure modules (`figure/*.bench.ts`) share. As in `kit.ts`, engine modules load only with import() inside the functions, because `bun test` imports the bench files without a DOM.
 
@@ -39,7 +39,7 @@ The parts that the benchmarks of the figure modules (`figure/*.bench.ts`) share.
 - fn `fourFigures(pose: (i: number, t: number) => MannequinPose)` bench/figures.ts:37 — Four mannequins in a row across the picture, figure i in `pose(i, t)`: the `draw` of most figure benchmarks.
 - fn `benchStyle()` bench/figures.ts:42 — A plain figure style, black on white with a red accent.
 
-## @pve/engine/bench/kit
+## pve/engine/bench/kit
 
 Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the registry: no runtime import of engine modules here (they touch the DOM or WebGL), only import() inside the functions.
 
@@ -49,33 +49,33 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 - fn `longestLine(engine: Engine)` bench/kit.ts:47 — The longest lyric line of the song: a real, lyric-length string for the text benchmarks.
 - types: `BenchFrames` :13
 
-## @pve/engine/bench/registry
+## pve/engine/bench/registry
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
 - const `BENCH: readonly EffectBench[]` bench/registry.ts:94
 - const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:106 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
-## @pve/engine/bench/runner
+## pve/engine/bench/runner
 
 In-page GPU benchmark (docs/DESIGN.md section 12): runs the registry and one `scene.<clip id>` benchmark per loaded timeline entry against the live engine. With EXT_disjoint_timer_query_webgl2 each iteration is one TIME_ELAPSED query (meth…
 
 - fn `runBench(engine: Engine, opts: BenchOptions = {}): Promise<BenchPageResult>` bench/runner.ts:33
 
-## @pve/engine/bench/types
+## pve/engine/bench/types
 
 Benchmark contract (docs/DESIGN.md section 12), shared by the effect bench files (`packages/engine/src/<module>.bench.ts`), the in-page runner (`bench/runner.ts`), the app hook (`window.__pve.bench`) and the CLI (`pve bench`, `pve render`).
 
 - types: `BenchMethod` :8, `BenchKind` :11, `BenchCtx` :13, `EffectBench` :23, `BenchOptions` :43, `BenchResult` :55, `BenchPageResult` :70, `BenchRecord` :80
 
-## @pve/engine/blendcam
+## pve/engine/blendcam
 
 A perspective camera whose projection can be a blend with the orthographic projection of the same frame. Use it for a move from a map camera (orthographic) into the world (perspective) with no jump.
 
 - class `class BlendCamera extends THREE.PerspectiveCamera` blendcam.ts:10 — `mix` 0: orthographic, the frame `2 * aimDist * tan(fov / 2)` high at the distance `aimDist`; 1: the plain pe…
   - mix, aimDist, updateProjectionMatrix()
 
-## @pve/engine/canvaswarm
+## pve/engine/canvaswarm
 
 A rehearsal of a Canvas2D scene at load. Chrome compiles a program at the first use of each kind of drawing on a GPU canvas (a line with round ends, a glow, a filter), and the picture stops for 65 to 170 ms. A Rehearsal runs the draw of a …
 
@@ -83,7 +83,7 @@ A rehearsal of a Canvas2D scene at load. Chrome compiles a program at the first 
   - pictures(), warm()
 - types: `CanvasDraw` :18
 
-## @pve/engine/chrome2d
+## pve/engine/chrome2d
 
 Desktop chrome on a Canvas2D: a window with a title bar, a dialog with an icon and buttons, an admin shield, a context menu, keycaps, a mouse pointer and a file-name pill. The inks and the font families come in a `Chrome`.
 
@@ -97,7 +97,7 @@ Desktop chrome on a Canvas2D: a window with a title bar, a dialog with an icon a
 - fn `pill(c: CanvasRenderingContext2D, s: Chrome, x: number, y: number, text: string, fill: string, color: string, w = 220)` chrome2d.ts:118 — A file name under an icon whose foot is at (x, y): a box `w` px wide in `fill` with the name in `color`.
 - types: `Chrome` :7, `ChromeWindow` :23, `DialogOpts` :48
 
-## @pve/engine/chunks
+## pve/engine/chunks
 
 A world that unloads in chunks (see `lit.ts`): a piece turns to the magenta and black missing-texture checker, stays that way for a moment, and then drops down into the void, tumbling a little. Nothing rises. The caller says when each plac…
 
@@ -113,7 +113,7 @@ A world that unloads in chunks (see `lit.ts`): a piece turns to the magenta and 
 - fn `chunkTree(g: ChunkGrid, root: THREE.Object3D, parent: THREE.Object3D, mat: THREE.Material, kindOf: (m: THREE.Mesh) => number)` chunks.ts:314 — Replaces every plain mesh under `root` (not instanced) by a chunked, world-baked copy under `parent` with the…
 - types: `ChunkGridOpts` :16, `UnloadTime` :59, `ChunkArrays` :245, `ChunkKeep` :248
 
-## @pve/engine/cloth
+## pve/engine/cloth
 
 cloth: XPBD cloth solver for garments (skirts, coat tails) and straps. Deterministic replay over u = 0..1: no state across frames, so scrubbing and random render order give identical meshes. Method (Ten Minute Physics XPBD with small subst…
 
@@ -127,7 +127,7 @@ cloth: XPBD cloth solver for garments (skirts, coat tails) and straps. Determini
   - mesh, y0, y1, local()
 - types: `ClothMesh` :24, `LatheMeshOpts` :42, `ClothWind` :121, `SolveOpts` :128
 
-## @pve/engine/clothpaint
+## pve/engine/clothpaint
 
 clothpaint: Canvas2D drawing of solved cloth grids (garments, straps) together with the limbs they cover, in one order from `depthOrder` (a renderer without a depth buffer). Each cell of a grid is a quad on the screen. The art comes from t…
 
@@ -135,7 +135,7 @@ clothpaint: Canvas2D drawing of solved cloth grids (garments, straps) together w
 - fn `refineGrid(pts: readonly V3[], cols: number, rows: number, closed: boolean, sc: number, sr: number): { pts: V3[]; cols: number; rows: number }` clothpaint.ts:240 — A finer grid through the points of a coarse one (Catmull-Rom, round the ring when `closed`, clamped at the op…
 - types: `Stroke` :12, `PaintGrid` :21, `PaintLimb` :49
 
-## @pve/engine/cpu/cpu
+## pve/engine/cpu/cpu
 
 Runs effects.c on a software renderer (../software.ts): the last pass of the engine with its bloom (post.ts) and the JPEG effect (jpeg.ts), as WebAssembly on some threads. The picture leaves WebGL, goes through the effect and comes back in…
 
@@ -151,20 +151,20 @@ Runs effects.c on a software renderer (../software.ts): the last pass of the eng
 - fn `isFrame(tex: THREE.Texture)` cpu/cpu.ts:177 — True when `tex` holds a W x H picture of half floats, RGBA.
 - types: `EffectsC` :19, `FilmNumbers` :35
 
-## @pve/engine/cpu/noise
+## pve/engine/cpu/noise
 
 Reads the marked noise of a shader (../bake.ts) as numbers, so that effects.c can work it out: `fbm(at, n)` or `snoise(at)`, where `at` is a place that grows with x and y of the pixel, such as `p * 0.03 + vec2(s * 1.7, 3.1)`. Everything el…
 
 - fn `noisePart(expr: string, p: string, env: Record<string, number>): NoisePart | null` cpu/noise.ts:81 — The noise that `expr` asks for, or null.
 - types: `NoiseAxis` :6, `NoisePart` :8
 
-## @pve/engine/cpu/thread.worker
+## pve/engine/cpu/thread.worker
 
 A thread of effects.c (cpu.ts): it joins the memory of the page and takes bands of work until the page closes it.
 
 - types: `ToThread` :4
 
-## @pve/engine/crt
+## pve/engine/crt
 
 The glass of a 4:3 CRT in a lit room (see `litview.ts`): - `CrtTube`: it shows the 16:9 picture of a view letterboxed in its middle rows, an optional title layer over it, and the tube warming up (a bright line that opens into the picture).…
 
@@ -176,7 +176,7 @@ The glass of a 4:3 CRT in a lit room (see `litview.ts`): - `CrtTube`: it shows t
   - screen, draw(), dispose()
 - types: `TubeOpts` :94
 
-## @pve/engine/cursor
+## pve/engine/cursor
 
 A mouse cursor that moves as a hand moves it. `cursorTrack` takes a list of acts (go there and click at this time, drag this for so long) and gives the cursor at any time, as a pure function of it. A move takes the time that a hand needs f…
 
@@ -187,7 +187,7 @@ A mouse cursor that moves as a hand moves it. `cursorTrack` takes a list of acts
 - fn `drawCursor(c: CanvasRenderingContext2D, s: CursorState, o: CursorLook = {})` cursor.ts:186 — Draws the cursor `s` with its hot spot at its place.
 - types: `Vec2` :10, `CursorAct` :12, `CursorOpts` :27, `CursorState` :38, `CursorLook` :167
 
-## @pve/engine/depthsort
+## pve/engine/depthsort
 
 depthsort: the drawing order of cloth cells and limb pieces for a renderer without a depth buffer (Canvas2D). A plain sort by depth fails where cloth lies on a limb: a limb piece sorts by its axis, so a thigh that points at the camera draw…
 
@@ -196,7 +196,7 @@ depthsort: the drawing order of cloth cells and limb pieces for a renderer witho
 - fn `depthOrder(pieces: readonly SortPiece[], cells: readonly SortCell[]): { order: Int32Array; breaks: number }` depthsort.ts:69 — The drawing order of `pieces` and `cells`: indices 0..pieces.length-1 are the pieces, then the cells.
 - types: `SortPiece` :12, `SortCell` :21
 
-## @pve/engine/dom
+## pve/engine/dom
 
 The DOM interpreter: real interface code (HTML and CSS) as objects of a scene. `DomUi` holds the interface code in a hidden frame of the page. The browser parses it, applies the cascade and lays it out. A `Surface` reads one element and it…
 
@@ -211,7 +211,7 @@ The DOM interpreter: real interface code (HTML and CSS) as objects of a scene. `
 - fn `pixelCamera(): THREE.OrthographicCamera` dom.ts:464 — A camera for surfaces in the logical frame: x right, y down, 1 unit = 1 px of the 1920 x 1080 frame.
 - types: `DomUiOptions` :15
 
-## @pve/engine/domcss
+## pve/engine/domcss
 
 Parsers for the computed CSS values that the DOM interpreter paints (dom.ts): shadows, gradients, images, lengths. The input is the text that getComputedStyle returns: colours are rgb()/rgba()/color(), lengths are px.
 
@@ -223,7 +223,7 @@ Parsers for the computed CSS values that the DOM interpreter paints (dom.ts): sh
 - fn `placeStops(stops: Stop[], len: number): { color: string; at: number }[]` domcss.ts:135 — The stops as offsets 0..1 along a gradient line of `len` px: missing places are spread evenly, none goes back.
 - types: `Shadow` :25, `Stop` :43, `LinearGradient` :45, `RadialGradient` :54, `UrlImage` :63, `BgImage` :64
 
-## @pve/engine/domnative
+## pve/engine/domnative
 
 Interface code that Chrome itself paints (the HTML-in-Canvas API: `drawElementImage`), as objects of a scene. dom.ts reads the computed style and paints it again, so it draws the CSS that it knows. This module asks the browser for its own …
 
@@ -235,14 +235,14 @@ Interface code that Chrome itself paints (the HTML-in-Canvas API: `drawElementIm
 - fn `nativeUi<K extends string>(ctx: Pick<SceneCtx, 'beforeFrame'>, o: NativeUiOptions<K>): Promise<NativeUi<K>>` domnative.ts:243 — Loads interface code that Chrome paints and registers its step of each frame.
 - types: `NativeSurfaceSpec` :27, `NativeUiOptions` :36
 
-## @pve/engine/dompaint
+## pve/engine/dompaint
 
 The painter of the DOM interpreter (dom.ts): replays a display list of domread.ts on a Canvas2D context. It draws what CSS paints, in the CSS order: outer shadows, background colour, background images, inset shadows, borders, outline, then…
 
 - fn `paint(c: C, item: Item, env: PaintEnv)` dompaint.ts:450 — Paints `item` and its subtree.
 - types: `PaintEnv` :8
 
-## @pve/engine/domread
+## pve/engine/domread
 
 The reader of the DOM interpreter (dom.ts): walks a laid-out DOM subtree and gives a display list. The browser did the parse, the cascade and the layout. The reader takes the computed style and the boxes. A property that the painter cannot…
 
@@ -255,7 +255,7 @@ The reader of the DOM interpreter (dom.ts): walks a laid-out DOM subtree and giv
 - fn `diff(a: BoxNode, b: BoxNode): Rect | null` domread.ts:482 — The part of the surface (px from its origin) that paints otherwise in display list `b` than in `a`: the union…
 - types: `Rect` :9, `Mat` :11, `TextLook` :14, `TextItem` :24, `ImgItem` :37, `Look` :40, `BoxNode` :72, `Item` :94, `ReadEnv` :111
 
-## @pve/engine/dotcast
+## pve/engine/dotcast
 
 Figures in a place, on a page of dots (`dotpage`): the light of the lamps, a shadow on the floor and a mirror image in a wet one, for one figure or for a crowd. An actor is a function that draws something with its feet at (x, y). `DotCast.…
 
@@ -268,7 +268,7 @@ Figures in a place, on a page of dots (`dotpage`): the light of the lamps, a sha
   - t
 - types: `DotActor` :12, `CutBox` :15, `Cutout` :18, `Lamp` :21, `Air` :27, `Shade` :34, `Wet` :39, `Place` :49, `DotPlayer` :55
 
-## @pve/engine/dotdepth
+## pve/engine/dotdepth
 
 Who is in front of whom, on a page of dots (`dotpage`). A scene gives its things in any order, and says for each one where it stands: `z` is the row of its feet on the floor, and a larger `z` is nearer to us. No scene needs a sort or a hit…
 
@@ -278,7 +278,7 @@ Who is in front of whom, on a page of dots (`dotpage`). A scene gives its things
 - fn `depthFaults(before: DepthFrame | null, now: DepthFrame, least = 4): DepthFault[]` dotdepth.ts:189 — The faults of the order in the frame `now`.
 - types: `InDepth` :12, `DepthItem` :24, `DepthFrame` :35, `DepthFault` :41
 
-## @pve/engine/dotfigures
+## pve/engine/dotfigures
 
 The check of `pve dots --figures`: a figure that is missing for a moment, or that changes its look all at once. `dotpops` sees dots and lines of code. This one knows who is who, so it also finds the join of two scenes that draw the same fi…
 
@@ -288,7 +288,7 @@ The check of `pve dots --figures`: a figure that is missing for a moment, or tha
 - fn `figureReport(faults: readonly FigureFault[], frames: number, hits: readonly number[] = []): string` dotfigures.ts:116 — The list for the console.
 - types: `FigureLook` :9, `FigureFrame` :61, `FigureFault` :62
 
-## @pve/engine/dotlight
+## pve/engine/dotlight
 
 Light on a page of dots (`dotpage`). A dot cannot be half bright on a coarse grid, so light is a pattern of dots or a step of colour. haze, glow one flat colour in a pattern: fog, sparks, a halo from far. veil, shine the same in LIGHT step…
 
@@ -306,7 +306,7 @@ Light on a page of dots (`dotpage`). A dot cannot be half bright on a coarse gri
   - dark, start(), shut(), room(), add()
 - types: `DotBox` :118
 
-## @pve/engine/dotpage
+## pve/engine/dotpage
 
 A page of large dots (pixel art), drawn on the CPU: each dot is one packed colour, so a shape has hard edges from the start and a scene can read and change the dots itself. Nothing here is smooth: soft light is a dither or a colour step. D…
 
@@ -325,7 +325,7 @@ A page of large dots (pixel art), drawn on the CPU: each dot is one packed colou
   - dots, fill(), dot(), put(), rect(), within(), each(), bands(), line(), path(), poly(), spr(), box(), cross(), rows(), show()
 - types: `DotInks` :16, `DotPoint` :17
 
-## @pve/engine/dotpops
+## pve/engine/dotpops
 
 Finds what is there in one frame of a scene of dots and not in the next one: a check of a video, not a part of it. It knows who drew each dot, because the drawing methods of the page tell it, with the line of the scene that called them. So…
 
@@ -333,7 +333,7 @@ Finds what is there in one frame of a scene of dots and not in the next one: a c
 - fn `popReport({ pops, wanted, cuts, gpu, frames }: Pops, words?: RegExp): string` dotpops.ts:143 — The list for the console: the surest faults first, and one row for all that happens in one frame.
 - types: `Pop` :13, `PopRun` :17, `Pops` :99
 
-## @pve/engine/dotscale
+## pve/engine/dotscale
 
 Pictures of dots in more than one size, for a zoom that keeps hard edges and clear colours: no colour is mixed. DotShrink a whole picture with fewer dots. Each thing keeps its place and its shape, and thin lines stay. reduced one dot of a …
 
@@ -345,7 +345,7 @@ Pictures of dots in more than one size, for a zoom that keeps hard edges and cle
 - class `class HalfDots` dotscale.ts:147 — A page of half dots (2 w x 2 h) under a page of w x h whole dots.
   - dots, base, clear(), whole(), all(), flush(), rect(), coarse()
 
-## @pve/engine/dotsolid
+## pve/engine/dotsolid
 
 Solids on a page of dots (`dotpage`), seen from a corner. A place is a list of boxes on a grid, and each dot knows how near it is, so the order of the boxes does not matter. A step along x, one along y and one up end where they started. Th…
 
@@ -357,7 +357,7 @@ Solids on a page of dots (`dotpage`), seen from a corner. A place is a list of b
   - ink, near, flights, probe, box(), put(), done(), stairs(), arches(), windows(), tower(), tribar()
 - types: `Cell` :9, `Stand` :11, `Sheet` :30, `Flight` :32
 
-## @pve/engine/dottext
+## pve/engine/dottext
 
 Pixel art as text, for a terminal and for an agent that reads better than it sees. Two ways: letters one letter for each colour, with the list of colours under it. It is the form of a drawing in the scenes (`Rows` and `Inks`), so it can be…
 
@@ -368,13 +368,13 @@ Pixel art as text, for a terminal and for an agent that reads better than it see
 - fn `inkLine(inks: Readonly<Record<string, string>>)` dottext.ts:55 — The colours as they are written in a scene.
 - types: `Lettered` :26
 
-## @pve/engine/dotvideo
+## pve/engine/dotvideo
 
 What `pve dots` has to know of a video that is drawn on a page of dots. The command runs the scenes in Bun, without a browser and without a GPU, and shows the page before it goes to the GPU. A scene that keeps its page in a field needs not…
 
 - types: `DotLetters` :11, `DotPick` :13, `DotVideo` :15
 
-## @pve/engine/dotview
+## pve/engine/dotview
 
 A view into pages of dots on the GPU: a zoom or a flight that no page can draw, because each dot of the page gets larger than a dot. A dot stays a hard square at each size, and it is averaged when it is smaller than a sample, so nothing fl…
 
@@ -384,7 +384,7 @@ A view into pages of dots on the GPU: a zoom or a flight that no page can draw, 
   - draw(), dispose()
 - fn `pageTexture(dots: Uint32Array, w: number, h: number, drawn = true): THREE.DataTexture` dotview.ts:63 — The dots of a page as a texture for a view, the first row on top.
 
-## @pve/engine/drape
+## pve/engine/drape
 
 drape: a garment (a `Lathe` of puppet.ts: a skirt, a coat tail, a dress) that hangs over the limbs of a figure, solved for one pose at a time. No time steps and no state: the same pose always gives the same cloth, in any render order. Moti…
 
@@ -397,7 +397,7 @@ drape: a garment (a `Lathe` of puppet.ts: a skirt, a coat tail, a dress) that ha
 - fn `latheBody(L: Lathe, lift = 0, y0 = L.rings[0]!.y, y1 = L.rings[L.rings.length - 1]!.y, where?: (phi: number, y: number) => boolean): StrapBody` drape.ts:820 — A lathe as a strap body (points in its bone space): a point inside its surface between heights y0 and y1 (def…
 - types: `Capsule` :29, `DrapeOpts` :357, `StrapBody` :667, `StrapOpts` :669
 
-## @pve/engine/draw2d
+## pve/engine/draw2d
 
 Canvas2D drawing helpers with no story content: paths, edged boxes, a graph grid, plain type, impact stars, a reticle, a fill of the frame, a zoom, and glass that cracks or breaks into shards. Each colour and each font family comes in as a…
 
@@ -416,7 +416,7 @@ Canvas2D drawing helpers with no story content: paths, edged boxes, a graph grid
 - fn `shatter(c: CanvasRenderingContext2D, box: Box2D, at: readonly [number, number], age: number, seed: number, ink: string, draw: (g: CanvasRenderingCont…` draw2d.ts:206 — A pane that a hit breaks at `at`, `age` s after the hit: for 0.07 s the pane (`draw` onto the context it gets…
 - types: `Box2D` :8, `LabelStyle` :60, `BurstOpts` :85, `ReticleTag` :119
 
-## @pve/engine/engine
+## pve/engine/engine
 
 The engine: owns the renderer, loads scenes for the timeline, renders any song time deterministically (with preroll for stateful scenes), composites transitions, HUD, post.
 
@@ -424,7 +424,7 @@ The engine: owns the renderer, loads scenes for the timeline, renders any song t
   - renderer, ctx, assets, audio, lyrics, hud, post, comp, loaded, mixRT, sumRT, newRT, avgRT, tiles, lastSamples, lastErrors, lastShaded, finalRT, readback, blit, xfade, accum, generation, lastPost, errors, hudOff, overlayLoader, overlayScene, timeline, init(), warmNext(), paceLoads(), ensureClip(), renderClip(), reload(), reloadOverlay(), duration, prepare(), liveTime(), frameFor(), render(), composite(), readPixels(), readPixelsAsync(), RGB_BYTES, readStart(), readFinish(), dispose()
 - types: `TimelineEntry` :23, `EngineProject` :49, `InitProgress` :76, `AdaptiveSampling` :84
 
-## @pve/engine/figure/bake
+## pve/engine/figure/bake
 
 The baked design of a garment on a lathe: painted once into textures in the lathe's rest coordinates, so a frame of the GPU figure paints nothing. `col` holds the inks, `mask` the parts that the part shader shades (a free choice of the par…
 
@@ -434,7 +434,7 @@ The baked design of a garment on a lathe: painted once into textures in the lath
   - col, mask, gc, gm, colTex, maskTex, lost, res, ax, a(), u(), v(), fill(), line(), art(), done()
 - types: `UVs` :9
 
-## @pve/engine/figure/body
+## pve/engine/figure/body
 
 The body of a figure: a skeleton, two arms and two legs by FK and IK, springs that replay the recent motion, the draw layers of the arms and the head cards (steadied over time), the kinematics of the feet in their boots, and the probe of `…
 
@@ -446,7 +446,7 @@ The body of a figure: a skeleton, two arms and two legs by FK and IK, springs th
   - skel, still, trunk, trunkOf(), bones(), solveBones(), legEnds(), plantDrop(), armOf(), legOf(), pivotOf(), pivots(), plant(), rig(), lag(), steadyLayers(), applyLayers(), steady(), steadyOf(), footFlex(), footRoll(), bootDrop(), probe()
 - types: `FigurePose` :30, `FigureMotion` :122, `Bones` :128, `Limb` :131, `BodyArm` :135, `BodyLeg` :141, `BodyCard` :147, `Rig` :151, `Layers` :161, `Driver` :169, `LagChannel` :174, `Lag` :181, `BodyOpts` :184
 
-## @pve/engine/figure/character
+## pve/engine/figure/character
 
 A character: a body (`figure/body`: proportions, springs, the hooks of the hands and head cards), a style (`figure/style`) and an ordered list of parts (`figure/part`). `figure(spec)` puts it together. solve the rig of a pose (layers stead…
 
@@ -457,7 +457,7 @@ A character: a body (`figure/body`: proportions, springs, the hooks of the hands
   - reserve(), warm(), draw(), box(), render(), renderAt(), clear()
 - types: `CharacterSpec` :30, `CharacterSolve` :43, `SolveOpts` :51, `CharacterGLOpts` :197, `CharacterDraw` :203
 
-## @pve/engine/figure/drill
+## pve/engine/figure/drill
 
 A drill: a twin-tail wound as a helix ribbon (a ringlet, a drill curl), hung from a card on the head. The shape is data (`DrillShape`: the turns, the length, the radius and its taper, the bend of the springs, the light); the code is the sa…
 
@@ -477,7 +477,7 @@ A drill: a twin-tail wound as a helix ribbon (a ringlet, a drill curl), hung fro
 - fn `drillTag(dr: DrillState)` figure/drill.ts:600 — The place of a drill's tag on a figure: the side, over the head (layer 3) or behind all (layer 0).
 - types: `DrillPose` :26, `DrillShape` :46, `DrillLook` :68, `DrillPaint` :169, `DrillsDef` :390, `DrillState` :411, `DrillDepth` :532
 
-## @pve/engine/figure/face
+## pve/engine/figure/face
 
 The face of a figure as a part. A face is data (`FaceDef`); the code is the same for every face. It lies on a head (`figure/head`): its features are meshes on patches of the head's surface by (phi, y) (`HeadSurface`). solve `solveFace`: th…
 
@@ -497,7 +497,7 @@ The face of a figure as a part. A face is data (`FaceDef`); the code is the same
 - fn `facePart<P extends FigurePose & FaceParams<string, string>>(def: FaceDef, surf: FaceSurface, o: { when?: (p: P) => boolean } = {}): Part<P, FacePartS…` figure/face.ts:877 — The face `def` on the head of a character (`figure/part`), on the surface `surf`, for the poses of `when` (de…
 - types: `FaceEyes` :30, `FaceMouth` :32, `FaceParams` :35, `FaceMouths` :71, `FaceState` :99, `FacePatch` :146, `GPt` :149, `EyeGpu` :154, `Poly` :183, `AnimeEyeGpu` :186, `DotEyeGpu` :226, `MouthGpu` :235, `CardShow` :264, `CardGpu` :272, `FaceCard` :286, `FaceDef` :289, `FaceGL` :722, `FaceSurface` :843, `FacePartState` :866
 
-## @pve/engine/figure/footwear
+## pve/engine/figure/footwear
 
 The footwear of a figure: a boot (or a shoe) as a definition (`BootDef`: the shaft, the foot, the sole, the straps with their buckles, the laces, the seams and the lugs, as numbers) and the code that is the same for every boot: GPU `makeBo…
 
@@ -508,7 +508,7 @@ The footwear of a figure: a boot (or a shoe) as a definition (`BootDef`: the sha
 - fn `plainShoe(foot: Proportions['foot'], look: BootLook): BootDef` figure/footwear.ts:335 — A plain low shoe for a foot of the proportions `foot` (`Proportions.foot`: the ankle point at the pivot's hei…
 - types: `BootRing` :26, `BootBand` :30, `BootLook` :34, `BootDef` :41, `BootState` :281, `FootwearPartOpts` :284
 
-## @pve/engine/figure/gait
+## pve/engine/figure/gait
 
 Gaits of a figure body (`figure/body.ts`): a walk, a run or a sprint as pure functions of the cycle phase. `gait` solves the legs, the hip and the arm swing from kinogram keys, for the leg lengths, the hip and the feet of the body's `Propo…
 
@@ -521,7 +521,7 @@ Gaits of a figure body (`figure/body.ts`): a walk, a run or a sprint as pure fun
 - fn `gait(P: Proportions, u: number, g: Gait): FigurePose & { footR: V3; footL: V3 }` figure/gait.ts:136 — The legs, hips, arms and lean of a gait at phase u for a body of proportions `P` (one cycle of two steps per …
 - types: `Gait` :17
 
-## @pve/engine/figure/garment
+## pve/engine/figure/garment
 
 The garments of a figure: cloth that hangs on the body (skirts, a coat tail, an underskirt), straps and loops hung on pins, solved together with the engine cloth (`cloth.ts`) and drawn with a design given as data. garments `Garment`: a lis…
 
@@ -544,7 +544,7 @@ The garments of a figure: cloth that hangs on the body (skirts, a coat tail, an 
 - fn `garmentPart<P extends FigurePose, A extends object = object, K extends string = string>(spec: GarmentPartSpec<P, A, K>): Part<P, GarmentSolve | null,…` figure/garment.ts:955 — The garments as a part of a character (`figure/part`): `solve` hangs them for the pose (`wear`, `solveGarment…
 - types: `GarmentInk` :39, `GarmentPanel` :44, `ClothDesign` :69, `GarmentCard` :83, `StrapDesign` :93, `Garment` :102, `GarmentRest` :113, `GarmentOn` :132, `GarmentSolve` :142, `LegRadii` :395, `GarmentPaint` :513, `GarmentHost` :675, `GarmentFrame` :686, `GarmentMats` :694, `GarmentWear` :886, `GarmentPartSpec` :898
 
-## @pve/engine/figure/gpu
+## pve/engine/figure/gpu
 
 The GPU kit of the figure painters: a figure drawn as triangle meshes into an orthographic layer whose camera looks along -z at figure space mapped to device px (y down). The depth buffer decides what is in front. meshes `Surf`: a dynamic …
 
@@ -590,7 +590,7 @@ The GPU kit of the figure painters: a figure drawn as triangle meshes into an or
 - fn `celLookGlsl(l: CelLook, pad = ' '): string` figure/gpu.ts:599 — The GLSL of a `CelLook`: it sets `gl_FragColor`.
 - types: `CelLook` :589, `RimBy` :593
 
-## @pve/engine/figure/hair
+## pve/engine/figure/hair
 
 Hair as a part of a figure. A hair is data (`HairDef`); the code is the same for every hair. Its pieces: shell the hair volume over the head with an opening for the face: a crown mesh down to its hem (`Hem`), with an inner hem ring that cl…
 
@@ -609,7 +609,7 @@ Hair as a part of a figure. A hair is data (`HairDef`); the code is the same for
 - fn `hairPart<P extends FigurePose & HairParams>(def: HairDef, o: { when?: (p: P) => boolean; swap?: boolean } = {}): Part<P, HairPartState | null>` figure/hair.ts:493 — The hair of `def` as a part of a character (`figure/part`), for the poses of `when` (default all).
 - types: `Hem` :39, `AhogeDef` :65, `ShellRing` :79, `Tuft` :83, `HairLook` :88, `ClipLook` :107, `HairGpu` :110, `HairDef` :141, `HairSwap` :151, `HairParams` :154, `HairState` :177, `HairPartState` :461
 
-## @pve/engine/figure/hand
+## pve/engine/figure/hand
 
 The hand of a figure: one skeleton, a solve on the body, a GPU painter and a part. The numbers of one hand (its size, its fingers, its palm, the sleeve round the forearm, its look) are a `HandDef`. The engine has no character's hand: a cha…
 
@@ -633,7 +633,7 @@ The hand of a figure: one skeleton, a solve on the body, a GPU painter and a par
 - fn `plainHand(scale: number, look: HandLook, fore: readonly (readonly [number, number])[], line = 1.55): HandDef` figure/hand.ts:970 — The mannequin's hand (and any figure's that has none of its own): the engine's palm with five plain fingers, …
 - types: `FingerDef` :44, `HandLook` :56, `HandDef` :66, `HandTouch` :235, `ArmIn` :242, `HandOut` :256, `HandShape` :451, `HandParams` :454, `HandArm` :466, `HandContact` :476, `HipContact` :485, `HandContacts` :492, `HandsSpec` :519, `HandState` :919, `HandPartOpts` :923
 
-## @pve/engine/figure/head
+## pve/engine/figure/head
 
 The head of a figure as data (`HeadDef`): the code is the same for every head. Head space is the rest space of the head bone of `figure/body` (y down, +z the front, +x the figure's left). gpu a sculpted head mesh: rings (`HeadRing`) with s…
 
@@ -655,7 +655,7 @@ The head of a figure as data (`HeadDef`): the code is the same for every head. H
 - fn `headPart<P extends FigurePose>(def: HeadDef, o: HeadPartOpts<P> = {}): Part<P, HeadPartState | null>` figure/head.ts:629 — The head `def` as a part (`figure/part`): the neck (debug tag `neck`, layer 2) and the head (tag `head`, laye…
 - types: `HeadRing` :28, `HeadFall` :32, `HeadTerm` :36, `HeadNose` :41, `HeadPath` :46, `HeadExtrude` :49, `HeadSkin` :61, `HeadGpu` :73, `NeckDef` :101, `HeadDef` :110, `HeadSurface` :122, `SculptSurface` :154, `SkinMarks` :344, `HeadMeshes` :544, `HeadPartOpts` :609, `HeadPartState` :615
 
-## @pve/engine/figure/hexapod
+## pve/engine/figure/hexapod
 
 Spider legs for a figure (after Factorio's spidertron): six jointed 3D legs on a ring at the hips that run in an alternating tripod gait, and fold up under the ring. Geometry only: the caller draws the legs and the ring, in its own style, …
 
@@ -663,7 +663,7 @@ Spider legs for a figure (after Factorio's spidertron): six jointed 3D legs on a
 - fn `hexapodLegs(H: Hexapod, ph: number, fold: number, X: PointXf): { legs: HexapodLeg[]; zc: number }` figure/hexapod.ts:56 — The six legs of spider `H` at tripod phase `ph` (`tripodPhase`), folded by `fold` (0 out and running, 1 folde…
 - types: `PointXf` :7, `Hexapod` :20, `HexapodLeg` :42
 
-## @pve/engine/figure/ink
+## pve/engine/figure/ink
 
 The ink context of one figure draw: the painters of `figure/paint2d` and of the parts take it in place of module state. `g` is the ink factor (a line of w units is w * g units wide on the figure, so the line keeps its sheet width when the …
 
@@ -671,7 +671,7 @@ The ink context of one figure draw: the painters of `figure/paint2d` and of the 
 - fn `lw(k: Ink, w: number)` figure/ink.ts:17 — The width of a line of `w` units on the figure (times the ink factor).
 - types: `Ink` :7
 
-## @pve/engine/figure/layer
+## pve/engine/figure/layer
 
 A figure surface (`FigureSurface` of `figure/show`) of a Canvas2D layer with GPU figures between its cuts. A figure that draws on the GPU (`CharacterGL` of `figure/character`) cuts the layer where it draws: what the canvas holds so far bec…
 
@@ -680,7 +680,7 @@ A figure surface (`FigureSurface` of `figure/show`) of a Canvas2D layer with GPU
   - layer, begin(), cut(), end(), dispose()
 - types: `GpuFigures` :15
 
-## @pve/engine/figure/legwear
+## pve/engine/figure/legwear
 
 What a figure wears on its legs: stockings, socks, bands and the bare skin, as data (`LegwearDef`: the leg's shape and the look of each leg) and the code that is the same for every leg: look a cover from a height down to the ankle (a thigh…
 
@@ -690,7 +690,7 @@ What a figure wears on its legs: stockings, socks, bands and the bare skin, as d
 - fn `legwearPart<P extends FigurePose>(def: LegwearDef, style: FigureStyle, o: LegwearPartOpts<P> = {}): Part<P, LegwearState[]>` figure/legwear.ts:153 — The legs of `def` as a part (`figure/part`): it draws the legs (thigh, knee, shin) with what they wear, in pl…
 - types: `LegShape` :21, `LegInk` :29, `LegLook` :32, `LegwearDef` :45, `LegCapHost` :109, `LegwearState` :139, `LegwearPartOpts` :143
 
-## @pve/engine/figure/mannequin
+## pve/engine/figure/mannequin
 
 The mannequin: a plain figure of the engine, built from the parts of `figure/part` on the body of `figure/body`. It shows that a body is code plus numbers: a build (`MannequinBuild`: the height, the head, the neck, the shoulders, the hips,…
 
@@ -712,7 +712,7 @@ The mannequin: a plain figure of the engine, built from the parts of `figure/par
 - const `MANNEQUIN_MOCAP: MocapRig<MannequinPose>` figure/mannequin.ts:794 — The neutral mannequin as a target of `pve track` (`figure/mocap`): the retarget on its proportions, with the …
 - types: `MannequinBuild` :54, `MannequinBuildName` :79, `MannequinAct` :148, `MannequinPose` :157, `MannequinHairdo` :172, `MannequinRenderer` :651
 
-## @pve/engine/figure/mocap
+## pve/engine/figure/mocap
 
 Motion capture tracks (`pve track`): a scene plays a baked track of a performer's motion on a figure. The bake reads footage, finds the 2D whole-body points of one person and retargets them to each rig. A scene only reads the baked numbers…
 
@@ -736,7 +736,7 @@ Motion capture tracks (`pve track`): a scene plays a baked track of a performer'
 - fn `mocapParts(rec: MocapRecord): { eyeOpenR: number; eyeOpenL: number; look?: [number, number]; browLift: number; browTilt: number; mouthShape: MouthSha…` figure/mocap.ts:687 — The face (`figure/face`: eyes, the gaze when the record has it, brows, a continuous mouth) and the hands (`fi…
 - types: `MocapFaceField` :25, `MocapFace` :29, `TrackChannel` :32, `TrackHeader` :49, `MocapField` :148, `TrackContacts` :152, `MocapRig` :156, `GapFade` :205, `MocapData` :244, `MocapSample` :256, `FramePair` :259, `Bone2D` :407, `MocapBone` :410, `MocapRecord` :416, `PlantOptions` :544
 
-## @pve/engine/figure/oncanvas
+## pve/engine/figure/oncanvas
 
 A GPU figure on any Canvas2D canvas. A `FigureLayer` (`figure/layer`) puts GPU figures between the cuts of its own canvas. For every other canvas (a page, a small picture, a drawing under a clip) `CanvasFigures.draw` renders the same figur…
 
@@ -744,7 +744,7 @@ A GPU figure on any Canvas2D canvas. A `FigureLayer` (`figure/layer`) puts GPU f
 - class `class CanvasFigures<P extends FigurePose, A extends object, K extends string>` figure/oncanvas.ts:52 — The GPU painter of a character for ordinary canvases (see the header).
   - draw(), warm()
 
-## @pve/engine/figure/paint2d
+## pve/engine/figure/paint2d
 
 The Canvas2D kit of the figure painters: traced outlines filled and inked, lines with a level of detail, clips, stitches, the halftone, cards and drawings on lathe surfaces. Line widths are figure units times the ink factor of the ink cont…
 
@@ -766,7 +766,7 @@ The Canvas2D kit of the figure painters: traced outlines filled and inked, lines
 - fn `card(c: CanvasRenderingContext2D, at: V3, roll: number, ax: number, ay: number, sx: number, fn: () => void)` figure/paint2d.ts:147 — A card drawn at a projected anchor: a front-view drawing whose point (ax, ay) lands on `at`, turned by `roll`…
 - types: `Q` :9, `Pts` :11
 
-## @pve/engine/figure/part
+## pve/engine/figure/part
 
 The part contract of a figure: what a part (a garment, the hair, the face, the boots, the hands, or the plain body pieces of the mannequin) gives so that a character can be put together from a list of parts (`figure/character`). A part nev…
 
@@ -780,13 +780,13 @@ The part contract of a figure: what a part (a garment, the hair, the face, the b
 - fn `armPush(f: GpuFrame, layer: number, E: V3, W: V3): number` figure/part.ts:92 — How far an arm comes toward the camera on the GPU (the sleeves' and the hands' `push`): an arm on the top dra…
 - types: `PartTag` :34, `Channel` :43, `HeadMeshesGL` :77, `FigureSolve` :102, `PieceJoin` :116, `PartPiece` :133, `Paint2D` :144, `GpuBuild` :150, `GpuFrame` :162, `PartGpu` :200, `Part` :207
 
-## @pve/engine/figure/proportions
+## pve/engine/figure/proportions
 
 The proportions of a figure body (`figure/body.ts`): every number of the skeleton, the limbs, the feet and the draw layers. A body of another size or shape (taller, wider, another head) is the same code with other numbers. Units: figure un…
 
 - types: `Proportions` :9
 
-## @pve/engine/figure/show
+## pve/engine/figure/show
 
 The figure pass: a frame that shows the figures of the scenes alone, clean, on a transparent ground (`pve still A figure renderer defines its kind once (`figureKind`) and calls `recordFigure` at the top of its draw, with the context it dra…
 
@@ -799,7 +799,7 @@ The figure pass: a frame that shows the figures of the scenes alone, clean, on a
 - fn `renderFigures(renderer: THREE.WebGLRenderer, t: number, out: THREE.WebGLRenderTarget)` figure/show.ts:117 — Engine: draw the figures recorded since `beginFigures` again, in their order, each run of calls on one surfac…
 - types: `FigureSurface` :21, `FigureMode` :27, `FigureKind` :30, `FigureCall` :51
 
-## @pve/engine/figure/sleeve
+## pve/engine/figure/sleeve
 
 The sleeves of a figure's top: a definition (`SleeveDef`: the sizes of the sleeve, the cuff and the armhole, and the look of each side, as data) and the code that is the same for every sleeve: GPU `makeSleeve`: a swept tube from the armhol…
 
@@ -812,7 +812,7 @@ The sleeves of a figure's top: a definition (`SleeveDef`: the sizes of the sleev
 - fn `sleevePart<P extends FigurePose>(def: SleeveDef, o: SleevePartOpts<P> = {}): Part<P, SleeveState[]>` figure/sleeve.ts:455 — The sleeves of `def` as a part (`figure/part`) : `sleevePiece` and `sleeveGeos`, the ink hull 2 lines wide.
 - types: `SleeveShader` :25, `SleeveCrest` :44, `SleeveGpu` :50, `SleeveDef` :71, `SleeveGeos` :200, `SleeveState` :442, `SleevePartOpts` :446
 
-## @pve/engine/figure/stairs
+## pve/engine/figure/stairs
 
 Feet on footholds (`figure/body.ts`): a figure that runs in place over a scrolling floor sets each foot on a list of footholds (the floor, the treads of a stair, a place in the air) and swings it from one to the next. A standing foot keeps…
 
@@ -820,7 +820,7 @@ Feet on footholds (`figure/body.ts`): a figure that runs in place over a scrolli
 - fn `leap(g: number, up: number, drop: number)` figure/stairs.ts:144 — A leap off the top of a stair down to the floor `drop` px below, under gravity `g` (px/s²), leaving the edge …
 - types: `Foothold` :16, `SwingShape` :29, `FootholdOpts` :41, `FootAt` :62
 
-## @pve/engine/figure/stride
+## pve/engine/figure/stride
 
 The stride clock of a figure that runs to a grid (`figure/gait.ts`): its gait phase over time when its step rate changes (a run that quickens into short steps), a gait whose planted foot keeps to a moving floor, and the landing of a swing …
 
@@ -831,7 +831,7 @@ The stride clock of a figure that runs to a grid (`figure/gait.ts`): its gait ph
 - fn `swingLanding(u: number, side: number, duty: number, cycle: number, window: number): number` figure/stride.ts:83 — How much foot `side` (0 right, 1 left: half a cycle later) is in the last `window` s of its swing at gait pha…
 - types: `StrideKnot` :19, `StrideClock` :22
 
-## @pve/engine/figure/style
+## pve/engine/figure/style
 
 The style of a figure: the inks, the greys, the line widths and the halftone that its painters use, on Canvas2D and on the GPU. A project makes one style from its own palette (`new FigureStyle`) and passes it to the painters through the in…
 
@@ -841,7 +841,7 @@ The style of a figure: the inks, the greys, the line widths and the halftone tha
   - GLSL: `bool dotAt(vec2 px)` :91, `vec3 shade(vec3 c, float lv)` :95
 - types: `RGB` :12, `Halftone` :15, `StyleSpec` :29
 
-## @pve/engine/figure/top
+## pve/engine/figure/top
 
 The top of a figure: a jacket, a shirt or a bodice as a shell over the trunk of the body (`Body.trunkOf`: the trunk lathe of the proportions, skinned to the chest and the pelvis), with a stand collar. A definition (`TopDef`) holds the desi…
 
@@ -854,7 +854,7 @@ The top of a figure: a jacket, a shirt or a bodice as a shell over the trunk of 
 - fn `topPart<P extends FigurePose>(def: TopDef, o: TopPartOpts<P> = {}): Part<P, TopState | null>` figure/top.ts:325 — The top `def` as a part (`figure/part`) of a body with a trunk (`Proportions.trunk`).
 - types: `TopCol` :27, `TopShaderMark` :31, `TopMarks` :49, `TopShader` :52, `TopLathe` :72, `TopBox` :75, `TopGpu` :78, `TopDef` :96, `TopState` :299, `TopPartOpts` :314
 
-## @pve/engine/figure/volumes
+## pve/engine/figure/volumes
 
 The volumes of a figure body and its clothes (`Vol`): lathes in a bone frame (a jacket, a skirt), polar hulls measured from a mesh (a head with its hair) and tapered capsules (the thighs, an arm). `bodyDist` gives the signed distance of a …
 
@@ -869,7 +869,7 @@ The volumes of a figure body and its clothes (`Vol`): lathes in a bone frame (a 
   - place(), local(), facingMiddle(), facing(), frame()
 - types: `Vol` :15, `PolarHull` :29, `Hit` :65
 
-## @pve/engine/footage
+## pve/engine/footage
 
 Footage in the picture, frame-exact by song time. `pve assets intra <id>` encodes a footage asset to an H.264 stream with a key frame every `gop` frames and no B-frames, so any frame decodes from the key frame before it, and playback decod…
 
@@ -889,14 +889,14 @@ Footage in the picture, frame-exact by song time. `pve assets intra <id>` encode
 - fn `footageFrames(ctx: Pick<SceneCtx, 'asset' | 'assetInfo'>, id: string, o: { frames?: readonly number[]; trim?: boolean } = {}): Promise<FootageFrames>` footage.ts:732 — Loads single frames of footage asset `id` (`frames`: their numbers, default all) for a picture that a scene p…
 - types: `IntraIndex` :20, `ByteSource` :40, `FootageRepeat` :424, `FootageOptions` :427, `FootageFrames` :712
 
-## @pve/engine/footagepicture
+## pve/engine/footagepicture
 
 The pictures of footageFrames: the planes of a decoded frame -> an ImageBitmap. The conversion of one 1080p frame takes tens of milliseconds, so it runs in a worker: pictures that load while the song plays do not hold up the page. The pixe…
 
 - fn `framePicture(b: Uint8Array | ImageBitmap, w: number, h: number, alpha: boolean, trim: number | null): Promise<FramePicture>` footagepicture.ts:48 — The picture of a frame.
 - types: `FramePicture` :7
 
-## @pve/engine/footagepixels
+## pve/engine/footagepixels
 
 The pixels of a decoded footage frame for a Canvas2D picture: the conversion and the search for the part that shows. No imports: the worker of footageFrames (footagepixels.worker.ts) runs this file off the main thread.
 
@@ -905,13 +905,13 @@ The pixels of a decoded footage frame for a Canvas2D picture: the conversion and
 - fn `rgbPixels(b: ImageBitmap, w: number, h: number, alpha: boolean): Uint8ClampedArray<ArrayBuffer>` footagepixels.ts:60 — The pixels of a frame that the browser converted to RGB (see RGB_FRAG in footage.ts): Firefox gives such fram…
 - types: `PixelBox` :30
 
-## @pve/engine/footagepixels.worker
+## pve/engine/footagepixels.worker
 
 The worker of footageFrames: the planes of a decoded frame -> an ImageBitmap, off the main thread (footagepicture.ts starts it).
 
 - types: `PictureJob` :5, `PictureDone` :6
 
-## @pve/engine/frost
+## pve/engine/frost
 
 Frost on a picture: ice grows in from the edges of a w x h rectangle and is drawn on a TextLayer (for example inside the picture of a window, so that windows above it stay clear). All the work is done once in the constructor: every pixel o…
 
@@ -921,7 +921,7 @@ Frost on a picture: ice grows in from the edges of a w x h rectangle and is draw
   - count(), draw()
 - types: `Rgb8` :18, `FrostColours` :21, `FrostOpts` :25
 
-## @pve/engine/gl
+## pve/engine/gl
 
 GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a texture compositor and Canvas2D layers uploaded as textures.
 
@@ -971,12 +971,12 @@ GL plumbing on top of three.js: HDR render targets, fullscreen shader passes, a 
 - fn `missingAt(root: THREE.Object3D, spans: readonly (readonly [number, number])[], t: number, cell?: number)` gl.ts:683 — `setMissing` from time spans `[from, to)`: the object shows the checker while t is in a span.
 - types: `PassUniforms` :119, `PassValues` :121, `BlendMode` :245, `GlitchOptions` :287, `TimerQueryExt` :384
 
-## @pve/engine/glsl/common
+## pve/engine/glsl/common
 
 - const `GLSL_COMMON = '…'` glsl/common.ts:10 — Shared GLSL (ES 3.0) prepended to every FSPass.
   - GLSL: `float pxLine(float d, float a, float b)` :258, `float rampLine(float d, float hw, float aa)` :260, `float aaStroke(float d, float wd)` :267, `vec2 rgss(int k)` :29, `float sat(float x)` :31, `vec3 sat(vec3 x)` :32, `float remap(float x, float a, float b, float c, float d)` :33, `mat2 rot2(float a)` :34, `float luma(vec3 c)` :35, `float hash11(float p)` :42, `float hash12(vec2 p)` :43, `vec2 hash22(vec2 p)` :44, `float hash13(vec3 p3)` :45, `vec3 hash33(vec3 p3)` :46, `vec3 _mod289(vec3 x)` :49, `vec4 _mod289(vec4 x)` :50, `vec2 _mod289(vec2 x)` :51, `vec3 _permute(vec3 x)` :52, `vec4 _permute(vec4 x)` :53, `vec4 _taylorInvSqrt(vec4 r)` :54, `float snoise(vec2 v)` :55, `float snoise(vec3 v)` :68, `float fbm(vec2 p, int oct)` :87, `float fbm(vec3 p, int oct)` :88, `vec2 curl2(vec2 p, float t)` :90, `float sdCircle(vec2 p, float r)` :98, `float sdBox(vec2 p, vec2 b)` :99, `float sdSegment(vec2 p, vec2 a, vec2 b)` :100, `float sdSphere(vec3 p, float r)` :102, `float sdBox3(vec3 p, vec3 b)` :103, `float sdCapsule(vec3 p, vec3 a, vec3 b, float r)` :104, `float sdTorus(vec3 p, vec2 t)` :105, `float smin(float a, float b, float k)` :106, `float smax(float a, float b, float k)` :107, `vec3 camRay(vec2 frag, vec3 ro, vec3 ta, float fov, float roll)` :111, `vec3 fogTo(vec3 c, vec3 col, float dist, float density)` :119, `bool raySphere(vec3 ro, vec3 rd, vec3 center, float radius, out float t0, out float t1)` :122, `bool rayAABB(vec3 ro, vec3 rd, vec3 bMin, vec3 bMax, out float t0, out float t1)` :135, `float hitEps(float t, float focal, float baseEps)` :147, `float specularAA(vec3 n, float roughness, float strength)` :155, `float diffuseBurley(vec3 N, vec3 L, vec3 V, float roughness)` :167, `vec3 reconstructNormalZ(vec2 xy)` :180, `float bayer4(vec2 p)` :186, `float bayer8(vec2 p)` :198, `vec3 gtToneMap(vec3 x)` :217, `float _ss3(float t)` :246, `float _inkHalfWidth(float L, float R, float X)` :247, `float _boxLine(float x, float m, float r)` :251, `float aaFill(float d)` :265, `float hatchD(float u, float darkness, float du)` :275, `float hatch(float u, float darkness)` :283, `float engrave(vec2 uv, float darkness, float freq, float angle)` :285, `float halftoneDots(vec2 p, float cell, float ang, float dark)` :296, `vec3 _pow1_24(vec3 c)` :305, `vec3 _pow24(vec3 u)` :310, `vec3 toSRGB(vec3 c)` :318, `vec3 toLinear(vec3 c)` :319, `vec3 heat(float x)` :322
 
-## @pve/engine/glsl/print
+## pve/engine/glsl/print
 
 The print look in GLSL: the parts that a picture needs to read as ink on paper. `print.ts` has the pass that prints any picture with a set of inks. These chunks are for a scene that writes its own print shader. Both go after `GLSL_COMMON`,…
 
@@ -985,7 +985,7 @@ The print look in GLSL: the parts that a picture needs to read as ink on paper. 
 - const `PRINT_GLSL = '…'` glsl/print.ts:51 — One black plate and spot inks on bone paper.
   - GLSL: `float printL(float lum)` :54, `float printTone(float lum, vec2 px, float cell)` :55, `float printInk(vec4 v)` :59, `float printThin(vec2 uv, float k, float r)` :63, `float printToneAt(vec2 uv, vec4 v, vec2 px, float cell)` :74, `float _printTooth(vec2 px)` :79, `float _printSpotMottle(vec2 px)` :85, `vec3 printPaper(vec2 px)` :92, `vec4 printSpot(vec3 raw, vec2 px)` :98, `float printSpotCov(vec3 raw, float a, vec2 px, float cell)` :106, `vec3 printText(vec3 lin, vec2 px, vec3 paperCol, float canvas)` :117, `float printSpeck(vec2 px, float grainF, float noise, float amount)` :127
 
-## @pve/engine/glyphstrokes
+## pve/engine/glyphstrokes
 
 Kanji whose strokes move on their own: a glyph taken apart along its font outlines. The variable Noto fonts of Japanese (and others that are drawn stroke by stroke) keep each stroke as a closed contour that overlaps its neighbours, so a ka…
 
@@ -995,7 +995,7 @@ Kanji whose strokes move on their own: a glyph taken apart along its font outlin
 - fn `addStrokes(batch: GlyphBatch, set: SetText, o: AddStrokesOpts)` glyphstrokes.ts:204 — Adds a text of `setType` with its glyphs taken apart into strokes.
 - types: `Stroke` :19, `StrokeAt` :154, `StrokePose` :166, `StrokeMove` :167, `AddStrokesOpts` :187
 
-## @pve/engine/hbtext
+## pve/engine/hbtext
 
 GPU text: HarfBuzz shaping, variable fonts, outlines and glyphs that the fragment shader draws from their curves (hb-gpu, the Slug algorithm). Use it for type that moves, zooms or changes its axes: 1500 moving glyphs cost about as much as …
 
@@ -1012,7 +1012,7 @@ GPU text: HarfBuzz shaping, variable fonts, outlines and glyphs that the fragmen
 - fn `addText(batch: GlyphBatch, font: HbFont, text: string, o: TextOpts): number` hbtext.ts:655 — Shapes `text` and adds its glyphs to a 2D batch (logical px, y down) with the baseline at (x, y).
 - types: `PathCmd` :55, `ShapedGlyph` :62, `ShapeOpts` :63, `Extents` :64, `GlyphRef` :65, `GlyphOpts` :66, `TextOpts` :642
 
-## @pve/engine/hud
+## pve/engine/hud
 
 Global HUD layer, composited by the post chain over the graded frame: the crop-mark frame and the project overlay (video.json "overlay"). The frame only appears when a scene asks for it (post `frame`).
 
@@ -1020,14 +1020,14 @@ Global HUD layer, composited by the post chain over the graded frame: the crop-m
   - layer, draw(), dispose()
 - types: `HudState` :9
 
-## @pve/engine/image
+## pve/engine/image
 
 Image assets as textures. A picture that a scene loads with an <img> element decodes when it is first drawn, which takes longer than a frame at 1080p: playback stops for it. `imageTexture` decodes in the background and uploads while the sc…
 
 - fn `imageTexture(ctx: Pick<SceneCtx, 'asset' | 'renderer'>, id: string, o: ImageTextureOptions = {}): Promise<THREE.Texture>` image.ts:21 — The picture of image asset `id` as a texture that is ready to draw: decoded and on the GPU.
 - types: `ImageTextureOptions` :7
 
-## @pve/engine/jpeg-light
+## pve/engine/jpeg-light
 
 The light form of the JPEG effect (jpeg.ts), for a player with light effects: the same steps in fewer reads. The luma has the size of the frame and the chroma has its own planes, a quarter of the pixels, and the cosines come from a table. …
 
@@ -1037,7 +1037,7 @@ The light form of the JPEG effect (jpeg.ts), for a player with light effects: th
 - class `class JpegLight` jpeg-light.ts:108
   - all, render(), dispose()
 
-## @pve/engine/jpeg
+## pve/engine/jpeg
 
 A real JPEG re-save on the GPU, without the entropy coder: 8x8 DCT of the luma, 4:2:0 chroma (16x16 px blocks), quantization with the baseline tables at a quality, inverse DCT. Four separable passes of 8 taps. `passes` re-saves run in one …
 
@@ -1047,7 +1047,7 @@ A real JPEG re-save on the GPU, without the entropy coder: 8x8 DCT of the luma, 
   - render(), warm(), warmAsync(), dispose()
 - types: `JpegOpts` :116
 
-## @pve/engine/lines
+## pve/engine/lines
 
 GPU line batches: thousands of anti-aliased capsule segments per frame, in 2D pixel space (origin top-left, y down) or in 3D with any camera. Use for line fields, hatching, fur, flow streamlines, wireframes etc.
 
@@ -1055,7 +1055,7 @@ GPU line batches: thousands of anti-aliased capsule segments per frame, in 2D pi
   - mesh, geo, mat, count, scene, cam2D, screen2D, capacity, clear(), seg(), seg2(), polyline(), render(), dispose()
 - types: `LineBlend` :59
 
-## @pve/engine/lit
+## pve/engine/lit
 
 The lit low-poly kit. A world renders at 640x360 (the logical frame, x3 to the 1920x1080 frame) in real light: three.js lights (a sun or a moon with a shadow map, hemisphere ambient, point and spot lights, fog). `litview.ts` renders it int…
 
@@ -1090,7 +1090,7 @@ The lit low-poly kit. A world renders at 640x360 (the logical frame, x3 to the 1
 - fn `camera(fov: number, near = 0.05, far = 2000)` lit.ts:674 — A perspective camera with the 16:9 aspect of the frame.
 - types: `Col` :68, `Cell` :88, `Face` :342, `BoxFaces` :347, `LitExtra` :477
 
-## @pve/engine/litview
+## pve/engine/litview
 
 One view of a lit world (see `lit.ts`): the 640x360 HDR target, the sky, the bloom chain and the output pass. Lit windows, lamps and screens are emissive and bloom. The output pass tone-maps the frame, lays the text layer over it, quantize…
 
@@ -1101,7 +1101,7 @@ One view of a lit world (see `lit.ts`): the 640x360 HDR target, the sky, the blo
 - fn `posedOnce(renderer: THREE.WebGLRenderer, scene: THREE.Scene, draw: () => void)` litview.ts:378 — Runs `draw`: the renders of one frame of a scene that is posed, through more than one camera (the windows of …
 - types: `Sky` :16, `Output` :25
 
-## @pve/engine/lyricline
+## pve/engine/lyricline
 
 Lyric lines on a Canvas2D, from the written units and phrases of a line (`lyrics.ts`): a sung line whose glyphs appear one by one on their syllables and land with a small knock, its English that appears phrase by phrase, and the count of c…
 
@@ -1111,7 +1111,7 @@ Lyric lines on a Canvas2D, from the written units and phrases of a line (`lyrics
 - fn `glossLine(c: CanvasRenderingContext2D, L: Line, t: number, x: number, y: number, o: GlossLineOpts)` lyricline.ts:97 — The English of a sung line (its written phrases), a little open (5 % of the size between letters).
 - types: `SungLineOpts` :19, `GlossLineOpts` :75
 
-## @pve/engine/lyrics
+## pve/engine/lyrics
 
 Word-timed lyrics (from user_input/lyrics.calibrated.json) with queries for karaoke rendering.
 
@@ -1131,7 +1131,7 @@ Word-timed lyrics (from user_input/lyrics.calibrated.json) with queries for kara
 - fn `rubyOf(u: WrittenUnit, syls: Syl[]): string | null` lyrics.ts:373 — The ruby (furigana reading in hiragana) of a unit from its sung syllables.
 - types: `Word` :4, `WrittenUnit` :18, `WrittenPhrase` :27, `LineWritten` :36, `Line` :46, `LyricsInputLine` :57, `Syl` :190, `Kana` :348
 
-## @pve/engine/marks
+## pve/engine/marks
 
 Object marks: a scene names what it draws ("first-i", "syl:mir", "ac-unit") with a box in frame px. The engine clears the list before each composite and tags each mark with the clip being rendered, so after a frame `marks()` says what was …
 
@@ -1148,7 +1148,7 @@ Object marks: a scene names what it draws ("first-i", "syl:mir", "ac-unit") with
 - fn `cameras(): readonly CamRecord[]` marks.ts:176 — The cameras of the last rendered frame.
 - types: `Mark` :11, `MarkWorld` :27, `Metric` :98, `CamRecord` :125
 
-## @pve/engine/memo
+## pve/engine/memo
 
 A persistent memo for the slow parts of scene loads (SceneCtx.memo, physics `bake`). A value lives in a slot (a stable name, so a new key replaces the old value and the store does not grow with each edit) under a key (a hash of everything …
 
@@ -1158,7 +1158,7 @@ A persistent memo for the slow parts of scene loads (SceneCtx.memo, physics `bak
 - fn `indexedDbMemo(name = 'pve-memo', keepDays = 14): Promise<MemoStore>` memo.ts:51 — A MemoStore in IndexedDB database `name`.
 - types: `MemoStore` :6
 
-## @pve/engine/mosaic
+## pve/engine/mosaic
 
 Turns any picture into large pixels with few colours: `MosaicPass`. It takes the average of each cell, picks colours from a palette with an ordered dither, and draws the cells with sharp edges. With `machine` it takes the limits of an old …
 
@@ -1169,7 +1169,7 @@ Turns any picture into large pixels with few colours: `MosaicPass`. It takes the
   - warm(), render(), dispose()
 - types: `MosaicPalette` :13, `MosaicDither` :16, `MosaicLook` :19, `MosaicSettings` :52
 
-## @pve/engine/mosaicscene
+## pve/engine/mosaicscene
 
 A scene that plays a footage asset as a mosaic (mosaic.ts), from the params of its clip alone. A project names it in `video/scenes/mosaic.ts`: `export default class Mosaic extends MosaicScene {}`. Clip params: `footage` (the asset id), `in…
 
@@ -1178,20 +1178,20 @@ A scene that plays a footage asset as a mosaic (mosaic.ts), from the params of i
   - init(), render()
 - types: `MosaicClip` :15
 
-## @pve/engine/mosh
+## pve/engine/mosh
 
 A datamosh: a broken video stream that has lost its key frames. A key frame (a 640x360 picture) starts the chain; each next frame only moves the pixels of the chain along the motion of the 3D world, so the key picture smears and stretches …
 
 - class `class Mosh` mosh.ts:50
   - start(), step(), present(), dispose()
 
-## @pve/engine/options
+## pve/engine/options
 
 A choice a project offers to the viewer of the web player, such as the face of its small English text. A project lists them as `options` in projects/<id>/video/player.ts. The player shows one list per option and calls `apply` on a change (…
 
 - types: `PlayerOption` :7, `SubtitleStyle` :21
 
-## @pve/engine/pae/cuts
+## pve/engine/pae/cuts
 
 The picture cuts of Probable Audio Editor (PAE): projects/<id>/pae/cuts.json, which `pae open` and `pae cuts` write. It says which part of which movie shows at each sample of the song. The first cut in the list that covers a sample is the …
 
@@ -1202,7 +1202,7 @@ The picture cuts of Probable Audio Editor (PAE): projects/<id>/pae/cuts.json, wh
   - at()
 - types: `PaeRun` :9, `PaeCut` :11, `PaeCuts` :23, `PaePicture` :65
 
-## @pve/engine/pae/movies
+## pve/engine/pae/movies
 
 The pictures of the movies that a PAE session cuts from. A movie is any file that the browser can play, so a picture comes from a video element: seek, wait, copy. An export awaits each picture. Playback shows the newest one that is ready, …
 
@@ -1212,14 +1212,14 @@ The pictures of the movies that a PAE session cuts from. A movie is any file tha
 - fn `shareMovie(url: string, name: string): PaeMovie` pae/movies.ts:115 — The movie at `url`, shared by all clips of the page.
 - fn `releaseMovie(m: PaeMovie)` pae/movies.ts:122
 
-## @pve/engine/pae/scene
+## pve/engine/pae/scene
 
 The arrangement of a Probable Audio Editor session as a picture: at each frame, the movie picture of the visible cut (pae/cuts.json, see cuts.ts). Nothing is rendered in the audio editor, so a saved edit there shows here at once. Clip para…
 
 - class `class PaeScene extends Scene` pae/scene.ts:15
   - init(), prepare(), render(), dispose()
 
-## @pve/engine/palette
+## pve/engine/palette
 
 - const `DEFAULT_HEX = { ink, ink2, graphite, ash, bone, signal, ember, blood, acid }` palette.ts:6 — The default palette: ink, bone, and one signal colour, plus one rare accent (acid).
 - const `HEX: Record<PaletteKey, string>` palette.ts:21 — The palette in use: the defaults with the project's colours.
@@ -1228,7 +1228,7 @@ The arrangement of a Probable Audio Editor session as a picture: at each frame, 
 - fn `rgba(key: PaletteKey | string, a = 1): string` palette.ts:42 — CSS rgba() for Canvas2D.
 - types: `PaletteKey` :18
 
-## @pve/engine/physics
+## pve/engine/physics
 
 Baked physics (Rapier, deterministic build): rigid bodies, joints between them, and soft bodies (cloth and ropes). A scene calls `bake` once in init(): the world steps at a fixed rate, every pose and every particle goes into a Float32Array…
 
@@ -1239,7 +1239,7 @@ Baked physics (Rapier, deterministic build): rigid bodies, joints between them, 
   - count, t0, t1, hz, steps, data, soft, pose(), matrix(), instances(), hit()
 - types: `ShapeSpec` :14, `Pose` :25, `BodySpec` :30, `BakeSpec` :54, `JointSpec` :69, `SoftSpec` :88
 
-## @pve/engine/picturestore
+## pve/engine/picturestore
 
 Pictures that load when the song needs them, for a scene that puts its frames together from many of them (takes that show by cue, a puppet, cutouts). The scene tells the store what each moment shows (`plan`), asks for the pictures of the f…
 
@@ -1251,7 +1251,7 @@ Pictures that load when the song needs them, for a scene that puts its frames to
 - fn `halfPicture(image: ImageBitmap): Promise<ImageBitmap>` picturestore.ts:351 — A copy of `image` at half its width and height.
 - types: `PictureKey` :10, `StoredPicture` :13, `PictureSource` :19
 
-## @pve/engine/post
+## pve/engine/post
 
 Global post-processing: bloom + halation, chromatic aberration, tone shoulder, film grain, vignette, fades/flash. Operates on the composited HDR (linear) frame.
 
@@ -1263,14 +1263,14 @@ Global post-processing: bloom + halation, chromatic aberration, tone shoulder, f
   - prefilter, down, up, final, plain, mips, ups, render(), dispose()
 - types: `PostParams` :17
 
-## @pve/engine/print-fields
+## pve/engine/print-fields
 
 The soft noise of the print look (glsl/print.ts) for a player with light effects. The noise is smooth, so half the size holds it, and it changes 12 times a second at most. Drawn like that, the print pass reads two textures where it made up…
 
 - class `class PrintFields` print-fields.ts:21
   - ready, uniforms, update(), dispose()
 
-## @pve/engine/print
+## pve/engine/print
 
 Prints any picture as a riso or a screen print: `PrintPass` separates it into one to four inks, screens each ink at its own angle and lays them on paper, a little out of register. The inks are transparent, so pink over blue gives purple. T…
 
@@ -1279,7 +1279,7 @@ Prints any picture as a riso or a screen print: `PrintPass` separates it into on
   - warm(), render(), dispose()
 - types: `RGB` :11, `PrintInk` :13, `PrintOpts` :34, `PrintLook` :41
 
-## @pve/engine/props
+## pve/engine/props
 
 props: a board of the models of a scene module for `pve props`. A project module names its models in a `PropTable` (each entry builds one model in world metres) and exports `propBoard(table)` as its default scene. The board shows one model…
 
@@ -1288,7 +1288,7 @@ props: a board of the models of a scene module for `pve props`. A project module
 - fn `propBoard(table: PropTable): SceneClass` props.ts:31 — The board scene of `table`.
 - types: `PropTable` :11, `PropView` :14, `PropInfo` :17, `PropBoardInfo` :19
 
-## @pve/engine/puppet
+## pve/engine/puppet
 
 Puppet: 2.5D cut-out character rigs for Canvas2D, in the manner of Live2D. A rig is a tree of 3D bones that an orthographic camera looks at; the art stays 2D and the rig places it. bones `Skeleton`: rest pivots in model space, each posed b…
 
@@ -1345,7 +1345,7 @@ Puppet: 2.5D cut-out character rigs for Canvas2D, in the manner of Live2D. A rig
 - fn `autoGaze(t: number, seed = 1): [number, number]` puppet.ts:1239 — Natural anime eye micro-saccades (quick glance darts held for ~0.7-1.4 s), pure function of `t`.
 - types: `V2` :24, `V3` :25, `Q` :27, `BoneDef` :185, `BonePose` :193, `Ik2Opts` :250, `HandPreset` :313, `HandPose` :315, `SolvedFinger` :348, `SolvedHand` :358, `SpringOpts` :468, `EaseName` :657, `EaseFn` :658, `Keyframe` :678, `Ring` :706, `UV` :715, `SP` :718, `Viseme` :988, `MouthShape` :991, `FaceExpr` :1153, `ExprName` :1172
 
-## @pve/engine/radiance
+## pve/engine/radiance
 
 2D global illumination: `Radiance` lights a flat picture with its own bright shapes. Shapes send out coloured light, solid shapes stop it, and the shadows are soft where the lamp is wide. The method is a sweep, after "Radiance Sweeping" by…
 
@@ -1357,14 +1357,14 @@ Puppet: 2.5D cut-out character rigs for Canvas2D, in the manner of Live2D. A rig
   - light, shapes, solve(), apply(), dispose()
 - types: `RadianceOpts` :20, `RadianceInput` :31, `RadianceLook` :48, `Fan` :58
 
-## @pve/engine/readback
+## pve/engine/readback
 
 Pipelined readback of the engine's finished frame as packed RGB (rgb24) through pixel-pack buffers and fences.
 
 - class `class PackedReadback` readback.ts:23 — The frame as packed RGB (rgb24, a quarter fewer bytes to read back and send than RGBA), read through three pi…
   - BYTES, rgbRT, rgbPass, start(), finish(), dispose()
 
-## @pve/engine/repeat
+## pve/engine/repeat
 
 Passes that repeat, on a software renderer (software.ts). A picture on twos, a page that waits, a print whose seed holds: the pass gets the same uniforms and the same textures as at its last draw, and would work out the same pixels. Here i…
 
@@ -1378,7 +1378,7 @@ Passes that repeat, on a software renderer (software.ts). A picture on twos, a p
 - fn `repeatsOf(renderer: THREE.WebGLRenderer): Repeats | null` repeat.ts:171 — The record of `renderer`, or null: on a GPU, or for a renderer that is not the engine's.
 - fn `forgetRepeats(mine: Slots)` repeat.ts:173 — Ends the kept pictures of a pass that goes.
 
-## @pve/engine/retro
+## pve/engine/retro
 
 The colours of old machines, and the limits of their pictures, for `mosaic.ts`: data only. - `RETRO`: fixed palettes by name: machines, monitors with one colour, and palettes of pixel artists. - `RETRO_LEVELS`: machines that mix a colour f…
 
@@ -1388,7 +1388,7 @@ The colours of old machines, and the limits of their pictures, for `mosaic.ts`: 
 - const `RETRO_MACHINES = { gameboy, gameboy-pocket, virtual-boy, nes, master-system, mega-drive, snes, atari2600, c64, zx, msx, mo5, cpc, cga, ega, apple2, a…` retro.ts:78 — The picture of a machine on a 1920 x 1080 frame.
 - types: `RetroPalette` :111, `RetroMachine` :112
 
-## @pve/engine/rig
+## pve/engine/rig
 
 rig: the board and the checks of a 2D figure rig for `pve rig`. A project module describes its figure in a `RigFigure` (named poses, number settings, a draw function and a probe that names the joints) and exports `rigBoard(make)` as its de…
 
@@ -1408,14 +1408,14 @@ rig: the board and the checks of a 2D figure rig for `pve rig`. A project module
 - fn `rigBoard<P>(make: (ctx: SceneCtx) => RigFigure<P> | Promise<RigFigure<P>>): SceneClass` rig.ts:620 — The board scene of a figure.
 - types: `RigV3` :27, `RigProbe` :31, `RigSpring` :64, `RigParam` :75, `RigValue` :78, `RigFigure` :80, `RigRenderer` :114, `RigRegress` :122, `RigDebug` :133, `RigTag` :137, `RigIssueKind` :143, `RigIssue` :146, `RigTile` :151, `RigSpec` :159, `RigLimits` :162, `RigSwitch` :198, `RigCaptured` :212, `RigApi` :582
 
-## @pve/engine/scale
+## pve/engine/scale
 
 Output resolution multiplier, read once from the page URL (`?scale=2` renders 3840x2160, `?scale=0.5` renders 960x540 for slow GPUs). Scenes keep laying out in logical 1920x1080 px; the engine renders at SCALE x that. Kept in its own modul…
 
 - const `SCALE = readScale()` scale.ts:13 — Physical pixels per logical pixel of the output (0.5, or an integer 1..4, default 1).
 - const `LOGICAL_FRAG = SCALE === 1 ? 'gl_FragCoord.xy' : '(gl_FragCoord.xy / ${SCALE.toFixed(1)})'` scale.ts:16 — GLSL: the place of the fragment in logical px, for a shader without `glsl/common.ts` (which has FRAG_PX).
 
-## @pve/engine/scene
+## pve/engine/scene
 
 Scene API. A scene owns a time window of the song and renders HDR linear colour into the render target it is given. Everything must be a deterministic function of time (plus internal state advanced only through render() calls, see `statefu…
 
@@ -1426,13 +1426,13 @@ Scene API. A scene owns a time window of the song and renders HDR linear colour 
   - init(), draw()
 - types: `SceneCtx` :11, `FrameHook` :84, `Frame` :86, `PostOverrides` :121, `SceneClass` :191, `OverlayState` :193, `OverlayClass` :214
 
-## @pve/engine/skew
+## pve/engine/skew
 
 Motion-blur sub-frames render at times spread over the shutter, but a layer held at a lower rate (`floor(t * 12)`) must show ONE state per output frame: if a step falls inside the shutter, some sub-frames show the old state and some the ne…
 
 - const `FRAME_SKEW: { value: number }` skew.ts:11 — Motion-blur sub-frames render at times spread over the shutter, but a layer held at a lower rate (`floor(t * …
 
-## @pve/engine/software
+## pve/engine/software
 
 Is WebGL drawn by the CPU here (no graphics card, or its driver is blocked)? Some work that a GPU does for free is then the most of a frame, so the engine takes other ways to the same picture: noise that stays (bake.ts), cheaper sRGB curve…
 
@@ -1442,7 +1442,7 @@ Is WebGL drawn by the CPU here (no graphics card, or its driver is blocked)? Som
 - fn `cpuAllowed()` software.ts:24 — True when effects written for the CPU may draw (cpu/cpu.ts).
 - fn `slowSoftwareGl()` software.ts:29 — True for SwiftShader, the renderer inside Chrome.
 
-## @pve/engine/sprite
+## pve/engine/sprite
 
 Pixel art figures from hand-drawn parts and jointed limbs. A drawing is a grid of letters, and each letter is an ink that the scene picks. `Dots` is such a grid while it is made: it takes hand-drawn parts (`stamp`), limbs along joints (`li…
 
@@ -1458,7 +1458,7 @@ Pixel art figures from hand-drawn parts and jointed limbs. A drawing is a grid o
 - fn `trail(at: (ago: number) => Dot, late = 1, give = 1, max = 2): Dot` sprite.ts:149 — Something loose on a figure, such as a ribbon: where it hangs now, in whole dots from its rest.
 - types: `Rows` :7, `Dot` :8, `Cel` :101, `Clip` :102, `Moment` :111
 
-## @pve/engine/storyboard
+## pve/engine/storyboard
 
 Storyboard card (DESIGN 6.4): what a clip without a scene renders. It shows the clip id, its brief, the bar and beat count with a pulse on each beat, and the lyric line sung now, with the sung part lit. Plain, cheap and a pure function of …
 
@@ -1466,14 +1466,14 @@ Storyboard card (DESIGN 6.4): what a clip without a scene renders. It shows the 
   - render(), dispose()
 - types: `StoryboardParams` :14
 
-## @pve/engine/strands
+## pve/engine/strands
 
 Strands: hair (locks, tails, an ahoge), ribbons, tassels and cords that hang on a moving root. Each strand is a line of points with a rest curve in the space of its root (a head). It bends along its length, trails when the root moves, blow…
 
 - fn `solveStrands(strands: readonly Strand[], at: (t: number) => StrandFrame, t: number, o: StrandOpts = {}): V3[][]` strands.ts:184 — The points of `strands` at time t, in the space of the root at t (put them in the world with the root that dr…
 - types: `Strand` :20, `StrandFrame` :39, `StrandOpts` :48
 
-## @pve/engine/stroke
+## pve/engine/stroke
 
 Single-stroke (engraving/plotter) fonts: EMS/Hershey SVG fonts rendered as polylines, so text can be *written* progressively by a moving point (the spark). The fonts carry no kerning and no curly quotes: pairs are kerned optically (see `pa…
 
@@ -1488,13 +1488,13 @@ Single-stroke (engraving/plotter) fonts: EMS/Hershey SVG fonts rendered as polyl
 - fn `smoothBuffer(arr: Float32Array, passes = 3): void` stroke.ts:414 — In-place 3-point smoothing filter across a buffer (passes iterations): arr[i] = (arr[i - 1] + 2 * arr[i] + ar…
 - types: `StrokeFontName` :17, `StrokeText` :226
 
-## @pve/engine/swf/movie
+## pve/engine/swf/movie
 
 The movie folder of a Flash scene. `pve swf init` and `pve swf import` register video/assets/swf/<movie>/ as a set of the project library with the id <movie>, so a clip param `movie` (or the `movie` of a shot) names an asset: the memo of t…
 
 - fn `movieUrl(ctx: SceneCtx, movie: string): string` swf/movie.ts:9 — The URL of the folder of movie `movie`, with a trailing slash.
 
-## @pve/engine/swf/scene
+## pve/engine/swf/scene
 
 A scene that plays a converted Flash movie (video/assets/swf/<movie>/ from `pve swf import`). The clip start shows root frame `from`, and the root moves one frame per movie frame of clip time until `to`. The clip that `pve swf init` writes…
 
@@ -1502,7 +1502,7 @@ A scene that plays a converted Flash movie (video/assets/swf/<movie>/ from `pve 
 - class `class SwfScene extends Scene` swf/scene.ts:26
   - init(), prepare(), render(), dispose()
 
-## @pve/engine/swf/shot
+## pve/engine/swf/shot
 
 The base of an ejected shot (`pve swf eject`): a scene that rebuilds a part of a Flash movie from the symbol library with keyframe tracks, one layer per object. It is plain scene code: edit the keys, add or drop layers, or override `layers…
 
@@ -1513,14 +1513,14 @@ The base of an ejected shot (`pve swf eject`): a scene that rebuilds a part of a
   - movie, frames, layers, names, stage, init(), frameOf(), layersAt(), drawOver(), prepare(), render(), dispose()
 - types: `Keys` :16, `ShotLayer` :18
 
-## @pve/engine/swf/symbols
+## pve/engine/swf/symbols
 
 The board of `pve swf symbols`: a page of a movie's symbols, one tile each, fitted to the tile and labelled with the id, the kind and the name (AS3 class or the project's names file). An agent reads it to name the symbols. Params: `movie` …
 
 - class `class SwfSymbols extends Scene` swf/symbols.ts:13
   - init(), render(), dispose()
 
-## @pve/engine/textblock
+## pve/engine/textblock
 
 Text over several lines: where the lines break, and a block that shows its words on their times. A greedy wrap fills each line and leaves what is left: often one short word alone under a full line. `breakLines` looks at all the breaks of t…
 
@@ -1532,14 +1532,14 @@ Text over several lines: where the lines break, and a block that shows its words
 - fn `drawBlock(c: CanvasRenderingContext2D, b: TextBlock, x: number, y: number, t = Infinity, each?: (w: BlockWord, i: number) => boolean | void)` textblock.ts:228 — Draws the words of a block that show at `t` (default: all), with the origin at (x, y): the baseline of the fi…
 - types: `Measure` :11, `BreakMode` :14, `BreakOpts` :16, `Atom` :24, `TimedText` :158, `BlockWord` :166, `TextBlock` :177, `BlockOpts` :185
 
-## @pve/engine/textlayer
+## pve/engine/textlayer
 
 An RGBA pixel layer as a DataTexture: text and interface over a lit view, or text painted on a 3D object.
 
 - class `class TextLayer` textlayer.ts:10 — A w x h RGBA layer (default: the 640x360 logical frame).
   - data, words, tex, clear(), put(), rect(), shade(), sink(), commit(), dispose()
 
-## @pve/engine/textmode
+## pve/engine/textmode
 
 A text mode: the screen as a fine grid of character cells in one blue. Each cell shows the brightness of the picture under it as one character of a ramp, in a shade of the blue, on a blue-black ground. The picture keeps running under the g…
 
@@ -1550,7 +1550,7 @@ A text mode: the screen as a fine grid of character cells in one blue. Each cell
   - read(), draw(), burst(), dispose()
 - types: `Collapse` :43
 
-## @pve/engine/textmorph
+## pve/engine/textmorph
 
 A line that turns into the next one: the characters that both lines share glide to their new places, the rest of the old line melts down and blurs, and the new characters condense out of a blur. Lyrics repeat themselves, so neighbouring li…
 
@@ -1558,7 +1558,7 @@ A line that turns into the next one: the characters that both lines share glide 
 - fn `addMorph(batch: GlyphBatch, morph: TextMorph, o: AddMorphOpts)` textmorph.ts:72 — Adds a morph to a batch.
 - types: `TextMorph` :15, `AddMorphOpts` :53
 
-## @pve/engine/tiles
+## pve/engine/tiles
 
 Per-tile refinement of the adaptive motion blur (see Engine.render): the sampling error per block and per tile, which tiles still refine, the tile mask in the depth buffers of the masked targets, and the final average with a gain per tile.
 
@@ -1566,7 +1566,7 @@ Per-tile refinement of the adaptive motion blur (see Engine.render): the samplin
   - errPass, errRT, maxRT, maxPass, tileOn, tileTex, gainBuf, gainTex, errTilePass, gainPass, maskedRTs, masking, depthSeen, depthEntries, setMasking, writeTileMask(), drawMask(), mapTileMask(), sampleError(), refine(), average(), dispose()
 - types: `TileRefineResult` :44
 
-## @pve/engine/track
+## pve/engine/track
 
 Railway track along any curve (lit renderer). Two rails (default 1.067 m apart, the Japanese narrow gauge), sleepers every 0.6 m and a ballast bed. The rail tops lie on the curve; the bed lies below it. A free `up(u)` lets the track twist …
 
@@ -1577,7 +1577,7 @@ Railway track along any curve (lit renderer). Two rails (default 1.067 m apart, 
 - fn `buildTrack(atlas: LitAtlas, path: THREE.Curve<THREE.Vector3>, opts: TrackOpts = {}): Builder` track.ts:103 — Builds the track along `path`.
 - types: `TrackOpts` :7, `TrackFrame` :46, `TrackFaces` :75, `TrackColours` :78
 
-## @pve/engine/type
+## pve/engine/type
 
 Typography: font registry (Canvas2D via FontFace + outlines via opentype.js), glyph layout, text outlines as Path2D, and point sampling of text for particle effects.
 
@@ -1607,7 +1607,7 @@ Typography: font registry (Canvas2D via FontFace + outlines via opentype.js), gl
 - fn `bigText(f: PixelFont, text: string, n: number, r1: number, r2 = 0): { ink: Mask; edge: Mask; outer: Mask | null }` type.ts:525 — Big type: `text` scaled n times, an inner outline of r1 px in `edge` and an outer one of r2 px in `outer`.
 - types: `Glyph` :93, `TextLayout` :99, `VCell` :259, `Pixels` :333, `PixelGlyph` :335
 
-## @pve/engine/typeset
+## pve/engine/typeset
 
 Type set glyph by glyph: each character of a text with its size and its place, so that a scene can move, turn or time one character without touching the rest. Japanese can be set by hand rules (`rules`): particles smaller, the first charac…
 
@@ -1623,7 +1623,7 @@ Type set glyph by glyph: each character of a text with its size and its place, s
 - fn `drawSet(c: CanvasRenderingContext2D, set: SetText, x: number, y: number, each?: (g: SetGlyph) => boolean | void)` typeset.ts:295 — Draws a SetText of `setType2d` with its origin at (x, y), in the fill of the context.
 - types: `SetGlyph` :20, `SetText` :39, `TypeRules` :55, `SetOpts` :131, `HbSetOpts` :200, `CanvasSetOpts` :229, `Progress` :254, `GlyphPose` :264, `AddSetOpts` :273
 
-## @pve/engine/typing
+## pve/engine/typing
 
 Text that a person types: `typing` gives each key its time, and the text at any time as a pure function of it. The gaps between the keys are uneven: a pause before a word and after a mark, a fast second key of a pair. With `mistakes`, a fi…
 
@@ -1632,7 +1632,7 @@ Text that a person types: `typing` gives each key its time, and the text at any 
 - fn `typing(text: string, o: TypingOpts)` typing.ts:98 — The keys of `text`.
 - types: `TypingOpts` :7, `Key` :19, `TypedState` :28
 
-## @pve/engine/ui
+## pve/engine/ui
 
 Pixel UI drawing over a TextLayer: rectangles, lines, rings, outlined pixel text, bevelled push buttons (1 px edges, RollerCoaster Tycoon style) and the arrow cursor. A project adds its own icons on top of it.
 
@@ -1640,7 +1640,7 @@ Pixel UI drawing over a TextLayer: rectangles, lines, rings, outlined pixel text
   - rect(), line(), ring(), circle(), text(), textWidth(), bevel(), key(), button(), arrow()
 - types: `KeyState` :13
 
-## @pve/engine/util
+## pve/engine/util
 
 Small math / animation helpers shared by every scene. Everything must be a pure function of time (or seeded), so frames render identically on export.
 

@@ -2,11 +2,11 @@
 // city behind it (_sleep-run-fold.ts). It comes from far out, where it is a low hill, and it passes over the left side of the page, close to us. The part that
 // is farther away than the way of the two is behind the houses, and the rest is in front of them.
 // It does not follow the music: it moves as water does (the director).
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { H, W, clamp01, dither, held, ramp, soft, type Hand } from './_sleep-kit';
 import { BREAKS, FALLEN, camOf, crestOf, toeOf } from './_sleep-run-way';
 import { foamAt, sine } from './_sleep-water';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The row of the horizon, the row of the water where the two are, and the distance to them. There the size is 1. */
 export const HORIZON = 108, BASE = 172; const FOCUS = 190, MID = W / 2;

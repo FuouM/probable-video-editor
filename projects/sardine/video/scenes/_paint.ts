@@ -1,4 +1,4 @@
-import type { Cell, LitAtlas, Painter } from '@pve/engine/lit';
+import type { Cell, LitAtlas, Painter } from 'pve/engine/lit';
 
 /** One scatter of colour over a cell: the colour, the probability of a texel and the seed (`Painter.speckle`). */
 export type Speck = readonly [colour: string, k: number, seed: number];

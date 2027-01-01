@@ -2,14 +2,14 @@
 // For the cut, both plates pose her with the same function and draw the same
 // ユ！, so the cut does not show. After the ユ！ she waves bye-bye; on the last off-beat of the interlude a reporter's mic
 // pops into the waving hand, and the arm brings it down to her chin over the cut.
-import { clamp01, smooth, springImpulse } from '@pve/engine/util';
+import { clamp01, smooth, springImpulse } from 'pve/engine/util';
 import { shout } from './_type2d';
 import { mixPoses, type CastPose } from './_cast';
-import { circle, flash } from '@pve/engine/draw2d';
+import { circle, flash } from 'pve/engine/draw2d';
 import { H, P, W, hold, label, tone } from './_print2d';
 import { ease } from './_kit';
 import { BEAT, barBeat } from './_time';
-import type { AudioData } from '@pve/engine/audio';
+import type { AudioData } from 'pve/engine/audio';
 import { MIC_HAND } from './_tetoprops';
 
 /** The ユ！ that ends the interlude on its last beat (bar 57 beat 4, at 80.461 s; here on the 24 fps step of that beat,

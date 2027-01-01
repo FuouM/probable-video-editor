@@ -1,9 +1,9 @@
 // Plate 2 · Broadsheet: the body text. Small Mincho columns, set right to left tier by tier, then into the
 // margins. The text is the song so far, reprinted (copies of earlier lines). Every column is set once at init with
 // the faults of its sorts baked in; a frame prints the first n columns from that set (no state between frames).
-import { H, SCALE, W } from '@pve/engine/gl';
-import { hash } from '@pve/engine/util';
-import { vcells } from '@pve/engine/type';
+import { H, SCALE, W } from 'pve/engine/gl';
+import { hash } from 'pve/engine/util';
+import { vcells } from 'pve/engine/type';
 import { SERIF } from './_page';
 import { frameCanvas, sort } from './broadsheet-type';
 

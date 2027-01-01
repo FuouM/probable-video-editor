@@ -8,13 +8,13 @@
 // row of its own, centred, and its kick brings it to the frame centre), the glass cracks from one point,
 // and on "at" it shatters; the shards fly at the camera and on into the chorus (the Over transition `shards`).
 // Rates: zoom 24 fps, typing 30 fps, wall 15 fps, alley 12.
-import type { Frame } from '@pve/engine/scene';
-import { ease, pad0, prog, stepT } from '@pve/engine/util';
-import { W } from '@pve/engine/gl';
+import type { Frame } from 'pve/engine/scene';
+import { ease, pad0, prog, stepT } from 'pve/engine/util';
+import { W } from 'pve/engine/gl';
 import { BAR, BEAT, BEAT0, BOX_H, INK, PAPER, PrintScene, brickRect, bricks, damagedBrick, drawBars, gray, hashI, readout, type PrintOpts } from './_kit';
 import { MirrorGeom, MirrorGlass, TEXT_X, TEXT_Y, type MirrorAt } from './_mirror';
 import { WALL_SPEED } from './_wall';
-import { mark } from '@pve/engine/marks';
+import { mark } from 'pve/engine/marks';
 
 /** Things of the alley around the mirror, in mirror units (px at scale 1, from the mirror centre). */
 const PAINTED: [string, number, number, number][] = [

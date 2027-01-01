@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["bun", "vite/client"], "customConditions": ["bun"] }
+}

@@ -1,19 +1,19 @@
-// `pve dots`: the pictures of a video of dots (`@pve/engine/dotpage`) without a browser. The page is made on the CPU, so Bun can run the scene itself and
+// `pve dots`: the pictures of a video of dots (`pve/engine/dotpage`) without a browser. The page is made on the CPU, so Bun can run the scene itself and
 // take the dots before they go to the GPU. A pass of the GPU does not run here, and `gpu` says so. A project describes itself in `video/dots.ts` (`DotVideo`).
 import { nothing } from './dots-dom';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import type { ResolvedClip } from '@pve/core';
-import { AudioData } from '@pve/engine/audio';
-import type { DotActor } from '@pve/engine/dotcast';
-import { depthFaults, type DepthFrame } from '@pve/engine/dotdepth';
-import { DotPage } from '@pve/engine/dotpage';
-import { findPops, popReport } from '@pve/engine/dotpops';
-import { figureFaults, figureReport, type FigureFrame } from '@pve/engine/dotfigures';
-import type { DotLetters, DotPick, DotVideo } from '@pve/engine/dotvideo';
-import { Lyrics } from '@pve/engine/lyrics';
-import type { Scene, SceneClass, SceneCtx } from '@pve/engine/scene';
-import { PixelFont } from '@pve/engine/type';
+import type { ResolvedClip } from 'pve/core';
+import { AudioData } from 'pve/engine/audio';
+import type { DotActor } from 'pve/engine/dotcast';
+import { depthFaults, type DepthFrame } from 'pve/engine/dotdepth';
+import { DotPage } from 'pve/engine/dotpage';
+import { findPops, popReport } from 'pve/engine/dotpops';
+import { figureFaults, figureReport, type FigureFrame } from 'pve/engine/dotfigures';
+import type { DotLetters, DotPick, DotVideo } from 'pve/engine/dotvideo';
+import { Lyrics } from 'pve/engine/lyrics';
+import type { Scene, SceneClass, SceneCtx } from 'pve/engine/scene';
+import { PixelFont } from 'pve/engine/type';
 import { engineLines } from '../../../app/scripts/inputs';
 import { CliError, UsageError } from './out';
 import type { Image } from './png';
@@ -46,7 +46,7 @@ class Letters {
 /** The largest page in a field of a scene. */
 function pageIn(scene: Scene, id: string): { page: DotPage } {
   const pages = Object.values(scene).filter((v): v is DotPage => v instanceof DotPage).sort((a, b) => b.w * b.h - a.w * a.h);
-  if (!pages[0]) throw new CliError({ rule: 'dots', message: `the scene of clip '${id}' has no page of dots in a field`, fix: 'write video/dots.ts and give the page of a scene there (DotVideo of @pve/engine/dotvideo). For a video with no page of dots, use pve still' });
+  if (!pages[0]) throw new CliError({ rule: 'dots', message: `the scene of clip '${id}' has no page of dots in a field`, fix: 'write video/dots.ts and give the page of a scene there (DotVideo of pve/engine/dotvideo). For a video with no page of dots, use pve still' });
   return { page: pages[0] };
 }
 export const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(3).padStart(6, '0')}`;
@@ -162,7 +162,7 @@ export class DotFilm {
   /** Who is drawn in each frame, for `figureFaults`. */
   async figures(times: readonly number[]): Promise<FigureFrame[]> {
     const watch = this.about.figures;
-    if (!watch) throw new CliError({ rule: 'dots', message: 'this video does not tell who is drawn', fix: 'give a FigureWatch of @pve/engine/dotfigures as `figures` in video/dots.ts, and call its `saw` where a figure is drawn' });
+    if (!watch) throw new CliError({ rule: 'dots', message: 'this video does not tell who is drawn', fix: 'give a FigureWatch of pve/engine/dotfigures as `figures` in video/dots.ts, and call its `saw` where a figure is drawn' });
     const frames: FigureFrame[] = [];
     let was: Uint32Array | null = null;
     watch.on = true;

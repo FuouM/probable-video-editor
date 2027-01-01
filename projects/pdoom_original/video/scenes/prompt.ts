@@ -5,13 +5,13 @@
 //   sydney : vertical bars closing in on the beat; the reply draws one unsettling smile
 //   gato   : the prompt floats alone; letters drift apart; the cursor holds the last letter
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { rgba } from '@pve/engine/palette';
-import { F, font, measure, plain } from '@pve/engine/type';
-import { Lyrics, norm, type Line, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, hash, lerp, noise1, prog, smoothstep, TAU, frameIdx } from '@pve/engine/util';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { rgba } from 'pve/engine/palette';
+import { F, font, measure, plain } from 'pve/engine/type';
+import { Lyrics, norm, type Line, type Word } from 'pve/engine/lyrics';
+import { clamp, ease, hash, lerp, noise1, prog, smoothstep, TAU, frameIdx } from 'pve/engine/util';
 import { sparkHead, sparkParticles, MASK } from './_motifs';
 import { SPECS, REPLY, META, type Variant, type Cand } from './prompt-data';
 import { PDoom, formatPDoom } from './pdoom';

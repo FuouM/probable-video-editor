@@ -1,7 +1,7 @@
 // `pve run <script.ts>`: a script that asks a question about a project (a value, a count, the dots of a part). The script can stand in
 // .scratch/, so `pve check`, `pve dupes` and `pve kit` never see it. Its bare imports resolve from the project scenes.
 //
-//   import type { ScriptContext } from '@pve/cli/run';
+//   import type { ScriptContext } from 'pve/cli/run';
 //   export default async ({ film, at }: ScriptContext) => { const [p] = await film([at('@hook1')]); console.log(p!.w); };
 import { nothing } from './dots-dom';
 import path from 'node:path';
@@ -30,8 +30,8 @@ export async function runScript(file: string, project: Project, args: string[]):
   plugin({
     name: 'pve run',
     setup(build) {
-      build.onResolve({ filter: /^(@pve\/|three($|\/)|lyricsync\/)/ }, (o) => {
-        if (o.path === '@pve/cli/run') return { path: import.meta.path };
+      build.onResolve({ filter: /^(pve\/|three($|\/)|lyric-sync\/)/ }, (o) => {
+        if (o.path === 'pve/cli/run') return { path: import.meta.path };
         try { return { path: Bun.resolveSync(o.path, o.importer ? path.dirname(o.importer) : from) }; } catch { return { path: Bun.resolveSync(o.path, from) }; }
       });
     },

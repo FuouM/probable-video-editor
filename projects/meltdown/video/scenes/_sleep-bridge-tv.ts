@@ -4,7 +4,7 @@
 import { hash, mix, type Inks, type P2, type Rows } from './_sleep-kit';
 import { ALLEGRO, CUT, blow } from './_sleep-bridge-view';
 import { Pen } from './_sleep-noise-things';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** A television: its corner and its size in dots of the beach. `kind`: 0 has a panel with two wheels, 1 is small and has a handle, 2 has round corners
  *  and legs, 3 is a ball on a foot. `ch` is its programme. `tilt` is how many dots it goes down for each dot to the right. `chain`: the one wave goes through its middle. */

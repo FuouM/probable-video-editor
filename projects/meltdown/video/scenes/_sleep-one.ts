@@ -2,7 +2,7 @@
 // step and waves: "a morning without me". Rin runs, gets hold of her hand, and pulls her back. The pull goes on as a whirl in the ribbon, and they are
 // one Rin. The ribbon is hers now, and it is very long. The keyboard is the watch on her wrist now (_sleep-one-watch.ts), and she looks at it.
 // The place is in _sleep-one-place.ts, and the cloth and the times are in _sleep-one-ribbon.ts.
-import { lerp } from '@pve/engine/util';
+import { lerp } from 'pve/engine/util';
 import { bond, knotAt, tiedOther } from './_sleep-bond';
 import { slung } from './_sleep-keys';
 import { H, W, breath, depthSpace, dither, hash, held, jolt, lit, mix, mixed, ramp, rin, soft, type Hand, type Inks, type Kit, type P2 } from './_sleep-kit';

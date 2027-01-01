@@ -11,8 +11,8 @@
 // To find the cause of a difference: pve order -p <id> <time> --seed <seed> --chain [--precision float] (see `pve order --help`).
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { closure } from '@pve/core/versions';
-import { mulberry32 } from '@pve/engine/util';
+import { closure } from 'pve/core/versions';
+import { mulberry32 } from 'pve/engine/util';
 import { fromRoot, ROOT, withPages, type Pages, type PveWindow } from './browser';
 import { changedPaths } from './commit';
 import type { Project } from './project';

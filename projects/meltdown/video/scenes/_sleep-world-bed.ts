@@ -1,6 +1,6 @@
 // "Sleep", 4:57: Rin is one, and she is in her bed in the morning (the director: "and then going back to sleep"). Her arm lies on the quilt with the watch on it.
 // She has looked at it, she yawns and sleeps on, and her arm stays over the blanket until the inner self tucks her in (the director). The long white ribbon lies over the quilt and goes to the floor.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { QUILT, armOut, sleeper, warmBed } from './_sleep-home-room';
 import type { PixelPose } from './_pixel-rin';
 import { fillNear, lightsOn } from './_sleep-fill';

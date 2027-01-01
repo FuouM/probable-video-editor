@@ -1,8 +1,8 @@
 // "SHROOMS" across the room → shoggoth cut: the word escapes the room's flip-board and ends the
 // room plate in a fixed screen layout; shoggoth's first frames continue exactly that layout while
 // the mask rushes in. Shared here so both plates agree on every letter.
-import { W, H } from '@pve/engine/gl';
-import { F, layout } from '@pve/engine/type';
+import { W, H } from 'pve/engine/gl';
+import { F, layout } from 'pve/engine/type';
 
 export const SHROOMS = 'SHROOMS';
 export const SHROOMS_FAM = () => F.archivo(125, 900);

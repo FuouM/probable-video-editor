@@ -9,10 +9,10 @@
 //         snap down, then smear and fade within 0.5-1 s; some stay as noise, more with each generation.
 //   hat   single glyphs of the carbons (typed or wrong) pop in the carbon dye for a step, now and then in red.
 // The four とぅとぅる lines escalate it: line 4 calm, each adds a step, full from line 7.
-import type { Frame } from '@pve/engine/scene';
-import { H, SCALE, scaleContext2D, W } from '@pve/engine/gl';
-import { lineNo, unitAt, units } from '@pve/engine/lyrics';
-import { hash, stepN } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { H, SCALE, scaleContext2D, W } from 'pve/engine/gl';
+import { lineNo, unitAt, units } from 'pve/engine/lyrics';
+import { hash, stepN } from 'pve/engine/util';
 import { changesOf, copyTimes, DYE, fnt, genAt, PageScene, RED, rebate, SERIF, tone, type SurfaceOpts } from './_page';
 import { TYPEWRITER } from './_era_typewriter';
 import { Tray, TRAY_BOX as TRAY, type TrayCell } from './carbons-tray';

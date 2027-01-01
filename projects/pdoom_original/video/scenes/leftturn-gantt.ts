@@ -3,10 +3,10 @@
 // scheduled: each word is a Gantt bar spanning exactly the time it is sung, filled as it is sung,
 // cascading down to the milestone lane where the reviews are stamped on the beats. The CDR slot
 // is an empty dashed diamond; its syllables light one by one; it ends as the prompt's caret.
-import { Lyrics, type Word } from '@pve/engine/lyrics';
-import { rgba } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
-import { clamp, ease, lerp, prog } from '@pve/engine/util';
+import { Lyrics, type Word } from 'pve/engine/lyrics';
+import { rgba } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
+import { clamp, ease, lerp, prog } from 'pve/engine/util';
 
 export const GANTT = {
   GX: 700, // x of the first sung word ("Without")

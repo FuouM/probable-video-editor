@@ -10,12 +10,12 @@
 //   3  割った        on a crimson field the capsule splits in mid-air: two halves, then four quarters. 得 pellets
 //                    spray out of the cut faces and start to cover the floor.
 import * as THREE from 'three';
-import type { Frame, PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { canvasTexture, makeRT } from '@pve/engine/gl';
-import { freeFall, rnd, springImpulse } from '@pve/engine/util';
-import { glyphStart } from '@pve/engine/lyrics';
-import { burst, polyline } from '@pve/engine/draw2d';
+import type { Frame, PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { canvasTexture, makeRT } from 'pve/engine/gl';
+import { freeFall, rnd, springImpulse } from 'pve/engine/util';
+import { glyphStart } from 'pve/engine/lyrics';
+import { burst, polyline } from 'pve/engine/draw2d';
 import { H, P, Plate, W, hold, label, tone } from './_print2d';
 import { C, LOOKS, rig, type Rig, type World } from './_rig3d';
 import { pose, tetoAt } from './_kit';

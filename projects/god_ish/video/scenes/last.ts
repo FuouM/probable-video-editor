@@ -11,10 +11,10 @@
 // see peel.ts). Line 69 (神っぽいな): 神 cuts the last seal through the pile, and each later syllable cuts it
 // larger until it takes the whole frame; っぽいな stamps land in the corners. Plate 10 opens on the empty page.
 // The kick throws a barrage of almost-kana onto the pile for 3 steps; the hats pop margin glyphs in full ink.
-import type { Frame } from '@pve/engine/scene';
-import { H, makeCanvas, SCALE, scaleContext2D, W } from '@pve/engine/gl';
-import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
-import { hash, lastTime, r2 } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { H, makeCanvas, SCALE, scaleContext2D, W } from 'pve/engine/gl';
+import { lineNo, units, type Line, type WrittenUnit } from 'pve/engine/lyrics';
+import { hash, lastTime, r2 } from 'pve/engine/util';
 import {
   changesOf, copyTimes, fnt, genAt, genReset, INK, PageScene, PAPER, RED, SANS, seal, SERIF, statusLine, tone,
   type SurfaceOpts,

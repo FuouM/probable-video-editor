@@ -7,13 +7,13 @@
 //   80.73  through the light: the marble race and the jump (_sleep-race.ts)
 //   86.55  the water (_sleep-baptism.ts)
 // All kana of the chorus are in bubbles.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot, modWhole } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot, modWhole } from 'pve/engine/util';
 import { chords, since, struck } from './_midi';
 import type { PixelPose } from './_pixel-rin';
 import { aerial, disc } from './_sleep-city';
 import { H, Hand, W, clamp01, dither, glow, hash, haze, held, lit, ramp, rin, ring, soft, type Inks, type Kit, type P2 } from './_sleep-kit';
-import { HalfDots } from '@pve/engine/dotscale';
+import { HalfDots } from 'pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { LANE, lane } from './_sleep-lane';
 import { race, warmRace } from './_sleep-race';

@@ -7,7 +7,7 @@
 //   ride    the ride on the twisted world: the crossing, the LED gantries, the minimap and the fish cam, the light of the days (93-100.8 s)
 //   wreck   Station もと and its Rapier wreck in the world, the cars under the map, the grid, line 21, the failed loads (101.2-105.1 s)
 // The bridge clip is not loaded in a board, so the CRT of `room` does not hold the last frame of the bridge.
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 import Interlude from './interlude';
 import { SpanBench, type Span } from './_spanBench';
 

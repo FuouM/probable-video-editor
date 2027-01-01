@@ -1,8 +1,8 @@
 // "Sleep", 4:33.45 to 4:34.9: the window of her room breaks, and the cry breaks with it (the director). Each of the four panes is hit by one drum. The glass breaks as glass does: lines go out
 // from the hit, and rings join them. So each pane is a set of real pieces, and the cracks are the edges of the pieces. Water shoots through the holes in bows. On the crash the same
 // pieces fly out of the frame. The cry grows on each drum, and on the crash it goes to pieces too.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { H, W, clamp01, hash, held, jolt, ramp, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { CRASH, FLEES } from './_sleep-run-way';
 

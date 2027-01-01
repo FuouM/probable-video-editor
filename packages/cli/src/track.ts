@@ -1,4 +1,4 @@
-// pve track: bake a footage asset into a track (@pve/mocap), check it, and draw it next to the figure. pve models:
+// pve track: bake a footage asset into a track (pve/mocap), check it, and draw it next to the figure. pve models:
 // the ONNX models of the bake (packages/mocap/models.json).
 //
 // A track is a header `video/assets/track/<name>.json` and flat channel files `video/assets/<name>.<channel>.<ext>`.
@@ -8,18 +8,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
-import type { Asset, AssetUse, Library } from '@pve/core/library';
-import { ID_RE } from '@pve/core/library';
-import { Mocap, validateTrack, type MocapRig, type TrackChannel, type TrackHeader } from '@pve/engine/figure/mocap';
-import { MANNEQUIN_MOCAP } from '@pve/engine/figure/mannequin';
-import { TETO_MOCAP } from '@pve/characters/teto/mocap';
-import { bake, type Baked } from '@pve/mocap/bake';
-import { quantile } from '@pve/mocap/clean';
-import { decodeFrames, probeVideo } from '@pve/mocap/decode';
-import { Detector, KP3D } from '@pve/mocap/infer';
-import { modelEntry, MODELS } from '@pve/mocap/models';
-import { gpuProvider, type InferenceDevice } from '@pve/mocap/onnx';
-import { J } from '@pve/mocap/record';
+import type { Asset, AssetUse, Library } from 'pve/core/library';
+import { ID_RE } from 'pve/core/library';
+import { Mocap, validateTrack, type MocapRig, type TrackChannel, type TrackHeader } from 'pve/engine/figure/mocap';
+import { MANNEQUIN_MOCAP } from 'pve/engine/figure/mannequin';
+import { TETO_MOCAP } from 'pve/characters/teto/mocap';
+import { bake, type Baked } from 'pve/mocap/bake';
+import { quantile } from 'pve/mocap/clean';
+import { decodeFrames, probeVideo } from 'pve/mocap/decode';
+import { Detector, KP3D } from 'pve/mocap/infer';
+import { modelEntry, MODELS } from 'pve/mocap/models';
+import { gpuProvider, type InferenceDevice } from 'pve/mocap/onnx';
+import { J } from 'pve/mocap/record';
 import { ASSETS_DIR } from './assets';
 import { deadline, FRAME_MS } from './browser';
 import { loadLibrary, saveLibrary } from './library';

@@ -2,8 +2,8 @@
 // texture, one camera (`aimFlood`), and one deterministic 60 Hz simulation (`floodSim`, run once a page), so the
 // same 560 drills drop off the screen across the cut into Interlude.
 import * as THREE from 'three';
-import { canvasTexture } from '@pve/engine/gl';
-import { lerp, rnd } from '@pve/engine/util';
+import { canvasTexture } from 'pve/engine/gl';
+import { lerp, rnd } from 'pve/engine/util';
 import { P } from './_print2d';
 import type { World } from './_rig3d';
 import { BEAT } from './_time';

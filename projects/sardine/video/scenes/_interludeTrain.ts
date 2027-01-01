@@ -2,8 +2,8 @@
 // the cars snap into the platform and flicker into the missing texture), the fall into the corridor of Platform 8 and the failed loads.
 // Every pose is a pure function of t.
 import * as THREE from 'three';
-import { setMissing } from '@pve/engine/gl';
-import { hashSin, smooth } from '@pve/engine/util';
+import { setMissing } from 'pve/engine/gl';
+import { hashSin, smooth } from 'pve/engine/util';
 import { FR, SPB } from './_time';
 import { T_HIT, V0, X_HIT } from './_wreck';
 import { CAR_PITCH, STATIONS, routePoint, twist } from './_route';

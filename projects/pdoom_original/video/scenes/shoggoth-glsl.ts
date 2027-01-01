@@ -6,7 +6,7 @@
 //     hatching that follows the tubes, orange rim, analytic eyes (iris fibres, lids) and the
 //     analytic mask disc with the x-ray scan band, the creature's engraved words (planes in the
 //     world, hatched, occluded by the body and the mask), and the CRT-style collapse into the flatline.
-import { GLSL_COMMON } from '@pve/engine/glsl/common';
+import { GLSL_COMMON } from 'pve/engine/glsl/common';
 import { GLSL_MASK } from './_motifs';
 
 export const NK = 4; // knots

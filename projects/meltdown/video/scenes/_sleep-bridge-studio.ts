@@ -1,15 +1,15 @@
 // The first two levels of the bridge of "Sleep" (_sleep-bridge-view.ts): the wall with the clock of the song, and the studio of the TV show
 // that has this wall at its back. The clock and the wall are drawn from shapes, so they have the same shapes at both sizes.
 // The host is a sheep in a yellow suit with a lamp for a hat, and its guest is a fish in a bowl. Line 37 is in lamps on the desk of the host.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { disc } from './_sleep-city';
-import { shine } from '@pve/engine/dotlight';
+import { shine } from 'pve/engine/dotlight';
 import { clamp01, hash, held, jolt, mix, ramp, slam, soft, H, Hand, W, type Inks, type Kit, type P2, type Rows } from './_sleep-kit';
 import { CLOCK, CRASH, FINE, HEAVY, HOST, KICKS, LABEL, SIZES, STUDIO, paint, passed } from './_sleep-bridge-view';
-import { DotShrink } from '@pve/engine/dotscale';
+import { DotShrink } from 'pve/engine/dotscale';
 import { Pen, clock, round } from './_sleep-noise-things';
 import { english, smallWide } from './_sleep-type';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 // ---- the wall of clocks ----------------------------------------------------------------------------------------------------
 const BIG = 222, S = 1 / 1.15; export const R = 66;

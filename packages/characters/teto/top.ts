@@ -1,4 +1,4 @@
-// Teto's top (`teto_misprint_spritesheet.jpg`) as the data of `@pve/engine/figure/top` (`TETO_TOP`):
+// Teto's top (`teto_misprint_spritesheet.jpg`) as the data of `pve/engine/figure/top` (`TETO_TOP`):
 //   GPU      the stand collar (`collar`), the bodice (`BODICE_RINGS`), the raised red belt with its ink borders, the
 //            buckle and the keeper (boxes), and the peplum below the belt (the hem: a `mesh` garment of the cloth
 //            solve, `TETO_GARMENTS`), in one cel shader: white her right, black her left, the centre seam, the collar's
@@ -7,8 +7,8 @@
 //   volumes  the jacket (the bodice and the belt, on the chest), the peplum as the cloth solve hangs it and the zone of
 //            the hip loop (on the pelvis): what her hands keep clear of.
 // Coordinates: chest and pelvis space (+y down, +z front, -x her right / the white side, +x her left / the black side).
-import type { Ring } from '@pve/engine/puppet';
-import type { TopDef } from '@pve/engine/figure/top';
+import type { Ring } from 'pve/engine/puppet';
+import type { TopDef } from 'pve/engine/figure/top';
 
 /** The bodice of the GPU jacket (chest space): the sleeves weld to it (`TETO_SLEEVE`). */
 export const BODICE_RINGS: readonly Ring[] = [
@@ -31,7 +31,7 @@ export const PEPLUM_RINGS: readonly Ring[] = [
   { y: -502, a: 83, b: 56, z: -2 },
 ];
 
-/** Her jacket and its collar (`@pve/engine/figure/top`). */
+/** Her jacket and its collar (`pve/engine/figure/top`). */
 export const TETO_TOP: TopDef = {
   gpu: {
     collar: { rings: [{ y: -804, a: 23.5, b: 21.5, z: -2 }, { y: -784, a: 24.5, b: 22.0, z: -2 }, { y: -762, a: 26.5, b: 23.5, z: -2 }], cols: 28, rows: 6 },

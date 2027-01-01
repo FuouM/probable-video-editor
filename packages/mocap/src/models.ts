@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
+import { REPO } from 'pve/core/projects';
 import manifest from '../models.json' with { type: 'json' };
 
 export interface ModelEntry {
@@ -49,9 +50,7 @@ export interface ModelEntry {
 
 export const MODELS: readonly ModelEntry[] = manifest.models as ModelEntry[];
 
-/** The repository root: packages/mocap/src -> ../../.. */
-const ROOT = path.resolve(import.meta.dir, '../../..');
-export const MODELS_DIR = path.join(ROOT, manifest.dir);
+export const MODELS_DIR = path.join(REPO, manifest.dir);
 
 /** The entry of model `id`. */
 export function modelEntry(id: string): ModelEntry {
@@ -123,6 +122,6 @@ export async function fetchModel(id: string, log: (line: string) => void = () =>
   await Bun.write(part, file);
   rmSync(out, { force: true });
   renameSync(part, out);
-  log(`${id}: ${path.relative(ROOT, out).replaceAll('\\', '/')} ok`);
+  log(`${id}: ${path.relative(REPO, out).replaceAll('\\', '/')} ok`);
   return true;
 }

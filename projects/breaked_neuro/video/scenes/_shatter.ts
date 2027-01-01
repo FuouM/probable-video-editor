@@ -3,9 +3,9 @@
 // those same rays and rings (`drawCracks`); on the last beat the screen breaks along those same lines into
 // its shards, which let go from the impact outward and fall down under real gravity, tumbling; broken
 // carries the falling shards on after the cut.
-import { H, W } from '@pve/engine/gl';
+import { H, W } from 'pve/engine/gl';
 import { BLUE, PAPER, hashI } from './_kit';
-import { clipPolygonRect as clipPolygon, polygonArea as polyArea } from '@pve/engine/util';
+import { clipPolygonRect as clipPolygon, polygonArea as polyArea } from 'pve/engine/util';
 
 /** the point the screen breaks from: the output cell of the network at its final camera */
 export const IMPACT: [number, number] = [1200, 540];

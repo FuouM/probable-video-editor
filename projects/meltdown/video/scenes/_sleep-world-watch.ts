@@ -4,10 +4,10 @@
 // disc turns the moon out and the sun in. The gold light goes over the watch from the right, and the hands land with it.
 // The picture cuts to it and away from it (the director: a cut, not animated). We see it as she does: her sleeve is on the left, her hand goes up to the right, and her
 // wrist is slimmer than the watch. What is not her arm is empty, and what she sees under it is in _sleep-world-pov.ts.
-import { DotPage, abgr, blend, bright } from '@pve/engine/dotpage';
+import { DotPage, abgr, blend, bright } from 'pve/engine/dotpage';
 import { DIAL_AT, clockOf } from './_sleep-world-clock';
 import { clamp01, dither, jolt, lerp, mix, ramp, slam, soft, type Hand, type Kit } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 export const WW = 512, WH = 288;
 const CX = WW / 2, CY = WH / 2, TAU = Math.PI * 2, LINE = 54;

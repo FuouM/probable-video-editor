@@ -17,10 +17,10 @@
 //               notes heat them again.
 // `pose(t)` writes the instances for time t: a pure function of t.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import type { PixelFont } from '@pve/engine/type';
-import { stepT, hashSin, smooth } from '@pve/engine/util';
-import { col, instanced } from '@pve/engine/lit';
+import type { Line } from 'pve/engine/lyrics';
+import type { PixelFont } from 'pve/engine/type';
+import { stepT, hashSin, smooth } from 'pve/engine/util';
+import { col, instanced } from 'pve/engine/lit';
 import { rayOf, since, type CamAt } from './_bridgelights';
 import { T_DROP, T_WIND } from './_bridgepath';
 import { writtenOf } from './_fonts';

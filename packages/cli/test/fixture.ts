@@ -21,7 +21,7 @@ export const VIDEO = {
 };
 
 export const SCENE = `import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
+import { Scene, type Frame } from 'pve/engine/scene';
 export default class Verse extends Scene {
   render(f: Frame, out: THREE.WebGLRenderTarget) {}
 }

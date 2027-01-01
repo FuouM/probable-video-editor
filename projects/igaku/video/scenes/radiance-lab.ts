@@ -7,11 +7,11 @@
 //   0.8 to 1    the difference, times 8, with the error as a number
 // `PVE_FRAME_TIMEOUT=600 bun run pve board video/scenes/radiance-lab.ts -p igaku --at 0.1,0.3,0.5,0.7,0.9 --sheet <out.png>`
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { FSPass, Layer2D, W, clearRT, makeRT } from '@pve/engine/gl';
-import { Radiance } from '@pve/engine/radiance';
-import { F, font } from '@pve/engine/type';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { FSPass, Layer2D, W, clearRT, makeRT } from 'pve/engine/gl';
+import { Radiance } from 'pve/engine/radiance';
+import { F, font } from 'pve/engine/type';
 
 const CHECK_CELL = 8;
 

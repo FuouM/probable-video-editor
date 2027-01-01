@@ -10,12 +10,12 @@
 //   119.0   the iris closes cleanly onto her smiling face. Its ink has no grain
 //   119.9   pure ink, no grain, to the end: frame 0 (exact loop seam)
 import * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { canvasTexture, makeRT } from '@pve/engine/gl';
-import { lerp, rnd, smooth, springImpulse } from '@pve/engine/util';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { canvasTexture, makeRT } from 'pve/engine/gl';
+import { lerp, rnd, smooth, springImpulse } from 'pve/engine/util';
 import { H, P, Plate, W, hold, label, tone, type Pt } from './_print2d';
-import { burst, circle, polyline } from '@pve/engine/draw2d';
+import { burst, circle, polyline } from 'pve/engine/draw2d';
 import { LOOKS, rig, type Rig, type World } from './_rig3d';
 import { ease, easeIn, pose, tetoAt } from './_kit';
 import { kanji } from './_type2d';

@@ -5,7 +5,7 @@
 // A scene that draws the world sets all that it reads on each frame (the cars, the light, `C2World.pose`, the parent of
 // `world.scene`): another scene can have drawn it at another time just before.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
+import type { Line } from 'pve/engine/lyrics';
 import { BAR, bar } from './_time';
 import type { Fonts } from './_fonts';
 import { Fish } from './_fish';

@@ -10,12 +10,12 @@
 //                 rides the wave
 // Dr. Kidori is the judge and never shows: the bench is the Black Box, a monolith with a screen of deadpan LLM text.
 import * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { canvasTexture, makeRT } from '@pve/engine/gl';
-import { glyphStart } from '@pve/engine/lyrics';
-import { lerp, rnd } from '@pve/engine/util';
-import { burst, circle, crack } from '@pve/engine/draw2d';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { canvasTexture, makeRT } from 'pve/engine/gl';
+import { glyphStart } from 'pve/engine/lyrics';
+import { lerp, rnd } from 'pve/engine/util';
+import { burst, circle, crack } from 'pve/engine/draw2d';
 import { H, P, Plate, W, label, tone, type Pt } from './_print2d';
 import { C, LOOKS, rig, type Look, type Rig, type World } from './_rig3d';
 import { bonnou, teto } from './_kit';

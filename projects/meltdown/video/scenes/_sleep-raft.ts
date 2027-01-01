@@ -1,10 +1,10 @@
 // "Sleep", interlude 3 (3:57.1 to 4:19): the place where the two sit. It is a small raft with a rug, on a sea that is as still as a mirror. The lamp lies on
 // the boards and on the water, and the sky gets warm at its lower edge when they share the blanket. The low bells ring for the visitors: small things that
 // the noise has left on the beach. Each one comes out of the dark over the water, and its candle lights on its first bell. They stay round the light, and
-// they go when the stars go. Who is in front of whom is worked out by `@pve/engine/dotdepth`: `z` is the row where a thing stands.
-import { Falloff, shine } from '@pve/engine/dotlight';
-import { abgr, bayer, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+// they go when the stars go. Who is in front of whom is worked out by `pve/engine/dotdepth`: `z` is the row where a thing stands.
+import { Falloff, shine } from 'pve/engine/dotlight';
+import { abgr, bayer, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { chords } from './_midi';
 import { THINGS } from './_sleep-bridge-tv';
 import { H, Hand, W, clamp01, depthSpace, dither, hash, held, mix, ramp, ring, soft, type Inks, type P2, type Rows } from './_sleep-kit';

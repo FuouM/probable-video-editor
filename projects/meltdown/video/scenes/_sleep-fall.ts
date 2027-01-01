@@ -6,8 +6,8 @@
 //           more photos come (the director)
 //   161.45  the ribbon slips out of her hand. One photo stays: a festival (_sleep-drift.ts)
 // What plays what: the piano presses tiles and houses, the kick and the snare run down the spiral (_sleep-penrose-music.ts), their steps are on the half beats, a corner is on every bar line, and a photo comes loose on every bar, and in the dive more and more of them come.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { anchorsOf, lookBack, type PixelPose } from './_pixel-rin';
 import { BEAT, FIGURES, H, Hand, W, clamp01, hash, held, mix, ramp, rin, ring, soft, type Kit, type P2 } from './_sleep-kit';
 import { other, otherPose, type HairMove } from './_sleep-other';
@@ -18,7 +18,7 @@ import { runAt } from './_sleep-penrose-run';
 import { celOf, dropping, type Cel, type Who } from './_sleep-dive';
 import type { Part } from './_sleep-stage';
 import { english } from './_sleep-type';
-import { HalfDots } from '@pve/engine/dotscale';
+import { HalfDots } from 'pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { CHORUS_OTHER, CHORUS_RIN, GOES_OVER, HAIR, flownAt, stream } from './_sleep-tug-ribbon';
 import { cameraAt } from './_sleep-tug-room';

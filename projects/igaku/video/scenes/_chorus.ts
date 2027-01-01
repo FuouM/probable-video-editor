@@ -1,12 +1,12 @@
 // The helpers that both halves of `chorus.ts` use: the ユ！ call, the beat grid, the run from 足が with its score and
 // the variant header, and the 嘘 missiles with their warnings. `_chorus1.ts`, `_chorus2.ts`, `_versus.ts` and
 // `_gamelab.ts` import them.
-import type { AudioData } from '@pve/engine/audio';
-import type { Line } from '@pve/engine/lyrics';
-import { clamp01, rnd, smooth } from '@pve/engine/util';
-import { gaitSpeed, RUN, SPRINT } from '@pve/engine/figure/gait';
+import type { AudioData } from 'pve/engine/audio';
+import type { Line } from 'pve/engine/lyrics';
+import { clamp01, rnd, smooth } from 'pve/engine/util';
+import { gaitSpeed, RUN, SPRINT } from 'pve/engine/figure/gait';
 import { H, P, W, hold, label } from './_print2d';
-import { burst, inkRect } from '@pve/engine/draw2d';
+import { burst, inkRect } from 'pve/engine/draw2d';
 import { shout } from './_type2d';
 import { BEAT } from './_time';
 

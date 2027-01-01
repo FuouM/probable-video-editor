@@ -9,7 +9,7 @@
 //    fish stuck in a roof (wag small) wobbles while one in flight beats hard.
 // A frame depends only on t and the arguments: nothing is kept between frames.
 import * as THREE from 'three';
-import { Builder, allFaces, at, instanced, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { Builder, allFaces, at, instanced, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 import { bodyRing, finPlate } from './_fishparts';
 
 /** The x of the tail hinge (m). A tuna is 2.5 m long. */

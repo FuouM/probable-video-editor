@@ -5,8 +5,8 @@
 //   290.73, 290.91, 291.09   each chord sets four hours. After that a chord lights its own notes, each at its hour: C is at 12
 //   291.27  the hands come and turn fast, and the case goes round. They stand on the time that her watch has in the next part
 //   292.00  the snare: the dial closes, and on the kick of 292.36 it is the watch on her wrist
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { chords } from './_midi';
 import { H, W, clamp01, hash, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { round } from './_sleep-noise-things';

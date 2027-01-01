@@ -11,9 +11,9 @@ This file is the reference for the shared modules that every v5 scene uses. The 
 | `scenes/_fonts.ts`, `_kana.ts`, `_typing.ts` | Fonts, the `ko` and `ca` lanes, `writtenOf` (`_fonts`). Big kana, the 45 degree fall, `printKana` (`_kana`). The typing prompt (`_typing`). |
 | `scenes/_captionCarriers.ts` | v7: the lyric carrier kit (see "v7 kit"). |
 | `scenes/_ticket.ts`, `scenes/_duckboard.ts` | `Ticket` (the lyric printed on it, punch holes) and `Duckboard` (the lyric painted on the slats). |
-| `@pve/engine/litview`, `@pve/engine/textlayer` | `LitView(w, h)` makes a sized view for a window. `TextLayer.rect`, `shade` and `sink` are fast. |
+| `pve/engine/litview`, `pve/engine/textlayer` | `LitView(w, h)` makes a sized view for a window. `TextLayer.rect`, `shade` and `sink` are fast. |
 | `lanes.json` | The `ko` and `ca` lyric lines. `make-lanes.ts` writes it from the song folder. A test checks that it is up to date. |
-| `@pve/engine/gl` `setMissing` | The missing-texture material and the swap. |
+| `pve/engine/gl` `setMissing` | The missing-texture material and the swap. |
 | `scenes/_editor.ts` | The map kit. v6: `trainMarker`, `placeTrainMarker`, `HoverArrow`. |
 
 ## Rules
@@ -215,11 +215,11 @@ The reminders of chorus 2 are `reminder(fonts, id, title, rect, line, copy, butt
 
 ### The subtitle
 
-The video draws no English line. The web player shows the English as its subtitles, in the look the line had in the video: one Silkscreen line at 8 px, capitals, centred, with a dark outline and a solid dark strip behind the phrases that have started (`subtitles` in `video/player.ts`, the type `SubtitleStyle` in `@pve/engine/options`). The strip ends 26 px over the bottom edge of the 640 x 360 frame, above the bottom toolbar and the status bar of a maximized window.
+The video draws no English line. The web player shows the English as its subtitles, in the look the line had in the video: one Silkscreen line at 8 px, capitals, centred, with a dark outline and a solid dark strip behind the phrases that have started (`subtitles` in `video/player.ts`, the type `SubtitleStyle` in `pve/engine/options`). The strip ends 26 px over the bottom edge of the 640 x 360 frame, above the bottom toolbar and the status bar of a maximized window.
 
 ### The missing texture
 
-`missingMaterial` of `@pve/engine/gl` is one unlit material: magenta (#ff00ff) and black cells, no filtering, no fog. The UVs of the kit point into the atlas, so the shader computes the checker from the object-space position, on the plane of the strongest axis of the object-space normal. A mesh shows 8 x 8 cells along its longest side (`MISSING_CELLS`). Instanced meshes work.
+`missingMaterial` of `pve/engine/gl` is one unlit material: magenta (#ff00ff) and black cells, no filtering, no fog. The UVs of the kit point into the atlas, so the shader computes the checker from the object-space position, on the plane of the strongest axis of the object-space normal. A mesh shows 8 x 8 cells along its longest side (`MISSING_CELLS`). Instanced meshes work.
 
 | Function | Does |
 |---|---|

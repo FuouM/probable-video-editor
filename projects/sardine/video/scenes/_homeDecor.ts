@@ -1,8 +1,8 @@
 // The wall decor of the room kit (`_home.ts`): the calendar, the sign, the tear-off pad, the clock, the jacket; the pile of torn pages;
 // and the bare room of the morning after.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
-import { Builder, allFaces, at, litMesh, v3 } from '@pve/engine/lit';
+import { mulberry32 } from 'pve/engine/util';
+import { Builder, allFaces, at, litMesh, v3 } from 'pve/engine/lit';
 import { FL, KX, KZ, SEAT_X, X0, Z0, type RoomKit } from './_homeKit';
 
 /** The calendar, the sign, the tear-off pad, the clock and the jacket. Returns the sign (a scene can move it along the back wall). */

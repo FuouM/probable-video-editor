@@ -2,11 +2,11 @@
 // the LED gantries of lines 17-20, the two voices of the duet (`_versefx.ts`), Platform 8 under the station (line 21 on its signs, the
 // failed loads), and the jellyfish that takes the last LOAD ERROR dialog. A pose is a pure function of t.
 import * as THREE from 'three';
-import { setMissing } from '@pve/engine/gl';
-import type { Line } from '@pve/engine/lyrics';
-import { LitAtlas, ambient, camera, litMaterial, sun, v3, LH, LW } from '@pve/engine/lit';
-import type { LitView } from '@pve/engine/litview';
-import { hashSin, smooth } from '@pve/engine/util';
+import { setMissing } from 'pve/engine/gl';
+import type { Line } from 'pve/engine/lyrics';
+import { LitAtlas, ambient, camera, litMaterial, sun, v3, LH, LW } from 'pve/engine/lit';
+import type { LitView } from 'pve/engine/litview';
+import { hashSin, smooth } from 'pve/engine/util';
 import { FR } from './_time';
 import type { Fonts } from './_fonts';
 import { Fish } from './_fish';

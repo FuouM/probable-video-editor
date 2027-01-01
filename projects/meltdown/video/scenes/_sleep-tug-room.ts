@@ -1,13 +1,13 @@
 // The room of pre-chorus 2 in "Sleep" (_sleep-white-room.ts): one wide window to a garden in spring, with a cherry tree. It is quiet: large flat
 // shapes, no pattern on the wall, and few things. It never changes. The light of the window on the floor is drawn on top, with the shadow of the
 // curtain in it. On the drums before the chorus it goes down in pieces, as a stage set (`setDown`).
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { disc } from './_sleep-city';
 import { H, W, clamp01, hash, mix, soft, type Hand } from './_sleep-kit';
 import { GUST, TOP, on } from './_sleep-tug-cloth';
 import { WALL_TOP } from './_sleep-tug-cloud';
 import { step } from './_sleep-white-cloth';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The room goes down on the drums (the director): the left wall, the right wall, the two halves of the window, each tips over as it falls (`tip`). With the last snare the
  *  boards of the floor go, one after the other from the left, just behind the feet of the two. */

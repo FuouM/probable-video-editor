@@ -6,10 +6,10 @@
 //    fields, houses with lit windows, and a road with a level crossing whose lights blink with `setTime(t)`.
 // Every shape is a pure function of its seed. Time-driven parts (crossing) are pure functions of the time given.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
-import { Builder, type Cell, type Face, type LitAtlas, type Painter, allFaces, at, litMesh, point, spot, v3 } from '@pve/engine/lit';
-import { Mask, type PixelFont } from '@pve/engine/type';
-import { frameAt, frameMatrix, type TrackFrame } from '@pve/engine/track';
+import { mulberry32 } from 'pve/engine/util';
+import { Builder, type Cell, type Face, type LitAtlas, type Painter, allFaces, at, litMesh, point, spot, v3 } from 'pve/engine/lit';
+import { Mask, type PixelFont } from 'pve/engine/type';
+import { frameAt, frameMatrix, type TrackFrame } from 'pve/engine/track';
 import { speckled } from './_paint';
 
 type V3 = THREE.Vector3;

@@ -6,11 +6,11 @@
 // the margin, each finished line struck through (still there underneath), and a tally of the days going
 // on, one mark a beat, down the right edge. The page is room's paper ball laid flat: it opens with the
 // creases still in it; they stay a beat, then fade out in the next.
-import type { Frame } from '@pve/engine/scene';
-import { mark } from '@pve/engine/marks';
-import { W } from '@pve/engine/gl';
-import { ease, lastBefore, pad0, prog, stepT } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { mark } from 'pve/engine/marks';
+import { W } from 'pve/engine/gl';
+import { ease, lastBefore, pad0, prog, stepT } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
 import {
   BAR, BEAT, BOX_H, INK, Life, PAPER, PrintScene, brickRect, drawBars, genAt, readout, rebate, sylLine,
   wrapLine, type Placed, type PrintOpts, type SylLine,

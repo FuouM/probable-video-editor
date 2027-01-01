@@ -1,15 +1,15 @@
-// Board of `@pve/engine/print`: a test picture (a grey ramp, a hue ramp, flat fills, type and a ball) as it is, and
+// Board of `pve/engine/print`: a test picture (a grey ramp, a hue ramp, flat fills, type and a ball) as it is, and
 // printed with several sets of inks. `lt` picks the setting: 0 the picture, 0.2 pink yellow blue black, 0.4 red and teal,
 // 0.6 one blue, 0.8 a coarse black screen with no wear.
 // `bun run pve board video/scenes/print-board.ts -p sardine --at 0,0.2,0.4,0.6,0.8 --cols 2 --sheet <png>`.
 import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT, Layer2D, makeRT } from '@pve/engine/gl';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LIN } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
-import { hexToLinear } from '@pve/engine/util';
-import { PrintPass, RISO, type PrintLook } from '@pve/engine/print';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT, Layer2D, makeRT } from 'pve/engine/gl';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LIN } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
+import { hexToLinear } from 'pve/engine/util';
+import { PrintPass, RISO, type PrintLook } from 'pve/engine/print';
 
 const GROUND = '#e8e4da';
 const FILLS = ['#ff3b30', '#ff9500', '#ffd60a', '#34c759', '#32ade6', '#5856d6', '#af52de', '#8a5a34', '#ffffff', '#000000'];

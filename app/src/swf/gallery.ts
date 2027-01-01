@@ -8,7 +8,7 @@
 import '../ui/soulwindow';
 import * as THREE from 'three';
 import { SOUND_FILE, type Rgba } from 'swfkit/format/doc';
-import { FSPass } from '@pve/engine/gl';
+import { FSPass } from 'pve/engine/gl';
 import { SwfRenderer } from 'swfkit/draw';
 import { fitView } from 'swfkit/geom';
 import { SwfGpuRenderer } from 'swfkit/gpu';

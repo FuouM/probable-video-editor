@@ -3,13 +3,13 @@
 // collapse to the spark, and a lone "↻ Regenerate" that gets clicked: every plate rewinds, the
 // opening plays backwards and parks on the video's first frame, so the end loops into the start.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { imageTexture } from '@pve/engine/image';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, textPathCommands } from '@pve/engine/type';
-import { clamp, ease, hash, lerp, mulberry32, prog, smoothstep, TAU } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { imageTexture } from 'pve/engine/image';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, textPathCommands } from 'pve/engine/type';
+import { clamp, ease, hash, lerp, mulberry32, prog, smoothstep, TAU } from 'pve/engine/util';
 import { sparkHead, sparkParticles } from './_motifs';
 import { drawReadout } from './pdoom';
 import OpenScene from './open';

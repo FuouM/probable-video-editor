@@ -1,5 +1,5 @@
 // Hilbert's hotel door grid styled as Dwarf Fortress stone quarters in broken (final chorus).
-import { clamp, ease } from '@pve/engine/util';
+import { clamp, ease } from 'pve/engine/util';
 import { hashI } from './_kit';
 import { ACOLS, AROWS, Grid, Tone } from './_ascii';
 

@@ -1,8 +1,8 @@
 // The script of the player and the jellyfish in chorus 2 (`chorus2.ts`): the inputs of the cursor and the plan of the desktop buddy
 // (`_buddy.ts`), act by act. `C2Script.build` gives both; the scene makes the buddy and the track from them.
-import type { Line } from '@pve/engine/lyrics';
-import { LH, LW } from '@pve/engine/lit';
-import { hashSin } from '@pve/engine/util';
+import type { Line } from 'pve/engine/lyrics';
+import { LH, LW } from 'pve/engine/lit';
+import { hashSin } from 'pve/engine/util';
 import { BAR, FR, SPB, bar } from './_time';
 import type { Fonts } from './_fonts';
 import { BUDDY_MPP, dropHit, type Actor, type BuddyPlan } from './_buddy';

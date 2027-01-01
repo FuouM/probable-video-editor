@@ -6,19 +6,19 @@
 // letterboxed, so the filled frame is exactly the picture, and the last frames cross-fade into the intro clip's own
 // render (it takes over at 7.111 with the same picture).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { smooth } from '@pve/engine/util';
-import { H, W, makeRT } from '@pve/engine/gl';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LitAtlas, camera, enableShadows, litMaterial } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { smooth } from 'pve/engine/util';
+import { H, W, makeRT } from 'pve/engine/gl';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LitAtlas, camera, enableShadows, litMaterial } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { FPS, SPB } from './_time';
 import { loadFonts, type Fonts } from './_fonts';
 import { Home } from './_home';
 import { MUG } from './_homeFurniture';
 import { HeadCam } from './_playerCams';
-import { CrtTube } from '@pve/engine/crt';
+import { CrtTube } from 'pve/engine/crt';
 import { TITLE_INKS, TitleLogo, crtFill, pushToFill, type FillPose } from './_crt';
 
 /** The intro clip starts here (bar 5). */

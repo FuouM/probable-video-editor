@@ -10,10 +10,10 @@
 //
 // Everything is a pure function of t (`pose`), after `bake()`.
 import * as THREE from 'three';
-import { mulberry32, smooth } from '@pve/engine/util';
+import { mulberry32, smooth } from 'pve/engine/util';
 import { easeOut3 } from './_ease';
-import { bake, type Baked, type BodySpec } from '@pve/engine/physics';
-import { Builder, allFaces, at, instanced, litMesh, v3, type Face } from '@pve/engine/lit';
+import { bake, type Baked, type BodySpec } from 'pve/engine/physics';
+import { Builder, allFaces, at, instanced, litMesh, v3, type Face } from 'pve/engine/lit';
 import { FR, SPB } from './_time';
 import { ConstructionSite, FRAME_IN, WALLS } from './_construction';
 import { GROUND_Y } from './_station';

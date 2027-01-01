@@ -1,16 +1,16 @@
 // The beats of chorus 1 (plate 3, `chorus.ts` with set 1) but the game lab (`_gamelab.ts`): the hammer line, the
 // stamp line, the moles, the run at us and the flood of drills. Each beat draws one part of the page on the sheet.
 // A beat that shows the 3D world returns its picture for the sheet to print under. `chorus.ts` picks the beat.
-import type { AudioData } from '@pve/engine/audio';
-import type { Line, Lyrics } from '@pve/engine/lyrics';
-import { clamp01, lerp, rnd, smooth, springImpulse } from '@pve/engine/util';
+import type { AudioData } from 'pve/engine/audio';
+import type { Line, Lyrics } from 'pve/engine/lyrics';
+import { clamp01, lerp, rnd, smooth, springImpulse } from 'pve/engine/util';
 import { H, P, W, hold, label, tone, type Pt } from './_print2d';
-import { burst, circle, flash, polyline } from '@pve/engine/draw2d';
+import { burst, circle, flash, polyline } from 'pve/engine/draw2d';
 import { ease, stabLines, teto } from './_kit';
 import { STRIP_TOP, strip, sung } from './_type2d';
 import { BEAT, barAt } from './_time';
 import { CAST, type CastPose, type Genes } from './_cast';
-import { gait, RUN, SPRINT, type Gait } from '@pve/engine/figure/gait';
+import { gait, RUN, SPRINT, type Gait } from 'pve/engine/figure/gait';
 import { COR, TRIP } from './_flood3d';
 import { MOLE, type Lines3D } from './_lines3d';
 import { beatAt, fallLines, missileWarning, score, specimen, usoMissile, yu } from './_chorus';

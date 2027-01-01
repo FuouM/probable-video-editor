@@ -3,9 +3,18 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-/** The root of this repository. */
-export const REPO = path.resolve(import.meta.dirname, '../../..');
-/** projects/ of this repository. */
+/** The folder of the pve code: packages/, app/ and docs/. */
+export const PVE = path.resolve(import.meta.dirname, '../../..');
+
+/** The repository that holds the code in `dir`: `dir` itself, or the repository that installed it (the folder of the outermost node_modules). */
+export function repoOf(dir: string): string {
+  const at = dir.split(/[\\/]/).indexOf('node_modules');
+  return at < 0 ? dir : dir.split(/[\\/]/).slice(0, at).join(path.sep);
+}
+
+/** The root of the repository with the projects: this repository, or the one that has pve as a dependency. */
+export const REPO = repoOf(PVE);
+/** projects/ of the repository. */
 export const PROJECTS = path.join(REPO, 'projects');
 export const VIDEO_FILE = 'video/video.json';
 /**

@@ -5,14 +5,14 @@
 // together. `troupe` takes a list of them. It draws the ones at the back first, and gives each one its shadow, its mirror
 // image on a wet floor, and the light of the lamps of the place. `crowd`, `row` and `parade` make lists.
 //
-// The light, the shadows and the mirror images are those of the engine (`@pve/engine/dotcast`). The board is `cast.ts`.
-import { DotCast, type DotActor, type DotPlayer, type Place } from '@pve/engine/dotcast';
+// The light, the shadows and the mirror images are those of the engine (`pve/engine/dotcast`). The board is `cast.ts`.
+import { DotCast, type DotActor, type DotPlayer, type Place } from 'pve/engine/dotcast';
 import { act, canopy, person, poseOf, resident, stroll, type ActName, type Doing, type Extra, type Hair, type Held, type Look, type Wear } from './_people';
 import { perform as acted, type ActName as RinAct } from './_pixel-rin-acts';
 import { anchorsOf, PIXEL_INKS, type PixelPose } from './_pixel-rin';
 import { other, otherPose, type OtherLook } from './_sleep-other';
 import { Hand, hash, mix, pickOf, rin, type Inks, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** Draws a figure or a thing with its feet at (x, y), at the time of the page. */
 export type Actor = DotActor<Hand>;

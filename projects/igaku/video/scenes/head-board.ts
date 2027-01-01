@@ -1,11 +1,11 @@
-// Standalone 3D anime head turnaround & expression board (`makeHead` of `@pve/characters/teto/head`):
+// Standalone 3D anime head turnaround & expression board (`makeHead` of `pve/characters/teto/head`):
 //   Top row    turnaround at yaw = 0 (front), 0.5 (3/4), 1.0 (side), 1.48 (back-3/4), 2.0 (back)
 //   Bottom row expressions & side-profile tests: happy+blush (3/4), shout (side!), wide+o+sweat (3/4),
 //              dream+tears (3/4), band+taped (3/4).
 // Run: `bun run pve board video/scenes/head-board.ts -p igaku`
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { print2d, type Print2D } from './_print2d';
 import { drawTiles, printSheet, tileCamera } from './_tiles';
 import { makeHead, poseHead, type CastPose } from './_cast';

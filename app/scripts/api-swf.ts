@@ -3,7 +3,7 @@
 // modification time of its movie.json.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { listProjects, projectDir } from '@pve/core/projects';
+import { listProjects, projectDir } from 'pve/core/projects';
 import { playRange, type SwfDoc } from 'swfkit/format/doc';
 import { ORACLE_FILE, oracleDir, type SwfOracle } from 'swfkit/format/oracle';
 import type { SwfMovieSummary } from '../src/swf/movies';

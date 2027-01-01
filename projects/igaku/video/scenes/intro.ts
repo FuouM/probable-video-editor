@@ -11,17 +11,17 @@
 //   b8           the zoom out stops on the whole chart. On every kick after it the camera steps in on her
 //   12.64 ユ！   she is at the foot of the hill, close: cut to ANOMALY // ILL
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { dialUp } from '@pve/engine/jpeg';
-import type { AudioData } from '@pve/engine/audio';
-import { clamp01, lerp, prog, rnd, smoother, springImpulse } from '@pve/engine/util';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { dialUp } from 'pve/engine/jpeg';
+import type { AudioData } from 'pve/engine/audio';
+import { clamp01, lerp, prog, rnd, smoother, springImpulse } from 'pve/engine/util';
 import { FONT, P, Plate, hold, label, tone } from './_print2d';
-import { circle, fillAll, reticle, zoom } from '@pve/engine/draw2d';
+import { circle, fillAll, reticle, zoom } from 'pve/engine/draw2d';
 import { DRAWER, type CastPose } from './_cast';
 import { ease, easeIO, pose, pulse, teto, tetoAt } from './_kit';
 import { bubble, kanji, shout } from './_type2d';
-import { streamed } from '@pve/engine/lyricline';
+import { streamed } from 'pve/engine/lyricline';
 import { bell, bellH, bellX } from './_bellcurve';
 import { BEAT, barAt } from './_time';
 import { FarRanges, type FarRange } from './_ranges';

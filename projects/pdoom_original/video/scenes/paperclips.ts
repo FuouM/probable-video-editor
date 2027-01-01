@@ -6,14 +6,14 @@
 //  D  "Now there's nowhere left to go": a ceiling of clips slams down beat by beat; the lyric lives in
 //     the shrinking slot at the horizon (Archivo width 62), squeezed until the slot is a single line.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H, SS_TAP } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, plain } from '@pve/engine/type';
-import { Lyrics, type Line } from '@pve/engine/lyrics';
-import { clamp, ease, lerp, prog, keys, noise1, type Key } from '@pve/engine/util';
-import { cross3, dot3, sub3, type V3 } from '@pve/engine/puppet';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H, SS_TAP } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, plain } from 'pve/engine/type';
+import { Lyrics, type Line } from 'pve/engine/lyrics';
+import { clamp, ease, lerp, prog, keys, noise1, type Key } from 'pve/engine/util';
+import { cross3, dot3, sub3, type V3 } from 'pve/engine/puppet';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { S_END, clipPath, CLIP } from './paperclips-geo';

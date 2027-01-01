@@ -7,7 +7,7 @@
 //   differs is an error: a different range or setting is a new job.
 // - clips: the range, frame rate and scale of the earlier job, except a master job, which follows the current edit. The
 //   sampling of the command line, else of the earlier job.
-import { isMasterName, renderOutput } from '@pve/core';
+import { isMasterName, renderOutput } from 'pve/core';
 import { UsageError } from './out';
 import type { RenderManifest, RenderMode, Samples } from './render';
 

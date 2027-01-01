@@ -22,20 +22,20 @@
 //   131.112  Line 29 (めが): Ctrl+Alt+Del. The Close Program box lists one JELLY.EXE for each copy. The player selects the last one, but
 //            the copy that holds the cursor drags it one row down: the player ends WINMGR.EXE, the window manager, and presses End
 //            Task again in the box that asks. On the first hit of the drum fill the desktop tears for 4 frames, then the screen drops to
-//            a blue text mode (`@pve/engine/textmode`) whose game world loses frames as it goes; the jellyfish stand still over it and
+//            a blue text mode (`pve/engine/textmode`) whose game world loses frames as it goes; the jellyfish stand still over it and
 //            explode into characters on the hits; each hit is a fault of the whole screen, and the text mode breaks (bigger characters,
 //            rows that slide and fall). Beat 3 of bar 76: the full blue screen (`_bsod.ts`). Beat 4 (line 30, あ): it breaks into
 //            characters that fall away, and behind them the world is back in the look of chorus 3 and gets its frames back. See
 //            HANDOFF TO CHORUS 3.
 import * as THREE from 'three';
-import { Scene, type Frame, type SceneCtx } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { projectToRect, smooth, hashSin } from '@pve/engine/util';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LH, LW, camera, col, enableShadows, v3 } from '@pve/engine/lit';
-import { LitView, type Output, type Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
-import { CELL_H, CELL_W, TextMode, WHOLE, type Collapse } from '@pve/engine/textmode';
+import { Scene, type Frame, type SceneCtx } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { projectToRect, smooth, hashSin } from 'pve/engine/util';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LH, LW, camera, col, enableShadows, v3 } from 'pve/engine/lit';
+import { LitView, type Output, type Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
+import { CELL_H, CELL_W, TextMode, WHOLE, type Collapse } from 'pve/engine/textmode';
 import { BAR, SPB, FR } from './_time';
 import { loadFonts, loadLanes, type Fonts } from './_fonts';
 import { acquireC2, carMatrix, LAP, lapAt, releaseC2, settleC2, SIDE_ARM, SPEED, T_CROSS, upright, type C2Shared } from './_c2shared';

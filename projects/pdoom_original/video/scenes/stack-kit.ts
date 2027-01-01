@@ -4,11 +4,11 @@
 //  - strokeSegs: single-stroke technical lettering as 2D polylines (for LineBatch).
 //  - beat helpers that read the analysed grid (never hard-coded times).
 import * as THREE from 'three';
-import { F, font } from '@pve/engine/type';
-import { strokeText, type StrokeFontName } from '@pve/engine/stroke';
-import type { AudioData } from '@pve/engine/audio';
-import { LIN } from '@pve/engine/palette';
-import { SCALE } from '@pve/engine/scale';
+import { F, font } from 'pve/engine/type';
+import { strokeText, type StrokeFontName } from 'pve/engine/stroke';
+import type { AudioData } from 'pve/engine/audio';
+import { LIN } from 'pve/engine/palette';
+import { SCALE } from 'pve/engine/scale';
 
 export type RGB = [number, number, number];
 export const lin = (k: keyof typeof LIN, s = 1): RGB => [LIN[k][0] * s, LIN[k][1] * s, LIN[k][2] * s];

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { countUpTo } from '@pve/engine/util';
+import { countUpTo } from 'pve/engine/util';
 import { removeTree } from '../src/basetree';
 import { cleanItems } from '../src/clean';
 import type { PerfResult } from '../src/perf';

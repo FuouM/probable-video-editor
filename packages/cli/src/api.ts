@@ -4,7 +4,8 @@
 // shader texts. The engine sources are read at each run: the answer is never out of date.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ENGINE_SRC, engineModules, REPO, sourceFiles, type EngineModule } from './engine-index';
+import { PVE, REPO } from 'pve/core/projects';
+import { ENGINE_SRC, engineModules, pveFile, sourceFiles, type EngineModule } from './engine-index';
 
 export interface ApiEntry {
   /** `lerp`, `ease.outCubic`, or the name of a GLSL function. */
@@ -131,7 +132,7 @@ for (const group of SYNONYMS) {
 export function apiEntries(mods: EngineModule[] = engineModules()): ApiEntry[] {
   const out: ApiEntry[] = [];
   for (const m of mods) {
-    const base = { module: m.module, file: `${ENGINE_SRC}/${m.file}`, header: m.scan.header };
+    const base = { module: m.module, file: pveFile(`${ENGINE_SRC}/${m.file}`), header: m.scan.header };
     const owners = new Set<string>();
     for (const d of m.scan.decls) {
       if (!d.exported || d.kind === 're-export') continue;
@@ -162,7 +163,7 @@ function docOf(entry: ApiEntry): Doc {
     fields: [
       [new Set(name), 3], [new Set(about), 1.6 / (1 + about.length / 60)], [new Set(words(entry.doc ?? '')), 0.8],
       [new Set(words(entry.members.join(' '))), 0.6], [new Set(words(entry.sig)), 0.5],
-      [new Set(words(entry.module.replace('@pve/engine/', ''))), 0.9], [new Set(words(entry.header)), 0.2],
+      [new Set(words(entry.module.replace('pve/engine/', ''))), 0.9], [new Set(words(entry.header)), 0.2],
       // what the signature works on: GLSL, or vectors
       [new Set([...(entry.kind === 'glsl' ? ['glsl'] : []), ...(/\b(?:V[23]|Vec[23]|Vector[23])\b/.test(entry.sig) ? ['vector'] : [])]), 1],
     ],
@@ -175,13 +176,13 @@ function useOf(e: ApiEntry): string {
   return `import { ${e.kind === 'type' ? 'type ' : ''}${e.export} } from '${e.module}';`;
 }
 
-/** The scripts of the projects of the repository, with their text. */
-function projectSources(root: string): { file: string; text: string }[] {
+/** The scripts of the projects in `root`, with their text. Their paths start at the root of the repository (`show`). */
+function projectSources(root: string, show = (file: string) => file): { file: string; text: string }[] {
   const dir = path.join(root, 'projects');
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((id) => {
     const video = path.join(dir, id, 'video');
-    return existsSync(video) ? sourceFiles(video).map((f) => ({ file: `projects/${id}/video/${f}`, text: readFileSync(path.join(video, f), 'utf8') })) : [];
+    return existsSync(video) ? sourceFiles(video).map((f) => ({ file: show(`projects/${id}/video/${f}`), text: readFileSync(path.join(video, f), 'utf8') })) : [];
   });
 }
 
@@ -191,7 +192,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function importCounts(sources: { text: string }[]): Map<string, number> {
   const out = new Map<string, number>();
   for (const s of sources) {
-    for (const m of s.text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'(@pve\/engine\/[^']+)'/g)) {
+    for (const m of s.text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'(pve\/engine\/[^']+)'/g)) {
       for (const part of m[1]!.split(',')) {
         const name = part.trim().replace(/^type\s+/, '').split(/\s/)[0];
         if (name) out.set(`${m[2]} ${name}`, (out.get(`${m[2]} ${name}`) ?? 0) + 1);
@@ -227,7 +228,8 @@ export function searchApi(query: string, o: { max?: number; entries?: ApiEntry[]
   const df = new Map<string, number>();
   for (const d of docs) for (const w of new Set(d.fields.slice(0, 2).flatMap(([s]) => [...s]))) df.set(w, (df.get(w) ?? 0) + 1);
   const idf = (w: string) => Math.log(1 + docs.length / (1 + (df.get(w) ?? 0)));
-  const sources = projectSources(o.root ?? REPO);
+  // a repository that installed pve: its own projects, then the videos of pve as examples
+  const sources = [...projectSources(o.root ?? REPO), ...(o.root || PVE === REPO ? [] : projectSources(PVE, pveFile))];
   const imports = importCounts(sources);
   const joined = query.toLowerCase().replace(/[^a-z0-9]/g, '');
   const scored = docs.map((d) => {

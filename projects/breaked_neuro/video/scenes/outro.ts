@@ -7,10 +7,10 @@
 // the bricks dissolve one by one into the black of frame 0. At the centre the tesseract draws itself in,
 // turns at 10 fps, and goes into the single cell as the bloom collapses. A plain box holds the credits,
 // with the overlays turned off while it is on screen so it reads cleanly.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { clamp, ease, pad0, prog, stepT } from '@pve/engine/util';
-import { F, font } from '@pve/engine/type';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { clamp, ease, pad0, prog, stepT } from 'pve/engine/util';
+import { F, font } from 'pve/engine/type';
 import { BAR, BEAT, BEAT0, BLUE, INK, Life, PAPER, PrintScene, brickRect, bricks, gray, hashI, readout, type PrintOpts } from './_kit';
 import { tesseract } from './_motifs';
 

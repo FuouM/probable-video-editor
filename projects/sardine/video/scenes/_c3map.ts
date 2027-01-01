@@ -2,8 +2,8 @@
 // Each time it has another view of the train and the world that unloads behind it: straight down (the nose up), isometric (from behind
 // and to the right), and from the side (as a side scroller). The train is a dot that blinks on the beat.
 import * as THREE from 'three';
-import type { TextLayer } from '@pve/engine/textlayer';
-import { projectToRect } from '@pve/engine/util';
+import type { TextLayer } from 'pve/engine/textlayer';
+import { projectToRect } from 'pve/engine/util';
 import { SPB } from './_time';
 import type { PlayerState, Rect, Vec3 } from './_playerTypes';
 import { trainDot } from './_sceneKit';

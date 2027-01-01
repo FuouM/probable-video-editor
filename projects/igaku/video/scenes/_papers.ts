@@ -1,14 +1,14 @@
 // The Papers, Please checkpoint booth of Verse 1 (its first four bars, b10 .. b13): the courtyard, the booth window,
 // the inspector's desk, the passport, the stamps and the steel shutter. verse1.ts draws it and reuses the shutter for
 // its next shot.
-import type { AudioData } from '@pve/engine/audio';
-import type { Line, Lyrics } from '@pve/engine/lyrics';
-import { lerp, prog, rnd, springImpulse } from '@pve/engine/util';
-import { circle } from '@pve/engine/draw2d';
+import type { AudioData } from 'pve/engine/audio';
+import type { Line, Lyrics } from 'pve/engine/lyrics';
+import { lerp, prog, rnd, springImpulse } from 'pve/engine/util';
+import { circle } from 'pve/engine/draw2d';
 import { P, label, tone } from './_print2d';
 import { ease, easeIn, easeIO, pulse, teto } from './_kit';
 import { gloss, sung } from './_type2d';
-import { sungChars } from '@pve/engine/lyricline';
+import { sungChars } from 'pve/engine/lyricline';
 import { DRAWER, WILD, express, variantAt, type Genes } from './_cast';
 import { BEAT, barAt } from './_time';
 

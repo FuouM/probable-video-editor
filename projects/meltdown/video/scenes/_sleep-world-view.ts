@@ -3,14 +3,14 @@
 // by itself, and goes on a little until the next one, so it never stops hard (the director: one long zoom, with no seams).
 // All places are in units of the houses of the morning (_sleep-morning-house.ts). `s` is how many dots of the picture one unit has.
 import * as THREE from 'three';
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 import { fillNear } from './_sleep-fill';
-import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
+import { DOT_VIEW, DotView, pageTexture } from 'pve/engine/dotview';
 import { H, Hand, W, bayer, lerp, ramp, type P2 } from './_sleep-kit';
-import { DotShrink } from '@pve/engine/dotscale';
+import { DotShrink } from 'pve/engine/dotscale';
 import { HERS, windowOf, type Street, type StreetView } from './_sleep-morning-house';
 import { GROUND, LEVELS, LIGHTHOUSE, NEAR, R, WHEEL, type Globe, type Spec } from './_sleep-world-globe';
-import type { DotPage } from '@pve/engine/dotpage';
+import type { DotPage } from 'pve/engine/dotpage';
 
 // ---- the view ---------------------------------------------------------------------------------------------------------------------
 export const BREAK = fillNear(296), CRASH = 297.45455, HOUSE = 300.36364, TOWN = 301.81818, SEA = 303.27273, BALL = 306.18182, BACK = 307.63636, TOWN2 = 309.09091, HOUSE2 = 312, FLAT = 313.45455, INSIDE = 314.90909;

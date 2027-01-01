@@ -1,10 +1,10 @@
 // The typed sheets of plate 1: the original and its carbons. Each strike is one written unit at its onset, set
 // in a vertical column (one column per line, read right to left). The same strike prints on every sheet of the
 // stack: each carbon fainter, softer and further off register, and each strike lands a little apart on each.
-import { makeCanvas, SCALE } from '@pve/engine/gl';
-import { lineNo, unitAt, units, type Line, type Lyrics, type WrittenPhrase } from '@pve/engine/lyrics';
-import { font, vcells } from '@pve/engine/type';
-import { hash } from '@pve/engine/util';
+import { makeCanvas, SCALE } from 'pve/engine/gl';
+import { lineNo, unitAt, units, type Line, type Lyrics, type WrittenPhrase } from 'pve/engine/lyrics';
+import { font, vcells } from 'pve/engine/type';
+import { hash } from 'pve/engine/util';
 import { fnt, INK, MONO, seal, SERIF, tone } from './_page';
 
 /** Sheet size, glyph size, column pitch, first glyph top: sheet px. */

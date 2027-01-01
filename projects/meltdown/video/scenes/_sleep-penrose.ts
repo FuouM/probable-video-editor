@@ -3,7 +3,7 @@
 // The beam with the number k has a face to walk on (its inner strip) and a face below it (its outer strip). At each corner the inner strip of a
 // beam goes over into the outer strip of the next beam, as one flat face. That is why the triangle is impossible.
 // This file has the way of the two and of the view. The drawing is in _sleep-penrose-draw.ts. All of it is computed for each dot, in the units of the beam that is the floor now: its inner edge is 1 from the middle of the spiral.
-import { lerp } from '@pve/engine/util';
+import { lerp } from 'pve/engine/util';
 import { BEAT, clamp01, soft, ramp, type P2 } from './_sleep-kit';
 
 /** How wide the two strips are. The place is WIDE times as wide as it is tall. With the square root of 3 the steep beams are at exactly 45 degrees, so each step of an

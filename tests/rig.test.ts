@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { motionIssues, poseIssues, type RigProbe, type RigV3 } from '@pve/engine/rig';
+import { motionIssues, poseIssues, type RigProbe, type RigV3 } from 'pve/engine/rig';
 
 /** A standing two-bone leg from hip (0,-330) through knee to ankle; `dx` moves the whole figure. */
 function leg(o: { dx?: number; ankleY?: number; target?: RigV3; knee?: RigV3; layer?: number } = {}): RigProbe {

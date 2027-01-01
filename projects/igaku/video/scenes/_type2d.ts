@@ -1,11 +1,11 @@
 // The type of igaku on the print sheet (`_print2d.ts`): a sung line that appears glyph by glyph on its syllables and
-// its English (`@pve/engine/lyricline` in the sheet faces and inks, on the 24 fps type clock), the lyric strip,
+// its English (`pve/engine/lyricline` in the sheet faces and inks, on the 24 fps type clock), the lyric strip,
 // Dr. Kidori's chat bubble that streams, a large kanji with a depth layer and the ユ！ call.
 // Every function is a pure function of song time.
-import type { Line } from '@pve/engine/lyrics';
-import { springImpulse } from '@pve/engine/util';
-import { circle } from '@pve/engine/draw2d';
-import { glossLine, sungLine } from '@pve/engine/lyricline';
+import type { Line } from 'pve/engine/lyrics';
+import { springImpulse } from 'pve/engine/util';
+import { circle } from 'pve/engine/draw2d';
+import { glossLine, sungLine } from 'pve/engine/lyricline';
 import { FONT, H, P, W, hold, label, tone } from './_print2d';
 
 export interface SungOpts {

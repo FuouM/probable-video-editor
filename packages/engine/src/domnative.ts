@@ -241,7 +241,7 @@ export class NativeUi<K extends string = string> {
  * `ui.surfaces.<name>.object` to a scene, and call `ui.show(f.t)` in render. Throws in a browser without the API.
  */
 export async function nativeUi<K extends string>(ctx: Pick<SceneCtx, 'beforeFrame'>, o: NativeUiOptions<K>): Promise<NativeUi<K>> {
-  if (!hasNativeDom()) throw new Error('domnative: this browser has no HTML-in-Canvas API (Chrome 157 and later have it): use DomUi of @pve/engine/dom');
+  if (!hasNativeDom()) throw new Error('domnative: this browser has no HTML-in-Canvas API (Chrome 157 and later have it): use DomUi of pve/engine/dom');
   const dom = await DomUi.create({ ...o, native: true });
   // a face that the first state does not use loads when a later state asks for it: load them all now
   await Promise.all([...dom.doc.fonts].map((f) => f.load()));

@@ -3,12 +3,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { normalizePath } from 'vite';
-import { LyricMap } from '@pve/core';
-import { loadSong, type Song } from '@pve/core/load';
-import { readLibrary, setFiles } from '@pve/core/versions';
-import type { AssetMap } from '@pve/engine/assets';
+import { LyricMap } from 'pve/core';
+import { loadSong, type Song } from 'pve/core/load';
+import { readLibrary, setFiles } from 'pve/core/versions';
+import type { AssetMap } from 'pve/engine/assets';
 import { INTRA_INDEX, INTRA_RECIPE, INTRA_STREAM, intraCurrent } from '../../packages/cli/src/intra';
-import type { LineWritten, LyricsInputLine } from '@pve/engine/lyrics';
+import type { LineWritten, LyricsInputLine } from 'pve/engine/lyrics';
 
 /**
  * Replacements of engine defaults in video/assets/: palette.json (colours by key) and the files in fonts/

@@ -3,7 +3,7 @@
 import { clock } from './_sleep-drift-things';
 import { END, HORIZON, RISE, WATER, deck } from './_sleep-drift-way';
 import { H, Hand, LAMPS, W, clamp01, dither, hash, mix, ramp, soft, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 interface Strip { w: number; h: number; /** The place of its upper left dot. */ x: number; y: number; d: Uint32Array }
 /** A page that looks at another place. (`within` cuts all that is left of its zero point and over it, and the boardwalk goes there.) */

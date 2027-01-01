@@ -8,13 +8,13 @@
 //  4. "RLHF goes askew": the whole frame goes off-kilter beat by beat: the table tilts, the type
 //     leans, the mask rolls off the thing and is thrown back on upside down. See dense-askew.ts.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { F, font } from '@pve/engine/type';
-import { Lyrics, type Line } from '@pve/engine/lyrics';
-import { ease, lerp, prog, pulse, smoothstep } from '@pve/engine/util';
-import { rgba } from '@pve/engine/palette';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { F, font } from 'pve/engine/type';
+import { Lyrics, type Line } from 'pve/engine/lyrics';
+import { ease, lerp, prog, pulse, smoothstep } from 'pve/engine/util';
+import { rgba } from 'pve/engine/palette';
 import { GpuFloor } from './dense-gpu';
 import { Askew, ROLL_IN } from './dense-askew';
 import { Press } from './dense-press';

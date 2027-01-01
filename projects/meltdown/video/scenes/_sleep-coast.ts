@@ -1,8 +1,8 @@
 // The beach of "Sleep" in three dimensions: the camera of the turn from above to the shore (_sleep-baptism.ts), and the things that stand on the sand. The
 // level camera at the end is the one of the shore (_sleep-shore.ts), so a thing is the same thing in both (the director: flat pictures that came in did not fit).
 // A place is (X, up, Z) in dots: X to the right, up from the sand, and Z away from the camera of the shore.
-import { inDepth, type InDepth } from '@pve/engine/dotdepth';
-import { abgr, blend } from '@pve/engine/dotpage';
+import { inDepth, type InDepth } from 'pve/engine/dotdepth';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { H, W, hash, held, ramp, soft, type Hand } from './_sleep-kit';
 
 export const HORIZON = 58, F = 190, FLAT = F * 100;

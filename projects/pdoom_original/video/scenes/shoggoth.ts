@@ -16,14 +16,14 @@
 //    switching off into one horizontal orange line at mid-height — the next plate starts from
 //    exactly that flatline.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, SCALE, W, H } from '@pve/engine/gl';
-import { v3 } from '@pve/engine/lit';
-import { rgba } from '@pve/engine/palette';
-import { F, font, layout, measure } from '@pve/engine/type';
-import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, SCALE, W, H } from 'pve/engine/gl';
+import { v3 } from 'pve/engine/lit';
+import { rgba } from 'pve/engine/palette';
+import { F, font, layout, measure } from 'pve/engine/type';
+import { Lyrics, type Line, type Word } from 'pve/engine/lyrics';
 import { PDoom, formatPDoom, drawReadout } from './pdoom';
-import { clamp, lerp, ease, prog, springStep, pulse, hash, TAU, frameIdx } from '@pve/engine/util';
+import { clamp, lerp, ease, prog, springStep, pulse, hash, TAU, frameIdx } from 'pve/engine/util';
 import { GBUF_FRAG, COMP_FRAG, NK, NT, NE } from './shoggoth-glsl';
 import { SHROOMS, SHROOMS_FAM, shroomsAffine } from './room-shrooms';
 

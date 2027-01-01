@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { buildCues, toSrt, toTtml, type Cue } from 'lyricsync/formats';
+import { buildCues, toSrt, toTtml, type Cue } from 'lyric-sync/formats';
 import { cues, languages } from '../src/subs';
 import { LANGUAGE_TRACKS, LEAD, lineAt, showGroups, TAIL, type SubLine, type SubTrack, type Subtitles } from '../../../app/src/subtitles';
 

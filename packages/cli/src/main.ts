@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util';
 import { runBench } from './bench';
-import { angleOf, fromRoot, readServe, ROOT, serveMatches, useReviewAngle, withPage, type FigureCallInfo, type ServeState } from './browser';
+import { angleOf, APP, fromRoot, readServe, ROOT, serveMatches, useReviewAngle, VITE_CMD, withPage, type FigureCallInfo, type ServeState } from './browser';
 import { browserKind, chromeId, hasFirefox } from './chrome';
 import { baseTree, runBase } from './basetree';
 import { pairSheet } from './pairsheet';
@@ -31,38 +31,39 @@ import { fetchAssets, MANIFEST_FILE, packAssets, readManifest } from './assets';
 import { addAssets, adoptAssets, assetUsage, deriveAsset, findAssets, isUsed, loadLibrary, rebakeAsset, refreshAssets, relinkAssets, removeAsset, renameAsset, setAsset, tagAsset, type AssetUsage, type SetFields } from './library';
 import { cacheAssets, CHEAP_ITEMS, pruneCache, type CacheProgress } from './assetcache';
 import { makeIntra } from './intra';
-import { idFromName, type Asset, type AssetUse } from '@pve/core/library';
+import { idFromName, type Asset, type AssetUse } from 'pve/core/library';
 import { initProject } from './init';
 import { at } from './locate';
 import { CliError, EXIT, fmtBarBeat, fmtCounts, fmtProblem, fmtTime, table, UsageError } from './out';
 import { find, focusOutline, formatFind, formatOutline, outline } from './outline';
 import { appendRecords, gitState, machine } from './records';
 import { clipAt, expandTimes, findProject, openProject, openView, servedId, SONG_FILE, timeOf, transitionTimes, type Project, type ProjectRef } from './project';
-import { listProjects, PROJECTS } from '@pve/core/projects';
-import { renderName } from '@pve/core';
+import { listProjects, PROJECTS, PVE } from 'pve/core/projects';
+import { renderName } from 'pve/core';
 import { runPerf } from './perf';
 import { formatLive, liveAngle, runLive } from './live';
 import { ENCODERS, encodeVideo, FORMAT_ENCODER, isEncoder, parseSamples, probeEncoder, readManifest as readRenderManifest, renderFrames, renderRecord, sheet, stills, type SegmentCodec, type SheetTile } from './render';
 import { jobSettings } from './renderjob';
-import { segmentSignatures } from '@pve/core/versions';
+import { segmentSignatures } from 'pve/core/versions';
 import { camStep, cropStrip, frameState, framesAt, judgeSyllable, jumps, JUMP_FLOOR, mainCamera, lyricTargets, marksAt, nameMatcher, union, type LyricCheck, type Rect } from './probe';
 import { audioLanes, audioSummary, candidates, drawGraph, selectTracks, summarize, type FeatureData, type Track } from './motion';
-import { inkLine, letters, MOST_INKS, ruled, tones } from '@pve/engine/dottext';
-import type { CamRecord } from '@pve/engine/marks';
+import { inkLine, letters, MOST_INKS, ruled, tones } from 'pve/engine/dottext';
+import type { CamRecord } from 'pve/engine/marks';
 import { newScene } from './scene';
 import { doctor } from './doctor';
 import { formatNotes, noteRows, readProjectNotes, resolveNote } from './notes';
 import { formatGate, porcelain, runGate, type GateOptions, type GateResult, type GoldenMode } from './gate';
 import { commitMessage, commitPatch, commitPaths } from './commit';
 import { cues, languages, render, type Format } from './subs';
-import { SUB_FORMATS } from 'lyricsync/formats';
+import { SUB_FORMATS } from 'lyric-sync/formats';
 import { probeVideo, replaceFirstFrame } from './first-frame';
 import { framesSheet } from './frames';
 import { CLEAN_KINDS, cleanItems, DEFAULT_KINDS, recycle } from './clean';
 import { publish } from './publish';
 import { changedDocs, lintDocs, writeDossier } from './docs';
 import { KIT_FILE, kitIndex } from './kit';
-import { engineIndex, INDEX_FILE, readIndex, REPO } from './engine-index';
+import { engineIndex, INDEX_FILE, readIndex } from './engine-index';
+import { newRepo } from './newrepo';
 import { formatHit, searchApi } from './api';
 import { BASELINE_FILE, findDupes, formatDupe, IGNORE_FILE, IGNORE_MARK, MIN_SCORE, writeBaseline } from './dupes';
 import { findJob, listJobs, logPath, MAX_WAIT_S, startJob, tailLog, waitJob, type WaitResult } from './jobs';
@@ -77,9 +78,9 @@ import { GOLDEN_PROJECT, runGolden } from './golden';
 import { verifyExport } from './verify-export';
 import type { Subtitles } from '../../../app/src/subtitles';
 import { formatDiff, formatIssues, parseSet, parseSpec, parseSweep, rigCaptured, rigCheck, rigCost, rigFilm, rigList, rigMatrix, rigNumbers, rigRegress, rigTiles, specLabel } from './rig';
-import type { RigApi, RigDebug, RigSpec, RigTile, RigValue } from '@pve/engine/rig';
+import type { RigApi, RigDebug, RigSpec, RigTile, RigValue } from 'pve/engine/rig';
 import { bakeRecord, BODY_MODEL, DETECTOR, FACE_MODEL, MOCAP_RIGS, POSE_MODEL, footagePng, readTrack, trackBake, trackCheck, trackPeople, trackSheet, type SheetItem } from './track';
-import { fetchModel, MODELS, MODELS_DIR } from '@pve/mocap/models';
+import { fetchModel, MODELS, MODELS_DIR } from 'pve/mocap/models';
 import type { Page } from 'playwright-core';
 
 interface Args {
@@ -504,6 +505,29 @@ const GATE_OPT: Opts = {
 const NO_PROJECT_OPT: Opts = { 'no-project': bOpt('work outside a project (the engine, the app, the CLI, docs): no check step and no determinism step; commit takes --paths only') };
 
 const COMMANDS: Record<string, Command> = {
+  new: {
+    args: '<folder>',
+    summary: 'make a repository for your own videos: it has pve as a dependency and holds only projects/, a tsconfig and an AGENTS.md. Then run bun install in it and pve init <song folder>',
+    options: { pve: sOpt('the pve that it installs, as package.json writes it (default: the commit of this pve on GitHub)') },
+    async run(a) {
+      if (a.positionals.length !== 1) throw new UsageError('new takes one folder');
+      for (const f of newRepo(path.resolve(a.positionals[0]!), typeof a.values.pve === 'string' ? a.values.pve : undefined)) console.log(`wrote ${fromHere(f)}`);
+      console.log(`next: cd ${a.positionals[0]} && bun install && bun pve init <song folder>`);
+      return EXIT.ok;
+    },
+  },
+  studio: {
+    args: '[vite options...]',
+    summary: 'start the studio at http://localhost:5173/?project=<id> (the dev server of app/). Ctrl+C stops it',
+    options: { ...PROJECT_OPT, port: sOpt('the port (default 5173, or the next free one)'), open: bOpt('open it in the browser') },
+    async run(a) {
+      const id = typeof a.values.project === 'string' || process.env.PVE_PROJECT ? findProject(projectOf(a)).id : listProjects()[0];
+      const page = id ? `/?project=${id}` : '/';
+      const proc = Bun.spawn([...VITE_CMD, ...(a.values.port ? ['--port', str(a, 'port', '')] : []), ...(a.values.open ? ['--open', page] : [])], { cwd: APP, stdio: ['inherit', 'inherit', 'inherit'] });
+      console.log(`studio: http://localhost:${str(a, 'port', '5173')}${page}`);
+      return (await proc.exited) ? EXIT.error : EXIT.ok;
+    },
+  },
   init: {
     args: '<song folder>',
     summary: 'make projects/<id>/ from a finished Lyric-Sync song folder (copied without lyricsync/), with a storyboard video.json (one clip per section)',
@@ -537,7 +561,7 @@ const COMMANDS: Record<string, Command> = {
   swf: {
     pages: 'chrome',
     args: 'init <file.swf> | info <file.swf> | import <file.swf> | audio <file.swf> <out.wav> | probe <time|a..b>... | symbols | shots | eject <clip> | oracle <file.swf> | parity <movie>',
-    summary: 'read a Flash movie as data: no ActionScript runs and the engine never sees the SWF. init: make projects/<id>/ from the movie: a song folder (the sound stream as the mix, a fixed beat grid at --bpm, no lyrics), the movie folder and one clip that plays it (scene swf, at the movie frame rate). Run Lyric-Sync beatsync on the mix after it for tracked beats and audio features. info: print a JSON summary (stage, fps, frames, characters, sound, the frames to play, the frame scripts read statically). import: write the movie folder video/assets/swf/<name>/ (movie.json, PNG bitmaps, stream.mp3) for the engine player (@pve/engine/swf). audio: write the streamed sound so that it starts at frame --from (default: the first frame to play). probe: the display list of the swf clip at song times as JSON lines, without a browser: depth path (root/12/3), character, kind, name, symbol name, box on the 1920x1080 frame, mask, alpha, filters, fill colours, the text of static text (--depth n opens sprites n levels deep, --step s for ranges). symbols: a contact sheet of the symbols (40 a page, --kinds, --page, --tick) to name them in video/swf/<movie>.names.json. shots: the shots of the one swf clip (cuts where most objects change); --write makes one clip per shot. eject <clip>: write video/scenes/<clip>.ts, a scene that rebuilds the clip from the symbol library with keyframe tracks (plain code to edit), and point the clip at it. oracle <file.swf>: play the movie with the NPAPI Flash plugin in Pale Moon (--browser/PVE_FLASH_BROWSER, --plugins/PVE_FLASH_PLUGINS, outside pve) and write the stage of each tick --from..--to (every --step ticks; every frame still plays) as out/swf-oracle/<name>/<tick>.png with oracle.json; the movie page (swf.html) shows them next to the pve frame. parity <movie>: compare the pve frames with the oracle frames tick by tick (out/swf-parity/: JSON lines and a sheet of the worst ticks; use the --step of the capture). See docs/SWF.md',
+    summary: 'read a Flash movie as data: no ActionScript runs and the engine never sees the SWF. init: make projects/<id>/ from the movie: a song folder (the sound stream as the mix, a fixed beat grid at --bpm, no lyrics), the movie folder and one clip that plays it (scene swf, at the movie frame rate). Run Lyric-Sync beatsync on the mix after it for tracked beats and audio features. info: print a JSON summary (stage, fps, frames, characters, sound, the frames to play, the frame scripts read statically). import: write the movie folder video/assets/swf/<name>/ (movie.json, PNG bitmaps, stream.mp3) for the engine player (pve/engine/swf). audio: write the streamed sound so that it starts at frame --from (default: the first frame to play). probe: the display list of the swf clip at song times as JSON lines, without a browser: depth path (root/12/3), character, kind, name, symbol name, box on the 1920x1080 frame, mask, alpha, filters, fill colours, the text of static text (--depth n opens sprites n levels deep, --step s for ranges). symbols: a contact sheet of the symbols (40 a page, --kinds, --page, --tick) to name them in video/swf/<movie>.names.json. shots: the shots of the one swf clip (cuts where most objects change); --write makes one clip per shot. eject <clip>: write video/scenes/<clip>.ts, a scene that rebuilds the clip from the symbol library with keyframe tracks (plain code to edit), and point the clip at it. oracle <file.swf>: play the movie with the NPAPI Flash plugin in Pale Moon (--browser/PVE_FLASH_BROWSER, --plugins/PVE_FLASH_PLUGINS, outside pve) and write the stage of each tick --from..--to (every --step ticks; every frame still plays) as out/swf-oracle/<name>/<tick>.png with oracle.json; the movie page (swf.html) shows them next to the pve frame. parity <movie>: compare the pve frames with the oracle frames tick by tick (out/swf-parity/: JSON lines and a sheet of the worst ticks; use the --step of the capture). See docs/SWF.md',
     options: {
       ...PROJECT_OPT,
       id: sOpt('init: the project id (default: the file name in lower case)'),
@@ -604,8 +628,8 @@ const COMMANDS: Record<string, Command> = {
         const file = path.resolve(str(a, 'sheet', path.join(p.dir, 'out/swf', `${movie}-symbols-${page}.png`)));
         mkdirSync(path.dirname(file), { recursive: true });
         const info = await withPage(servedId(p), { scale: o.scale, only: 'none' }, async (page) => {
-          // an engine module: Vite serves it under /@fs/ (the repository is in its fs.allow), as it serves @pve/engine
-          await addBoard(page, `/@fs/${encodeURI(ROOT.replaceAll('\\', '/'))}/packages/engine/src/swf/symbols.ts`, `swf-symbols-${movie}`, BOARD_T0, 1, params);
+          // an engine module: Vite serves it under /@fs/ (pve is in its fs.allow), as it serves pve/engine
+          await addBoard(page, `/@fs/${encodeURI(PVE.replaceAll('\\', '/'))}/packages/engine/src/swf/symbols.ts`, `swf-symbols-${movie}`, BOARD_T0, 1, params);
           await stills(page, [{ t: BOARD_T0 + 0.5, file }], o);
           return page.evaluate(() => Reflect.get(globalThis, '__pveSwfSymbols') as { total: number; page: number; shown: number[] });
         });
@@ -1147,7 +1171,7 @@ const COMMANDS: Record<string, Command> = {
     summary: `write ${INDEX_FILE}: an index of the public API of the engine (module, kind, signature, file:line and doc of each export). Agents read it before they write a helper in a scene`,
     options: { check: bOpt(`exit 1 when ${INDEX_FILE} is out of date; write nothing`) },
     async run(a) {
-      const file = path.join(REPO, INDEX_FILE);
+      const file = path.join(PVE, INDEX_FILE);
       const text = engineIndex();
       const old = readIndex();
       if (a.values.check) {
@@ -1350,7 +1374,7 @@ const COMMANDS: Record<string, Command> = {
       if (!a.values.watch) return (await once()) ? EXIT.ok : EXIT.error;
       const ref = findProject(projectOf(a));
       await once().catch((e) => console.log(`FAIL  ${e instanceof Error ? e.message : e}`));
-      await watchSources([path.join(ref.dir, 'video'), path.join(ROOT, 'packages/engine/src'), path.join(ROOT, 'app/src')], async (why) => {
+      await watchSources([path.join(ref.dir, 'video'), path.join(PVE, 'packages/engine/src'), path.join(PVE, 'app/src')], async (why) => {
         console.log(`\n${new Date().toTimeString().slice(0, 8)}  ${why}`);
         await once().catch((e) => console.log(`FAIL  ${e instanceof Error ? e.message : e}`));
       });
@@ -1419,7 +1443,7 @@ const COMMANDS: Record<string, Command> = {
   props: {
     review: true, pages: 'any',
     args: '<props-file> [model...]',
-    summary: 'a contact sheet of the models of a scene module: one row per model, one tile per view (front, back, side, top, wire) under a neutral studio light on a grid, each labelled with its size in metres and its triangles. The file exports a PropTable through propBoard() of @pve/engine/props as its default scene (see docs/ENGINE.md)',
+    summary: 'a contact sheet of the models of a scene module: one row per model, one tile per view (front, back, side, top, wire) under a neutral studio light on a grid, each labelled with its size in metres and its triangles. The file exports a PropTable through propBoard() of pve/engine/props as its default scene (see docs/ENGINE.md)',
     options: {
       ...PROJECT_OPT, ...SAMPLE_OPT,
       sheet: sOpt('PNG file (default <project>/out/props/<file>.png)'),
@@ -1442,9 +1466,9 @@ const COMMANDS: Record<string, Command> = {
       await withPage(servedId(p), { scale: o.scale, only: 'none' }, async (page) => {
         // the board clip is long enough for any table; tile k is second k of it
         await addBoard(page, `/${rel}`, id, BOARD_T0, 1000, params);
-        // the global that propBoard() of @pve/engine/props writes (PROPS_GLOBAL there)
+        // the global that propBoard() of pve/engine/props writes (PROPS_GLOBAL there)
         const info = await page.evaluate(() => Reflect.get(globalThis, '__pveProps') as { views: string[]; models: { name: string; tris: number; size: number[] }[] } | undefined);
-        if (!info) throw new UsageError(`${file}: its default export is not a propBoard() of @pve/engine/props`);
+        if (!info) throw new UsageError(`${file}: its default export is not a propBoard() of pve/engine/props`);
         const V = info.views.length;
         const tiles: SheetTile[] = info.models.flatMap((m, i) => info.views.map((v, j) => ({
           t: BOARD_T0 + i * V + j + 0.5,
@@ -1462,7 +1486,7 @@ const COMMANDS: Record<string, Command> = {
     review: (a) => a.positionals[0] !== 'regress',
     pages: (a) => (a.positionals[0] === 'regress' ? 'chrome' : 'any'),
     args: '<list|show|sweep|matrix|film|check|cost|diff|regress> [pose[@t]...]',
-    summary: 'the rig of a 2D figure, through its board (a project module whose default export is rigBoard() of @pve/engine/rig; default video/scenes/rig.ts). list: poses, settings, renderers and regression frames. show <pose[@t]...>: one tile each, bones, joints, body volumes, cloth grids (cloth that cuts a body as red dots) and layers drawn over the figure. sweep <pose[@t]> <key=a..b[:n] | key=a|b|c>: one tile per value. matrix <pose[@t]...> [--turns n] [--renderers a,b]: one sheet of poses x renderers (rows) x turns (columns: yaw 0, 4/n, ... wrapped to -2..2), the faults of each cell at its time ringed and counted. show, sweep and matrix work on the figure alone, outside the video: --set changes any setting (numbers or named choices such as eyes=wide), --focus <joints> zooms each tile on a part (a face, the hands), --renderer picks a renderer of the figure, --debug side|layer|part tints each draw piece by its tag. film --range a..b: the figure as the scenes of the video draw it, one tile per frame, at its place and size on the picture, the frames before it as bones (--onion n) and its faults ringed. check <pose[@t]> [--to t] or check --range a..b: the faults (over-stretched limb, bone length, hand in the body, sole under the ground, joint jump, planted sole that slides, layer flicker, cloth that cuts into a limb) of a pose over time, or of every figure the scenes of the video draw (rigCapture). A step where the whole figure switches (a cut of the shot, or a pose switch where a third of the joints or more jump in two limbs or more) gives no jump and no slide: the check counts these steps on a summary line (--json: switches). cost <pose[@t]>: ms of the draw, JS and raster, and of the parts in rigPart. diff <a> <b>: how far each joint moved. regress [--approve]: render the regression frames that the figure declares (RigFigure.regress) and compare each with <project>/video/rig/approved/<board>/<name>.png (max diff 0; exit 1 on a failure), or write them (--approve). Approve and compare on the same GPU backend (run regress without PVE_ANGLE, as pve golden)',
+    summary: 'the rig of a 2D figure, through its board (a project module whose default export is rigBoard() of pve/engine/rig; default video/scenes/rig.ts). list: poses, settings, renderers and regression frames. show <pose[@t]...>: one tile each, bones, joints, body volumes, cloth grids (cloth that cuts a body as red dots) and layers drawn over the figure. sweep <pose[@t]> <key=a..b[:n] | key=a|b|c>: one tile per value. matrix <pose[@t]...> [--turns n] [--renderers a,b]: one sheet of poses x renderers (rows) x turns (columns: yaw 0, 4/n, ... wrapped to -2..2), the faults of each cell at its time ringed and counted. show, sweep and matrix work on the figure alone, outside the video: --set changes any setting (numbers or named choices such as eyes=wide), --focus <joints> zooms each tile on a part (a face, the hands), --renderer picks a renderer of the figure, --debug side|layer|part tints each draw piece by its tag. film --range a..b: the figure as the scenes of the video draw it, one tile per frame, at its place and size on the picture, the frames before it as bones (--onion n) and its faults ringed. check <pose[@t]> [--to t] or check --range a..b: the faults (over-stretched limb, bone length, hand in the body, sole under the ground, joint jump, planted sole that slides, layer flicker, cloth that cuts into a limb) of a pose over time, or of every figure the scenes of the video draw (rigCapture). A step where the whole figure switches (a cut of the shot, or a pose switch where a third of the joints or more jump in two limbs or more) gives no jump and no slide: the check counts these steps on a summary line (--json: switches). cost <pose[@t]>: ms of the draw, JS and raster, and of the parts in rigPart. diff <a> <b>: how far each joint moved. regress [--approve]: render the regression frames that the figure declares (RigFigure.regress) and compare each with <project>/video/rig/approved/<board>/<name>.png (max diff 0; exit 1 on a failure), or write them (--approve). Approve and compare on the same GPU backend (run regress without PVE_ANGLE, as pve golden)',
     options: {
       ...PROJECT_OPT, ...JSON_OPT,
       rig: sOpt('the board module (default video/scenes/rig.ts)'),
@@ -1637,9 +1661,9 @@ const COMMANDS: Record<string, Command> = {
       const file = path.join(ref.dir, 'site/subtitles.json');
       if (!existsSync(file)) {
         console.log(`${fromHere(file)} is missing; generating site data...`);
-        const r = Bun.spawnSync(['bun', 'app/scripts/site-data.ts', ref.id, '--keep-audio'], { cwd: ROOT, stdout: 'pipe', stderr: 'pipe' });
+        const r = Bun.spawnSync([process.execPath, path.join(APP, 'scripts/site-data.ts'), ref.id, '--keep-audio'], { cwd: ROOT, stdout: 'pipe', stderr: 'pipe' });
         if (!existsSync(file)) {
-          throw new CliError({ rule: 'subs', message: `${fromHere(file)} does not exist and could not be generated:\n${r.stderr.toString().trim()}`, fix: 'run bun app/scripts/site-data.ts <project>' });
+          throw new CliError({ rule: 'subs', message: `${fromHere(file)} does not exist and could not be generated:\n${r.stderr.toString().trim()}`, fix: 'run pve site data <project>' });
         }
       }
       const subs = JSON.parse(readFileSync(file, 'utf8')) as Subtitles;
@@ -1721,7 +1745,7 @@ const COMMANDS: Record<string, Command> = {
   probe: {
     review: true, pages: 'any',
     args: '<time|from..to...> | --lyrics <clip...>',
-    summary: 'named objects (scenes call mark from @pve/engine/marks): list them at times, track one, or crop a fixed box; check that sung syllables are on screen; report cameras and metrics per frame',
+    summary: 'named objects (scenes call mark from pve/engine/marks): list them at times, track one, or crop a fixed box; check that sung syllables are on screen; report cameras and metrics per frame',
     options: {
       ...PROJECT_OPT, ...SAMPLE_OPT, ...JSON_OPT, ...CONSOLE_OPT,
       target: { type: 'string', short: 't', desc: 'mark name or glob to track (box, move, zoomed crop strip); with --metrics: the metric names to show' },
@@ -1733,7 +1757,7 @@ const COMMANDS: Record<string, Command> = {
       out: sOpt('PNG of the crop strip (default <project>/out/probe/<target>_<time>.png)'),
       cams: bOpt('the true camera of the picture on each frame (position, yaw/pitch/roll, lens) and its step from the frame before'),
       'all-cams': bOpt('as --cams, for every camera that drew'),
-      metrics: bOpt('the values that scenes report (metric from @pve/engine/marks)'),
+      metrics: bOpt('the values that scenes report (metric from pve/engine/marks)'),
       jumps: bOpt('with --cams/--metrics: only the frames where a step stands out of its neighbours (a cut, a pop, a jerk)'),
     },
     async run(a) {
@@ -2361,18 +2385,26 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   site: {
-    args: 'check [id...]',
-    summary: 'check that a video plays on the web player: opens it in headless Chrome and in Firefox (when there is one), presses Play, and fails on a page error, a failed request or a clock that stands. Writes a screenshot to out/site-check/. Default: the live site',
+    args: 'check [id...] | data <id> | build | preview',
+    summary: 'the web player. check: a video plays (opens it in headless Chrome and in Firefox when there is one, presses Play, and fails on a page error, a failed request or a clock that stands. Writes a screenshot to out/site-check/. Default: the live site). data: write the static data of a project to projects/<id>/site/. build: build the player into out/site/. preview: serve that at http://localhost:4173/. A repository that has pve as a dependency can hold its own pages in site/ and its own files in public/',
     options: {
       ...PROJECT_OPT, ...JSON_OPT,
       url: sOpt(`another player, such as a local bun run site:preview (http://localhost:4173/). Default ${SITE_URL}`),
       at: sOpt('seconds of the song where the player starts (default 0)'),
       seconds: sOpt('seconds of playback between the two reads of the clock (default 4)'),
+      'keep-audio': bOpt('data: keep the MP3 that is there'),
       browser: sOpt('only this browser: chrome or firefox (default both)'),
     },
     async run(a) {
       const [sub, ...ids] = a.positionals;
-      if (sub !== 'check') throw new UsageError('site takes check [id...]');
+      if (sub === 'data') {
+        const id = ids[0] ?? findProject(projectOf(a)).id;
+        return (await Bun.spawn([process.execPath, path.join(APP, 'scripts/site-data.ts'), id, ...(a.values['keep-audio'] ? ['--keep-audio'] : [])], { cwd: ROOT, stdio: ['inherit', 'inherit', 'inherit'] }).exited) ? EXIT.error : EXIT.ok;
+      }
+      if (sub === 'build' || sub === 'preview') {
+        return (await Bun.spawn([...VITE_CMD, sub, '-c', 'vite.site.config.ts', ...(sub === 'preview' ? ['--port', '4173'] : [])], { cwd: APP, stdio: ['inherit', 'inherit', 'inherit'] }).exited) ? EXIT.error : EXIT.ok;
+      }
+      if (sub !== 'check') throw new UsageError('site takes check [id...], data <id>, build or preview');
       if (!ids.length) ids.push(findProject(projectOf(a)).id);
       if (typeof a.values.browser === 'string') process.env.PVE_BROWSER = a.values.browser;
       const named = !!process.env.PVE_BROWSER;
@@ -2390,7 +2422,7 @@ const COMMANDS: Record<string, Command> = {
   },
   run: {
     args: '<script.ts> [args...]',
-    summary: 'run a small script against a project: its default export gets { project, film, roll, at, args } (types: ScriptContext of @pve/cli/run). film(times) and roll(times, got) are the pictures of a video of dots without a browser, at(expression) is a time in seconds. The script can be anywhere (.scratch/ too): imports of @pve/engine, @pve/core and three resolve, so it does not have to stand in video/',
+    summary: 'run a small script against a project: its default export gets { project, film, roll, at, args } (types: ScriptContext of pve/cli/run). film(times) and roll(times, got) are the pictures of a video of dots without a browser, at(expression) is a time in seconds. The script can be anywhere (.scratch/ too): imports of pve/engine, pve/core and three resolve, so it does not have to stand in video/',
     options: { ...PROJECT_OPT },
     async run(a) {
       const [file, ...args] = a.positionals;
@@ -2729,7 +2761,7 @@ const COMMANDS: Record<string, Command> = {
   },
   dots: {
     args: '<time|from..to|thing[@time|@from..to]|list>...',
-    summary: 'look at a video of dots (@pve/engine/dotpage) without a browser and without a GPU: moments of the song, each frame of a range, or a figure or a thing alone, on one sheet or as text. A thing is a name of `list`, or <file>#<export> of a file in video/scenes/. The project describes itself in video/dots.ts (DotVideo of @pve/engine/dotvideo). The final check of a scene is still pve still, because the GPU draws a part of some shots',
+    summary: 'look at a video of dots (pve/engine/dotpage) without a browser and without a GPU: moments of the song, each frame of a range, or a figure or a thing alone, on one sheet or as text. A thing is a name of `list`, or <file>#<export> of a file in video/scenes/. The project describes itself in video/dots.ts (DotVideo of pve/engine/dotvideo). The final check of a scene is still pve still, because the GPU draws a part of some shots',
     options: {
       ...PROJECT_OPT,
       crop: sOpt('x,y,w,h in dots: only this part of the page'),

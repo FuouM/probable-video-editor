@@ -5,7 +5,7 @@
 //   checker  the things without a texture, the first copies of the jellyfish (121.0-128.0 s)
 //   crowd    the towers and the pit, twelve copies, the ERR boxes (128.0-134.6 s)
 //   sink     everything is pulled into the point (134.6-135.1 s)
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 import Chorus2 from './chorus2';
 import { SpanBench, type Span } from './_spanBench';
 

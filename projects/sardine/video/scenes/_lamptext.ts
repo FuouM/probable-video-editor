@@ -1,6 +1,6 @@
 // Written lines as rows of lamps, one lamp for each font pixel: the LED gantries (`_gantry.ts`) and the signs of Platform 8 (`_platform8.ts`).
-import type { WrittenUnit } from '@pve/engine/lyrics';
-import type { PixelFont } from '@pve/engine/type';
+import type { WrittenUnit } from 'pve/engine/lyrics';
+import type { PixelFont } from 'pve/engine/type';
 
 /** A lamp: its place in font px from the left end of the row and up from the baseline, and the time that it lights. */
 export interface LampDot { x: number; y: number; start: number }

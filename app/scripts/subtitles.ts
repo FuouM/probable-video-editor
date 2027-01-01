@@ -4,7 +4,7 @@
 //   - no lyric map: the words are the lyrics, one English track.
 //   - lyric map: romaji (the calibrated words), Japanese (the units of the map), English (the phrases of the map).
 //     `jaWords` joins the Japanese units into words: one token for each romaji word, for a map of single kana.
-import type { LyricsInputLine } from '@pve/engine/lyrics';
+import type { LyricsInputLine } from 'pve/engine/lyrics';
 import type { SubLine, SubToken, SubTrack, Subtitles } from '../src/subtitles';
 
 const t3 = (x: number) => Math.round(x * 1000) / 1000;

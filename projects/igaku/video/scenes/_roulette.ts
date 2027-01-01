@@ -10,9 +10,9 @@
 //   coins    the chips that the cracks throw at the camera (one InstancedMesh, two waves); they land on the felt
 // Units are metres; the table top is y = 0; the wheel's axis is the y axis.
 import * as THREE from 'three';
-import { canvasTexture } from '@pve/engine/gl';
-import { rnd } from '@pve/engine/util';
-import { circle } from '@pve/engine/draw2d';
+import { canvasTexture } from 'pve/engine/gl';
+import { rnd } from 'pve/engine/util';
+import { circle } from 'pve/engine/draw2d';
 import { P, label, tone } from './_print2d';
 import { C, type Rig, type World } from './_rig3d';
 

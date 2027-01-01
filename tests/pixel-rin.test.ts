@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { celAt, travel } from '@pve/engine/sprite';
+import { celAt, travel } from 'pve/engine/sprite';
 import { PIXEL_H, PIXEL_W, pixelRin, strideOf, type Way } from '../projects/meltdown/video/scenes/_pixel-rin';
 import { ACTS, perform, type ActName } from '../projects/meltdown/video/scenes/_pixel-rin-acts';
 import { CLOSE_H, CLOSE_W, pixelRinClose } from '../projects/meltdown/video/scenes/_pixel-rin-close';

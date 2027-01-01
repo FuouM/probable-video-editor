@@ -23,11 +23,11 @@
 //   stamps back.
 // - The call: see divider.ts.
 import type * as THREE from 'three';
-import type { Frame, PostOverrides } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { drawV, font } from '@pve/engine/type';
-import { clamp, hash, lerp, stepN } from '@pve/engine/util';
-import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
+import type { Frame, PostOverrides } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { drawV, font } from 'pve/engine/type';
+import { clamp, hash, lerp, stepN } from 'pve/engine/util';
+import { lineNo, units, type Line, type WrittenUnit } from 'pve/engine/lyrics';
 import {
   copyTimes, GLOSS, fnt, genAt, INK, MONO, PageScene, PAPER, POST, rebate, RED, seal, SERIF, statusLine, tone, VOICE,
   type SurfaceOpts,

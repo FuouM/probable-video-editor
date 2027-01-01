@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { Fonts } from './_fonts';
 import { Fish } from './_fish';
-import { Builder, LitAtlas, litMaterial, litMesh, v3, type Cell } from '@pve/engine/lit';
+import { Builder, LitAtlas, litMaterial, litMesh, v3, type Cell } from 'pve/engine/lit';
 import { Top, hash } from './_propKit';
 
 const TW = 172;

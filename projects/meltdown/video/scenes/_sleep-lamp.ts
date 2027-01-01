@@ -2,8 +2,8 @@
 // dimensions, and on the way the cup becomes the lamp: its china is glass, its coffee is oil, it gets a foot, and the houses on its rim close
 // over it and are the burner. The oil goes down. Then a letter comes over the
 // flame and burns, and the view goes to the shelf on the wall (_sleep-shelf.ts).
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, noise2, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, noise2, hypot } from 'pve/engine/util';
 import { Hand } from './_hand';
 import type { Shot } from './_show';
 import { CHINA, FAR, POT, R, TURNS_TO, china as rimAt, brew, cupPage, lastWater, dotsOf, floats, floorOf, globe, standing } from './_sleep-cup';

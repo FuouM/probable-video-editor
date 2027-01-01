@@ -8,8 +8,8 @@
 //  4. 71.111-74.650  The drums are gravity: the nose drops, the train falls hard through the cloud layer and pulls out.
 //  5. 74.650-85.100  The climb to the moon. The nose touches the impact point S on the disc at T_DIVE; the train keeps its heading and goes in until the hard cut.
 import * as THREE from 'three';
-import { clamp01, lerp, smooth } from '@pve/engine/util';
-import { v3 } from '@pve/engine/lit';
+import { clamp01, lerp, smooth } from 'pve/engine/util';
+import { v3 } from 'pve/engine/lit';
 import { BAR } from './_time';
 
 export const T_START = 56.0;

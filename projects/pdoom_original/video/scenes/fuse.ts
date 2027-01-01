@@ -10,14 +10,14 @@
 //     vibrato, then the flip up an octave (tab notation: vib., bend +12) — and it rings when released; the
 //     B-flat that follows earns a lone orange flat sign. The last half-beat inhales before the cut to the bridge.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { type Line, type Word, norm } from '@pve/engine/lyrics';
-import { HEX, LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, type TextLayout } from '@pve/engine/type';
-import { GLSL_COMMON } from '@pve/engine/glsl/common';
-import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, smoothstep, polylineLengths, pointAtLength, mulberry32, type V2, frameIdx } from '@pve/engine/util';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { type Line, type Word, norm } from 'pve/engine/lyrics';
+import { HEX, LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, type TextLayout } from 'pve/engine/type';
+import { GLSL_COMMON } from 'pve/engine/glsl/common';
+import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, smoothstep, polylineLengths, pointAtLength, mulberry32, type V2, frameIdx } from 'pve/engine/util';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { bluesPitch } from './fuse-pitch';

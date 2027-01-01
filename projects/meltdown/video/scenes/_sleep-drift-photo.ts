@@ -1,11 +1,11 @@
 // The instant photo of the festival at the end of the spiral of chorus 2 in "Sleep" (_sleep-drift.ts goes into it). It is a real card in the air, as the other photos
 // (_sleep-penrose-photos.ts): it turns to us in the perspective of the page, it has a thickness, and it throws no shadow. All of it is in half dots.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp } from '@pve/engine/util';
-import type { HalfDots } from '@pve/engine/dotscale';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp } from 'pve/engine/util';
+import type { HalfDots } from 'pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { H, W, clamp01, ramp, soft, type Hand, type P2 } from './_sleep-kit';
-import { reduced } from '@pve/engine/dotscale';
+import { reduced } from 'pve/engine/dotscale';
 
 /** The card on the page. `wide` is its size: 1 when the picture is the page. `c` and `q` are its roll, and `flat` and `lean` its turn to the side. (x0, y0) is its middle. */
 interface Card { wide: number; yaw: number; tilt: number; c: number; q: number; flat: number; lean: number; x0: number; y0: number }

@@ -7,14 +7,14 @@
 //                    read it, do not draw it there)
 // The surface pass never sees vector edges as such: the era decides how ink sits on its paper.
 import * as THREE from 'three';
-import type { AssetUrl } from '@pve/engine/assets';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeCanvas, makeRT, SCALE, W } from '@pve/engine/gl';
-import { marks, pushMarks, type Mark } from '@pve/engine/marks';
-import { F, font } from '@pve/engine/type';
-import { stepN } from '@pve/engine/util';
-import { lineNo, syllables, units, type Lyrics } from '@pve/engine/lyrics';
-import { Jpeg } from '@pve/engine/jpeg';
+import type { AssetUrl } from 'pve/engine/assets';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, H, Layer2D, makeCanvas, makeRT, SCALE, W } from 'pve/engine/gl';
+import { marks, pushMarks, type Mark } from 'pve/engine/marks';
+import { F, font } from 'pve/engine/type';
+import { stepN } from 'pve/engine/util';
+import { lineNo, syllables, units, type Lyrics } from 'pve/engine/lyrics';
+import { Jpeg } from 'pve/engine/jpeg';
 
 // ---------- canvas codes ----------
 export const INK = '#000000';

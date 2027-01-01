@@ -5,9 +5,9 @@
 //   5:00.4  out through her window: the house. 5:01.8 the city, 5:03.3 the coast, 5:06.2 the small round world (_sleep-world-globe.ts)
 //   5:07.6  the same way home, later in the morning, behind the paper plane, which flies into her room (_sleep-plane.ts). It ends in the room of the last part (_sleep-home.ts)
 // The view and the GPU are in _sleep-world-view.ts. The sky, the words and the small life are in _sleep-world-life.ts.
-import { DotPage, abgr, blend } from '@pve/engine/dotpage';
+import { DotPage, abgr, blend } from 'pve/engine/dotpage';
 import { HOME, homeRoom } from './_sleep-home';
-import { pageTexture } from '@pve/engine/dotview';
+import { pageTexture } from 'pve/engine/dotview';
 import { BEAT, H, Hand, W, bayer, dither, held, jolt, lerp, ramp, soft, type Kit } from './_sleep-kit';
 import { Street, quarterOf } from './_sleep-morning-house';
 import { ONE, one } from './_sleep-one';

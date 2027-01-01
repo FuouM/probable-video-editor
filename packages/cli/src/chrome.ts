@@ -7,6 +7,7 @@
 // binary everywhere. Playwright drives a normal Firefox over WebDriver BiDi (the `moz-firefox` channel), not its own build.
 import { accessSync, constants, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { REPO } from 'pve/core/projects';
 
 export type BrowserKind = 'chrome' | 'firefox';
 
@@ -16,6 +17,7 @@ export function browserKind(env: Env = process.env): BrowserKind {
   if (b === 'chrome' || b === 'firefox') return b;
   throw new Error(`PVE_BROWSER is "${b}": it takes chrome or firefox`);
 }
+
 
 /** The part of Playwright's launch options that selects the browser binary. */
 export type ChromeLaunch = { channel: 'chrome' } | { executablePath: string };
@@ -27,7 +29,7 @@ export const loadChromium = async () => (await import('playwright-core')).chromi
 export const loadFirefox = async () => (await import('playwright-core')).firefox;
 
 /** The portable Firefox of this checkout: unpack one here, and the commands find it. */
-export const LOCAL_FIREFOX = path.resolve(import.meta.dir, '../../../out/cache/firefox', process.platform === 'win32' ? 'firefox.exe' : 'firefox');
+export const LOCAL_FIREFOX = path.join(REPO, 'out/cache/firefox', process.platform === 'win32' ? 'firefox.exe' : 'firefox');
 
 /** True when a command can start Firefox: PVE_FIREFOX, the portable one or an installed one. */
 export function hasFirefox(env: Env = process.env): boolean {

@@ -1,9 +1,9 @@
 // The game HUD of chorus 3 (`chorus3.ts`) over the ride window: the red ring on the thing that a tuna dives at, the plates of the typing
 // game, the rings, notes and judgements of the DIVA game, and the key strip of the player. A frame depends only on t.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import { LH } from '@pve/engine/lit';
-import type { TextLayer } from '@pve/engine/textlayer';
+import type { Line } from 'pve/engine/lyrics';
+import { LH } from 'pve/engine/lit';
+import type { TextLayer } from 'pve/engine/textlayer';
 import { FR } from './_time';
 import type { Fonts } from './_fonts';
 import { drawGlyph } from './_kana';

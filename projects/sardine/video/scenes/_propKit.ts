@@ -1,7 +1,7 @@
 // Small helpers that the prop kits (`_scissors.ts`, `_ticket.ts`, `_duckboard.ts`) and the player (`_playerTrack.ts`,
 // `_playerRig.ts`) share.
-import type { PixelFont } from '@pve/engine/type';
-import type { Painter } from '@pve/engine/lit';
+import type { PixelFont } from 'pve/engine/type';
+import type { Painter } from 'pve/engine/lit';
 
 /** A deterministic integer hash (murmur style) of up to four integers, 0..1. It is a different hash from the sine hash `hashSin`. */
 export function hash(a: number, b: number, c = 0, d = 0): number {

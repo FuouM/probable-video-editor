@@ -1,9 +1,9 @@
 // The mirror of Verse 1 and its glass, shared by the mirror plate and the Over transition that carries
 // its shards into the chorus: the zoom (a linear pull-back, then a jump at the camera per syllable of
 // "coming right at"), the frame position that keeps the typed text in view, the cracks, and the shards.
-import { H, makeCanvas, SCALE, W } from '@pve/engine/gl';
-import type { Lyrics } from '@pve/engine/lyrics';
-import { ease, keys, stepT } from '@pve/engine/util';
+import { H, makeCanvas, SCALE, W } from 'pve/engine/gl';
+import type { Lyrics } from 'pve/engine/lyrics';
+import { ease, keys, stepT } from 'pve/engine/util';
 import { BAR, BLUE, BOX_H, INK, PAPER, brickRect, gray, hashI, sylLine, wrapLine, type Placed, type SylLine } from './_kit';
 import { ALLEY_SPAN, MID_SPEED, NEAR_SPEED, WALL_SPEED, WallWorld } from './_wall';
 

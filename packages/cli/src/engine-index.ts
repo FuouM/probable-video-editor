@@ -1,20 +1,21 @@
 // pve index: writes docs/ENGINE-INDEX.md, a compact index of the public API of the engine. Each export has its
-// module (`@pve/engine/x`), kind, signature, `file:line` and the first sentence of its doc comment. An agent reads
+// module (`pve/engine/x`), kind, signature, `file:line` and the first sentence of its doc comment. An agent reads
 // this file before it writes a helper in a scene. `pve index --check` tells when the file is out of date.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { PVE, REPO } from 'pve/core/projects';
 import { scanFile, type Decl, type FileScan, type GlslFn } from './decls';
 
-/** The repository root. */
-export const REPO = path.resolve(import.meta.dir, '../../..');
-/** The engine sources, relative to the repository root. */
+/** The engine sources, relative to the root of pve. */
 export const ENGINE_SRC = 'packages/engine/src';
 export const INDEX_FILE = 'docs/ENGINE-INDEX.md';
+/** The path of `file` of pve from the root of the repository: a repository that installed pve has it below node_modules/. */
+export const pveFile = (file: string) => path.relative(REPO, path.join(PVE, file)).replaceAll('\\', '/');
 
 export interface EngineModule {
   /** Path relative to the engine sources, with `/`: `figure/hand.ts`. */
   file: string;
-  /** Import path: `@pve/engine/figure/hand`. */
+  /** Import path: `pve/engine/figure/hand`. */
   module: string;
   scan: FileScan;
 }
@@ -27,11 +28,11 @@ export function sourceFiles(dir: string): string[] {
     .sort();
 }
 
-/** Every module of the engine in `dir` (default: the engine of this repository), scanned. */
-export function engineModules(dir = path.join(REPO, ENGINE_SRC)): EngineModule[] {
+/** Every module of the engine in `dir` (default: the engine of this pve), scanned. */
+export function engineModules(dir = path.join(PVE, ENGINE_SRC)): EngineModule[] {
   return sourceFiles(dir).map((file) => ({
     file,
-    module: `@pve/engine/${file.slice(0, -3)}`,
+    module: `pve/engine/${file.slice(0, -3)}`,
     scan: scanFile(readFileSync(path.join(dir, file), 'utf8')),
   }));
 }
@@ -74,7 +75,7 @@ export function engineIndex(mods = engineModules()): string {
 }
 
 /** The committed index file, or undefined when it does not exist. Line ends are `\n`. */
-export function readIndex(root = REPO): string | undefined {
+export function readIndex(root = PVE): string | undefined {
   const file = path.join(root, INDEX_FILE);
   return existsSync(file) ? readFileSync(file, 'utf8').replaceAll('\r\n', '\n') : undefined;
 }

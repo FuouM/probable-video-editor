@@ -1,12 +1,12 @@
 // pve swf eject <clip>: turns a swf clip (a part of a Flash movie) into a plain scene file, video/scenes/<clip>.ts, that
-// rebuilds it from the symbol library with keyframe tracks (@pve/engine/swf/shot). One layer per object of the root
+// rebuilds it from the symbol library with keyframe tracks (pve/engine/swf/shot). One layer per object of the root
 // display list; the frame-by-frame matrices of the movie become place keys (linear between keys, within a tolerance
 // far under a pixel). Sprites keep playing their own timelines from the library. The clip then names the new scene.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ColorTransform, Filter, Matrix, SwfDoc } from 'swfkit/format/doc';
 import { clipPlayback } from 'swfkit/play';
-import { validateVideo, type VideoJson } from '@pve/core';
+import { validateVideo, type VideoJson } from 'pve/core';
 import { CliError } from './out';
 import type { Project } from './project';
 import { namesFile, readSwfNames, SWF_DIR } from './swf';
@@ -150,9 +150,9 @@ export function swfEject(p: Project, clipId: string, force: boolean): EjectResul
   const hasNames = existsSync(path.join(p.dir, namesFile(movie)));
   const text = [
     `// Ejected by \`pve swf eject ${clipId}\` from the movie ${movie}, root frames ${pb.from}..${pb.to}. This is plain scene code now:`,
-    '// edit the layers and keys, or override layersAt() / drawOver() (see SwfShot in @pve/engine/swf/shot). Layers sit at their',
+    '// edit the layers and keys, or override layersAt() / drawOver() (see SwfShot in pve/engine/swf/shot). Layers sit at their',
     '// Flash depths; sprites play their own timelines from `age`. `pve swf eject --force` writes over this file.',
-    `import { SwfShot, type ShotLayer } from '@pve/engine/swf/shot';`,
+    `import { SwfShot, type ShotLayer } from 'pve/engine/swf/shot';`,
     // built from a variable: a literal import line here would be read as an import of this file (app/scripts/versions.ts)
     ...(hasNames ? [`import names from ${JSON.stringify(`../swf/${movie}.names.json`)};`] : []),
     '',

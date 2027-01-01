@@ -9,9 +9,9 @@
 // - Snapping with vertical dashed snap guides
 // Zero blur, zero ambient glow shadows, zero scale transforms. Clean 1px desktop rendering.
 
-import type { Features, SongTiming } from '@pve/core';
-import type { TimelineEntry } from '@pve/engine/engine';
-import type { Lyrics } from '@pve/engine/lyrics';
+import type { Features, SongTiming } from 'pve/core';
+import type { TimelineEntry } from 'pve/engine/engine';
+import type { Lyrics } from 'pve/engine/lyrics';
 import { readTokens } from 'soulwindow/runtime';
 import { onTheme } from './soulwindow';
 

@@ -6,10 +6,10 @@
 // Resolution is the engine's output SCALE, which it reads once from the page URL: a change reloads the page
 // at the same song time. A video is a project: the palette is baked into the engine modules, so a change of video
 // loads the page again with ?project=.
-import { Assets, type AssetUrl } from '@pve/engine/assets';
-import { Engine, type AdaptiveSampling } from '@pve/engine/engine';
-import type { PlayerOption, SubtitleStyle } from '@pve/engine/options';
-import { PW, PH, SCALE, allowGpuLayers, allowLightEffects, setLightEffects } from '@pve/engine/gl';
+import { Assets, type AssetUrl } from 'pve/engine/assets';
+import { Engine, type AdaptiveSampling } from 'pve/engine/engine';
+import type { PlayerOption, SubtitleStyle } from 'pve/engine/options';
+import { PW, PH, SCALE, allowGpuLayers, allowLightEffects, setLightEffects } from 'pve/engine/gl';
 import { DATA, fetchInputs, projectId, siteProjects, type SiteProject } from '../src/inputs';
 import { loadProject, project } from '../src/project';
 import { lineAt, type SubLine, type SubTrack, type Subtitles } from '../src/subtitles';

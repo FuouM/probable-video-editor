@@ -2,16 +2,16 @@
 // three monkeys that do not see, do not hear and do not say, and Rin next to them, who tries all three (the director). The toys round them play the
 // song, each its own instrument (the director). One photo on the string is still dark. It is the way into pre-chorus 1 (_sleep-lane.ts).
 import { model } from './_sleep-plane-model';
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { Hand } from './_hand';
 import type { PixelPose, Reach } from './_pixel-rin';
 import { bar, H, W, clamp01, dither, glow, hash, held, lit, mix, ramp, rin, soft, type Inks, type Kit } from './_sleep-kit';
 import { chords, played, strokes, struck } from './_midi';
 import { fillNear } from './_sleep-fill';
 import { lamplightStill, radiance } from './_sleep-light';
-import { reduced } from '@pve/engine/dotscale';
+import { reduced } from 'pve/engine/dotscale';
 import { english, small } from './_sleep-type';
-import { countUpTo, hypot } from '@pve/engine/util';
+import { countUpTo, hypot } from 'pve/engine/util';
 
 /** The view is there. */
 export const AT_SHELF = 48.909;

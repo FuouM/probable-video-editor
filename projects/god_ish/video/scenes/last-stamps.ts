@@ -1,7 +1,7 @@
 // Almost-kana for the last stamps (plate 9): a hook kana clipped to its left part and joined to the right part of
 // a kana that looks like it, from the song's own kana (all in the subset fonts). Texture of the copies only: a
 // stamp is always the real kana at its onset.
-import { hash } from '@pve/engine/util';
+import { hash } from 'pve/engine/util';
 import { SANS, SERIF } from './_page';
 import type { Chimera } from './epigone-ish';
 

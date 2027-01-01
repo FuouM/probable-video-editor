@@ -8,19 +8,19 @@
 //   29.99  朦朧 / 埋めた / メタ    sedated; the view dives into the open end of her drill and down its coils
 //   35.23  ユ！                   the drill is the whole frame: red
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import type { Line } from '@pve/engine/lyrics';
-import { blend } from '@pve/engine/puppet';
-import { clamp01, lerp, prog, rnd, smooth, springImpulse } from '@pve/engine/util';
-import { drillCard, type DrillState } from '@pve/engine/figure/drill';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import type { Line } from 'pve/engine/lyrics';
+import { blend } from 'pve/engine/puppet';
+import { clamp01, lerp, prog, rnd, smooth, springImpulse } from 'pve/engine/util';
+import { drillCard, type DrillState } from 'pve/engine/figure/drill';
 import { CanvasFigure, FONT, P, Plate, hold, label, tone } from './_print2d';
 import { clearMask } from './_textmask';
-import { circle, fillAll, polyline, reticle, zoom } from '@pve/engine/draw2d';
+import { circle, fillAll, polyline, reticle, zoom } from 'pve/engine/draw2d';
 import { CAST, DRAWER, drawDrillAt, drawDrillSpiral, drillInks, type CastPose } from './_cast';
 import { ease, easeIn, easeIO, pose, pulse, stabLines, teto, tetoAt } from './_kit';
 import { bubble, gloss, shout, sung } from './_type2d';
-import { sungChars } from '@pve/engine/lyricline';
+import { sungChars } from 'pve/engine/lyricline';
 import { BEAT, barAt } from './_time';
 import { buildBurySim, type BurySim } from './_bury';
 import { bakePassportPhoto, boothShutter, drawPapersPlease } from './_papers';

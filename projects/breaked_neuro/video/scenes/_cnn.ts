@@ -1,8 +1,8 @@
 // _cnn: The convolutional network diagram and its shatter snapshot, shared by cnn and over_shatter.
-import type { AudioData } from '@pve/engine/audio';
-import type { Lyrics } from '@pve/engine/lyrics';
-import { H, SCALE, W } from '@pve/engine/gl';
-import { ease, keys, pad0, prog, stepT } from '@pve/engine/util';
+import type { AudioData } from 'pve/engine/audio';
+import type { Lyrics } from 'pve/engine/lyrics';
+import { H, SCALE, W } from 'pve/engine/gl';
+import { ease, keys, pad0, prog, stepT } from 'pve/engine/util';
 import { BAR, BEAT, BLUE, INK, PAPER, bricks, brickRect, drawBars, gray, hashI, readout, rebate, type PrintOpts } from './_kit';
 import { IMPACT, SHARDS, drawCracks, flashPieces, shardOn, shardPath, traceCrackEdges } from './_shatter';
 

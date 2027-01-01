@@ -1,16 +1,16 @@
 // Teto's 3D cel-shaded head (`teto_misprint_spritesheet.jpg`) in head space H (+y down, +z front, +x her left):
-//   head  her sculpted head and ears (`addHead` of `@pve/engine/figure/head` with `TETO_HEAD` of `face.ts`): the
+//   head  her sculpted head and ears (`addHead` of `pve/engine/figure/head` with `TETO_HEAD` of `face.ts`): the
 //         spherical face normals, the profile morph, the nose left out of the ink hull in a front view, her skin.
-//   face  her eyes, mouth, blush and cards on the head's surface (`addFace` of `@pve/engine/figure/face` with
+//   face  her eyes, mouth, blush and cards on the head's surface (`addFace` of `pve/engine/figure/face` with
 //         `TETO_FACE`): the plaster, the blindfold (`eyes: 'band'`), the taped sticker (`mouth: 'taped'`), sweat.
-//   hair  her hair part (`TETO_HAIR` of `hair.ts` on `@pve/engine/figure/hair`): the crown and back shell with
+//   hair  her hair part (`TETO_HAIR` of `hair.ts` on `pve/engine/figure/hair`): the crown and back shell with
 //         pointed V tips, the layered bang tufts (and the plain fringe of `TETO_HAIR_PLAIN`), the cheek locks and the
 //         bevelled cross clip, as meshes of the head.
 // `poseHead` sets a pose: the face of `solveFace` and the hair variant.
 import * as THREE from 'three';
-import { addHead, inkHull, sculptSurface } from '@pve/engine/figure/head';
-import { addFace, poseFace, solveFace, type FaceGL } from '@pve/engine/figure/face';
-import { hairClipGeo, hairClipMat, hairMat, hairShellGeo, hairTuftsGeo } from '@pve/engine/figure/hair';
+import { addHead, inkHull, sculptSurface } from 'pve/engine/figure/head';
+import { addFace, poseFace, solveFace, type FaceGL } from 'pve/engine/figure/face';
+import { hairClipGeo, hairClipMat, hairMat, hairShellGeo, hairTuftsGeo } from 'pve/engine/figure/hair';
 import type { TetoPose } from './character';
 import { TETO_HAIR, TETO_HAIR_PLAIN } from './hair';
 import { TETO_FACE, TETO_HEAD } from './face';

@@ -4,8 +4,8 @@
 // weaker far from the train. A faint warm light comes up where the ground shakes most.
 // `BassHeave.pose(t)` writes everything for time t: a pure function of t. The rumble holds when the wind stops, as the fireworks do.
 import * as THREE from 'three';
-import { col, litMaterial, type LitAtlas } from '@pve/engine/lit';
-import { smooth } from '@pve/engine/util';
+import { col, litMaterial, type LitAtlas } from 'pve/engine/lit';
+import { smooth } from 'pve/engine/util';
 import { T_END, T_START, type TrainPath } from './_bridgepath';
 import { windAge, type BridgeMidi } from './_bridgelights';
 

@@ -1,7 +1,7 @@
 // The furniture of the room kit (`_home.ts`): the kotatsu with the things on it, the futon, and the mug that the copy room shares.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
-import { Builder, allFaces, at, icosphere, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { mulberry32 } from 'pve/engine/util';
+import { Builder, allFaces, at, icosphere, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 import { FL, KX, KZ, SEAT_X, type RoomKit } from './_homeKit';
 
 /**

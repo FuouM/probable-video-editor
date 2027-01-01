@@ -6,8 +6,8 @@
 //   93.40  the water goes back, the sand is clean, and the view turns in three dimensions, from above to the shore (the director). She sits up
 // The ground is one plane. The shore of interlude 1 (_sleep-shore.ts) is what a level camera sees of it, so the turn ends on that picture. A place on the
 // ground is (X, Z) in dots: X to the right, and Z away from the camera of the shore. FLAT / Z is its row under the horizon there.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import type { PixelPose } from './_pixel-rin';
 import { disc } from './_sleep-city';
 import { fillNear } from './_sleep-fill';

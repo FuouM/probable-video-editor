@@ -1,6 +1,6 @@
 // Follows the playhead of Probable Audio Editor: while `pae open` runs for the project, the studio shows the frame that the
-// audio editor plays. The audio editor makes the sound, so the studio is silent. Formats: @pve/core/paelive.
-import { paePosition, type PaeTransport } from '@pve/core/paelive';
+// audio editor plays. The audio editor makes the sound, so the studio is silent. Formats: pve/core/paelive.
+import { paePosition, type PaeTransport } from 'pve/core/paelive';
 
 const STORAGE = 'pve.studio.pae';
 

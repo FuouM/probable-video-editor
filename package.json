@@ -1,8 +1,24 @@
 {
   "name": "pve",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "app"],
+  "bin": {
+    "pve": "./packages/cli/src/main.ts"
+  },
+  "exports": {
+    "./engine/*": "./packages/engine/src/*.ts",
+    "./core": "./packages/core/src/index.ts",
+    "./core/*": "./packages/core/src/*.ts",
+    "./cli/*": "./packages/cli/src/*.ts",
+    "./characters/*": "./packages/characters/*.ts",
+    "./aviutl": "./packages/aviutl/src/index.ts",
+    "./mocap/models.json": "./packages/mocap/models.json",
+    "./mocap/*": "./packages/mocap/src/*.ts",
+    "./app/*": "./app/*",
+    "./tsconfig.project.json": "./tsconfig.project.json",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "typecheck": "tsc -p packages/engine && tsc -p packages/aviutl && tsc -p packages/core && tsc -p packages/characters && tsc -p packages/mocap && tsc -p packages/cli && tsc -p app && tsc -p app/tsconfig.scripts.json && tsc -p .",
     "pve": "bun packages/cli/src/main.ts",
@@ -11,18 +27,34 @@
     "bench": "bun packages/cli/src/main.ts bench -p pdoom_original --record",
     "verify-export": "bun packages/cli/src/main.ts verify-export",
     "test": "bun test",
-    "site:data": "bun app/scripts/site-data.ts",
-    "site:build": "bun run --cwd app site:build",
-    "site:preview": "bun run --cwd app site:preview"
+    "site:data": "bun packages/cli/src/main.ts site data",
+    "site:build": "bun packages/cli/src/main.ts site build",
+    "site:preview": "bun packages/cli/src/main.ts site preview"
   },
   "dependencies": {
-    "@pve/characters": "workspace:*",
-    "@pve/engine": "workspace:*",
-    "three": "^0.186.0"
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/lang-markdown": "6.5.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@dimforge/rapier3d-deterministic-compat": "0.21.0",
+    "@mediabunny/aac-encoder": "1.66.8",
+    "@types/bun": "1.5.0",
+    "@types/opentype.js": "1.3.10",
+    "@types/three": "0.186.0",
+    "codemirror": "6.0.2",
+    "lyric-sync": "github:FuouM/Lyric-Sync#1dcb920c1862692add8440820d5706177a0cd15c",
+    "marked": "18.2.1",
+    "mediabunny": "1.66.8",
+    "onnxruntime-node": "1.31.1",
+    "opentype.js": "2.0.0",
+    "playwright-core": "1.64.1",
+    "soulwindow": "github:FuouM/soulwindow#83985e0778fd94b419fa43c4fa174ff2f40b08a9",
+    "swfkit": "github:FuouM/swfkit#58f9d1afe34f3de8a8d10e50b4f17db0e3b87c86",
+    "three": "0.186.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.7"
   },
-  "devDependencies": {
-    "@types/bun": "latest",
-    "@types/three": "^0.186.0",
-    "typescript": "^7.0.2"
-  }
+  "trustedDependencies": [
+    "onnxruntime-node"
+  ]
 }

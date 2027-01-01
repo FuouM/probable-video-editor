@@ -3,7 +3,7 @@
 // and a sampled profile of the page's JavaScript (the JS Self-Profiling API; the dev server sends the
 // `Document-Policy: js-profiling` header that turns it on).
 
-import { timerQueryExt, type TimerQueryExt } from '@pve/engine/gl';
+import { timerQueryExt, type TimerQueryExt } from 'pve/engine/gl';
 
 /**
  * One TIME_ELAPSED query around the WebGL work of each rendered frame. The result comes 1-3 frames later: `poll`

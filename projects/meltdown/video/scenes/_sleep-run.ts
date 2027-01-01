@@ -7,7 +7,7 @@
 //   280.00  a road of giant piano keys comes up out of the water. Each step is a key, and the piano plays on the others. The wave breaks the last ones
 //   284.40  the last roof, before dawn (_sleep-one-place.ts). The wave falls over at 284.00. They get slower and let go, and the water gets calm
 //   285.82  both stand still
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { H, W, clamp01, hash, ramp, soft, type Hand, type Kana, type Kit } from './_sleep-kit';
 import { ROOF, place } from './_sleep-one-place';
 import { drawBroken, drawWashing, drawGallery, drawRoad, drawRoofs, sparks, warmSet } from './_sleep-run-set';

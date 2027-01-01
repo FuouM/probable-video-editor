@@ -1,12 +1,12 @@
 // Lookdev board of the lit renderer (`pve board video/scenes/lit-board.ts -p sardine`): a night platform with a
 // lit car, a lamp over a bench, the moon and stars. It checks light pools, bloom, the dither and shadows.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, spot, sun } from '@pve/engine/lit';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, spot, sun } from 'pve/engine/lit';
 import { concretePaint, grassPaint, woodPaint } from './_boardpaint';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 
 export default class LitBoard extends Scene {
   private atlas = new LitAtlas();

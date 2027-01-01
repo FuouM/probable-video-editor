@@ -1,6 +1,6 @@
 // How the two run on the spiral of chorus 2 (_sleep-penrose.ts). The page goes with them, so a foot on the floor moves back by the same dots as the
 // floor does, and their legs follow that foot, also through the corners. A foot lands on each half beat, and there is no jump at a corner. In the middle of a beam they hop to its other strip (the director).
-import { lerp, hypot } from '@pve/engine/util';
+import { lerp, hypot } from 'pve/engine/util';
 import type { Leg, PixelPose } from './_pixel-rin';
 import { clamp01, held } from './_sleep-kit';
 import { SPAN, floorAt, hopOf, type View } from './_sleep-penrose';

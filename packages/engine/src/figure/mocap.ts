@@ -11,7 +11,7 @@
 // channel file, so the code version of a scene that names the header asset changes when the bake changes.
 //
 // The retarget (`retarget2d`) is the same for every figure body: a rig module gives its body, its height and the
-// fields it keeps (Teto in `@pve/characters/teto/mocap`, the mannequin in `figure/mannequin`).
+// fields it keeps (Teto in `pve/characters/teto/mocap`, the mannequin in `figure/mannequin`).
 import type { MouthShape, V3 } from '../puppet';
 import type { SceneCtx } from '../scene';
 import { smooth } from '../util';
@@ -411,7 +411,7 @@ export type MocapBone = 'torso' | 'upperR' | 'foreR' | 'upperL' | 'foreL' | 'thi
 
 /**
  * One frame of a performer as the picture shows it, for any rig. The bake makes it from the 2D points
- * (`@pve/mocap/record`). Turns in turn units (`FigurePose.yaw`), angles in rad.
+ * (`pve/mocap/record`). Turns in turn units (`FigurePose.yaw`), angles in rad.
  */
 export interface MocapRecord {
   /** Null: the bone was not seen (the rig keeps its own). */

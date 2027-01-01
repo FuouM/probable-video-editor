@@ -2,9 +2,9 @@
 // numeric check (`.scratch/igaku/lab/lab_check.ts`) measures them, so the pictures and the numbers use the same cases.
 // Units and axes as Teto's figure: y goes down (gravity is +y), z comes toward the camera of the front view.
 // The waist is at y = 0. No Teto import: the cases are the ground work for any garment on any body.
-import type { Capsule } from '@pve/engine/drape';
-import { ribbonMesh, type ClothMesh } from '@pve/engine/cloth';
-import { smooth } from '@pve/engine/util';
+import type { Capsule } from 'pve/engine/drape';
+import { ribbonMesh, type ClothMesh } from 'pve/engine/cloth';
+import { smooth } from 'pve/engine/util';
 
 export type { ClothMesh };
 

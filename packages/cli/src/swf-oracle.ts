@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { oracleDir } from 'swfkit/format';
 import { captureOracle, type OracleRun } from 'swfkit/node/oracle';
-import { REPO } from '@pve/core/projects';
+import { REPO } from 'pve/core/projects';
 import { CliError } from './out';
 import type { ProjectRef } from './project';
 

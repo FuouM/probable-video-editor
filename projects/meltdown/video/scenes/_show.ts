@@ -1,12 +1,12 @@
 // The running order of the video: one scene serves every clip of video.json, with a list of shots by bar. It draws no
 // picture of its own.
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Layer2D, clearRT } from '@pve/engine/gl';
-import type { Line } from '@pve/engine/lyrics';
-import { PixelFont } from '@pve/engine/type';
-import { clamp } from '@pve/engine/util';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Layer2D, clearRT } from 'pve/engine/gl';
+import type { Line } from 'pve/engine/lyrics';
+import { PixelFont } from 'pve/engine/type';
+import { clamp } from 'pve/engine/util';
 
 /** What a shot gets on each frame. All times are song seconds. */
 export interface Cue {

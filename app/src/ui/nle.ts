@@ -2,8 +2,8 @@
 // Coordinates: Engine, Audio clock, Program Monitor, WinForms Transport Bar, Multi-track Timeline, Agent Change Detector.
 // Zero blur, zero ambient glow shadows, zero scale transforms.
 
-import { Engine, type TimelineEntry } from '@pve/engine/engine';
-import type { SceneVersion } from '@pve/core';
+import { Engine, type TimelineEntry } from 'pve/engine/engine';
+import type { SceneVersion } from 'pve/core';
 import type { ProjectInputs } from '../inputs';
 import { NleTimeline } from './timeline';
 import { NleTransport } from './transport';

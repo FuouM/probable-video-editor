@@ -7,14 +7,14 @@
 // and drop like stepped Tetris pieces, a cell per tick at 12 fps. From "reason" the line stands on black
 // boxes so it reads over the falling ceiling. From "ceiling" the tiles come loose one per eighth, tilt and
 // fall at the camera, over the bars; the last ones keep falling into dust (the Over transition `tiles`).
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { ease, lastBefore, prog, stepT } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { ease, lastBefore, prog, stepT } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
 import { BAR, BEAT, INK, PrintScene, drawBars, hashI, readout, sylLine, sylOfChar, type PrintOpts, type SylLine } from './_kit';
 import { CeilingFall, WORD_SYMBOL, drawBricks, quad, tileSymbol, tileWord, type FallingBrick } from './_ceiling';
 import { ceilingGrid, ceilingProj } from './_motifs';
-import { mark } from '@pve/engine/marks';
+import { mark } from 'pve/engine/marks';
 
 const CELL = 7;
 const YTOP = 780;

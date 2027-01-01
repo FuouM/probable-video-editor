@@ -2,9 +2,9 @@
 // `pve board video/scenes/thumbnail.ts -p god_ish`. The frame is the machine voice's picture: the page is cut open,
 // red takes the frame, and the title is cut out of the red in Fraktur and Mincho so its letters show the paper.
 // Metal sorts of the press lie over the red, with the 神 seal.
-import type { Frame } from '@pve/engine/scene';
-import { W } from '@pve/engine/gl';
-import { hash } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import { W } from 'pve/engine/gl';
+import { hash } from 'pve/engine/util';
 import { FRAKTUR, fnt, PageScene, PAPER, SERIF, tone, type SurfaceOpts } from './_page';
 import { MODERN } from './_era_modern';
 

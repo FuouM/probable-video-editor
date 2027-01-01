@@ -10,16 +10,16 @@
 //   63.27  a cut on the kick (the director: no zoom): the letter from near. Its flap swings up, and we see its lining
 //   63.45  on the next kick the page is pulled out while the envelope drops away, and its lower half folds down. Line 11 is the ink. The choir is ink that comes through from the back
 //   65.27  nothing plays. The ink runs, until the letter is water
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { struck } from './_midi';
 import { anchorsOf, strideOf, type PixelPose } from './_pixel-rin';
 import { BEAT, H, Hand, W, clamp01, dither, hash, held, lit, mix, ramp, rin, slam, soft, type Kit } from './_sleep-kit';
 import { fillNear, lightsOn } from './_sleep-fill';
-import { shine as shineOn } from '@pve/engine/dotlight';
+import { shine as shineOn } from 'pve/engine/dotlight';
 import { dust, hall, night, nightAt, warmHall } from './_sleep-hall';
 import { radiance } from './_sleep-light';
-import { reduced } from '@pve/engine/dotscale';
+import { reduced } from 'pve/engine/dotscale';
 import { COOL, DARK_PHOTO, LAMP, NOOK, PHOTO, PHOTO_PAPER, PEG, bareWall, coolAt, heat, shelf, shelfWords, written, NOTE } from './_sleep-shelf';
 import { laid } from './_sleep-shadow';
 import type { Part } from './_sleep-stage';

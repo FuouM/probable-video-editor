@@ -2,10 +2,10 @@
 // tool handle, the snap banner, the ghost arc and the arrow cursor. `PlayerRig` (`_playerRig.ts`) draws the windows with them.
 import { FR } from './_time';
 import type { Fonts } from './_fonts';
-import { type Col } from '@pve/engine/lit';
-import type { Ui } from '@pve/engine/ui';
-import type { TextLayer } from '@pve/engine/textlayer';
-import type { PixelFont } from '@pve/engine/type';
+import { type Col } from 'pve/engine/lit';
+import type { Ui } from 'pve/engine/ui';
+import type { TextLayer } from 'pve/engine/textlayer';
+import type { PixelFont } from 'pve/engine/type';
 import { toolIcons } from './_toolIcons';
 import type { HandleState, Rect, Tool } from './_playerTypes';
 

@@ -1,13 +1,13 @@
 // "Sleep", 0:08.7 to 0:12.7: the climb along the rooms. The same house goes on to all sides in _sleep-wall.ts.
 // The house is one drawing: LAYOUT says who lives where. A bay is 104 x 60 dots and holds a window of 80 x 42 dots, and a
 // room is drawn in the dots of its window. Its people are awake until their lamp goes off (`Live.z`), and then they sleep.
-import { abgr } from '@pve/engine/dotpage';
+import { abgr } from 'pve/engine/dotpage';
 import { TAU } from './_hand-life';
 import { inBed, napping, person, resident, shadowOf, type Look } from './_people';
-import { shine, veil } from '@pve/engine/dotlight';
+import { shine, veil } from 'pve/engine/dotlight';
 import type { Shot } from './_show';
 import { BAR, H, LAMPS, NIGHT, bar, W, clamp01, hash, haze, held, jolt, lit, mix, pickOf, ramp, shade, slam, soft, type Hand, type Inks, type Kit } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** What a room knows of the song: the time, the seconds since the drum that is for this room (Infinity without one), and
  *  the seconds since its own lamp went off (below 0 while it is on). */

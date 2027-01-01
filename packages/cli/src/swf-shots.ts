@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { playRange, type SwfDoc } from 'swfkit/format/doc';
 import { SwfPlayer, type Instance } from 'swfkit/play';
-import { validateVideo, type VideoJson } from '@pve/core';
+import { validateVideo, type VideoJson } from 'pve/core';
 import { CliError } from './out';
 import type { Project } from './project';
 import { readSwfNames, SWF_DIR } from './swf';

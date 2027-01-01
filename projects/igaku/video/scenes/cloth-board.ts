@@ -7,13 +7,13 @@
 // Debug colours: each layer has a hue. The outside of the cloth is light, the inside (the lining) dark. Limbs are grey.
 // A hatch marks the cells that a limb point reaches into (penetration).
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import type { Capsule } from '@pve/engine/drape';
-import { depthOrder, type SortCell, type SortPiece } from '@pve/engine/depthsort';
-import { paintCloth, refineGrid, type PaintGrid, type PaintLimb } from '@pve/engine/clothpaint';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import type { Capsule } from 'pve/engine/drape';
+import { depthOrder, type SortCell, type SortPiece } from 'pve/engine/depthsort';
+import { paintCloth, refineGrid, type PaintGrid, type PaintLimb } from 'pve/engine/clothpaint';
 import { label, print2d, type Print2D } from './_print2d';
-import { solveLayers } from '@pve/engine/cloth';
+import { solveLayers } from 'pve/engine/cloth';
 import { CASES, type ClothMesh } from './_clothcases';
 import { CAST, act, tetoClothOf } from './_cast';
 

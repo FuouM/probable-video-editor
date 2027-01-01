@@ -1,8 +1,8 @@
 // Cell renderers for Chorus 2 ("without"): fractals, 3D falling letters tunnel, Narcissus pond reflection, and eye drawing.
-import { clamp, ease, prog } from '@pve/engine/util';
-import { sylAt } from '@pve/engine/lyrics';
-import { mark } from '@pve/engine/marks';
-import { W } from '@pve/engine/gl';
+import { clamp, ease, prog } from 'pve/engine/util';
+import { sylAt } from 'pve/engine/lyrics';
+import { mark } from 'pve/engine/marks';
+import { W } from 'pve/engine/gl';
 import { BAR, BEAT, BEAT0, BOX_H, INK, PAPER, brickRect, gray, hashI, type Placed, type SylLine } from './_kit';
 
 export interface CellLike {

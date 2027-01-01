@@ -1,7 +1,7 @@
 // The glyph tray of the Japanese typewriter (和文タイプ), seen from above: a dense grid of metal type faces, each
 // one a glyph reversed (as the metal reads). The tray holds the kana, the vertical quotes and marks, and every
 // kanji the song sings, in the order it first sings them. The selector stands over one face at a time.
-import { units, type Lyrics } from '@pve/engine/lyrics';
+import { units, type Lyrics } from 'pve/engine/lyrics';
 import { fnt, SERIF, tone } from './_page';
 import { SH } from './carbons-sheet';
 

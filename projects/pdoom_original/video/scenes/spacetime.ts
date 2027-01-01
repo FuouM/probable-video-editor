@@ -13,16 +13,16 @@
 //  IV  "I feel my atoms rearranging": straight down into the vortex; the lyric as atoms that detach and
 //      re-form as a paperclip drawn by the spark. Locked overhead, slow corkscrew.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, measure, textPoints, type TextLayout } from '@pve/engine/type';
-import { norm, type Line, type Word } from '@pve/engine/lyrics';
-import { strokeText, type StrokeText } from '@pve/engine/stroke';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, measure, textPoints, type TextLayout } from 'pve/engine/type';
+import { norm, type Line, type Word } from 'pve/engine/lyrics';
+import { strokeText, type StrokeText } from 'pve/engine/stroke';
 import { sparkHead, sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
-import { clamp, lerp, ease, prog, pulse, hash, noise1, smoothstep, springStep, TAU, type V2, polylineLengths, pointAtLength } from '@pve/engine/util';
+import { clamp, lerp, ease, prog, pulse, hash, noise1, smoothstep, springStep, TAU, type V2, polylineLengths, pointAtLength } from 'pve/engine/util';
 import { LensPass, MipLayer } from './spacetime-lens';
 import { aim, orbit, projected, type AimCam as Cam, type P3, type Proj } from './_cams';
 

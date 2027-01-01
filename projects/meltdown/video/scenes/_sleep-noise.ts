@@ -16,7 +16,7 @@ import { AGAIN, BEACH, CRASH, CUT, FROM, FUZZ, HOST, LAUGHS, Nest, OFF, TO_BEACH
 import { ember, forks, lampAt, two, warmWind, wind, words } from './_sleep-bridge-wind';
 import { H, W, held, type Hand, type Kit } from './_sleep-kit';
 import type { Part } from './_sleep-stage';
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 
 /** Two clips can have this part at the same time: the last one that goes takes the pages with it. */
 let nest: Nest | null = null, users = 0;

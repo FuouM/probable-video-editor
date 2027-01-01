@@ -17,10 +17,10 @@
 // - Hat: offset-dot fields flash in free cells and fade by the screen.
 // - Density (the number of marks per hit) grows with the plate and the generations.
 // - "My God": the page is cut open on the seal.
-import type { Frame } from '@pve/engine/scene';
-import { H, W } from '@pve/engine/gl';
-import { countUpTo, hash, stepN } from '@pve/engine/util';
-import { lineNo, syllables, units, type Line, type WrittenPhrase, type WrittenUnit } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, W } from 'pve/engine/gl';
+import { countUpTo, hash, stepN } from 'pve/engine/util';
+import { lineNo, syllables, units, type Line, type WrittenPhrase, type WrittenUnit } from 'pve/engine/lyrics';
 import {
   copyTimes, fnt, genAt, INK, PageScene, PAPER, rebate, RED, SANS, statusLine, tone, VOICE,
   type SurfaceOpts,

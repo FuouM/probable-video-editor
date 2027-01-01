@@ -1,12 +1,12 @@
 // Teto's blinks, expressions and breath: every blink shows fully shut at 24 fps, a named expression keeps blinking, and
 // all of it is a pure function of time.
 import { describe, expect, test } from 'bun:test';
-import { EXPRESSION, autoBlink, autoBreath } from '@pve/engine/puppet';
-import { faceExpr } from '@pve/engine/figure/face';
-import { AudioData } from '@pve/engine/audio';
-import { act, ACTS } from '@pve/characters/teto/acts';
-import { tetoCharacter, tetoStyle } from '@pve/characters/teto/character';
-import { TETO_FACE } from '@pve/characters/teto/face';
+import { EXPRESSION, autoBlink, autoBreath } from 'pve/engine/puppet';
+import { faceExpr } from 'pve/engine/figure/face';
+import { AudioData } from 'pve/engine/audio';
+import { act, ACTS } from 'pve/characters/teto/acts';
+import { tetoCharacter, tetoStyle } from 'pve/characters/teto/character';
+import { TETO_FACE } from 'pve/characters/teto/face';
 
 // `_print2d.ts` patches the Canvas2D prototype at import: Bun has no canvas, a bare class stands in for it. Static
 // imports would load the module before this line, so it loads after it.

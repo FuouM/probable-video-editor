@@ -2,7 +2,7 @@
 // from the calibrated romaji of its syllables), and a candidate window lists the glyphs of that same reading,
 // ranked by the song's own bigram (parrot-ngram.ts). The homophones are a small hand table of real readings;
 // a candidate the song never wrote has p = 0 and falls to the bottom in table order.
-import { hiraToKata, kataToHira, romajiToKana, syllables, type Line, type WrittenUnit } from '@pve/engine/lyrics';
+import { hiraToKata, kataToHira, romajiToKana, syllables, type Line, type WrittenUnit } from 'pve/engine/lyrics';
 import { clean, type Bigram } from './parrot-ngram';
 
 /** The reading of a unit: its kana as written, or the kana of its sung syllables (ghosts left out). */

@@ -2,7 +2,7 @@
 // written to `<project>/out/perf/studio-<time>.json` and to `studio-latest.json`, so an agent can read the run.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { projectDir } from '@pve/core/projects';
+import { projectDir } from 'pve/core/projects';
 import { errorText, json, readBody, routeProject, type ApiHandler } from './api';
 
 const PERF_ROUTE = /^\/api\/project(?:\/([^/?#]*))?\/perf(?:[?#].*)?$/;

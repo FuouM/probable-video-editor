@@ -2,8 +2,8 @@
 // cursor (a curved path that eases out, a small overshoot, a 2-frame press, an idle twitch), the windows (open with a
 // 2-frame box grow, drag, maximize, close, view cycle), the selected tool, the game speed, the tooltip, the console and
 // the carry. Every query is a pure function of t.
-import { clamp01, countUpTo, lerp, smooth } from '@pve/engine/util';
-import { LH, LW } from '@pve/engine/lit';
+import { clamp01, countUpTo, lerp, smooth } from 'pve/engine/util';
+import { LH, LW } from 'pve/engine/lit';
 import { FPS, FR } from './_time';
 import { dragEase, easeOut3 } from './_ease';
 import { hash } from './_propKit';

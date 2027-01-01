@@ -6,8 +6,8 @@
 //                it (`MS`)
 // The settings differ only in `TetoPose.clothSolve`: the rest of her solve is the same in every tile.
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
 import { Plate, label, tone } from './_print2d';
 import { CAST, DRAWER, act, type CastPose } from './_cast';
 

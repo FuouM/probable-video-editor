@@ -3,8 +3,8 @@
 // (`ORBIT`); in the last bar it turns forward along the train to the wall, then goes on along the roof to the nose. A pose is a pure
 // function of t.
 import * as THREE from 'three';
-import { LH, LW, camera, v3 } from '@pve/engine/lit';
-import { smooth } from '@pve/engine/util';
+import { LH, LW, camera, v3 } from 'pve/engine/lit';
+import { smooth } from 'pve/engine/util';
 import { SPB, bar } from './_time';
 import { CAR_PITCH } from './_route';
 import { LAP, SIDE_ARM, lapAt, upright } from './_c2shared';

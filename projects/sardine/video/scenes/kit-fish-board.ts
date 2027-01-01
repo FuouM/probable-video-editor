@@ -2,12 +2,12 @@
 // t < 0.5: night, the avatar in profile and in 3/4 view under a warm lamp, the moon behind.
 // t >= 0.5: dusk, a planter with the shoal half grown and one sardine lifting off.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { mulberry32 } from '@pve/engine/util';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, spot, sun } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { mulberry32 } from 'pve/engine/util';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, LitAtlas, allFaces, ambient, at, camera, enableShadows, litMaterial, litMesh, point, spot, sun } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { Fish, Shoal } from './_fish';
 import { grassPaint, woodPaint } from './_boardpaint';
 

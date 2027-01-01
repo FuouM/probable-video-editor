@@ -3,16 +3,16 @@
 // POST delete `{ clipId | all, scale }`: removes segment files of the master job at that scale, nothing else (no MP4). It is
 // refused while a render runs. POST webcodecs/<action>: see api-webcodecs.ts.
 // POST: starts `pve render --progress-json` and sends its progress lines to the page (event pve:render-progress). The output
-// comes from renderOutput (@pve/core): the whole edit is the master, a loop range is a preview with its own file.
+// comes from renderOutput (pve/core): the whole edit is the master, a loop range is a preview with its own file.
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
-import { isMasterScale, newRunId, renderMp4Name, renderName, renderOutput, resolveVideo, segmentName, segmentRecordName, TimingData, type ResolvedVideo, type VideoJson } from '@pve/core';
-import { loadSong, type Song } from '@pve/core/load';
-import { segmentSignatures } from '@pve/core/versions';
-import { REPO, VIDEO_FILE, projectDir } from '@pve/core/projects';
-import { clearSegments } from '@pve/core/renderfiles';
+import { isMasterScale, newRunId, renderMp4Name, renderName, renderOutput, resolveVideo, segmentName, segmentRecordName, TimingData, type ResolvedVideo, type VideoJson } from 'pve/core';
+import { loadSong, type Song } from 'pve/core/load';
+import { segmentSignatures } from 'pve/core/versions';
+import { PVE, REPO, VIDEO_FILE, projectDir } from 'pve/core/projects';
+import { clearSegments } from 'pve/core/renderfiles';
 import { errorText, json, readBody, routeProject, type ApiHandler } from './api';
 import { webcodecsApi } from './api-webcodecs';
 
@@ -146,7 +146,7 @@ export interface RenderApiDeps {
 export function renderApi(server: Pick<ViteDevServer, 'ws'>, deps: RenderApiDeps = {}): ApiHandler {
   let currentRender: ActiveRenderJob | null = null;
   const dirOf = deps.dirOf ?? projectDir;
-  const cli = deps.cli ?? ['bun', path.join(REPO, 'packages/cli/src/main.ts')];
+  const cli = deps.cli ?? ['bun', path.join(PVE, 'packages/cli/src/main.ts')];
   const webcodecs = webcodecsApi(dirOf);
   const progress = (data: Record<string, unknown>) => server.ws.send({ type: 'custom', event: 'pve:render-progress', data });
 

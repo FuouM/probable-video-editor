@@ -7,14 +7,14 @@
 // The fine drawings come while the view is still far away and slow (FOCUS). The light comes last, in the dots of the screen, because dots that get
 // larger are a chessboard.
 import * as THREE from 'three';
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 import { city } from './_sleep-city';
 import { chords } from './_midi';
 import { ON_WALL, small as onHouse } from './_sleep-house';
 import { fillNear, goThrough, lightsOn, rushIn } from './_sleep-fill';
 import { H, Hand, W, bar, jolt, ramp, type Kit, type P2 } from './_sleep-kit';
-import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
-import { finer } from '@pve/engine/dotscale';
+import { DOT_VIEW, DotView, pageTexture } from 'pve/engine/dotview';
+import { finer } from 'pve/engine/dotscale';
 import { LEFT, S, nearWall } from './_sleep-near-wall';
 
 const BREAK = fillNear(bar(22));
@@ -49,7 +49,7 @@ export function zoomAt(t: number): ZoomView {
 const xyw = (p: Place) => `vec3(${p.x.toFixed(4)}, ${p.y.toFixed(4)}, ${p.w.toFixed(4)})`;
 const FRAG = /* glsl */ `
 uniform sampler2D uHouse, uFine, uWall, uCity, uHalo; uniform vec3 uView; uniform vec2 uIn;
-${DOT_VIEW}/** Light c.rgb, as strong as c.a, on a colour, as \`lighted\` of @pve/engine/dotlight. */
+${DOT_VIEW}/** Light c.rgb, as strong as c.a, on a colour, as \`lighted\` of pve/engine/dotlight. */
 vec3 lighted(vec3 v, vec4 c, vec2 d) {
   float n = steps(c.a, d); if (n <= 0.0) return v; vec3 s = toPage(v); return toLight(s + c.rgb * n * (1.0 - s));
 }

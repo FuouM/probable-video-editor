@@ -3,9 +3,9 @@
 // hits). Second half (149.333): the DIVA game, where every note hits. When the track ahead is in the picture, a tuna takes it and the
 // train jumps the gap. `schedule` places every tuna once, with the camera of each moment; a frame depends only on t.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import { v3 } from '@pve/engine/lit';
-import { hashSin, mulberry32 } from '@pve/engine/util';
+import type { Line } from 'pve/engine/lyrics';
+import { v3 } from 'pve/engine/lit';
+import { hashSin, mulberry32 } from 'pve/engine/util';
 import { bar } from './_time';
 import { unitRomaji } from './_typing';
 import { GROUND_Y } from './_station';

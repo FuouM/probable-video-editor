@@ -1,7 +1,7 @@
 // The output layer of every pve command (DESIGN 8.2): plain text tables with one line per item, times as
 // `mm:ss.mmm` and `bar.beat`, `--json` for one JSON document, problems with the file, the path and the fix.
 // Exit codes: 0 = success, 1 = a check or a command failed, 2 = usage error.
-import type { TimingData } from '@pve/core';
+import type { TimingData } from 'pve/core';
 
 export const EXIT = { ok: 0, error: 1, usage: 2, running: 3 } as const;
 export type ExitCode = (typeof EXIT)[keyof typeof EXIT];

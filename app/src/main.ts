@@ -1,11 +1,11 @@
 // Entry: preview player (default) or export mode (?export=1, driven by scripts/render.ts).
 import { Vector4 } from 'three';
-import { Engine, type AdaptiveSampling, type InitProgress } from '@pve/engine/engine';
-import { PW, PH, SCALE, allowGpuLayers, timerQueryExt } from '@pve/engine/gl';
-import { cameras, marks, metrics, recordRender } from '@pve/engine/marks';
-import { indexedDbMemo, setMemoStore } from '@pve/engine/memo';
-import { lastFigures, setFigureMode } from '@pve/engine/figure/show';
-import type { BenchOptions } from '@pve/engine/bench/types';
+import { Engine, type AdaptiveSampling, type InitProgress } from 'pve/engine/engine';
+import { PW, PH, SCALE, allowGpuLayers, timerQueryExt } from 'pve/engine/gl';
+import { cameras, marks, metrics, recordRender } from 'pve/engine/marks';
+import { indexedDbMemo, setMemoStore } from 'pve/engine/memo';
+import { lastFigures, setFigureMode } from 'pve/engine/figure/show';
+import type { BenchOptions } from 'pve/engine/bench/types';
 import { inputs, loadProject, project } from './project';
 import { fetchInputs } from './inputs';
 import { NleStudio } from './ui/nle';
@@ -146,7 +146,7 @@ function sender(url: string, inflight: number): Sender {
 
 function setupExport() {
   document.body.classList.add('export');
-  // `pve still --figures`: every frame shows the figures alone (@pve/engine/figure/show)
+  // `pve still --figures`: every frame shows the figures alone (pve/engine/figure/show)
   if (params.get('figures') === 'only') setFigureMode('only');
   // `pve probe --cams`: every render records its camera and viewport. Off unless a probe turns it on (it costs a little per render)
   let camsOn = false;
@@ -317,7 +317,7 @@ function setupExport() {
       return frames;
     },
     /** GPU benchmark of the engine (scripts/bench.ts). Loaded on demand: the normal page carries no bench code. */
-    bench: (opts?: BenchOptions) => import('@pve/engine/bench/runner').then((m) => m.runBench(engine, opts)),
+    bench: (opts?: BenchOptions) => import('pve/engine/bench/runner').then((m) => m.runBench(engine, opts)),
   };
   window.__pve = { ...api, ready: true };
 }

@@ -1,11 +1,11 @@
-// Board of the joints and the soft bodies of `@pve/engine/physics`: a flag in the wind, a curtain that lets go, a cloth
+// Board of the joints and the soft bodies of `pve/engine/physics`: a flag in the wind, a curtain that lets go, a cloth
 // that falls over boxes and a ball, a lantern on a rope that a ball hits, a sign on hinges and a jointed doll that falls.
 // `bun run pve board video/scenes/physics-board.ts -p sardine --at 0.02,0.2,0.4,0.6,0.8,0.98 --sheet <png>`: one second of
 // the board is `SECONDS` of the world. With `--video <mp4> --seconds 4` it moves at its own speed.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { bake, type Baked, type BodySpec, type JointSpec, type Pose, type SoftSpec } from '@pve/engine/physics';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { bake, type Baked, type BodySpec, type JointSpec, type Pose, type SoftSpec } from 'pve/engine/physics';
 
 type V = [number, number, number];
 const SECONDS = 4;

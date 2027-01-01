@@ -1,8 +1,8 @@
 // What pixel Rin does: her clips, and `perform`, which plays a list of cues. A clip has no direction: each cue says which
 // way she faces. Her feet carry her (`strideOf`), so a step never slides. Bow, hair and hem trail behind her by themselves,
 // and she blinks. All of it is a function of time.
-import { celAt, momentOf, onBeat, trail, travel, type Clip, type Dot, type Rows } from '@pve/engine/sprite';
-import { hash } from '@pve/engine/util';
+import { celAt, momentOf, onBeat, trail, travel, type Clip, type Dot, type Rows } from 'pve/engine/sprite';
+import { hash } from 'pve/engine/util';
 import { crownOf, pixelRin, strideOf, type Arm, type Leg, type Mouth, type PixelPose, type Reach, type Way } from './_pixel-rin';
 
 type C = Clip<PixelPose>;

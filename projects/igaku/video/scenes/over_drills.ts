@@ -2,15 +2,15 @@
 // (`pre`) and shakes the pile, then at the cut the same 560 3D drills of chorus 1 (`floodSim` of `_flood3d.ts`) drop
 // off the screen together with the stamp, and show the Character Creator OS of the interlude (`f.under`) behind them.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { makeRT } from '@pve/engine/gl';
-import { freeFall, springImpulse } from '@pve/engine/util';
-import type { Line } from '@pve/engine/lyrics';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { makeRT } from 'pve/engine/gl';
+import { freeFall, springImpulse } from 'pve/engine/util';
+import type { Line } from 'pve/engine/lyrics';
 import { H, P, W, frameT, hold, print2d, type Print2D } from './_print2d';
 import { LOOKS, rig, type Rig, type World } from './_rig3d';
 import { aimFlood, floodSim, makeFloodMesh, placeFlood, type FloodSim } from './_flood3d';
-import { burst } from '@pve/engine/draw2d';
+import { burst } from 'pve/engine/draw2d';
 import { gloss, kanji } from './_type2d';
 
 /** How fast the stamp falls after the cut (px/s²). */

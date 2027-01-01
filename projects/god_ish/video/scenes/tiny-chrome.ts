@@ -2,7 +2,7 @@
 // box, the posts below, search, trends, who to follow. Each piece is one element; on lines 45-47 they go one by
 // one, the outermost first, until only the post is left (tiny.ts knocks them off the frame). The notification
 // badge counts the hats and pops on each.
-import { H } from '@pve/engine/gl';
+import { H } from 'pve/engine/gl';
 import { fnt, INK, PAPER, RED, SANS, seal, tone } from './_page';
 import { avatar, PW } from './tiny-post';
 

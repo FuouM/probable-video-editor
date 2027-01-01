@@ -17,14 +17,14 @@
 //     mushrooms pop on the sixteenths, the orbit tips into a roll and "SHROOMS" tears off the
 //     board toward the lens, ending in the exact screen layout the shoggoth plate picks up.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout, ot } from '@pve/engine/type';
-import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
-import { clamp, lerp, ease, prog, mulberry32, springStep, pulse, TAU, smoothstep, hash, noise1 } from '@pve/engine/util';
-import { add3, cross3, dot3, lerp3, mul3, sub3, type V3 } from '@pve/engine/puppet';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout, ot } from 'pve/engine/type';
+import { Lyrics, type Line, type Word } from 'pve/engine/lyrics';
+import { clamp, lerp, ease, prog, mulberry32, springStep, pulse, TAU, smoothstep, hash, noise1 } from 'pve/engine/util';
+import { add3, cross3, dot3, lerp3, mul3, sub3, type V3 } from 'pve/engine/puppet';
 import { sparkParticles } from './_motifs';
 import { PDoom, formatPDoom } from './pdoom';
 import { RW, RH, RD, ZF, DESK, SLOT, BOARD, DOOR, KIND, buildRoom, buildMycelium, type Segs, type Book, type Shroom } from './room-geo';

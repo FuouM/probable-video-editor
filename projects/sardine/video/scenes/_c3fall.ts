@@ -7,13 +7,13 @@
 // that time, flies up and away, and hits nothing.
 //
 // A frame depends only on t: `Falls.pose(t, un)` writes the instances. A stuck fish rides with the chunk of the world it sticks in
-// (`un`, see `@pve/engine/chunks` and `_c3unload.ts`) when that chunk is unloaded. The explosions step at 18 fps (secondary motion).
+// (`un`, see `pve/engine/chunks` and `_c3unload.ts`) when that chunk is unloaded. The explosions step at 18 fps (secondary motion).
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
-import { bake, type Baked, type BodySpec } from '@pve/engine/physics';
-import { Builder, allFaces, instanced, v3, type Face, type LitAtlas } from '@pve/engine/lit';
+import { mulberry32 } from 'pve/engine/util';
+import { bake, type Baked, type BodySpec } from 'pve/engine/physics';
+import { Builder, allFaces, instanced, v3, type Face, type LitAtlas } from 'pve/engine/lit';
 import { TunaSchool } from './_tuna';
-import type { Unload } from '@pve/engine/chunks';
+import type { Unload } from 'pve/engine/chunks';
 
 /** The dive: down and toward -x, 45 degrees. */
 export const DIVE = v3(-1, -1, 0).normalize();

@@ -3,11 +3,11 @@
 // `LitView` that is blitted in HDR into the main view, so the bloom, the tone map, the dither and the CRT run once over
 // the whole composite. Nothing here writes the 16 MB atlas: the chrome is drawn into the small text layer.
 import * as THREE from 'three';
-import { FSPass } from '@pve/engine/gl';
-import { Ui, type KeyState } from '@pve/engine/ui';
-import { LH, LW, type Col } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { FSPass } from 'pve/engine/gl';
+import { Ui, type KeyState } from 'pve/engine/ui';
+import { LH, LW, type Col } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import type { Fonts } from './_fonts';
 import { gameIcons, toolIcons } from './_toolIcons';
 import { FPS } from './_time';

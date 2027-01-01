@@ -1,7 +1,7 @@
 // Ejected by `pve swf eject shot_03` from the movie chirumiru, root frames 496..816. This is plain scene code now:
-// edit the layers and keys, or override layersAt() / drawOver() (see SwfShot in @pve/engine/swf/shot). Layers sit at their
+// edit the layers and keys, or override layersAt() / drawOver() (see SwfShot in pve/engine/swf/shot). Layers sit at their
 // Flash depths; sprites play their own timelines from `age`. `pve swf eject --force` writes over this file.
-import { SwfShot, type ShotLayer } from '@pve/engine/swf/shot';
+import { SwfShot, type ShotLayer } from 'pve/engine/swf/shot';
 
 export default class Shot03 extends SwfShot {
   movie = 'chirumiru';

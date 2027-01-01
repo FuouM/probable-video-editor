@@ -1,11 +1,11 @@
 // "Sleep", 0:00 to 0:08.7: the stars that turn out to be windows, and the drum break that brings the rooms.
-import { abgr } from '@pve/engine/dotpage';
+import { abgr } from 'pve/engine/dotpage';
 import { bird } from './_hand-life';
 import { played, struck } from './_midi';
 import type { Cue, Shot } from './_show';
 import { CLIMB, climbPage } from './_sleep-house';
 import { CREAM, H, LAMPS, NIGHT, W, bar, clamp01, dither, glow, hash, held, jolt, mix, pickOf, ramp, ring, slam, soft, turn, type Hand, type Kit } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const AMBER = '#f0b04c';
 

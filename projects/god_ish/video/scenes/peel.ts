@@ -17,10 +17,10 @@
 // and fall) and the last one goes on over the cut. The camera never moves, and nothing is stored from one frame to
 // the next: every position is a function of the step.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, H, Layer2D, makeRT, SCALE, W } from '@pve/engine/gl';
-import { lineNo } from '@pve/engine/lyrics';
-import { clamp, hash, stepN } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, H, Layer2D, makeRT, SCALE, W } from 'pve/engine/gl';
+import { lineNo } from 'pve/engine/lyrics';
+import { clamp, hash, stepN } from 'pve/engine/util';
 import { INK, POST } from './_page';
 import { chimera, drawSplit, offBand, type Chimera, type HalfPose } from './epigone-ish';
 /** Steps of the type layer (24 fps). */

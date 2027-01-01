@@ -3,7 +3,7 @@
 // The first failure stops the other steps (a failed typecheck makes the long steps worthless).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { killTree, ROOT } from './browser';
+import { killTree, PVE_CMD, ROOT } from './browser';
 import { checkProject } from './check';
 import { loadIgnore } from './ignore';
 import { fmtCounts, fmtProblem } from './out';
@@ -146,13 +146,14 @@ export function gateSteps(ref: ProjectRef | null, o: GateOptions, porcelain: str
         return { ok: errors.length === 0, output: `${r.problems.map(fmtProblem).join('\n')}\n${ref.id}: ${fmtCounts(r.problems)}` };
       },
     }] : []),
-    { name: 'test', cmd: ['bun', 'test'] },
-    ...(ref && o.determinism ? [{ name: 'determinism', cmd: ['bun', 'packages/cli/src/main.ts', 'determinism', '-p', ref.id, '--changed'], show: 'head' as const }] : []),
+    // (a repository of one video can have no test, and `bun test` fails without one)
+    ...([...new Bun.Glob('{tests,packages,projects}/**/*.test.{ts,js}').scanSync({ cwd: ROOT })].length ? [{ name: 'test', cmd: ['bun', 'test'] }] : []),
+    ...(ref && o.determinism ? [{ name: 'determinism', cmd: [...PVE_CMD, 'determinism', '-p', ref.id, '--changed'], show: 'head' as const }] : []),
   ];
   const needed = goldenNeeded(porcelain);
   const golden = o.golden === 'always' ? 'always' : o.golden === 'never' ? 'off (--golden never)' : needed ? 'on: the work tree changes the engine or pdoom_original' : 'off: no change in ' + GOLDEN_PATHS.join(', ');
   // head: the golden lines come first; the browser log (stderr) follows them and must not push them out of the report
-  if (o.golden === 'always' || (o.golden === 'auto' && needed)) steps.push({ name: 'golden', cmd: ['bun', 'packages/cli/src/main.ts', 'golden'], show: 'head' });
+  if (o.golden === 'always' || (o.golden === 'auto' && needed)) steps.push({ name: 'golden', cmd: [...PVE_CMD, 'golden'], show: 'head' });
   let active = steps;
   if (o.only?.length) active = active.filter((s) => o.only!.some((k) => s.name === k || s.name.startsWith(`${k}:`)));
   active = active.filter((s) => !o.skip.some((k) => s.name === k || s.name.startsWith(`${k}:`)));

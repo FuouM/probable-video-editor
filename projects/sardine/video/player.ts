@@ -1,6 +1,6 @@
 // What the web player does for sardine (app/site/player.ts reads this module). The video draws no English line of its own: the
 // player's subtitles carry it, in the look of the game (Silkscreen at 8 px, capitals, an outline and a dark strip, low and centred).
-import type { PlayerOption, SubtitleStyle } from '@pve/engine/options';
+import type { PlayerOption, SubtitleStyle } from 'pve/engine/options';
 
 export const options: PlayerOption[] = [];
 

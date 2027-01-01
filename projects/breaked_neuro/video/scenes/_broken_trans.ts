@@ -2,7 +2,7 @@
 // twelve scenes) dives into the first-person DOOM corridor on "a far" (two beats), and the corridor rolls into
 // the BBS/IRC client as split-flaps on "-ver see" (a beat and two thirds). Each holds its steps at the grid rate
 // (15 fps) and starts its moves on the beats. Both are pure functions of time.
-import { clamp, ease, prog } from '@pve/engine/util';
+import { clamp, ease, prog } from 'pve/engine/util';
 import { BEAT, BEAT0, hashI } from './_kit';
 import { ACOLS, AROWS, Grid, Tone, rampChar } from './_ascii';
 

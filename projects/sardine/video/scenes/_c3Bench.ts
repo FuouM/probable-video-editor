@@ -5,7 +5,7 @@
 //   diva     the DIVA game: the notes with their kana and trails, the rings, the judgements, the explosions (150.5-156.0 s)
 //   unload   the world unloads round the train: the checker, the chunks that drop (156.0-163.5 s)
 //   outro    the flight off the loop, the school, the sky wall with the credits, the hit, the cracks (163.6-167.0 s)
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 import Chorus3 from './chorus3';
 import { SpanBench, type Span } from './_spanBench';
 

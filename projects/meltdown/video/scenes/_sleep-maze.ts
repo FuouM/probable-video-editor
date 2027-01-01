@@ -1,12 +1,12 @@
 // The place of the stairs in "Sleep", verse 2 (_sleep-stairs.ts): a shaft without an end, full of stairs, bridges and towers that stand in every
 // way, and in its middle the loop that goes up for ever. The place goes down behind the loop by one step for each step on it.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { played, struck } from './_midi';
 import { H, W, clamp01, dither, hash, held, mix, turned, type Hand, type P2 } from './_sleep-kit';
-import { Solid, STANDS, TONES, cellToDot, dotToCell, type Cell, type Sheet } from '@pve/engine/dotsolid';
+import { Solid, STANDS, TONES, cellToDot, dotToCell, type Cell, type Sheet } from 'pve/engine/dotsolid';
 import { thing, type Dress } from './_sleep-iso';
 import { LAMB } from './_sleep-town';
-import { countUpTo, hypot } from '@pve/engine/util';
+import { countUpTo, hypot } from 'pve/engine/util';
 
 // ---- the loop ---------------------------------------------------------------------------------------------------------------------------
 /** Four flights: 9, 9, 3 and 3 steps, each one cell higher than the one before it. The 25th is on the 1st: 24 cells up are 24 cells back. */

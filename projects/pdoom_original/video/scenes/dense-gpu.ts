@@ -3,8 +3,8 @@
 // flickering in activity waves. The lyric is spelled by the cells themselves: a 400x250 mask
 // (one texel per GPU) says HUNDRED / THOUSAND / GPU and the cells light as each word is sung.
 import * as THREE from 'three';
-import { FSPass } from '@pve/engine/gl';
-import { F, font } from '@pve/engine/type';
+import { FSPass } from 'pve/engine/gl';
+import { F, font } from 'pve/engine/type';
 
 export const GX = 400, GY = 250;
 

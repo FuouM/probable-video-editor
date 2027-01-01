@@ -1,16 +1,16 @@
 // The game lab of chorus 1 (足が→タガメ, 嘘が→動機), after Jetpack Joyride: one side-scrolling run. `chorus.ts`
 // calls `gameLab` for these two lines. The lab draws in layers: the room, the game, her run, the near layer.
-import { clamp01, lerp, mod, rnd, smooth } from '@pve/engine/util';
-import type { V3 } from '@pve/engine/puppet';
+import { clamp01, lerp, mod, rnd, smooth } from 'pve/engine/util';
+import type { V3 } from 'pve/engine/puppet';
 import { H, P, W, hold, label, tone, type Pt } from './_print2d';
-import { burst, circle } from '@pve/engine/draw2d';
+import { burst, circle } from 'pve/engine/draw2d';
 import { ease, easeIO, pose, tetoAt } from './_kit';
 import { strip } from './_type2d';
 import { BEAT, barAt } from './_time';
-import { gait, mixGait, RUN, SPRINT, type Gait } from '@pve/engine/figure/gait';
-import { groundGait, strideClock, swingLanding, type StrideKnot } from '@pve/engine/figure/stride';
-import { footholds, leap, type Foothold, type SwingShape } from '@pve/engine/figure/stairs';
-import { hexapodLegs, tripodPhase, type Hexapod, type PointXf } from '@pve/engine/figure/hexapod';
+import { gait, mixGait, RUN, SPRINT, type Gait } from 'pve/engine/figure/gait';
+import { groundGait, strideClock, swingLanding, type StrideKnot } from 'pve/engine/figure/stride';
+import { footholds, leap, type Foothold, type SwingShape } from 'pve/engine/figure/stairs';
+import { hexapodLegs, tripodPhase, type Hexapod, type PointXf } from 'pve/engine/figure/hexapod';
 import { CAST, QUICK_DUTY, QUICK_STEP, SPIDER, mixPoses, type CastPose } from './_cast';
 import type { One } from './_chorus1';
 import { beatAt, fallLines, missileWarning, runOf, score, specimen, usoMissile, yu } from './_chorus';

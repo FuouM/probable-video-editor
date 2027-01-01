@@ -12,11 +12,11 @@
 // Nothing here is stored from one frame to the next: the position of every body is a function of the step, so the
 // frame at any time can be rendered alone.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, H, makeRT, W } from '@pve/engine/gl';
-import { font } from '@pve/engine/type';
-import { lineNo, units } from '@pve/engine/lyrics';
-import { clamp, hash, lerp, stepN } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, H, makeRT, W } from 'pve/engine/gl';
+import { font } from 'pve/engine/type';
+import { lineNo, units } from 'pve/engine/lyrics';
+import { clamp, hash, lerp, stepN } from 'pve/engine/util';
 import {
   copyTimes, FRAKTUR, fnt, genAt, INK, MONO, PageScene, PAPER, POST, SERIF, VOICE,
   type SurfaceOpts,

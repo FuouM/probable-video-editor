@@ -11,14 +11,14 @@
 // G = printed ink, B = orange ink), composited onto procedural paper by a shader (fibres, ink grain, stamp texture),
 // then a burn pass cuts the page along the spark's path and composites the halves over the next plate.
 import * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { FSPass, Layer2D, SCALE, W, H, makeRT } from '@pve/engine/gl';
-import { DEFAULT_POST, type PostParams } from '@pve/engine/post';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { FSPass, Layer2D, SCALE, W, H, makeRT } from 'pve/engine/gl';
+import { DEFAULT_POST, type PostParams } from 'pve/engine/post';
 import LeftTurn from './leftturn';
-import { type Line, type Word, norm } from '@pve/engine/lyrics';
-import { F, font, measure, layout, glyphX } from '@pve/engine/type';
-import { strokeText, drawStrokeText, writtenLength, type StrokeText } from '@pve/engine/stroke';
-import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, frameIdx } from '@pve/engine/util';
+import { type Line, type Word, norm } from 'pve/engine/lyrics';
+import { F, font, measure, layout, glyphX } from 'pve/engine/type';
+import { strokeText, drawStrokeText, writtenLength, type StrokeText } from 'pve/engine/stroke';
+import { clamp, ease, lerp, prog, hash, noise1, pulse, TAU, frameIdx } from 'pve/engine/util';
 import { PDoom, formatPDoom } from './pdoom';
 import { apply, camXf, invXf, lerpCam, type PageCam as Cam, type Xf } from './_cams';
 

@@ -1,5 +1,5 @@
 // The life of her room in the last picture of "Sleep": Rin asleep in her bed, the steam of the cup, and the birds on the sill.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { struck } from './_midi';
 import { PIXEL_INKS, type PixelPose } from './_pixel-rin';
 import { fillNear } from './_sleep-fill';

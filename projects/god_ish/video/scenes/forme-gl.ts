@@ -4,9 +4,9 @@
 // the ink roller and the impression cylinder. World units are logical px: X right from the frame centre, Y up, Z at the
 // camera. Colours are written as sRGB tones and leave the shaders linear.
 import * as THREE from 'three';
-import { H, SCALE, W } from '@pve/engine/gl';
-import { GLSL_COMMON } from '@pve/engine/glsl/common';
-import { cameraDistance } from '@pve/engine/util';
+import { H, SCALE, W } from 'pve/engine/gl';
+import { GLSL_COMMON } from 'pve/engine/glsl/common';
+import { cameraDistance } from 'pve/engine/util';
 import { fnt, SERIF } from './_page';
 
 /** Vertical field of view (deg) and the camera distance at which the plane z = 0 fills the frame. */

@@ -1,8 +1,8 @@
 // The moon of the bridge, which is the game disc: craters, grooves, sheen, spin rings, the red read line and the cracks of the ram.
 // `BridgeMoon.pose(t)` is a pure function of t.
 import * as THREE from 'three';
-import { mulberry32, stepT } from '@pve/engine/util';
-import { Builder, litMesh, point, v3, type Cell, type Face, type LitAtlas } from '@pve/engine/lit';
+import { mulberry32, stepT } from 'pve/engine/util';
+import { Builder, litMesh, point, v3, type Cell, type Face, type LitAtlas } from 'pve/engine/lit';
 import { T_DIVE, T_PULL, type MoonPlan } from './_bridgepath';
 import { fbm, mix } from './_bridgePaint';
 import { BAR } from './_time';

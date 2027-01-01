@@ -7,7 +7,7 @@
 //  - the train: a bubble round the car and a cone in front of its nose push the birds outwards, so the flock parts round the
 //    nose and closes behind it. No bird touches the train: a last pass moves any bird out of the hull radius.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
+import { mulberry32 } from 'pve/engine/util';
 
 export interface FlockSpec {
   /** The first and the last song time of the bake. After `t1` the flock holds its last step (frozen by the wind). */

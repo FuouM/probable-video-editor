@@ -1,7 +1,7 @@
 // pve verify-export: checks a full render of a project (DESIGN 14, Phase 3):
 //   1. the file decodes with no stream errors (ffmpeg -f null)
 //   2. duration = the song duration (timing.ai.json) within 0.05 s
-//   3. video: h264 (WebM: av1 or vp9) at the video.json size and fps (the rates are compared as numbers, see @pve/core/rate)
+//   3. video: h264 (WebM: av1 or vp9) at the video.json size and fps (the rates are compared as numbers, see pve/core/rate)
 //   4. audio: AAC, 2 channels, the sample rate of the song's mix (WebM: Opus, which always decodes at 48000 Hz)
 //   5. video timing and audio timing: each stream starts at 0 s and ends at the song duration, within 0.05 s
 // Default input: projects/<id>/out/render/full/<id>-full.mp4 (pve render with no range).
@@ -13,7 +13,7 @@
 // no times too, the check is INDETERMINATE, and the command does not pass.
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { parseRate, ratesMatch } from '@pve/core/rate';
+import { parseRate, ratesMatch } from 'pve/core/rate';
 
 /** The largest difference in seconds between the file and the song duration (container and each stream). */
 export const DURATION_TOLERANCE_S = 0.05;

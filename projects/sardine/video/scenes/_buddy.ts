@@ -19,11 +19,11 @@
 // A frame depends only on t and on the player state of t. `apply` moves the windows of that state (call it before the rig composes and
 // draws them), `draw` writes the 2D parts into the text layer, `render` draws the jellyfish over the interface.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import { smooth, hashSin } from '@pve/engine/util';
-import { LH, LW, LitAtlas, ambient, camera, litMaterial, sun } from '@pve/engine/lit';
-import type { LitView } from '@pve/engine/litview';
-import type { TextLayer } from '@pve/engine/textlayer';
+import type { Line } from 'pve/engine/lyrics';
+import { smooth, hashSin } from 'pve/engine/util';
+import { LH, LW, LitAtlas, ambient, camera, litMaterial, sun } from 'pve/engine/lit';
+import type { LitView } from 'pve/engine/litview';
+import type { TextLayer } from 'pve/engine/textlayer';
 import { SPB, FR } from './_time';
 import { lineAt, type Fonts } from './_fonts';
 import { printKana } from './_kana';

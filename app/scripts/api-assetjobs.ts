@@ -17,9 +17,9 @@ import { execSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { ViteDevServer } from 'vite';
-import { readLibrary } from '@pve/core/versions';
-import { assetPath } from '@pve/core/links';
-import { REPO, projectDir } from '@pve/core/projects';
+import { readLibrary } from 'pve/core/versions';
+import { assetPath } from 'pve/core/links';
+import { PVE, REPO, projectDir } from 'pve/core/projects';
 import { errorText, json, readBody, routeProject, type ApiHandler } from './api';
 import { renderGate } from './api-render';
 import { resumeTree, suspendTree } from './suspend';
@@ -133,7 +133,7 @@ function jobArgs(project: string, kind: AssetJobKind, data: AssetJobData): strin
 
 export function assetJobsApi(server: Pick<ViteDevServer, 'ws'>, deps: AssetJobsDeps = {}): AssetJobsHandler {
   const dirOf = deps.dirOf ?? projectDir;
-  const cli = deps.cli ?? ['bun', path.join(REPO, 'packages/cli/src/main.ts')];
+  const cli = deps.cli ?? ['bun', path.join(PVE, 'packages/cli/src/main.ts')];
   let job: AssetJob | null = null;
   const queue: AssetJob[] = [];
   const send = (data: Record<string, unknown>) => server.ws.send({ type: 'custom', event: 'pve:asset-job', data });

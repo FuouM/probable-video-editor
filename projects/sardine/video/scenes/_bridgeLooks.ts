@@ -1,5 +1,5 @@
 // The looks of the bridge (treatment "Colour script"): the light and the sky of each line, and the blend from one to the next.
-import { lerp, smooth } from '@pve/engine/util';
+import { lerp, smooth } from 'pve/engine/util';
 import { T_MOON, T_SWING, T_WIND } from './_bridgepath';
 import { mix } from './_bridgePaint';
 import { SPB } from './_time';

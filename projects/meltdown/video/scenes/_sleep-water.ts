@@ -1,7 +1,7 @@
 // Water from above, for "Sleep": the core that she jumps into (_sleep-race.ts), and the sea of the baptism (_sleep-baptism.ts).
-import { abgr } from '@pve/engine/dotpage';
+import { abgr } from 'pve/engine/dotpage';
 import { clamp01, dither, hash, held } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 const INKS = ['#f4fdff', '#d0f2ff', '#a4e0fa', '#74c4f2', '#4ca0e4', '#3480d0', '#2864b4', '#1e4c94', '#183a78', '#122a5c'].map(abgr);
 /** A sine from a table, right to 0.0004. The water asks for some hundred thousand of them in each frame. */

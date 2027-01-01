@@ -1,6 +1,6 @@
 // The shared margin cells, pseudo-kanji atlas parameters and footer drawing of the epigone plate (epigone.ts, voice.ts).
-import { W } from '@pve/engine/gl';
-import { hash } from '@pve/engine/util';
+import { W } from 'pve/engine/gl';
+import { hash } from 'pve/engine/util';
 
 /** The atlas of pseudo-kanji. */
 export const ATLAS_N = 120;

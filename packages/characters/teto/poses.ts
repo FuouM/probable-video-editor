@@ -1,8 +1,8 @@
 // Teto's pose library: her named whole-body poses and the mix of poses. A named pose is a shape of her body that a
 // host plays: it moves with its own time and with what drives it (`PoseDrive`), never with a song. The host lays its
 // own life over it (breath, gaze, lip-sync, a groove).
-import { mixFigurePoses } from '@pve/engine/figure/body';
-import { handPose } from '@pve/engine/puppet';
+import { mixFigurePoses } from 'pve/engine/figure/body';
+import { handPose } from 'pve/engine/puppet';
 import type { TetoPose } from './character';
 
 /** The names of the pose library. */

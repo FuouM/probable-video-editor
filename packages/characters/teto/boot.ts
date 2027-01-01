@@ -1,10 +1,10 @@
 // Teto's three-buckle lug-sole combat boot (`teto_misprint_spritesheet.jpg`) as numbers (`BootDef` of
-// `@pve/engine/figure/footwear`): the shaft slightly wider at the calf top and narrow at the ankle, a white cuff rim,
+// `pve/engine/figure/footwear`): the shaft slightly wider at the calf top and narrow at the ankle, a white cuff rim,
 // a shine strip, side and back stitches, the tongue with four lace bars, a bulbous toe box with a stitched toe cap, a
 // chunky platform sole with a white welt stripe and lugs, three straps with white buckles on the outer side (the
 // lowest with its end sticking out). Ankle space: the top of the shaft at y = 0, the bottom of the sole at y = 174
 // (`TETO_PROPORTIONS.foot.boot`). The engine has the painters, the part and the kinematics.
-import type { BootDef } from '@pve/engine/figure/footwear';
+import type { BootDef } from 'pve/engine/figure/footwear';
 
 /** Her boot: three straps with buckles (the lowest with a tail), four lace bars, the lofted shaft, toe box and sole,
  *  the lugs, the black leather look. */

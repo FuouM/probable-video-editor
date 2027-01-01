@@ -1,8 +1,8 @@
 // FIG. 6 / movements 2–3: the chart that becomes a banknote, and the Omega convergence.
 // World space: px at zoom 1, y UP. One decade of price = DEC px. The moon sits at 10^30.
 import * as THREE from 'three';
-import { FSPass } from '@pve/engine/gl';
-import { mulberry32 } from '@pve/engine/util';
+import { FSPass } from 'pve/engine/gl';
+import { mulberry32 } from 'pve/engine/util';
 
 export const DEC = 170;
 export const MOON = { x: 0, y: 31 * DEC, r: 180 };

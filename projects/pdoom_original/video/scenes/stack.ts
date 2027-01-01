@@ -4,13 +4,13 @@
 // falls through it one block per beat; the quote sits one word (group) per block. On "disobey"
 // the fall stops dead, one block rotates out of alignment and the word highlights right-to-left.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, layout } from '@pve/engine/type';
-import { Lyrics, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, hash, lerp, prog, pulse, smoothstep, springStep, TAU, frameIdx } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, layout } from 'pve/engine/type';
+import { Lyrics, type Word } from 'pve/engine/lyrics';
+import { clamp, ease, hash, lerp, prog, pulse, smoothstep, springStep, TAU, frameIdx } from 'pve/engine/util';
 import { sparkHead, sparkParticles } from './_motifs';
 import { TextPlane, beatsIn, lin, strokeLines, type RGB } from './stack-kit';
 import { PDoom, formatPDoom } from './pdoom';

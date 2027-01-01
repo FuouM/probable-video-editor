@@ -1,5 +1,5 @@
 // What `pve dots -p meltdown` has to know of "Sleep": where its page is, its letters, its figures and its words. The guide is PIXEL-ART.md.
-import type { DotPick, DotVideo } from '@pve/engine/dotvideo';
+import type { DotPick, DotVideo } from 'pve/engine/dotvideo';
 import font from './dots-font.json';
 import * as cast from './scenes/_cast';
 import { Hand } from './scenes/_hand';

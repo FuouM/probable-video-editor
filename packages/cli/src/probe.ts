@@ -1,12 +1,12 @@
 // pve probe: look at one object instead of whole frames. Scenes name what they draw with `mark` from
-// @pve/engine/marks; after each frame the page lists those marks (name, entry, box in 1920x1080 px). From that:
+// pve/engine/marks; after each frame the page lists those marks (name, entry, box in 1920x1080 px). From that:
 // - list the marks at some times (what is on screen, where, cut off by the frame or not),
 // - track one object across times (its box and how far it moved) and save a zoomed strip of crops,
 // - check the lyrics of clips: at every sung syllable, is it (or its word) marked on screen?
 import type { Page } from 'playwright-core';
-import type { CamRecord, Mark, Metric } from '@pve/engine/marks';
+import type { CamRecord, Mark, Metric } from 'pve/engine/marks';
 import { consoleTime, deadline, FRAME_MS, type PveWindow } from './browser';
-import { isGhostSyllable } from '@pve/core';
+import { isGhostSyllable } from 'pve/core';
 import type { View } from './project';
 import type { StillOptions } from './render';
 import { openSheet, saveSheet, type SheetWindow } from './tilesheet';

@@ -1,8 +1,8 @@
 // The pull at the ribbon in pre-chorus 2 of "Sleep" (_sleep-white-room.ts), and what comes after it. The ribbon is the bow on the head of Rin: its
 // loose end goes from her knot to the hands of the inner self, both taken from the drawings of that moment (`anchorsOf`). With each pull a
 // piece of the bow comes out of its loops, so the bow gets smaller and the ribbon between the two gets longer. On the last pull it is open.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import type { Rows } from './_hand';
 import { anchorsOf, type PixelPose } from './_pixel-rin';
 import { ACTS } from './_pixel-rin-acts';
@@ -10,7 +10,7 @@ import { depthSpace, hash, held, jolt, lit, mix, ramp, rin, slam, soft, type Han
 import { OTHER_INKS, other, otherPose, ribbon, type HairMove } from './_sleep-other';
 import { GUST, windAt } from './_sleep-tug-cloth';
 import { cameraAt } from './_sleep-tug-room';
-import { castShadow, lightOn, putCut, type Cutout } from '@pve/engine/dotcast';
+import { castShadow, lightOn, putCut, type Cutout } from 'pve/engine/dotcast';
 import { cut, type Actor } from './_cast';
 
 /** The pulls, on the snares. The last one, on the kick after them, opens the bow. */

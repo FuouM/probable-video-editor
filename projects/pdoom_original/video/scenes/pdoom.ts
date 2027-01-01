@@ -1,9 +1,9 @@
 // The P(doom) estimate of this video: each sung "P(doom)" raises it. The plates stage it inside their
 // world (drawReadout, formatPDoom); the overlay (hud.ts) can show it in the corner.
-import type { Lyrics } from '@pve/engine/lyrics';
-import { rgba } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
-import { clamp, ease, noise1, prog, smoothstep } from '@pve/engine/util';
+import type { Lyrics } from 'pve/engine/lyrics';
+import { rgba } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
+import { clamp, ease, noise1, prog, smoothstep } from 'pve/engine/util';
 
 /** P(doom) steps: each sung "P(doom)" raises the estimate. */
 export class PDoom {

@@ -2,11 +2,11 @@
 // behind it, so the walls are in the shade. The shadows on the cloth are the sprite of Rin, in the same dots as she has (the director). They are one
 // story: two girls play, they have one umbrella, one pushes the other on a swing, Rin hides a letter behind her back, and the other one goes away. In front of the last
 // window it is night.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import type { Rows } from './_hand';
 import { anchorsOf, pixelRin, PIXEL_H, PIXEL_W, strideOf, type PixelPose } from './_pixel-rin';
 import { ACTS } from './_pixel-rin-acts';
-import { lighted, veil } from '@pve/engine/dotlight';
+import { lighted, veil } from 'pve/engine/dotlight';
 import { otherPose } from './_sleep-other';
 import { BEAT, H, W, bayer, clamp01, held, lerp, mix, ramp, type Hand, type Kit } from './_sleep-kit';
 

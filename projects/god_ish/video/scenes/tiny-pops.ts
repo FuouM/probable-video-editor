@@ -2,8 +2,8 @@
 // the post one by one (a speech bubble, a size up, then in place, held, gone): handles, hashtags, w, kaomoji and
 // shreds of the song's own lines. On each snare a repost toast slides in from the edge of the frame. They never
 // cover the post. All in 24 fps steps.
-import { H, W } from '@pve/engine/gl';
-import { hash } from '@pve/engine/util';
+import { H, W } from 'pve/engine/gl';
+import { hash } from 'pve/engine/util';
 import { fnt, INK, PAPER, RED, SANS } from './_page';
 import { age, USERS } from './tiny-post';
 

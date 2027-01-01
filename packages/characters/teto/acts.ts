@@ -1,13 +1,13 @@
 // Teto's acting poses (`character.ts`): pure functions of time that return a `TetoPose`. `act` gives the looping
 // acting poses (kick, slam, cover ears, ...) that a host plays. Her walk, run and sprint are
-// the gaits of `@pve/engine/figure/gait` on her proportions (`TETO_PROPORTIONS`).
+// the gaits of `pve/engine/figure/gait` on her proportions (`TETO_PROPORTIONS`).
 //
 // A foot target of a pose is the top of the boot shaft; the boot hangs down the shin from it, and its ankle joint (the
 // anchor of a planted sole) moves across the floor when the shin turns. So the acts plant their standing feet by the
 // ankle joint (`Body.plant`): the walk at its planted point in each step (`gaitPlant`), the other acts where the foot
 // stands at rest.
-import { gait, gaitPlant, RUN, SPRINT, WALK } from '@pve/engine/figure/gait';
-import { autoBlink, autoBreath, handPose, keyed } from '@pve/engine/puppet';
+import { gait, gaitPlant, RUN, SPRINT, WALK } from 'pve/engine/figure/gait';
+import { autoBlink, autoBreath, handPose, keyed } from 'pve/engine/puppet';
 import { TETO_PROPORTIONS, type TetoCharacter, type TetoPose } from './character';
 
 /** A sprinter's hands: loose, the fingers half curled (not a fist, not a blade). */

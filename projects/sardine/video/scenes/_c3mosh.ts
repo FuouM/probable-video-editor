@@ -1,13 +1,13 @@
 // The datamosh of あ (chorus 2 end, line 30), from a beat before chorus 3 to its first frame (`chorus3.ts`; chorus 2 shows these frames
 // through `renderClip`). The key frame is the last blue screen of chorus 2 (`_bsod.ts`); each frame since moves it along the motion of
-// the camera (`@pve/engine/mosh`), and the clean picture of chorus 3 comes in only at the edges. Over the beat the blue screen
+// the camera (`pve/engine/mosh`), and the clean picture of chorus 3 comes in only at the edges. Over the beat the blue screen
 // dissolves pixel by pixel into the picture; the cut at T0 is the next key frame.
 import * as THREE from 'three';
-import { H, W, makeRT } from '@pve/engine/gl';
-import { camera } from '@pve/engine/lit';
-import type { LitView, Output } from '@pve/engine/litview';
-import { Mosh } from '@pve/engine/mosh';
-import type { TextLayer } from '@pve/engine/textlayer';
+import { H, W, makeRT } from 'pve/engine/gl';
+import { camera } from 'pve/engine/lit';
+import type { LitView, Output } from 'pve/engine/litview';
+import { Mosh } from 'pve/engine/mosh';
+import type { TextLayer } from 'pve/engine/textlayer';
 import { FR, SPB } from './_time';
 import type { Fonts } from './_fonts';
 import { paintBsod } from './_bsod';

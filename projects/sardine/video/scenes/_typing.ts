@@ -1,8 +1,8 @@
 // The typing prompt of chorus 3: `drawTypingPrompt` shows a lead or `ko` line with its romaji (`unitRomaji`) in a box at a
 // screen point, and fills the units red as the player types them.
-import { syllables, type Line } from '@pve/engine/lyrics';
-import { LW } from '@pve/engine/lit';
-import type { TextLayer } from '@pve/engine/textlayer';
+import { syllables, type Line } from 'pve/engine/lyrics';
+import { LW } from 'pve/engine/lit';
+import type { TextLayer } from 'pve/engine/textlayer';
 import type { Rect, Vec2 } from './_playerTypes';
 import { chromeText, chromeWidth } from './_playerChrome';
 import { FPS } from './_time';

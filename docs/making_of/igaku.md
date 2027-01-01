@@ -39,8 +39,8 @@ A quote with a `C` or `G` label is the human's own words. A quote with a `chat` 
 | Frame rate | 30 fps (`video.json`). Teto and her acting run on a 24 fps grid. `project.json` says 60 (open point, section 19) |
 | Picture | 1920x1080. A 2D Canvas2D sheet in a grungy 3-ink print (ink, paper, crimson, rare surgical green), with real 3D at the breaks |
 | Clips | 8: intro, verse_1, pre_chorus, chorus_1, interlude, verse_2, chorus_2, outro. Two transition scenes (`over_drills`, `over_outro`) |
-| Stack | Three.js, Canvas2D, the `_print2d.ts` print pass, the engine figure system (`@pve/engine/figure/*`) and the package `@pve/characters` for Teto |
-| Code at the end | 56 tracked scene files (the thumbnail included), about 19,200 lines in `projects/igaku/video/scenes/`. 36 new engine modules from igaku, about 19,000 lines. `@pve/characters`: 18 files, about 3,700 lines. `KIT.md` 442 lines. Treatment v11: 173 lines |
+| Stack | Three.js, Canvas2D, the `_print2d.ts` print pass, the engine figure system (`pve/engine/figure/*`) and the package `pve/characters` for Teto |
+| Code at the end | 56 tracked scene files (the thumbnail included), about 19,200 lines in `projects/igaku/video/scenes/`. 36 new engine modules from igaku, about 19,000 lines. `pve/characters`: 18 files, about 3,700 lines. `KIT.md` 442 lines. Treatment v11: 173 lines |
 | History | 239 commits on the branch `igaku` since 11-19. 210 touch `projects/igaku`. 81 move code into the engine or the character package |
 | Authors | The human. Claude in omp (Opus 5.5, Fable 5.2 for two stretches, Sonnet 5.5 for side sessions and subagents). Gemini in Antigravity (`gemini-4-neon-medium`, plus an image model for designs). One Claude Sonnet 5.5 session inside Antigravity on 11-26. The on-screen credit reads `CLAUDE FABLE 5.2 / OPUS 5.5 / GEMINI 4 NEON` and `IDEA GUY (FM)` |
 | Cost | At API list prices: Claude in omp about USD 1,597, Gemini (Neon) about USD 134. Section 8.6 |
@@ -92,7 +92,7 @@ timeline
               : A Sonnet session in Antigravity fails and reverts
               : Hit mapping by bar and beat, pve dupes
         11-27 : The stair, the interlude grab, KIDORI NEWS
-              : Refactor sweep 2 and the package @pve/characters
+              : Refactor sweep 2 and the package pve/characters
         11-28 : Perf, interop for the next project
               : Verse 2 roulette and the chorus 2 versus screen
               : Review pass with studio marks
@@ -553,7 +553,7 @@ At 00:34 Teto was data: `figure({ proportions, style, springs, hooks, parts })`.
 
 ### 9.8 A package
 
-On 11-27 the human set the goal of the last step: *"basically as if we can replace teto with someone else in igaku"* (`C2 #240`). Teto moved to `@pve/characters` (`packages/characters/teto/`). igaku reaches her only through `video/scenes/_cast.ts`. A unit test stops the package from importing anything in `projects/`. The poses went with her: *"poses should be taken out, i think they are useful for future projects. such as rigging and running and stuff. things that are hard to do"* (`C2 #243`).
+On 11-27 the human set the goal of the last step: *"basically as if we can replace teto with someone else in igaku"* (`C2 #240`). Teto moved to `pve/characters` (`packages/characters/teto/`). igaku reaches her only through `video/scenes/_cast.ts`. A unit test stops the package from importing anything in `projects/`. The poses went with her: *"poses should be taken out, i think they are useful for future projects. such as rigging and running and stuff. things that are hard to do"* (`C2 #243`).
 
 Her last fix came on 11-29: Gemini rounded the wrist dome and the palm heel (`3a618bb`, `aa22bf5`), and the ear cover at 114.27 s now draws clean. Two things stay open on the system, not on the video: the approved frames of `pve rig regress` are out of date since 11-26, and the system has one real character. Claude said so itself on 11-23: a mannequin is easy, a second character is the true test.
 
@@ -952,7 +952,7 @@ These items stay open (from treatment v11, `pve outline` and the logs):
 | 11-24 notes, text edges, drill swap | `08ec22d`, `fec88ef`, `e097b62`, `bf3f9c0`, `e4814cb`, `d7131d8`, `6c3aeea`, `505bc5a`, `545a5b9`, `a92deb0`, `4789cc3`, `eca94ba`, `d112a16` |
 | 11-26 to 11-27 notes, stair, interlude | `1d4d40d` (G), `6f331b1`, `fa93a50`, `f03f6d5`, `a9f2db5`, `7c88faf`, `5a43703`, `283486e`, `1e3820d`, `b81bd6a`, `ed1bca3`, `b612e24`, `fb27ec1`, `d610cd0` |
 | KIDORI NEWS and the desktop | `a089260`, `c8d7475`, `ef79426` |
-| Refactor sweep 2 and `@pve/characters` | `e0dfede` to `c57e450` (57 commits) |
+| Refactor sweep 2 and `pve/characters` | `e0dfede` to `c57e450` (57 commits) |
 | Perf after the sweep | `f0be0dd`, `f4b7ee0`, `5ed63d9`, `9f77b87`, `3923302`, `49a9b6a`, `fafdc24`, `9b8ee64` |
 | Verse 2 and chorus 2 restaged | `ade3f4a`, `714567c`, `eb92329`, `77cd8b7`, `3e59515`, `f266ae0`, `eed74e3`, `133d128` |
 | Review pass 11-28 | `3533b19`, `e346deb`, `fc68301`, `3a45f71`, `25f7a08` |
@@ -962,7 +962,7 @@ These items stay open (from treatment v11, `pve outline` and the logs):
 | 11-29 hands (G) | `3a618bb`, `aa22bf5` |
 | 11-29 finish | `4230f82` (G, thumbnail), `45a4e5f` (treatment v11), `a3d24ff` (pre-publish sweep and this paper) |
 
-## Appendix B. What Moved From igaku Into the Engine and `@pve/characters`
+## Appendix B. What Moved From igaku Into the Engine and `pve/characters`
 
 Lines are counts of 11-28 without the bench files. Each new module has a sibling benchmark except `figure/ink`, `figure/part` and `figure/proportions`.
 
@@ -985,6 +985,6 @@ Lines are counts of 11-28 without the bench files. Each new module has a sibling
 
 36 new modules, about 19,000 lines. Functions added to existing engine files: `Layer2D { gpu: true }` and `canvasTexture` (`gl`), the world pose of marks for `pve motion`, `springImpulse`, `smoother`, `freeFall`, `rnd`, `keys2` and `formatClock` (`util`), `dialUp` (`jpeg`), `perRenderer` (`scene`), `glyphStart` (`lyrics`), `gaitPlant` and `mixFigurePoses` (`figure`).
 
-`@pve/characters` holds Teto: 18 files and about 3,700 lines at the end (data, genes, the GPU genes, face, hair, top, sleeve, acts, poses, motion and a drawer on a generic host). igaku reaches it only through `video/scenes/_cast.ts`. A boundary test forbids imports from `projects/` and the use of `Math.random`, `Date.now` and `performance.now`.
+`pve/characters` holds Teto: 18 files and about 3,700 lines at the end (data, genes, the GPU genes, face, hair, top, sleeve, acts, poses, motion and a drawer on a generic host). igaku reaches it only through `video/scenes/_cast.ts`. A boundary test forbids imports from `projects/` and the use of `Math.random`, `Date.now` and `performance.now`.
 
 The tools that came from igaku are in section 14.

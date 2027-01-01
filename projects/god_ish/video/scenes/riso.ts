@@ -11,12 +11,12 @@
 // drum, then it prints in place. The kick jumps the sheet in the feed (the colour drums part from the key) and
 // knocks a random set of printed kana out of a black block for 3 steps. The snare slips the pink drum and pops
 // registration marks on the grid. The hats flood the ink.
-import type { Frame } from '@pve/engine/scene';
-import type { AudioData } from '@pve/engine/audio';
-import { SCALE, scaleContext2D, W } from '@pve/engine/gl';
-import { lineNo, units, type Line, type WrittenUnit } from '@pve/engine/lyrics';
-import { drawV } from '@pve/engine/type';
-import { hash, lastTime, stepT } from '@pve/engine/util';
+import type { Frame } from 'pve/engine/scene';
+import type { AudioData } from 'pve/engine/audio';
+import { SCALE, scaleContext2D, W } from 'pve/engine/gl';
+import { lineNo, units, type Line, type WrittenUnit } from 'pve/engine/lyrics';
+import { drawV } from 'pve/engine/type';
+import { hash, lastTime, stepT } from 'pve/engine/util';
 import { changesOf, copyTimes, fnt, genAt, PageScene, SANS, seal, statusLine, type SurfaceOpts } from './_page';
 import { RISO } from './_era_riso';
 import { Drums, ink, type Drum } from './riso-drums';

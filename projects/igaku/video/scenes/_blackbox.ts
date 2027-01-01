@@ -1,6 +1,6 @@
 // The Black Box of Dr. Kidori on the print sheet (`_print2d.ts`): chorus 2 feeds it, the outro blows it up.
-import { clamp01, rnd } from '@pve/engine/util';
-import { circle } from '@pve/engine/draw2d';
+import { clamp01, rnd } from 'pve/engine/util';
+import { circle } from 'pve/engine/draw2d';
 import { P, hold, label, type Pt } from './_print2d';
 
 export interface BoxOpts {

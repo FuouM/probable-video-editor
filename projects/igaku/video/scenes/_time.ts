@@ -1,6 +1,6 @@
 // The beat grid of the song: 170 BPM in 4/4 from the pickup bar (the first downbeat of the beat grid). A leaf module:
 // every plate and every kit module can import it without a cycle.
-import type { AudioData } from '@pve/engine/audio';
+import type { AudioData } from 'pve/engine/audio';
 
 /** A bar and a beat of the song, in seconds. */
 export const BAR = 240 / 170;

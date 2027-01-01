@@ -1,7 +1,7 @@
-// Teto's tuned numbers for the motion solvers of the engine: her quick stutter step (`@pve/engine/figure/gait`,
+// Teto's tuned numbers for the motion solvers of the engine: her quick stutter step (`pve/engine/figure/gait`,
 // `figure/stride`) and the spider legs that fit her hips (`figure/hexapod`). A host gives them the timing.
-import type { Gait } from '@pve/engine/figure/gait';
-import type { Hexapod } from '@pve/engine/figure/hexapod';
+import type { Gait } from 'pve/engine/figure/gait';
+import type { Hexapod } from 'pve/engine/figure/hexapod';
 
 /** Her quick steps (a stutter step before a stair, low and short): lay it over her run gait. The swing heel stays
  *  under the knee (a small knee bend in recovery, the thigh in front), not up at the seat. */

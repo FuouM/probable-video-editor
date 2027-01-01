@@ -16,11 +16,11 @@
 // destination's still a far": a wall of twelve distinct scenes, one per tile (never repeating), thinning
 // out on "never" until one blue module is left; "i'll never see you again": it drifts away.
 // Rates: grid 15 fps, line 24, Life two generations a beat.
-import type { Frame } from '@pve/engine/scene';
-import { H, makeCanvas, W } from '@pve/engine/gl';
-import { mark } from '@pve/engine/marks';
-import { clamp, ease, prog, stepT } from '@pve/engine/util';
-import { sylAt, type Syl } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, makeCanvas, W } from 'pve/engine/gl';
+import { mark } from 'pve/engine/marks';
+import { clamp, ease, prog, stepT } from 'pve/engine/util';
+import { sylAt, type Syl } from 'pve/engine/lyrics';
 import { BEAT, BEAT0, Life, PAPER, PrintScene, genAt, hashI, sylLine, wrapLine, type Placed, type PrintOpts, type SylLine } from './_kit';
 import { ACOLS, AH, AROWS, AW, Ascii, Grid, Tone, rampChar, textCells } from './_ascii';
 import { vortex } from './_motifs';

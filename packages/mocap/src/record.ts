@@ -4,9 +4,9 @@
 // toward the camera keeps the scale. Each bone is then measured against its own longest length in the clip: how much
 // shorter it looks says how far it turns toward or away from the camera. The turn of the body comes from the width
 // of the shoulders and of the hips against their widest, its side from where the nose is.
-import { type Bone2D, type MocapBone, type MocapFace, type MocapRecord } from '@pve/engine/figure/mocap';
+import { type Bone2D, type MocapBone, type MocapFace, type MocapRecord } from 'pve/engine/figure/mocap';
 import type { FaceRows } from './face';
-import type { V3 } from '@pve/engine/puppet';
+import type { V3 } from 'pve/engine/puppet';
 import { quantile, rollingQuantile, smoothSeries } from './clean';
 import type { Fill } from './clean';
 

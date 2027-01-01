@@ -1,5 +1,5 @@
 // Teto's hand presets as finger joints for Pose-Bridge (`posebridge hands`): the hands/1 document (see the Pose-Bridge
-// README). `fingerJoints` (`@pve/engine/figure/hand` with `TETO_HAND`, the hand of the GPU Teto) for each `HAND`
+// README). `fingerJoints` (`pve/engine/figure/hand` with `TETO_HAND`, the hand of the GPU Teto) for each `HAND`
 // preset, in hand space (before the mirror of her left hand): thumb toward +x, the fingers along +y, the palm facing +z
 // (a curl swings the fingertips to +z). Units of the hand model.
 //

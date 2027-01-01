@@ -3,7 +3,7 @@
 // is one asset for a folder of files of one family. The files stay in video/assets/: flat files are release assets
 // (`pve assets pack`), folders stay in git. One asset per line, so a change is one line in a diff. No file access
 // here: libfiles.ts reads, hashes and scans.
-import type { AssetKind, MediaInfo } from '@pve/engine/assets';
+import type { AssetKind, MediaInfo } from 'pve/engine/assets';
 
 export type { AssetKind, MediaInfo };
 
@@ -75,7 +75,7 @@ export interface Asset {
   partOf?: string;
   /**
    * The file lives outside the repository. `file` is then a name only (`<id>.<ext>`), no file under video/assets/: the
-   * path on this machine is in out/cache/links.json (@pve/core/links). A set is never linked.
+   * path on this machine is in out/cache/links.json (pve/core/links). A set is never linked.
    */
   linked?: true;
   /** ISO date. */

@@ -1,8 +1,8 @@
-// The crash of the window manager (treatment v9 "Plate 8", chorus 2 end) over the engine's text mode (`@pve/engine/textmode`): the
+// The crash of the window manager (treatment v9 "Plate 8", chorus 2 end) over the engine's text mode (`pve/engine/textmode`): the
 // message of the crash on full-width banners in the chrome font, and the full blue screen that ends the crash (chorus 2 shows it,
 // chorus 3 datamoshes it away). A frame depends only on t.
-import { LH, LW } from '@pve/engine/lit';
-import type { TextLayer } from '@pve/engine/textlayer';
+import { LH, LW } from 'pve/engine/lit';
+import type { TextLayer } from 'pve/engine/textlayer';
 import { SPB } from './_time';
 import type { Fonts } from './_fonts';
 import { chromeText, chromeWidth } from './_playerChrome';

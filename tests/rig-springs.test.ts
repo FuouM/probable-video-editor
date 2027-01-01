@@ -1,10 +1,10 @@
 // The spring check of `pve rig check` (`springIssues`) and the springs of Teto's hair that it reads.
 import { describe, expect, test } from 'bun:test';
-import { springIssues, type RigSpring } from '@pve/engine/rig';
-import { hairSprings } from '@pve/engine/figure/hair';
-import { act, ACTS } from '@pve/characters/teto/acts';
-import { tetoCharacter, tetoSprings, tetoStyle } from '@pve/characters/teto/character';
-import { TETO_HAIR } from '@pve/characters/teto/hair';
+import { springIssues, type RigSpring } from 'pve/engine/rig';
+import { hairSprings } from 'pve/engine/figure/hair';
+import { act, ACTS } from 'pve/characters/teto/acts';
+import { tetoCharacter, tetoSprings, tetoStyle } from 'pve/characters/teto/character';
+import { TETO_HAIR } from 'pve/characters/teto/hair';
 
 const teto = tetoCharacter(tetoStyle({ ink: '#000000', paper: '#ffffff', accent: '#ee0022', tone: () => '#888888', sheet: { ink: 0.0035, paper: 0.89 } }), { afterHands: [], grip: () => undefined });
 /** Her springs in her idle pose, with `o` over one of them. */

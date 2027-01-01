@@ -4,15 +4,15 @@
 //   near     the beach round that television, 576 x 324 dots. It is 192 dots of the beach wide
 //   beach    all of the beach, 520 x 276 dots
 //   front    the page of the video: the two of them and the words, when they do not get smaller any more
-// Clock and near are fine drawings of a part of the next level. The clock goes over into the studio in fine grain (`focus` in `@pve/engine/dotview`). From the
+// Clock and near are fine drawings of a part of the next level. The clock goes over into the studio in fine grain (`focus` in `pve/engine/dotview`). From the
 // studio on each step back has one drawing, and it changes in one frame where the view is fastest. Only the picture in the glass goes over in fine grain (the director), and the
 // ground at the second step. The other televisions have one drawing for each distance: `sets`, 3 dots for one of the beach. All places are in dots of the beach.
 import * as THREE from 'three';
-import type { SceneCtx } from '@pve/engine/scene';
-import { countUpTo, lerp } from '@pve/engine/util';
+import type { SceneCtx } from 'pve/engine/scene';
+import { countUpTo, lerp } from 'pve/engine/util';
 import { chords, struck } from './_midi';
 import type { Part4 } from './_sleep-bridge-beach';
-import { DOT_VIEW, DotView, pageTexture } from '@pve/engine/dotview';
+import { DOT_VIEW, DotView, pageTexture } from 'pve/engine/dotview';
 import { BAR, H, W, clamp01, jolt, ramp, slam, soft, type Hand, type P2 } from './_sleep-kit';
 
 // ---- the times ----------------------------------------------------------------------------------------------------------------

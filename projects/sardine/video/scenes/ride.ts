@@ -19,13 +19,13 @@
 // `opening.ts` renders this clip at t < 7.111). The `DAY 1` card of the game stays on the picture from the chirp's bar 4
 // and slides up out of the frame after the cut.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import type { Line } from '@pve/engine/lyrics';
-import { clamp01, smooth, hashSin } from '@pve/engine/util';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, LH, LW, allFaces, at, camera, enableShadows, instanced, litMesh, markObject, point, spot, v3 } from '@pve/engine/lit';
-import { LitView, type Sky } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import type { Line } from 'pve/engine/lyrics';
+import { clamp01, smooth, hashSin } from 'pve/engine/util';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, LH, LW, allFaces, at, camera, enableShadows, instanced, litMesh, markObject, point, spot, v3 } from 'pve/engine/lit';
+import { LitView, type Sky } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { SPB, bar, FR } from './_time';
 import { loadFonts, type Fonts } from './_fonts';
 import { PaintedText } from './_captionCarriers';
@@ -33,7 +33,7 @@ import { Fish, SwimPath, type SwimKey } from './_fish';
 import { HoverArrow } from './_editor';
 import { Scissors } from './_scissors';
 import { carriedPass, type Ticket } from './_ticket';
-import { bigText, type Mask } from '@pve/engine/type';
+import { bigText, type Mask } from 'pve/engine/type';
 import {
   FULL, centreOf, clickAt, toolButton, viewButton, winButtons,
   type CarryState, type PlayerInput, type PlayerState, type Rect, type Vec2, type WinSpec, type WinState,

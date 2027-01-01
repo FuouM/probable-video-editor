@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { IntraIndex } from '@pve/engine/footage';
+import type { IntraIndex } from 'pve/engine/footage';
 import { assetCacheDir } from '../src/assetcache';
 import { accessUnits, intraCurrent, makeIntra, makeSitePack, makeUsedIntra, packRate, siteSizes } from '../src/intra';
 import { addAssets } from '../src/library';

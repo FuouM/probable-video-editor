@@ -2,7 +2,7 @@
 
 This document records the HarfBuzz work of the `igaku` project (November 2026). Use it to decide whether to move this text path into the engine or into other projects.
 
-Status: the text path is in the engine since December 2026: `@pve/engine/hbtext` ("GPU text" in `docs/ENGINE.md`), step 2 of the migration plan. It is opt-in. Canvas2D stays the default, and no golden still changes. The board and the fonts of the study stay in `projects/igaku/`.
+Status: the text path is in the engine since December 2026: `pve/engine/hbtext` ("GPU text" in `docs/ENGINE.md`), step 2 of the migration plan. It is opt-in. Canvas2D stays the default, and no golden still changes. The board and the fonts of the study stay in `projects/igaku/`.
 
 ## Summary
 
@@ -262,7 +262,7 @@ Pitfall: the default instance of `NotoSansJP-wght.ttf` is wght 100 (Thin). Canva
 
 ### Step 2: opt-in engine backend (done)
 
-`@pve/engine/hbtext` holds the module, `app/public/hb/pve-hb.wasm` the library and `packages/engine/hb/` the build. `hb.family(F.serif(600))` gives the engine fonts, `addText` sets a string, and `CANVAS_GAMMA` is the weight that matches Canvas2D. igaku imports the engine module, and its frames did not change (max diff 0 on three full-size stills).
+`pve/engine/hbtext` holds the module, `app/public/hb/pve-hb.wasm` the library and `packages/engine/hb/` the build. `hb.family(F.serif(600))` gives the engine fonts, `addText` sets a string, and `CANVAS_GAMMA` is the weight that matches Canvas2D. igaku imports the engine module, and its frames did not change (max diff 0 on three full-size stills).
 
 ### Step 3: per-project moves (optional)
 

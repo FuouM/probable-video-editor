@@ -4,11 +4,11 @@
 //  0.6  the Möbius loop at night from above
 //  0.85 a close view along the twisted part with a stand-in train on the underside
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Builder, ambient, camera, enableShadows, point, sun, type Face } from '@pve/engine/lit';
-import { LitView } from '@pve/engine/litview';
-import { TextLayer } from '@pve/engine/textlayer';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Builder, ambient, camera, enableShadows, point, sun, type Face } from 'pve/engine/lit';
+import { LitView } from 'pve/engine/litview';
+import { TextLayer } from 'pve/engine/textlayer';
 import { loadFonts } from './_fonts';
 import { Editor } from './_editor';
 

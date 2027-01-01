@@ -2,9 +2,9 @@
 // (the director). The drawing is the same one as on the page: the sheets of houses and the wall of the tunnel, by the way round and the way down. All that is in front of it
 // comes from the half dots of the page (`HalfDots`), where 0 is empty.
 import * as THREE from 'three';
-import type { SceneCtx } from '@pve/engine/scene';
+import type { SceneCtx } from 'pve/engine/scene';
 import { H, W } from './_hand';
-import { DOT_VIEW, DotView } from '@pve/engine/dotview';
+import { DOT_VIEW, DotView } from 'pve/engine/dotview';
 import { H2, W2 } from './_hand';
 
 /** What the view is at a time. `flat` is the view from the side, before the turn. */

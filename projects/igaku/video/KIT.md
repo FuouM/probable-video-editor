@@ -71,7 +71,7 @@ Imported by: verse1.
 
 ### _cast.ts (43 lines)
 
-The cast of igaku: the character that plays the lead and everything igaku takes from her. This is the one module that names her: the other modules reach the lead through it. She is Teto of `@pve/characters` in the inks of the print (`_print2d.ts`), with igaku's props in her hands (`heldProps` of `_tetoprops.ts`), draw…
+The cast of igaku: the character that plays the lead and everything igaku takes from her. This is the one module that names her: the other modules reach the lead through it. She is Teto of `pve/characters` in the inks of the print (`_print2d.ts`), with igaku's props in her hands (`heldProps` of `_tetoprops.ts`), drawn…
 
 Imported by: _chorus1, _chorus2, _gamelab, _kit, _lines3d, _news, _papers, _tetoprops, _versus, arm-board, board-court, board-pill, boot-board, chorus, cloth-board, cloth-lab, hand-board, head-board, interlude, intro, outro, pre, rig, teto-proof-board, teto2d-board, tetogl-board, thumbnail, torso-board, verse1, verse2.
 
@@ -247,7 +247,7 @@ Imported by: _bellcurve, _blackbox, _bury, _cast, _chorus, _chorus1, _chorus2, _
 
 - const `P` (_print2d.ts:34) — The inks of the sheet (CSS colours for fillStyle and strokeStyle).
 - `tone(v)` (_print2d.ts:42) — A grey that prints as a halftone screen: v is how much paper shows (0 solid ink ..
-- const `PIECE_SHEET` (_print2d.ts:49) — The output calibration of the cel-shaded GPU pieces of a figure on the sheet (`StyleSpec.sheet` of `@pve/engi…
+- const `PIECE_SHEET` (_print2d.ts:49) — The output calibration of the cel-shaded GPU pieces of a figure on the sheet (`StyleSpec.sheet` of `pve/engin…
 - const `FONT` (_print2d.ts:53) — Font families of the sheet: Noto Sans JP and Noto Serif JP (variable weight), Fusion Pixel 12 px Japanese (th…
 - type `PrintOpts` (_print2d.ts:191)
 - type `SheetFigures` (_print2d.ts:222) — Figures drawn on the GPU between two layers of the sheet (the lead, `DRAWER` of `_cast.ts`).
@@ -264,7 +264,7 @@ Imported by: _bellcurve, _blackbox, _bury, _cast, _chorus, _chorus1, _chorus2, _
 - const `hold` (_print2d.ts:747) — Step a layer's time to its own rate (24 type, 12 objects, 8 boil): t held on the 1/fps grid.
 - type `Pt` (_print2d.ts:751)
 - type `LabelOpts` (_print2d.ts:755)
-- `label(c, text, x, y, o)` (_print2d.ts:767) — Plain type at x, y (`fillLabel` of `@pve/engine/draw2d`) in a sheet face (default mono) and a sheet colour (d…
+- `label(c, text, x, y, o)` (_print2d.ts:767) — Plain type at x, y (`fillLabel` of `pve/engine/draw2d`) in a sheet face (default mono) and a sheet colour (de…
 
 ### _ranges.ts (255 lines)
 
@@ -326,7 +326,7 @@ Imported by: _print2d, _rig3d.
 
 ### _tetoprops.ts (311 lines)
 
-Igaku's props in the hands of the cast (`@pve/engine/figure/part`; the slots of her character, `heldProps`): phone    a 3D smartphone held in both hands at her chest (`propR`/`propL: 'phone'`): placed between the reach targets of her wrists, its screen turned to her eyes (`phoneFrame`); her hands grip its sides (`phon…
+Igaku's props in the hands of the cast (`pve/engine/figure/part`; the slots of her character, `heldProps`): phone    a 3D smartphone held in both hands at her chest (`propR`/`propL: 'phone'`): placed between the reach targets of her wrists, its screen turned to her eyes (`phoneFrame`); her hands grip its sides (`phone…
 
 Imported by: _cast, _news, rig.
 
@@ -388,7 +388,7 @@ Imported by: rigboard.
 
 ### _type2d.ts (202 lines)
 
-The type of igaku on the print sheet (`_print2d.ts`): a sung line that appears glyph by glyph on its syllables and its English (`@pve/engine/lyricline` in the sheet faces and inks, on the 24 fps type clock), the lyric strip, Dr. Kidori's chat bubble that streams, a large kanji with a depth layer and the ユ！ call. Every…
+The type of igaku on the print sheet (`_print2d.ts`): a sung line that appears glyph by glyph on its syllables and its English (`pve/engine/lyricline` in the sheet faces and inks, on the 24 fps type clock), the lyric strip, Dr. Kidori's chat bubble that streams, a large kanji with a depth layer and the ユ！ call. Every …
 
 Imported by: _chorus, _chorus1, _chorus2, _gamelab, _news, _papers, _versus, board-court, board-pill, interlude, intro, outro, over_drills, pre, verse1, verse2.
 
@@ -418,7 +418,7 @@ Imported by: chorus.
 
 ### rig.ts (189 lines)
 
-The rig of Teto for `pve rig -p igaku` (see `@pve/engine/rig`). Poses: idle, resist, coverEars, wave, sleep, victory   the named poses of `_kit.ts` at song time t (the drums move them) act:<name>                                      the acting loops of Teto (`act` of `@pve/characters/teto/acts`) at time t squat       …
+The rig of Teto for `pve rig -p igaku` (see `pve/engine/rig`). Poses: idle, resist, coverEars, wave, sleep, victory   the named poses of `_kit.ts` at song time t (the drums move them) act:<name>                                      the acting loops of Teto (`act` of `pve/characters/teto/acts`) at time t squat         …
 
 Imported by: **nothing**.
 

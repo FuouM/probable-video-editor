@@ -1,7 +1,6 @@
 // pve doctor (DESIGN 8.2): the toolchain that the commands need, and what this machine's GPU supports.
 // It starts each tool as `pve render` starts it: the same Chrome (PVE_CHROME), the same Vite command, and a short
 // encode with the encoder of the render.
-import { lstatSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { ANGLE, angleOf, APP, chromeArgs, gpuInfo, REVIEW_ANGLE, ROOT, VITE_CMD } from './browser';
 import { vram } from './serve';
@@ -77,14 +76,10 @@ export async function doctor(o: DoctorOptions = {}): Promise<Finding[]> {
   const v = vram();
   if (v) out.push({ name: 'vram', ok: v.used < 0.9 * v.total, detail: `${v.used} of ${v.total} MiB in use${v.used < 0.9 * v.total ? '' : ': the GPU is almost full. pve serve status lists the warm pages; pve serve stop frees them'}` });
 
-  const link = path.join(ROOT, 'packages/core/node_modules/lyricsync');
   try {
-    const target = realpathSync(link);
-    const isLink = lstatSync(link).isSymbolicLink();
-    Bun.resolveSync('lyricsync/song-folder', path.join(ROOT, 'packages/core'));
-    out.push({ name: 'lyric-sync', ok: isLink, detail: `${isLink ? 'linked' : 'a copy, not a link'}: ${target}` });
+    out.push({ name: 'lyric-sync', ok: true, detail: path.relative(ROOT, Bun.resolveSync('lyric-sync/song-folder', import.meta.dir)).replaceAll('\\', '/') });
   } catch (e) {
-    out.push({ name: 'lyric-sync', ok: false, detail: `lyricsync does not resolve (${e instanceof Error ? e.message.split('\n')[0] : e}). Run bun link in Lyric-Sync/packages/lyricsync, then bun install here` });
+    out.push({ name: 'lyric-sync', ok: false, detail: `lyric-sync does not resolve (${e instanceof Error ? e.message.split('\n')[0] : e}). Run bun install` });
   }
 
   try {
@@ -92,7 +87,7 @@ export async function doctor(o: DoctorOptions = {}): Promise<Finding[]> {
     const version: string = (await Bun.file(pkg).json()).version;
     // the command that the commands start Vite with (browser.ts ensureServer)
     const v = run([...VITE_CMD, '--version'], APP);
-    const cmd = `bun ${VITE_CMD.slice(1).join(' ')}`;
+    const cmd = 'bun --bun vite';
     out.push(v.ok
       ? { name: 'vite', ok: true, detail: `${version}, starts with ${cmd}` }
       : { name: 'vite', ok: false, detail: `${version} resolves, but ${cmd} --version fails in app/: ${v.out.trim().split('\n')[0]}` });

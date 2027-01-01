@@ -1,10 +1,10 @@
 // The stage of "Sleep": the page of dots goes to the GPU as it is. And what one part of the song gives to it.
 import type * as THREE from 'three';
-import { dotTexture } from '@pve/engine/dotpage';
-import type { SceneCtx } from '@pve/engine/scene';
+import { dotTexture } from 'pve/engine/dotpage';
+import type { SceneCtx } from 'pve/engine/scene';
 import { H, W } from './_hand';
 import type { Kit } from './_sleep-kit';
-import type { HalfDots } from '@pve/engine/dotscale';
+import type { HalfDots } from 'pve/engine/dotscale';
 import { H2, W2 } from './_hand';
 import { Show, type Shot } from './_show';
 

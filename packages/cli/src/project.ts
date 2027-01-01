@@ -3,9 +3,9 @@
 // nearest folder above it that has video/video.json.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkLyricMap, LyricMap, resolveAnchor, resolveVideo, ResolveError, TimingData, validateVideo, type ResolvedClip, type ResolvedVideo, type VideoJson } from '@pve/core';
-import { LYRIC_MAP_FILE, loadSong, type Song } from '@pve/core/load';
-import { listProjects, PROJECTS, VIDEO_FILE } from '@pve/core/projects';
+import { checkLyricMap, LyricMap, resolveAnchor, resolveVideo, ResolveError, TimingData, validateVideo, type ResolvedClip, type ResolvedVideo, type VideoJson } from 'pve/core';
+import { LYRIC_MAP_FILE, loadSong, type Song } from 'pve/core/load';
+import { listProjects, PROJECTS, VIDEO_FILE } from 'pve/core/projects';
 import { CliError, type Problem } from './out';
 
 /** A song folder that Lyric-Sync finished has this file. The locator commands work on it without an edit. */

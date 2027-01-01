@@ -14,12 +14,12 @@ The tone has four parts:
 
 1. **Stark 3-ink print.** Pitch-black ink, white paper, crimson. Halftone screens and grungy edges from the print pass (`_print2d.ts`). Surgical green only where the lyric asks for poison or a forced smile.
 2. **Deadpan internet satire.** Chat windows, NicoNico danmaku, a live news channel, a flame war, a stock board, a slot of a casino, a fighting game HUD, a TV test card, JPEG damage on the dial-up notes.
-3. **Teto as an acting figure.** The engine figure system (`@pve/engine/figure/*`, Teto in `@pve/characters`, reached only through `_cast.ts`) draws her in 2D or on the GPU with cloth, springs, hands and lip-sync. Variants (genes) change her drills, legs and face.
+3. **Teto as an acting figure.** The engine figure system (`pve/engine/figure/*`, Teto in `pve/characters`, reached only through `_cast.ts`) draws her in 2D or on the GPU with cloth, springs, hands and lip-sync. Variants (genes) change her drills, legs and face.
 4. **One quiet place.** The pre-chorus red world is slow and sad, so the rest hits harder.
 
 ## Hard rules (hold for every frame)
 
-1. **No glitch effects.** No RGB split, no scanline slicing, no invert strobes. JPEG damage is allowed only on the dial-up notes of the song, with `dialUp()` (`@pve/engine/jpeg`).
+1. **No glitch effects.** No RGB split, no scanline slicing, no invert strobes. JPEG damage is allowed only on the dial-up notes of the song, with `dialUp()` (`pve/engine/jpeg`).
 2. **The kick moves objects, never the whole frame.** No whole-screen kick pumps. No kick squats: the beat goes into head nods, shoulders and spring bounce.
 3. **No meta or DAW labels.** No stem names, BPM readouts or timecodes of the tool on screen. Readouts are part of an interface in the story (HP bars, a REW counter, a ticker).
 4. **No copied motifs.** Nothing from breaked, god_ish or sardine verbatim (grids, blinking eyes, Droste).

@@ -2,7 +2,7 @@
 // cut out of the red in Fraktur, so its letters show the page beneath. Then the page closes over the red again from
 // the bottom edge in hard 12 fps steps, a quarter of the frame or less per step (no feathering, no fade, rule 11).
 // Use: draw the page that should show through the letters, then drawCall over it, then the rebates.
-import { H, W, scaleContext2D } from '@pve/engine/gl';
+import { H, W, scaleContext2D } from 'pve/engine/gl';
 import { FRAKTUR, fnt } from './_page';
 
 /** Where the call is set: (x, y) is the baseline anchor of `align`; size in px. */

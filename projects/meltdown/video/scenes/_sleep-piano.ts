@@ -1,7 +1,7 @@
 // "Sleep", 0:19.6 to 0:32.0: one long view of the building. Her flat is in the middle and two floors high, and the piano
 // plays the flats round it. Then the camera goes up a whole page at a time, and each time she does not sleep in another way.
 import { model } from './_sleep-plane-model';
-import { abgr } from '@pve/engine/dotpage';
+import { abgr } from 'pve/engine/dotpage';
 import { bar, CREAM, H, LAMPS, NIGHT, W, clamp01, hash, held, mix, pickOf, ramp, rin, ring, shade, turn, type Hand, type Kit } from './_sleep-kit';
 import { MOONLIT, NAVY, ON_WALL, bed, cushion, glare, heap, herRoom, swap, type Pads } from './_sleep-house';
 import { person, resident, type Look } from './_people';
@@ -11,8 +11,8 @@ import { fillNear, lightsOn } from './_sleep-fill';
 import { PIANO, wallAt } from './_sleep-wall';
 import { city } from './_sleep-city';
 import { LEAVES, crossesAt, halo, zoomAt } from './_sleep-zoom';
-import { DotLights, type DotBox } from '@pve/engine/dotlight';
-import { countUpTo } from '@pve/engine/util';
+import { DotLights, type DotBox } from 'pve/engine/dotlight';
+import { countUpTo } from 'pve/engine/util';
 import type { Shot } from './_show';
 
 const MW = 64, MH = 36, GW = 56, GH = 25;

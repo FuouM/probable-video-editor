@@ -1,13 +1,13 @@
-// Board of `@pve/engine/hbtext` with the engine fonts: a word that zooms to 40 times its size and stays sharp, a line
+// Board of `pve/engine/hbtext` with the engine fonts: a word that zooms to 40 times its size and stays sharp, a line
 // whose letters ride a wave, a line set by Canvas2D next to the same line on the GPU, and a field of small moving type.
 // `bun run pve board video/scenes/hbtext-board.ts -p sardine --at 0.1,0.5,0.9 --sheet <png>`.
 import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT, Layer2D } from '@pve/engine/gl';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
-import { addText, CANVAS_GAMMA, GlyphAtlas, GlyphBatch, loadHb, type HbFont } from '@pve/engine/hbtext';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT, Layer2D } from 'pve/engine/gl';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
+import { addText, CANVAS_GAMMA, GlyphAtlas, GlyphBatch, loadHb, type HbFont } from 'pve/engine/hbtext';
 
 const LINE = 'Your AVATAR, “Tokyo” — 1984', SMALL = 'platform 8 last service return ticket ';
 

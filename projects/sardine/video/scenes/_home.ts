@@ -7,9 +7,9 @@
 // and gives `sky` to `LitView.render`. Units are metres, y up. The floor is at y = 0.05 (the top of the tatami).
 // The areas of the room are built in their own modules (`_homeCells.ts` .. `_homeTown.ts`); `Home` calls them in a fixed order.
 import * as THREE from 'three';
-import { ambient, col, litMaterial, point, screenMaterial, sun, v3, type Cell, type LitAtlas, type Painter } from '@pve/engine/lit';
-import type { Sky } from '@pve/engine/litview';
-import type { PixelFont } from '@pve/engine/type';
+import { ambient, col, litMaterial, point, screenMaterial, sun, v3, type Cell, type LitAtlas, type Painter } from 'pve/engine/lit';
+import type { Sky } from 'pve/engine/litview';
+import type { PixelFont } from 'pve/engine/type';
 import { FL, KZ, SEAT_X, Z0, RoomKit, type OpenBox, type PackBox } from './_homeKit';
 import { hourKey } from './_homeHour';
 import { paintRoomCells } from './_homeCells';

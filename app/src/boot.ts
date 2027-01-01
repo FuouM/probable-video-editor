@@ -2,7 +2,7 @@
 // load: GLSL_COMMON bakes the colours in when its module loads. So this module imports only the palette and
 // the inputs, and loads the app after them. A failed fetch is shown by the app (loadProject sees it too).
 import './ui/soulwindow';
-import { setPalette } from '@pve/engine/palette';
+import { setPalette } from 'pve/engine/palette';
 import { fetchInputs } from './inputs';
 
 try {

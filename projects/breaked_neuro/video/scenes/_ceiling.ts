@@ -1,9 +1,9 @@
 // The ceiling of Verse 2, shared by the ceiling plate and the Over transition that drops its tiles into
 // dust: tiles drawn in the ceiling's perspective (a word or a 1-bit pictogram on each), and the fall
 // (from "ceiling" a tile every eighth comes loose, tilts and drops at the camera).
-import { H, W } from '@pve/engine/gl';
-import type { Lyrics } from '@pve/engine/lyrics';
-import { stepT } from '@pve/engine/util';
+import { H, W } from 'pve/engine/gl';
+import type { Lyrics } from 'pve/engine/lyrics';
+import { stepT } from 'pve/engine/util';
 import { BEAT, INK, PAPER, brickRect, bricks, hashI, sylLine, sylOfChar, type SylLine } from './_kit';
 import { ceilingProj, headOffset, type CeilProj } from './_motifs';
 

@@ -10,8 +10,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { constants, setPriority } from 'node:os';
 import path from 'node:path';
-import type { Asset, Library, MediaInfo } from '@pve/core/library';
-import { assetPath, readLinks } from '@pve/core/links';
+import type { Asset, Library, MediaInfo } from 'pve/core/library';
+import { assetPath, readLinks } from 'pve/core/links';
 import { loadLibrary } from './library';
 import { CliError } from './out';
 import type { ProjectRef } from './project';

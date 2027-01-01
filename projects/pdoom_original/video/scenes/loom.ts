@@ -12,13 +12,13 @@
 //    until it bottoms out in one frame that is not a plate: a screen seen from behind in a dark room,
 //    FIG. 14's first shot, rendered live — the dive lands exactly on the cut.
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { FSPass, Layer2D, W, H, SCALE, SS_TAP, makeRT, scaleContext2D } from '@pve/engine/gl';
-import { LineBatch } from '@pve/engine/lines';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font, measure, plain } from '@pve/engine/type';
-import { Lyrics, type Line, type Word } from '@pve/engine/lyrics';
-import { clamp, ease, lerp, prog, hash, mulberry32, keys, smoothstep } from '@pve/engine/util';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { FSPass, Layer2D, W, H, SCALE, SS_TAP, makeRT, scaleContext2D } from 'pve/engine/gl';
+import { LineBatch } from 'pve/engine/lines';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font, measure, plain } from 'pve/engine/type';
+import { Lyrics, type Line, type Word } from 'pve/engine/lyrics';
+import { clamp, ease, lerp, prog, hash, mulberry32, keys, smoothstep } from 'pve/engine/util';
 import { sparkHead, sparkHead2D, sparkParticles } from './_motifs';
 import { FRAG_DROSTE } from './loom-glsl';
 import { LoomTree, Y0, ROOT_X, type P2 } from './loom-tree';

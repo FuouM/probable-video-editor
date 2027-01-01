@@ -3,15 +3,15 @@
 //   Bottom row crouch (yaw = -1.5, -0.75, 0, +0.75, +1.5) showing the XPBD-draped jacket peplum flaring cleanly
 //              OVER the crouching thighs and skirt instead of rigidly slicing through the skirt lap!
 import * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { Lathe, type V3 } from '@pve/engine/puppet';
-import { latheMesh, solveCloth } from '@pve/engine/cloth';
-import type { Capsule } from '@pve/engine/drape';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { Lathe, type V3 } from 'pve/engine/puppet';
+import { latheMesh, solveCloth } from 'pve/engine/cloth';
+import type { Capsule } from 'pve/engine/drape';
 import { slerp } from './_clothcases';
 import { print2d, type Print2D } from './_print2d';
 import { drawTiles, printSheet, tileCamera } from './_tiles';
-import { clothGeo, makeTop, topHemRest } from '@pve/engine/figure/top';
+import { clothGeo, makeTop, topHemRest } from 'pve/engine/figure/top';
 import { TETO_TOP } from './_cast';
 
 const IDLE_YAWS = [-2.25, -1.5, -0.75, 0, 0.75];

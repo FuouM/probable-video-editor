@@ -1,6 +1,6 @@
 // `POST /api/project/<id>/render/webcodecs/<action>`: the page encodes H.264 with WebCodecs and uploads it here. ffmpeg
 // muxes the stream with the mix into a preview MP4 (no re-encode): out/render/preview/<id>-<w>x<h>-f<f0>-<f1>-<run>.mp4
-// (renderOutput in @pve/core). An upload never writes a master. ffmpeg writes a temporary sibling, and finish renames it to
+// (renderOutput in pve/core). An upload never writes a master. ffmpeg writes a temporary sibling, and finish renames it to
 // the preview only after ffprobe accepts it. A failed or cancelled upload leaves no file.
 // start (?f0&f1&rate&scale: frames [f0, f1) at the rate num/den) answers a session id. The older form ?fps&from&to (seconds)
 // is rounded to frames first. Both the video and the audio window come from the frames and the rate: the audio starts at
@@ -11,10 +11,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import type { Subprocess } from 'bun';
-import { newRunId, parseRate, rationalRate, renderOutput, soundSamples, tempOutput } from '@pve/core';
-import { loadSong } from '@pve/core/load';
-import { REPO, projectDir } from '@pve/core/projects';
-import { promoteOutput } from '@pve/core/renderfiles';
+import { newRunId, parseRate, rationalRate, renderOutput, soundSamples, tempOutput } from 'pve/core';
+import { loadSong } from 'pve/core/load';
+import { REPO, projectDir } from 'pve/core/projects';
+import { promoteOutput } from 'pve/core/renderfiles';
 import { errorText, json } from './api';
 
 /** The frames [f0, f1) and the rate [num, den] of a start request. Throws on a request without a valid range. */

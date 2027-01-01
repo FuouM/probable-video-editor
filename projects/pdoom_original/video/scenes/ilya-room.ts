@@ -2,14 +2,14 @@
 // camera path, the lid, the lights, and the screen's contents (withheld). Rendered by ilya.ts, and by
 // loom.ts as the bottom level of its Droste recursion (so the dive lands exactly on our first frame).
 import * as THREE from 'three';
-import { FSPass, W, H, SCALE, SS_TAP, scaleContext2D } from '@pve/engine/gl';
-import type { Lyrics, Line, Word } from '@pve/engine/lyrics';
-import type { AudioData } from '@pve/engine/audio';
-import { LIN, rgba } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
-import { clamp, ease, hash, keys, lerp, noise1, prog, smoothstep, TAU } from '@pve/engine/util';
-import type { LineBatch } from '@pve/engine/lines';
-import { add3, cross3, dot3, lerp3, mul3, sub3, type V3 } from '@pve/engine/puppet';
+import { FSPass, W, H, SCALE, SS_TAP, scaleContext2D } from 'pve/engine/gl';
+import type { Lyrics, Line, Word } from 'pve/engine/lyrics';
+import type { AudioData } from 'pve/engine/audio';
+import { LIN, rgba } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
+import { clamp, ease, hash, keys, lerp, noise1, prog, smoothstep, TAU } from 'pve/engine/util';
+import type { LineBatch } from 'pve/engine/lines';
+import { add3, cross3, dot3, lerp3, mul3, sub3, type V3 } from 'pve/engine/puppet';
 import { FRAG_ILYA, ILYA } from './ilya-glsl';
 import { unicorn } from './open-geo';
 

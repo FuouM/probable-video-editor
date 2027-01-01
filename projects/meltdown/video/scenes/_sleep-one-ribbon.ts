@@ -1,9 +1,9 @@
 // "Sleep", 4:45.8 to 4:54.6: the cloth and the light of the goodbye and the merge. Points go in, and no figure is drawn here.
 // The cloth is a line with a width that turns. Where the width lies along the line, the cloth is seen from its edge and is thin.
 // All of it is a function of the time alone.
-import { shine } from '@pve/engine/dotlight';
+import { shine } from 'pve/engine/dotlight';
 import { hash, lerp, ramp, soft, type Hand, type P2 } from './_sleep-kit';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** The times of the part. Each one that is a hit is on a drum. */
 export const BEATS = { crash: 285.81818, look: 286.18182, back: 286.90909, wave: 287.27273, grab: 288.72727, yank: 289.45455, one: 290.18182, settle: 290.90909, open: 291.63636, watch: 292.90909 } as const;

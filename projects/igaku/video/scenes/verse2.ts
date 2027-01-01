@@ -28,13 +28,13 @@
 //   92.99  (UH)                   a lenny hijacks the channel; the two snares of the last beat change its face; chorus 2
 //                                 opens on the same card (`testCard` in `_news.ts`)
 import * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { canvasTexture, makeRT } from '@pve/engine/gl';
-import { clamp01, formatClock, freeFall, lerp, rnd, smooth, springImpulse } from '@pve/engine/util';
-import { glyphStart, type Line } from '@pve/engine/lyrics';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { canvasTexture, makeRT } from 'pve/engine/gl';
+import { clamp01, formatClock, freeFall, lerp, rnd, smooth, springImpulse } from 'pve/engine/util';
+import { glyphStart, type Line } from 'pve/engine/lyrics';
 import { FONT, H, P, Plate, W, hold, label, tone } from './_print2d';
-import { burst, circle, flash, grid, polyline } from '@pve/engine/draw2d';
+import { burst, circle, flash, grid, polyline } from 'pve/engine/draw2d';
 import { LOOKS, NO_INK, rig, type Rig, type World } from './_rig3d';
 import { ease, easeIO, easeIn, pose, tetoAt } from './_kit';
 import { gloss, kanji, sung } from './_type2d';
@@ -43,7 +43,7 @@ import { CAST, WILD, express, mixPoses, type CastPose } from './_cast';
 import { BEAT, barBeat } from './_time';
 import { NEWS_FRAME as HER0, newsMic, newsYu, testCard, testTimes } from './_news';
 import { COIN_R, COIN_W, Roulette, WHEEL } from './_roulette';
-import { gait, SPRINT } from '@pve/engine/figure/gait';
+import { gait, SPRINT } from 'pve/engine/figure/gait';
 
 /** The reporter, waist up at the right third: her x, the top of her head, and her scale before and after the push-in. */
 const REP = { x: 1400, top: 300, s0: 1.6, s1: 1.8 };

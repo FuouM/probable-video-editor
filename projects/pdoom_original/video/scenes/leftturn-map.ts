@@ -6,9 +6,9 @@
 // (dome, two eye pits, one smile groove). A per-frame world-space overlay canvas (labels, the
 // review schedule) is sampled through the same camera, so it shares the keystone and the blur.
 import * as THREE from 'three';
-import { FSPass, SCALE } from '@pve/engine/gl';
-import { rgba } from '@pve/engine/palette';
-import { F, font } from '@pve/engine/type';
+import { FSPass, SCALE } from 'pve/engine/gl';
+import { rgba } from 'pve/engine/palette';
+import { F, font } from 'pve/engine/type';
 import { MASK } from './_motifs';
 
 export const MAP = {

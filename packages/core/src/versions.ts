@@ -10,7 +10,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { emptyLibrary, ENGINE_FILES, LIBRARY_FILE, validateLibrary, type Library } from './library.ts';
 import { readLinks } from './links.ts';
-import { REPO } from './projects.ts';
+import { PVE, REPO } from './projects.ts';
 import { codeTokens, SyntaxKind } from './tokens.ts';
 import type { ResolvedClip, ResolvedTransition, ResolvedVideo, SceneVersion } from './types.ts';
 
@@ -78,9 +78,9 @@ export function codeStrings(f: string): CodeString[] {
 /** One hash over every file under packages/<pkg>/src and the lockfile. */
 function workspaceHash(): string {
   const h = createHash('sha256');
-  const pkgs = path.join(REPO, 'packages');
+  const pkgs = path.join(PVE, 'packages');
   for (const p of readdirSync(pkgs).sort()) {
-    for (const f of files(path.join(pkgs, p, 'src'))) h.update(path.relative(REPO, f)).update(fileInfo(f).hash);
+    for (const f of files(path.join(pkgs, p, 'src'))) h.update(path.relative(PVE, f)).update(fileInfo(f).hash);
   }
   const lock = path.join(REPO, 'bun.lock');
   h.update(existsSync(lock) ? fileInfo(lock).hash : 'no lockfile');
@@ -165,7 +165,7 @@ export const PAE_CUTS = 'pae/cuts.json';
 
 /** True when a scene with these files shows the cuts of an audio editor session (engine pae/scene.ts). */
 export function showsPaeCuts(files: string[]): boolean {
-  return files.some((f) => /\.[cm]?[jt]s$/.test(f) && codeStrings(f).some((s) => s.text === '@pve/engine/pae/scene'));
+  return files.some((f) => /\.[cm]?[jt]s$/.test(f) && codeStrings(f).some((s) => s.text === 'pve/engine/pae/scene'));
 }
 
 /** Asset ids that the strings of `files` name. */

@@ -1,5 +1,5 @@
 // The settings panel of the character page: one row for each setting that the rig of the character lists.
-import type { RigParam, RigValue } from '@pve/engine/rig';
+import type { RigParam, RigValue } from 'pve/engine/rig';
 
 export interface SettingsPanel {
   /** Builds the rows for these settings (only when they differ from the rows there). */

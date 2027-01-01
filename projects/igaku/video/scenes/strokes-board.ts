@@ -1,16 +1,16 @@
-// Board of `@pve/engine/glyphstrokes`: three lines of the song whose kanji move stroke by stroke, each character on its own
+// Board of `pve/engine/glyphstrokes`: three lines of the song whose kanji move stroke by stroke, each character on its own
 // syllable. The first line gathers, the second is stamped in writing order, the third bursts as it is sung.
 // `bun run pve board video/scenes/strokes-board.ts -p igaku --at 0.5,1.2,2 --sheet <png>` (`--video <mp4> --seconds 3` for the motion).
 import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
-import { clearRT } from '@pve/engine/gl';
-import { addStrokes, strokeMoves, type StrokeMove } from '@pve/engine/glyphstrokes';
-import { addText, GlyphAtlas, GlyphBatch, loadHb, type HbFont } from '@pve/engine/hbtext';
-import { lineNo } from '@pve/engine/lyrics';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { LIN } from '@pve/engine/palette';
-import { writtenParts } from '@pve/engine/textblock';
-import { charStarts, particlesOf, progressOf, setType, sungAt, type SetText } from '@pve/engine/typeset';
+import { Scene, type Frame } from 'pve/engine/scene';
+import { clearRT } from 'pve/engine/gl';
+import { addStrokes, strokeMoves, type StrokeMove } from 'pve/engine/glyphstrokes';
+import { addText, GlyphAtlas, GlyphBatch, loadHb, type HbFont } from 'pve/engine/hbtext';
+import { lineNo } from 'pve/engine/lyrics';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { LIN } from 'pve/engine/palette';
+import { writtenParts } from 'pve/engine/textblock';
+import { charStarts, particlesOf, progressOf, setType, sungAt, type SetText } from 'pve/engine/typeset';
 
 const ROWS: { line: number; label: string; move: StrokeMove; dur: number; leaves?: boolean }[] = [
   { line: 33, label: 'gather', move: strokeMoves.gather, dur: 0.55 },

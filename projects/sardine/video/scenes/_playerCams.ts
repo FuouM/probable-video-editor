@@ -6,8 +6,8 @@
 //   4. FixedCam: bolted down camera with notch transitions.
 //   5. FishCam: tight lens on the sardine in the car.
 import * as THREE from 'three';
-import { lerp, smooth } from '@pve/engine/util';
-import { LH, LW } from '@pve/engine/lit';
+import { lerp, smooth } from 'pve/engine/util';
+import { LH, LW } from 'pve/engine/lit';
 import type { PlayerTrack } from './_playerTrack';
 import type { MapInput, Vec2, Vec3 } from './_playerTypes';
 import { kickBounce } from './_rideMusic';

@@ -9,14 +9,14 @@
 // gone": the window is a sheet of paper; it crumples into a ball ("ne", "ver") and on "gone" opens flat,
 // turned over: its back is atone's ledger page, creases and all.
 // Rates: typewriter 30 fps, LED syllable switches on onsets, walls snap at 30 fps, field 12 fps, paper 30 fps.
-import type { Frame } from '@pve/engine/scene';
-import { H, makeCanvas, SCALE, W } from '@pve/engine/gl';
-import { clamp, countUpTo, ease, lastBefore, lerp, prog, stepT } from '@pve/engine/util';
-import { sylAt, type Syl } from '@pve/engine/lyrics';
+import type { Frame } from 'pve/engine/scene';
+import { H, makeCanvas, SCALE, W } from 'pve/engine/gl';
+import { clamp, countUpTo, ease, lastBefore, lerp, prog, stepT } from 'pve/engine/util';
+import { sylAt, type Syl } from 'pve/engine/lyrics';
 import { BAR, BLUE, BOX_H, GlyphAtlas, INK, PAPER, PrintScene, ROWS, bricks, drawBars, gray, hashI, readout, sylLine, type PrintOpts, type SylLine } from './_kit';
 import { CREASE_W, PAGE, ledgerRules, pageCreases, pagePt, vortex } from './_motifs';
 import { squeezedLetters } from './_room_squeeze';
-import { mark } from '@pve/engine/marks';
+import { mark } from 'pve/engine/marks';
 
 const SLOT_W = 24, SLOT_H = 36; // one letter of the wall: 6 sub-cells of 3 px + tracking, 10 rows + leading
 const COLS = Math.floor(W / SLOT_W);

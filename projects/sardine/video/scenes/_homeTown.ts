@@ -1,8 +1,8 @@
 // The town of the room kit (`_home.ts`) beyond the balcony: the ground and the street, rows of houses with windows in 8 light groups,
 // utility poles with wires and lamps, trees, and layers of hills. One seeded RNG builds it all, in this order.
 import * as THREE from 'three';
-import { mulberry32 } from '@pve/engine/util';
-import { Builder, allFaces, at, v3, type Face } from '@pve/engine/lit';
+import { mulberry32 } from 'pve/engine/util';
+import { Builder, allFaces, at, v3, type Face } from 'pve/engine/lit';
 import type { RoomKit } from './_homeKit';
 
 const GROUND = -5.5;

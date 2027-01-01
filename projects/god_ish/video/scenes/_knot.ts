@@ -1,7 +1,7 @@
 // The knotwork initial and the marginalia (vine, bird) that plate 0 (original-illuminated.ts) and the reborn plate 10
 // (new-looks.ts) share. Each plate gives its own geometry: the initial's centre and size, the plait's corner radius,
 // the vine's shape.
-import { makeCanvas } from '@pve/engine/gl';
+import { makeCanvas } from 'pve/engine/gl';
 import { INK, PAPER, RED, tone } from './_page';
 
 type P = [number, number];

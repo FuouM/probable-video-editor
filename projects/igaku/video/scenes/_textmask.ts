@@ -11,7 +11,7 @@
 //   textures   `maskOfTexture(tex)`: the mask of a texture whose image is such a canvas, or of a texture that
 //              `maskTextureOf` names (the sheet's composite), for the mask pass of the 3D rig.
 import * as THREE from 'three';
-import { FSPass, engineRenderer, keepOnGpu } from '@pve/engine/gl';
+import { FSPass, engineRenderer, keepOnGpu } from 'pve/engine/gl';
 
 interface Mask {
   cv: HTMLCanvasElement;

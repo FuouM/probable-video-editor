@@ -12,11 +12,11 @@
 //
 // Every state is a pure function of the arguments of the setters: no state carries from frame to frame.
 import * as THREE from 'three';
-import { clamp01, mulberry32, smoothstep } from '@pve/engine/util';
-import { Builder, LH, LW, LitAtlas, allFaces, at, litMaterial, litMesh, point, v3, type Face } from '@pve/engine/lit';
-import type { TextLayer } from '@pve/engine/textlayer';
+import { clamp01, mulberry32, smoothstep } from 'pve/engine/util';
+import { Builder, LH, LW, LitAtlas, allFaces, at, litMaterial, litMesh, point, v3, type Face } from 'pve/engine/lit';
+import type { TextLayer } from 'pve/engine/textlayer';
 import type { Fonts } from './_fonts';
-import { Ui } from '@pve/engine/ui';
+import { Ui } from 'pve/engine/ui';
 import { gameIcons } from './_toolIcons';
 
 type V3 = THREE.Vector3;

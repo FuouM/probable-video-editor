@@ -8,9 +8,9 @@
 // The route coordinate `s` is in metres: s <= 0 is the stem (x = s), s > 0 is the loop (the arc from C, round and round).
 // Before the loop exists the track ahead of C is straight (x = s).
 import * as THREE from 'three';
-import { DEG, smooth } from '@pve/engine/util';
-import { v3 } from '@pve/engine/lit';
-import type { TrackFrame } from '@pve/engine/track';
+import { DEG, smooth } from 'pve/engine/util';
+import { v3 } from 'pve/engine/lit';
+import type { TrackFrame } from 'pve/engine/track';
 import { CAR_GAP, CAR_LENGTH } from './_train';
 
 /** The radius of the loop and its length (m). */

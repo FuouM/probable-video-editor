@@ -2,7 +2,7 @@
 // outlines, paper, the red spot ink, halftone tones. Character design (c) Sen / TWINDRILL. A host that draws her follows
 // the TWINDRILL character guidelines.
 //
-// She is a character of the engine's figure system (`tetoCharacter`: `figure` of `@pve/engine/figure/character`): her
+// She is a character of the engine's figure system (`tetoCharacter`: `figure` of `pve/engine/figure/character`): her
 // body (`TETO_PROPORTIONS`, her springs, her hands on her body, her drills as head cards), her style, and her parts
 // with her data. Units: the figure stands with her feet at (0, 0), y down, about 1000 units to the tip of the ahoge.
 // Her right side is at -x (the viewer's left) in the front view.
@@ -19,37 +19,37 @@
 // left), halftone underskirt, a long black tail cut on the slant with a red hem; her right leg in a black thigh-high
 // with a red band, her left leg bare; three-buckle lug-sole boots; tsurime crimson eyes, swept bangs with a red cross
 // clip, a red plaster on her left cheek, a crescent ahoge, outward-tilted spiral drills.
-import type { RigProbe, RigSpring } from '@pve/engine/rig';
-import type { ClothLathe, ClothMesh } from '@pve/engine/cloth';
-import { garmentBytes, garmentPart, legSweep, loopSheet, pinGarments, solveGarments, thighRoot, type Garment, type GarmentSolve, type GarmentWear } from '@pve/engine/figure/garment';
-import { taper, type Capsule } from '@pve/engine/drape';
-import { clamp01 } from '@pve/engine/util';
-import { FigureStyle, type RGB, type StyleSpec } from '@pve/engine/figure/style';
-import { inkAt, type Ink } from '@pve/engine/figure/ink';
-import { rect, shape } from '@pve/engine/figure/paint2d';
-import { figure, type Character } from '@pve/engine/figure/character';
-import type { Part } from '@pve/engine/figure/part';
+import type { RigProbe, RigSpring } from 'pve/engine/rig';
+import type { ClothLathe, ClothMesh } from 'pve/engine/cloth';
+import { garmentBytes, garmentPart, legSweep, loopSheet, pinGarments, solveGarments, thighRoot, type Garment, type GarmentSolve, type GarmentWear } from 'pve/engine/figure/garment';
+import { taper, type Capsule } from 'pve/engine/drape';
+import { clamp01 } from 'pve/engine/util';
+import { FigureStyle, type RGB, type StyleSpec } from 'pve/engine/figure/style';
+import { inkAt, type Ink } from 'pve/engine/figure/ink';
+import { rect, shape } from 'pve/engine/figure/paint2d';
+import { figure, type Character } from 'pve/engine/figure/character';
+import type { Part } from 'pve/engine/figure/part';
 import { TETO_TOP } from './top';
 import { TETO_SLEEVE } from './sleeve';
-import { topHemRest, topPart, topVols } from '@pve/engine/figure/top';
-import { sleevePart } from '@pve/engine/figure/sleeve';
-import { legwearPart, type LegwearDef } from '@pve/engine/figure/legwear';
-import { headHull, headPart, sculptSurface } from '@pve/engine/figure/head';
-import { facePart, type FaceEyes, type FaceMouth, type FaceParams } from '@pve/engine/figure/face';
+import { topHemRest, topPart, topVols } from 'pve/engine/figure/top';
+import { sleevePart } from 'pve/engine/figure/sleeve';
+import { legwearPart, type LegwearDef } from 'pve/engine/figure/legwear';
+import { headHull, headPart, sculptSurface } from 'pve/engine/figure/head';
+import { facePart, type FaceEyes, type FaceMouth, type FaceParams } from 'pve/engine/figure/face';
 import { TETO_HAND } from './hand';
 import { TETO_BOOT } from './boot';
-import { handArm, handPart, settleHands, type HandArm, type HandContacts, type HandParams, type HandsSpec } from '@pve/engine/figure/hand';
-import { footwearPart } from '@pve/engine/figure/footwear';
+import { handArm, handPart, settleHands, type HandArm, type HandContacts, type HandParams, type HandsSpec } from 'pve/engine/figure/hand';
+import { footwearPart } from 'pve/engine/figure/footwear';
 import { makeHead } from './head';
 import { TETO_FACE, TETO_HEAD } from './face';
-import { hairCards, hairPart, hairSprings, solveHair, type HairParams } from '@pve/engine/figure/hair';
-import { paintDrill2d, type DrillPose } from '@pve/engine/figure/drill';
+import { hairCards, hairPart, hairSprings, solveHair, type HairParams } from 'pve/engine/figure/hair';
+import { paintDrill2d, type DrillPose } from 'pve/engine/figure/drill';
 import { TETO_HAIR } from './hair';
 import { variantPart } from './variant';
-import type { Body, Bones, FigureMotion, FigurePose, Lag as BodyLag, LagChannel, Layers, Limb, Rig as BodyRig } from '@pve/engine/figure/body';
-import type { Proportions } from '@pve/engine/figure/proportions';
-import { capVol, DRAPE, HEAD, LEGS, latheVol, polarVol, TRUNK, type Vol } from '@pve/engine/figure/volumes';
-import { Lathe, lerp3, norm3, type Ring, type V3, type Xf } from '@pve/engine/puppet';
+import type { Body, Bones, FigureMotion, FigurePose, Lag as BodyLag, LagChannel, Layers, Limb, Rig as BodyRig } from 'pve/engine/figure/body';
+import type { Proportions } from 'pve/engine/figure/proportions';
+import { capVol, DRAPE, HEAD, LEGS, latheVol, polarVol, TRUNK, type Vol } from 'pve/engine/figure/volumes';
+import { Lathe, lerp3, norm3, type Ring, type V3, type Xf } from 'pve/engine/puppet';
 import { geneLegCaps, type GeneHair, type GeneLegs } from './genes';
 
 /** Her eye states: every face's, and her blindfold (`TETO_FACE`'s card `eyeBand`). */
@@ -57,7 +57,7 @@ export type Eyes = FaceEyes | 'band';
 /** Her mouth states: every face's, and her taped sticker (the card `tapedSticker`). */
 export type Mouth = FaceMouth | 'taped';
 
-/** A pose of Teto: the body fields (`FigurePose` of `@pve/engine/figure/body`) and the fields of her parts (the hands
+/** A pose of Teto: the body fields (`FigurePose` of `pve/engine/figure/body`) and the fields of her parts (the hands
  *  of `figure/hand`; the hair of `figure/hair`: her drills, their mood, `plain`, and `hair`, what grows in place of
  *  her drills in a variant; the face of `figure/face`: the expression, the eyes, the brows, the gaze, the mouth, the
  *  blush, sweat, tears). */
@@ -69,7 +69,7 @@ export interface TetoPose extends FigurePose, HandParams, HairParams, FaceParams
   drape?: boolean;
   strapSway?: number;
   /** Wind on her cloth (figure space, units/s^2, +y down): the skirts and the tail blow with it and flutter
-   *  (`ClothWind` of `@pve/engine/cloth`). `phase` (rad) turns the ripples: step it with time. */
+   *  (`ClothWind` of `pve/engine/cloth`). `phase` (rad) turns the ripples: step it with time. */
   wind?: { v: V3; phase: number };
   /** A figure of a crowd: her cloth replays in fewer steps (a cheaper solve, a little less sway). */
   quickCloth?: boolean;
@@ -109,7 +109,7 @@ export const TETO_LINES = { lw: 2.5, lt: 1.35 } as const;
 const LW = TETO_LINES.lw; // primary outline width (units)
 const LT = TETO_LINES.lt; // inner detail line width
 
-/** Her style in a host's inks (`StyleSpec` of `@pve/engine/figure/style`: the ink, the paper, the spot ink, the tone
+/** Her style in a host's inks (`StyleSpec` of `pve/engine/figure/style`: the ink, the paper, the spot ink, the tone
  *  and the sheet calibration of the GPU pieces): her line widths, the red stitch and the halftone. */
 export function tetoStyle(inks: Pick<StyleSpec, 'ink' | 'paper' | 'accent' | 'tone' | 'sheet'>): FigureStyle {
   return new FigureStyle({
@@ -133,7 +133,7 @@ const TETO_TRUNK: readonly Ring[] = [
 
 // ---------- the body ----------
 
-/** Her proportions (`@pve/engine/figure/proportions`): the body of the reference sheet, about 1010 units to the tip
+/** Her proportions (`pve/engine/figure/proportions`): the body of the reference sheet, about 1010 units to the tip
  *  of the ahoge. The ankle point of the rig is the top of her boot shaft. */
 export const TETO_PROPORTIONS: Proportions = {
   joints: { pelvis: -520, spine: -606, chest: -700, neck: -786, head: -800 },
@@ -191,7 +191,7 @@ export type LagKey = (typeof TETO_SPRINGS)[number]['name'];
 type Lag = BodyLag<LagKey>;
 
 /**
- * Where her palms lie (`handContact` of `@pve/engine/figure/hand`): over the ear, flat on the side of the head on its
+ * Where her palms lie (`handContact` of `pve/engine/figure/hand`): over the ear, flat on the side of the head on its
  * ear anchor (`TETO_HEAD.anchors`), the fingers up and back along the side locks; on the cheek, the fingers up over the
  * eyes; on the hip (akimbo: the forearm folds in toward her middle and the wrist comes to the waist), the palm on the
  * side of the hip just under the belt and a little to the front, the fingers forward and down, the thumb back, the
@@ -208,7 +208,7 @@ type Rig = BodyRig<HandArm>;
 
 // ---------- her legs ----------
 
-/** Her legs' look (`@pve/engine/figure/legwear`): her right leg in a black thigh-high from 60 % down the thigh, a red
+/** Her legs' look (`pve/engine/figure/legwear`): her right leg in a black thigh-high from 60 % down the thigh, a red
  *  band at its top, a light shine on the bare thigh over it and a grey shine down the shin; her left leg bare, a
  *  halftone along its outer edge and a knee line. The GPU shin runs on into the boot (`legwearPart`'s `into`). */
 const TETO_LEGWEAR: LegwearDef = {
@@ -431,7 +431,7 @@ function tipArt(c: CanvasRenderingContext2D, ic: Ink, wk: number) {
 }
 
 /**
- * Her cloth from the inside out (`@pve/engine/figure/garment`; hung by `clothWear`):
+ * Her cloth from the inside out (`pve/engine/figure/garment`; hung by `clothWear`):
  *   under   the underskirt inside the pleated skirt (3.5 units in, a row shorter: no frill below the pleats, no lining
  *           at the skirt's edge where its hem folds over a thigh): halftone outside, only its lining shows under a
  *           skirt that a leg lifts.
@@ -484,7 +484,7 @@ const TETO_GARMENTS: readonly Garment[] = [
 export interface TetoSlots<P extends TetoPose> {
   /** Parts after her hands and before her jacket: what her hands hold. */
   afterHands: readonly Part<P, unknown, HandArm, LagKey>[];
-  /** The frame of a hand that holds a prop (`HandsSpec.grip` of `@pve/engine/figure/hand`). */
+  /** The frame of a hand that holds a prop (`HandsSpec.grip` of `pve/engine/figure/hand`). */
   grip: NonNullable<HandsSpec<P>['grip']>;
 }
 
@@ -578,7 +578,7 @@ const REST_SKIRTS = skirts(0, 0, 1, 0, 0);
  * The volumes of her body and clothes that her hands touch or keep clear of (`settleHands`), matched to the meshes
  * the GPU draws: the jacket on the chest; the peplum, the skirts (the tail on its own angles, down to its hem) and the
  * hips on the pelvis; the legs (`legCaps`); the drawn 3D head with its hair (`makeHead` of `head.ts` as a polar hull:
- * `headHull` of `@pve/engine/figure/head`, measured once for `TETO_HEAD`, the hidden variants left out). The cloth hangs a
+ * `headHull` of `pve/engine/figure/head`, measured once for `TETO_HEAD`, the hidden variants left out). The cloth hangs a
  * little off its rest lathe: the pads hold that.
  */
 function bodyVols(b: Bones, legs: readonly { s: number; l: Limb }[]): Vol[] {

@@ -10,9 +10,9 @@
 //   speech balloon             `drawBalloon`                  slam
 //   DIVA lyric bar             `drawDivaBar`                  invert
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import { LH, LW, col, type Col } from '@pve/engine/lit';
-import { TextLayer } from '@pve/engine/textlayer';
+import type { Line } from 'pve/engine/lyrics';
+import { LH, LW, col, type Col } from 'pve/engine/lit';
+import { TextLayer } from 'pve/engine/textlayer';
 import type { Rect, Vec2 } from './_playerTypes';
 import { chromeText, chromeWidth } from './_playerChrome';
 import { FPS } from './_time';

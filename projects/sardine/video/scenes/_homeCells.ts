@@ -1,7 +1,7 @@
 // The atlas cells of the room kit (`_home.ts`): the surfaces of the room, the cells of the town, and the pictures on the walls.
 // `paintRoomCells` paints them all in one fixed order (the order of the atlas cells must not change).
-import { mulberry32 } from '@pve/engine/util';
-import type { Cell, Painter } from '@pve/engine/lit';
+import { mulberry32 } from 'pve/engine/util';
+import type { Cell, Painter } from 'pve/engine/lit';
 import type { RoomKit } from './_homeKit';
 
 const DIGITS: Record<string, string[]> = {

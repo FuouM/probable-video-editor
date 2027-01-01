@@ -3,10 +3,10 @@
 //   3:57    it lies next to her on the raft. At 4:16 she throws it, and it leaves the picture on the right
 //   5:07    it comes back on the left: it was all round the world. It flies ahead of us through her window
 //   5:14.9  it glides through her room and lands on the chair, which was empty until then
-import type { V3 } from '@pve/engine/puppet';
+import type { V3 } from 'pve/engine/puppet';
 import { clamp01, lerp, mix, ramp, soft, type Hand, type P2 } from './_sleep-kit';
 import { model } from './_sleep-plane-model';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** A time, a place on the page, and how much nearer to us it is than the page, in dots. */
 type Key = readonly [at: number, x: number, y: number, near?: number];

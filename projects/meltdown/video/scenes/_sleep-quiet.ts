@@ -3,8 +3,8 @@
 // next to the Other Self and shares her blanket and her cup, and small visitors come over the water to the light. A star falls, and the Other Self leans on her. She still has the ribbon. Then the stars go out to the sides and draw her room,
 // and the drums switch it on. What the two do there is in _sleep-friends.ts. Behind the glass there is water, and it gets in. In the cry the glass gets
 // cracks, and they run out of the room (_sleep-out.ts). The room is in _sleep-quiet-room.ts.
-import { abgr, blend } from '@pve/engine/dotpage';
-import { lerp, hypot } from '@pve/engine/util';
+import { abgr, blend } from 'pve/engine/dotpage';
+import { lerp, hypot } from 'pve/engine/util';
 import { chords } from './_midi';
 import type { Leg, Reach } from './_pixel-rin';
 import { tiedOther } from './_sleep-bond';
@@ -22,7 +22,7 @@ import { LINES, bedroom, inShade, lightHalf, oilLamp, smallFlame, warmRoom, ROOM
 import type { Part } from './_sleep-stage';
 import { H, W, breath, clamp01, dither, glow, hash, held, lit, mix, mixed, ramp, rin, ring, soft, type Hand, type Kit, type P2 } from './_sleep-kit';
 import { english } from './_sleep-type';
-import type { Place } from '@pve/engine/dotcast';
+import type { Place } from 'pve/engine/dotcast';
 import { stand } from './_cast';
 
 /** The music box starts. The hands of the Other Self go down, the blanket is shared, she is warm, the stars leave, they get up. */

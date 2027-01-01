@@ -5,7 +5,7 @@
 // the answer is immutable.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { projectDir } from '@pve/core/projects';
+import { projectDir } from 'pve/core/projects';
 import { json, routeProject, type ApiHandler } from './api';
 
 const CACHE_ROUTE = /^\/api\/project(?:\/([^/?#]*))?\/assets\/cache\/([^/?#]+)\/([^/?#]+)(?:[?#].*)?$/;

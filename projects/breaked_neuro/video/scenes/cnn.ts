@@ -1,7 +1,7 @@
 // cnn (Build up - Instrumental, 16 bars, no voice): everything he said, fed through a convolutional network.
 // The diagram is laid out in an oblique 3D like a network figure, and the camera tracks the active layer.
 // On the last beat the screen shatters along radial cracks and falls under gravity into broken (over_shatter).
-import type { Frame } from '@pve/engine/scene';
+import type { Frame } from 'pve/engine/scene';
 import { PrintScene, type PrintOpts } from './_kit';
 import { CnnDiagram } from './_cnn';
 

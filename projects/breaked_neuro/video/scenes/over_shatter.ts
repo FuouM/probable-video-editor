@@ -1,6 +1,6 @@
 // Over transition cnn -> broken: the network screen's shards keep falling under gravity across the cut.
 // Each shard carries its piece of the network image and classification box, dropping over the ASCII world of broken.
-import type { Frame } from '@pve/engine/scene';
+import type { Frame } from 'pve/engine/scene';
 import { OverScene, type PrintOpts } from './_kit';
 import { CnnDiagram } from './_cnn';
 

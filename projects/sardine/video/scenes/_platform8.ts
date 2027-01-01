@@ -10,10 +10,10 @@
 // Local frame: the frame of the station (x along the track, the platform on the +z side, the rail top at y = 0). The corridor
 // runs along x. `pose(t, variant)` writes everything for time t: a pure function of its arguments.
 import * as THREE from 'three';
-import type { Line } from '@pve/engine/lyrics';
-import { Mask, type PixelFont } from '@pve/engine/type';
-import { Builder, allFaces, at, col, instanced, litMesh, point, v3, type Face, type LitAtlas } from '@pve/engine/lit';
-import { smooth } from '@pve/engine/util';
+import type { Line } from 'pve/engine/lyrics';
+import { Mask, type PixelFont } from 'pve/engine/type';
+import { Builder, allFaces, at, col, instanced, litMesh, point, v3, type Face, type LitAtlas } from 'pve/engine/lit';
+import { smooth } from 'pve/engine/util';
 import { lampDots } from './_lamptext';
 import type { VerseNote } from './_versefx';
 

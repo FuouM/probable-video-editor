@@ -1,11 +1,11 @@
 // Her wall from near, for the zoom at 0:29.5 (_sleep-zoom.ts): the photos, the star and the calendar of December 2008. It has S x S dots for one
 // dot of the house, and each thing is in the place that it has there (ON_WALL).
-import { abgr } from '@pve/engine/dotpage';
-import { fades, lighted } from '@pve/engine/dotlight';
+import { abgr } from 'pve/engine/dotpage';
+import { fades, lighted } from 'pve/engine/dotlight';
 import { CROSS, HOT, MOON, ON_WALL, PAPER, glare } from './_sleep-house';
 import { CREAM, H, W, type Hand, type P2 } from './_sleep-kit';
 import { small } from './_sleep-type';
-import { hypot } from '@pve/engine/util';
+import { hypot } from 'pve/engine/util';
 
 /** How many dots there are for one dot of the house, and the column of her room where this page starts. */
 export const S = 8, LEFT = 34;

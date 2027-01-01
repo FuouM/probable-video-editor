@@ -4,7 +4,7 @@
 //   274.18  the crash: the window bursts, the door flies open, and the wave comes in
 //   274.41  they are through the door
 // The camera is `camOf` in _sleep-run-way.ts, and the room is in _sleep-quiet.ts.
-import { abgr, blend } from '@pve/engine/dotpage';
+import { abgr, blend } from 'pve/engine/dotpage';
 import { H, W, ramp, soft, type Hand, type Kit } from './_sleep-kit';
 import { cryFlies, gush, pieces } from './_sleep-crack';
 import { drawGallery } from './_sleep-run-set';

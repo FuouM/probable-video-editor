@@ -4,7 +4,7 @@
 //  - the theatre: proscenium arch, traveller curtains, a valance, raked rows of empty seats and one
 //    spotlight on nothing (the props have been struck; their spike marks remain).
 // World units are metres, y up; the laptop faces +z (the auditorium).
-import { SS_TAP_GLSL } from '@pve/engine/gl';
+import { SS_TAP_GLSL } from 'pve/engine/gl';
 
 export const ILYA = {
   deskY: 0.75,

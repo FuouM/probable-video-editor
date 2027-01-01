@@ -3,7 +3,7 @@ import { soulwindow } from 'soulwindow/vite';
 import { $ } from 'bun';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { PROJECTS, REPO, projectDir } from '@pve/core/projects';
+import { PROJECTS, PVE, REPO, projectDir } from 'pve/core/projects';
 import { json, routeProject } from './scripts/api';
 import { notesApi } from './scripts/api-notes';
 import { perfApi } from './scripts/api-perf';
@@ -16,6 +16,7 @@ import { swfApi } from './scripts/api-swf';
 import { announcePicture, paeApi } from './scripts/api-pae';
 import { characterPreview } from './scripts/api-character';
 import { projectInputs } from './scripts/inputs';
+import { DEPS, repoProjects } from './scripts/repo';
 import { clipParamAssets, closure, inputsHash, sceneVersions, showsPaeCuts } from './scripts/versions';
 import { SW_OPTIONS } from './src/ui/soulwindow-options';
 
@@ -207,18 +208,18 @@ export default defineConfig({
   publicDir: 'public',
   // PVE_VITE_CACHE: the private dependency cache of a headless command's server (packages/cli/src/browser.ts ensureServer)
   cacheDir: process.env.PVE_VITE_CACHE,
-  plugins: [characterPreview(), projects(), soulwindow(SW_OPTIONS)],
+  plugins: [repoProjects(), characterPreview(), projects(), soulwindow(SW_OPTIONS)],
   // swfkit has three as a peer: one three for the page, not its own copy.
   resolve: { dedupe: ['three'] },
   // swfkit ships its TypeScript sources: the page compiles them as its own files, the pre-bundle of dependencies
   // reads only JavaScript
-  optimizeDeps: { exclude: ['swfkit'] },
+  optimizeDeps: { exclude: ['swfkit', 'pve'], ...DEPS },
   // PVE_NO_HMR=1: no live reload (export renders must not reload mid-run when a file changes)
   server: {
     port: 5173,
     strictPort: false,
     hmr: process.env.PVE_NO_HMR ? false : undefined,
-    fs: { allow: [REPO] },
+    fs: { allow: [REPO, PVE] },
     // threads that share memory (packages/engine/src/cpu/cpu.ts) need a page that is alone in its process
     headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless' },
     watch: {

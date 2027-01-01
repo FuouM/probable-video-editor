@@ -1,8 +1,8 @@
-// Teto's hand as numbers (`HandDef` of `@pve/engine/figure/hand`): the size, the finger chains the mesh is built on
+// Teto's hand as numbers (`HandDef` of `pve/engine/figure/hand`): the size, the finger chains the mesh is built on
 // and the solve reads, the sleeve round her forearm and the look (`handlook.ts`). The engine has the
 // skeleton, the solve, the painters and the part; her contacts (`TETO_CONTACTS`) are in her character, the grip on a
 // held prop comes from the host (`TetoSlots.grip`).
-import type { HandDef } from '@pve/engine/figure/hand';
+import type { HandDef } from 'pve/engine/figure/hand';
 import { TETO_HAND_LOOK } from './handlook';
 
 /** Her hand: 2.3 hand units to a figure unit, her five fingers, her sleeve, bare skin. */

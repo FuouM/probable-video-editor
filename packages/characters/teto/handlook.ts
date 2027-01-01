@@ -1,7 +1,7 @@
 // The look of Teto's 3D hands (`teto_misprint_spritesheet.jpg`): bare skin, a clean anime paper tone with a soft warm
 // shade band and no rim, an ink hull. The hand itself (palm, fingers, solve, painters) is the engine's
-// (`@pve/engine/figure/hand`); her hand's numbers are `TETO_HAND` (`hand.ts`).
-import type { HandLook } from '@pve/engine/figure/hand';
+// (`pve/engine/figure/hand`); her hand's numbers are `TETO_HAND` (`hand.ts`).
+import type { HandLook } from 'pve/engine/figure/hand';
 
 /** Linear colours for the final picture (the figure layer turns them into sheet bytes): lit, shade, deep skin. */
 export const TETO_HAND_LOOK: HandLook = {

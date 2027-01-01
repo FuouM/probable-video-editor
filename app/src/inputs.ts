@@ -3,9 +3,9 @@
 // VITE_PVE_DATA to the URL of its data folder, which holds projects.json (the list of videos) and, per project,
 // the snapshot of the same JSON (scripts/site-data.ts), its subtitles, its audio and its assets. Fetched once. No engine
 // imports here: boot.ts applies the project palette before the engine modules load.
-import type { Features, SceneVersion, SongTiming } from '@pve/core';
-import type { AssetMap } from '@pve/engine/assets';
-import type { LyricsInputLine } from '@pve/engine/lyrics';
+import type { Features, SceneVersion, SongTiming } from 'pve/core';
+import type { AssetMap } from 'pve/engine/assets';
+import type { LyricsInputLine } from 'pve/engine/lyrics';
 
 export interface ProjectInputs {
   id: string;

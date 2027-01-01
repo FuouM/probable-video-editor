@@ -8,8 +8,8 @@
 //   terminals, and punches a monumental 人生 cut-out onto the red substrate during the a cappella climax.
 // - Look 'assembly': era shards launch from the Specimen Box and margins at 12 fps to build each stroke.
 // - Look 'palimpsest': faint traces of earlier eras under the codex, scraped clean as strokes are written.
-import { H, makeCanvas, W } from '@pve/engine/gl';
-import { lineNo, units, type Lyrics } from '@pve/engine/lyrics';
+import { H, makeCanvas, W } from 'pve/engine/gl';
+import { lineNo, units, type Lyrics } from 'pve/engine/lyrics';
 import { fnt, INK, MONO, PAPER, RED, SANS, SERIF, tone } from './_page';
 import { writeStrokes, type PStroke, type Skel } from './new-script';
 import { drawKnot, type Knot } from './_knot';

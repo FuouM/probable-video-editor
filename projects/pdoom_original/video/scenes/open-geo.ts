@@ -2,7 +2,7 @@
 // the unicorn at three training checkpoints (crude TikZ primitives → refined), and an
 // octilinear "autorouter" that turns any stroke into PCB traces with vias.
 // World units are TikZ units, y UP.
-import { clamp, lerp, TAU } from '@pve/engine/util';
+import { clamp, lerp, TAU } from 'pve/engine/util';
 
 export type P = { x: number; y: number };
 

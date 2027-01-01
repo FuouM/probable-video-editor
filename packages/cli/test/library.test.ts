@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { searchAssets, validateLibrary, idFromName, type Library } from '@pve/core/library';
-import { clipParamAssets, sceneVersions } from '@pve/core/versions';
-import { Assets } from '@pve/engine/assets';
-import type { SceneCtx } from '@pve/engine/scene';
-import { movieUrl } from '@pve/engine/swf/movie';
+import { searchAssets, validateLibrary, idFromName, type Library } from 'pve/core/library';
+import { clipParamAssets, sceneVersions } from 'pve/core/versions';
+import { Assets } from 'pve/engine/assets';
+import type { SceneCtx } from 'pve/engine/scene';
+import { movieUrl } from 'pve/engine/swf/movie';
 import { packAssets } from '../src/assets';
 import { checkProject } from '../src/check';
 import { adoptAssets, assetUsage, loadLibrary, registerSet, removeAsset, renameAsset, setAsset } from '../src/library';
@@ -16,7 +16,7 @@ afterEach(() => cleanup());
 
 /** A scene that names its asset through a table, as igaku's FONT_IDS. */
 const NAMED = `import type * as THREE from 'three';
-import { Scene, type Frame } from '@pve/engine/scene';
+import { Scene, type Frame } from 'pve/engine/scene';
 const IDS = { midi: 'midi' } as const;
 export default class Verse extends Scene {
   async init() { await fetch(this.ctx.asset(IDS.midi)); await fetch(this.ctx.asset('glyphs', 'a.svg')); }

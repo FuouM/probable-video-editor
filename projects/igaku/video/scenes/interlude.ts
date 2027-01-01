@@ -4,16 +4,16 @@
 //   cursors live multiplayer cursors click the menus, and some take hold of her and drag her parts (a drill, her
 //           hand, her cheek, her head); she answers each one. ｱﾘｶﾞﾄｳ (76.40): she bows. ユ！ (80.40): EXPORT.
 import type * as THREE from 'three';
-import type { PostOverrides } from '@pve/engine/scene';
-import { NO_FILM_POST } from '@pve/engine/post';
-import { dialUp } from '@pve/engine/jpeg';
-import { clamp01, lerp, prog, rnd, smooth, springImpulse } from '@pve/engine/util';
-import type { AudioData } from '@pve/engine/audio';
+import type { PostOverrides } from 'pve/engine/scene';
+import { NO_FILM_POST } from 'pve/engine/post';
+import { dialUp } from 'pve/engine/jpeg';
+import { clamp01, lerp, prog, rnd, smooth, springImpulse } from 'pve/engine/util';
+import type { AudioData } from 'pve/engine/audio';
 import { FONT, P, Plate, hold, label, tone } from './_print2d';
-import { burst, circle, flash, grid } from '@pve/engine/draw2d';
+import { burst, circle, flash, grid } from 'pve/engine/draw2d';
 import { ease, easeIO, pose, pulse, tetoAt } from './_kit';
 import { bubble } from './_type2d';
-import { streamed } from '@pve/engine/lyricline';
+import { streamed } from 'pve/engine/lyricline';
 import { NEWS_CUT, NEWS_FRAME, newsMic, newsYu } from './_news';
 import { DRAWER, SPIDER, WILD, express, mixPoses, type CastPose, type Genes, type Hair, type Legs, type PoseName } from './_cast';
 import { spiderRig } from './_gamelab';

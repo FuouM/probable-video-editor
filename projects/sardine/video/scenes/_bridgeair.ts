@@ -9,8 +9,8 @@
 //               the falling train leaves them behind.
 // `pose(t)` writes everything for time t: a pure function of t.
 import * as THREE from 'three';
-import { mulberry32, smooth } from '@pve/engine/util';
-import { col, instanced, v3 } from '@pve/engine/lit';
+import { mulberry32, smooth } from 'pve/engine/util';
+import { col, instanced, v3 } from 'pve/engine/lit';
 import { T_DIVE, T_DROP, T_END, T_START, T_WIND, type TrainPath } from './_bridgepath';
 
 const LINES = 150, SEGS = 4;

@@ -2,10 +2,10 @@
 // Canvas2D Layer2D (the same subset Noto Sans JP variable font as a FontFace), raster again every frame.
 // The glyph places come from the same layout (_hbtest.ts). T = lt over the one-second board.
 import type * as THREE from 'three';
-import { Scene, type Frame, type PostOverrides } from '@pve/engine/scene';
-import { clearRT, Layer2D } from '@pve/engine/gl';
-import { LIN, rgba } from '@pve/engine/palette';
-import { loadHb } from '@pve/engine/hbtext';
+import { Scene, type Frame, type PostOverrides } from 'pve/engine/scene';
+import { clearRT, Layer2D } from 'pve/engine/gl';
+import { LIN, rgba } from 'pve/engine/palette';
+import { loadHb } from 'pve/engine/hbtext';
 import { layout, pose, SANS_ID, type Placed } from './_hbtest';
 
 const FAMILY = 'HbTestSans';

@@ -4,7 +4,7 @@
 //   clip ids:        scene.<clip> of those clips only (the page loads only them)
 //   other names:     the benchmarks whose id contains the name (`post`, `lines.10k`)
 import path from 'node:path';
-import type { BenchOptions, BenchRecord } from '@pve/engine/bench/types';
+import type { BenchOptions, BenchRecord } from 'pve/engine/bench/types';
 import { addBoard, BOARD_T0 } from './board';
 import { browserVersion, withPages, type PveWindow } from './browser';
 import { browserKind } from './chrome';

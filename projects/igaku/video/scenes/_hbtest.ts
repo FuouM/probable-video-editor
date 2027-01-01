@@ -1,8 +1,8 @@
 // Shared layout and motion of the hb-gpu test boards (hbtest-board.ts, hbtest-glyphs-board.ts, hbtest-canvas-board.ts):
 // ~1500 lyric glyphs in rows, each with its own rotation, scale and wght step. Both renderers place
 // the same glyphs at the same spots, so their costs compare.
-import type { Lyrics } from '@pve/engine/lyrics';
-import type { HbFont } from '@pve/engine/hbtext';
+import type { Lyrics } from 'pve/engine/lyrics';
+import type { HbFont } from 'pve/engine/hbtext';
 
 export const SANS_ID = 'noto-sans-jp-wght';
 export const GLYPHS = 1500;
