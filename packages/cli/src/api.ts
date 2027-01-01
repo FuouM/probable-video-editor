@@ -88,6 +88,7 @@ const SYNONYMS = [
   'kana romaji katakana hiragana japanese',
   'explode explosion burst shatter crack fracture shard',
   'glitch datamosh mosh',
+  'mosaic pixelate pixel pixelart retro 8bit dither palette quantize',
   'walk gait run stride step',
   'mouth lip lipsync viseme',
   'blink gaze eye eyes',

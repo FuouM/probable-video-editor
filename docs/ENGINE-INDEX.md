@@ -53,8 +53,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:91
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:102 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:92
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:104 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -1149,6 +1149,26 @@ A persistent memo for the slow parts of scene loads (SceneCtx.memo, physics `bak
 - fn `indexedDbMemo(name = 'pve-memo', keepDays = 14): Promise<MemoStore>` memo.ts:51 — A MemoStore in IndexedDB database `name`.
 - types: `MemoStore` :6
 
+## @pve/engine/mosaic
+
+Turns any picture into large pixels with few colours: `MosaicPass`. It takes the average of each cell, picks colours from a palette with an ordered dither, and draws the cells with sharp edges. With `machine` it takes the limits of an old …
+
+- const `MOSAIC_KEYS: readonly string[]` mosaic.ts:59 — The names of the fields of a look.
+- fn `mosaicSettings(look: MosaicLook = {}): MosaicSettings` mosaic.ts:83 — The look with its machine and the defaults filled in.
+- fn `mosaicGrid(size: readonly [number, number]): [number, number]` mosaic.ts:107 — The cells of a frame across and down.
+- class `class MosaicPass` mosaic.ts:318
+  - warm(), render(), dispose()
+- types: `MosaicPalette` :13, `MosaicDither` :16, `MosaicLook` :19, `MosaicSettings` :52
+
+## @pve/engine/mosaicscene
+
+A scene that plays a footage asset as a mosaic (mosaic.ts), from the params of its clip alone. A project names it in `video/scenes/mosaic.ts`: `export default class Mosaic extends MosaicScene {}`. Clip params: `footage` (the asset id), `in…
+
+- fn `mosaicClip(params: Record<string, unknown>): MosaicClip` mosaicscene.ts:24 — The params of a mosaic clip, checked.
+- class `class MosaicScene extends Scene` mosaicscene.ts:36
+  - init(), render()
+- types: `MosaicClip` :15
+
 ## @pve/engine/mosh
 
 A datamosh: a broken video stream that has lost its key frames. A key frame (a 640x360 picture) starts the chain; each next frame only moves the pixels of the chain along the motion of the 3D world, so the key picture smears and stretches …
@@ -1336,6 +1356,16 @@ Passes that repeat, on a software renderer (software.ts). A picture on twos, a p
 - fn `startRepeats(renderer: THREE.WebGLRenderer)` repeat.ts:169 — Engine: from now on the passes of `renderer` do not draw what they drew before.
 - fn `repeatsOf(renderer: THREE.WebGLRenderer): Repeats | null` repeat.ts:171 — The record of `renderer`, or null: on a GPU, or for a renderer that is not the engine's.
 - fn `forgetRepeats(mine: Slots)` repeat.ts:173 — Ends the kept pictures of a pass that goes.
+
+## @pve/engine/retro
+
+The colours of old machines, and the limits of their pictures, for `mosaic.ts`: data only. - `RETRO`: fixed palettes by name: machines, monitors with one colour, and palettes of pixel artists. - `RETRO_LEVELS`: machines that mix a colour f…
+
+- const `RETRO = { c64, zx, cga, cga-warm, ega, apple2, msx, mo5, teletext, gameboy, gameboy-pocket, virtual-boy, nes, atari2600, amber, phosphor, mac, pico8,…` retro.ts:13
+- const `RETRO_TONES: readonly string[]` retro.ts:57 — The screens with one colour: only the lightness of the picture counts, from the darkest to the lightest of th…
+- const `RETRO_LEVELS = { cpc, master-system, mega-drive, msx2, web, amiga, snes }` retro.ts:60 — How many levels of red, green and blue the machine has.
+- const `RETRO_MACHINES = { gameboy, gameboy-pocket, virtual-boy, nes, master-system, mega-drive, snes, atari2600, c64, zx, msx, mo5, cpc, cga, ega, apple2, a…` retro.ts:78 — The picture of a machine on a 1920 x 1080 frame.
+- types: `RetroPalette` :111, `RetroMachine` :112
 
 ## @pve/engine/rig
 
