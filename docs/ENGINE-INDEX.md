@@ -53,8 +53,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:90
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:101 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:91
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:102 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -990,18 +990,18 @@ Kanji whose strokes move on their own: a glyph taken apart along its font outlin
 
 GPU text: HarfBuzz shaping, variable fonts, outlines and glyphs that the fragment shader draws from their curves (hb-gpu, the Slug algorithm). Use it for type that moves, zooms or changes its axes: 1500 moving glyphs cost about as much as …
 
-- class `class Hb` hbtext.ts:95
+- class `class Hb` hbtext.ts:100
   - glsl, buf(), font(), family(), open(), readExt(), blob(), encodePath()
-- class `class HbFont` hbtext.ts:174
+- class `class HbFont` hbtext.ts:179
   - upem, id, setVars(), shape(), outline(), contours(), extents(), encode()
-- fn `loadHb(url = 'hb/pve-hb.wasm'): Promise<Hb>` hbtext.ts:264 — HarfBuzz, one instance per page and address.
-- class `class GlyphAtlas` hbtext.ts:289 — RGBA16I texture of hb-gpu blobs (HB_GPU_ATLAS_2D layout: texel i at (i % 4096, i / 4096)).
+- fn `loadHb(url = 'hb/pve-hb.wasm'): Promise<Hb>` hbtext.ts:269 — HarfBuzz, one instance per page and address.
+- class `class GlyphAtlas` hbtext.ts:294 — RGBA16I texture of hb-gpu blobs (HB_GPU_ATLAS_2D layout: texel i at (i % 4096, i / 4096)).
   - texture, used, varStep, encoded, onGrow, rows, bytes, ref(), refPath()
-- class `class GlyphBatch` hbtext.ts:449 — Instanced glyph quads with hb-gpu coverage (see the header).
+- class `class GlyphBatch` hbtext.ts:500 — Instanced glyph quads with hb-gpu coverage (see the header).
   - mesh, scene, cam2D, count, stemDarken, gamma, depth, world, clear(), add(), render(), dispose()
-- const `CANVAS_GAMMA = 0.45` hbtext.ts:575 — `batch.gamma` for type that must weigh the same as Canvas2D type next to it (24 px and more, see docs/HARFBUZ…
-- fn `addText(batch: GlyphBatch, font: HbFont, text: string, o: TextOpts): number` hbtext.ts:590 — Shapes `text` and adds its glyphs to a 2D batch (logical px, y down) with the baseline at (x, y).
-- types: `PathCmd` :52, `ShapedGlyph` :59, `ShapeOpts` :60, `Extents` :61, `GlyphRef` :62, `GlyphOpts` :63, `TextOpts` :577
+- const `CANVAS_GAMMA = 0.45` hbtext.ts:640 — `batch.gamma` for type that must weigh the same as Canvas2D type next to it (24 px and more, see docs/HARFBUZ…
+- fn `addText(batch: GlyphBatch, font: HbFont, text: string, o: TextOpts): number` hbtext.ts:655 — Shapes `text` and adds its glyphs to a 2D batch (logical px, y down) with the baseline at (x, y).
+- types: `PathCmd` :55, `ShapedGlyph` :62, `ShapeOpts` :63, `Extents` :64, `GlyphRef` :65, `GlyphOpts` :66, `TextOpts` :642
 
 ## @pve/engine/hud
 
@@ -1498,6 +1498,14 @@ A text mode: the screen as a fine grid of character cells in one blue. Each cell
 - class `class TextMode` textmode.ts:47
   - read(), draw(), burst(), dispose()
 - types: `Collapse` :43
+
+## @pve/engine/textmorph
+
+A line that turns into the next one: the characters that both lines share glide to their new places, the rest of the old line melts down and blurs, and the new characters condense out of a blur. Lyrics repeat themselves, so neighbouring li…
+
+- fn `matchText(a: SetText, b: SetText, o: { cross?: boolean } = {}): TextMorph` textmorph.ts:29 — Pairs the characters of two texts.
+- fn `addMorph(batch: GlyphBatch, morph: TextMorph, o: AddMorphOpts)` textmorph.ts:72 — Adds a morph to a batch.
+- types: `TextMorph` :15, `AddMorphOpts` :53
 
 ## @pve/engine/tiles
 

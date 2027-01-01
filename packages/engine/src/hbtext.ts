@@ -45,6 +45,9 @@
 //                                      The output is premultiplied, blended 'normal' over the target.
 //                                      The quads dilate by half a physical pixel (hb_gpu_dilate), so the
 //                                      edges stay exact at any zoom.
+//   new GlyphBatch(atlas, n, { blur: true })
+//                                      glyphs can be out of focus: `blur` in `add` (px, as the blur() of CSS).
+//                                      A blurred pixel reads 48 lines of the glyph, a sharp glyph costs as before.
 import * as THREE from 'three';
 import { W, H, rtScale } from './gl';
 import { fontData } from './type';
@@ -65,6 +68,8 @@ export interface GlyphOpts {
   color: [number, number, number]; alpha?: number; skewX?: number; scaleX?: number;
   /** World batches only: the plane of the text (x, y in the plane, y up). */
   m?: THREE.Matrix4;
+  /** Batches with `blur: true` only: the blur (px, the standard deviation). */
+  blur?: number;
 }
 
 interface HbExports {
@@ -395,6 +400,10 @@ in uint iLoc;
 #ifdef HB_WORLD
 in vec4 iM0; in vec4 iM1; in vec4 iM2; in vec4 iM3; // the model matrix of the plane (columns): its x, y are the text's x, y
 #endif
+#ifdef HB_BLUR
+in vec2 iBlur;   // the blur across and up (font units)
+flat out vec2 vBlur;
+#endif
 out vec2 vTex;
 flat out uint vLoc;
 out vec4 vColor;
@@ -406,6 +415,10 @@ void main() {
 #endif
   vec2 c = position.xy;                      // the corner, 0 or 1
   vec2 em = mix(iExt.xy, iExt.zw, c);
+#ifdef HB_BLUR
+  em += (c * 2.0 - 1.0) * iBlur * 3.0;
+  vBlur = iBlur;
+#endif
   float s = iPos.z, cr = cos(iPos.w), sr = sin(iPos.w) * uYSign;
   // em -> object: scaleX and skew in em space, y flipped for a y-down target, then the rotation
   mat2 M = mat2(cr, sr, -sr, cr) * mat2(s * iXf.y, 0.0, s * iXf.x, -s * uYSign);
@@ -431,8 +444,46 @@ in vec2 vTex;
 flat in uint vLoc;
 in vec4 vColor;
 out vec4 fragColor;
+#ifdef HB_BLUR
+flat in vec2 vBlur;
+// One line through the glyph (axis 0: across, 1: up): the winding along it, blurred by a Gaussian. Each crossing of an outline
+// adds a soft step, so the line is exact and only the lines beside it are samples. It reads the bands as _hb_gpu_slug_single does.
+float hb_blurred_line(vec2 at, int axis, float width) {
+  _hb_gpu_glyph_info gi = _hb_gpu_decode_glyph(at, vLoc);
+  ivec4 band = hb_gpu_fetch(gi.bandBase + (axis == 0 ? gi.bandIndex.y : gi.numHBands + gi.bandIndex.x));
+  float sum = 0.0;
+  for (int i = 0; i < band.r; i++) {
+    int c = gi.glyphLoc + hb_gpu_fetch(gi.glyphLoc + band.g + 32768 + i).r + 32768;
+    vec4 q12 = vec4(hb_gpu_fetch(c)) * HB_GPU_INV_UNITS;
+    vec2 q3 = vec2(hb_gpu_fetch(c + 1).rg) * HB_GPU_INV_UNITS, p1 = q12.xy - at, p2 = q12.zw - at, p3 = q3 - at;
+    uint code = axis == 0 ? _hb_gpu_calc_root_code(p1.y, p2.y, p3.y) : _hb_gpu_calc_root_code(p1.x, p2.x, p3.x);
+    if (code == 0U) continue;
+    vec2 a = q12.xy - q12.zw * 2.0 + q3, b = q12.xy - q12.zw;
+    vec2 r = axis == 0 ? _hb_gpu_solve_horiz_poly(a, b, p1) : _hb_gpu_solve_vert_poly(a, b, p1);
+    vec2 x = clamp(r / width, -8.0, 8.0), rise = 1.0 / (1.0 + exp(-x * (1.5976 + 0.07056 * x * x))); // the Gaussian integral
+    if ((code & 1U) != 0U) sum += rise.x;
+    if (code > 1U) sum -= rise.y;
+  }
+  return min(abs(sum), 1.0);
+}
+// Lines across and lines up, half and half: an edge that runs along the first ones comes in steps, and is smooth in the others
+float hb_blurred() {
+  float sum = 0.0, all = 0.0;
+  for (int i = 0; i < HB_BLUR_LINES; i++) {
+    float u = (float(i) + 0.5) / float(HB_BLUR_LINES) * 6.0 - 3.0, w = exp(-0.5 * u * u);
+    sum += w * (hb_blurred_line(vTex + vec2(0.0, u * vBlur.y), 0, vBlur.x) + hb_blurred_line(vTex + vec2(u * vBlur.x, 0.0), 1, vBlur.y));
+    all += 2.0 * w;
+  }
+  return sum / all;
+}
+#endif
 void main() {
+#ifdef HB_BLUR
+  float sharp = hb_gpu_draw(vTex, vLoc), px = vBlur.y / max(fwidth(vTex).y, 1e-6);
+  float cov = px > 0.5 ? mix(sharp, hb_blurred(), min(px * 2.0 - 1.0, 1.0)) : sharp;
+#else
   float cov = hb_gpu_draw(vTex, vLoc);
+#endif
   if (uStemDarken > 0.0) {
     // uniform branch: the ppem fwidth stays in uniform control flow
     float ppem = hb_gpu_ppem(vTex, vLoc);
@@ -464,6 +515,7 @@ export class GlyphBatch {
   private pos: Float32Array; private xf: Float32Array; private ext: Float32Array; private col: Float32Array; private loc: Uint32Array;
   private attrs: THREE.InstancedBufferAttribute[];
   private mvp = new THREE.Matrix4();
+  private blurs: Float32Array | null = null;
   /** World mode: the model matrix of each instance's plane (16 floats, column-major). */
   private mats: Float32Array | null = null;
   private matBuf: THREE.InstancedInterleavedBuffer | null = null;
@@ -472,8 +524,9 @@ export class GlyphBatch {
   /**
    * `world: true` draws the glyphs on planes in 3D: each `add` takes the plane's matrix `m` (its x, y axes are the text's x,
    * y, y up, one unit per world unit), and the batch depth-tests against the target's depth (it does not write depth).
+   * `blur: true` lets `add` take a `blur`.
    */
-  constructor(readonly atlas: GlyphAtlas, readonly capacity: number, opts: { world?: boolean } = {}) {
+  constructor(readonly atlas: GlyphAtlas, readonly capacity: number, opts: { world?: boolean; blur?: boolean } = {}) {
     this.world = opts.world ?? false;
     const hb = hbOrThrow();
     this.geo = new THREE.InstancedBufferGeometry();
@@ -490,13 +543,20 @@ export class GlyphBatch {
     ];
     this.attrs.forEach((a) => a.setUsage(THREE.DynamicDrawUsage));
     (['iPos', 'iXf', 'iExt', 'iColor', 'iLoc'] as const).forEach((n, i) => this.geo.setAttribute(n, this.attrs[i]!));
+    if (opts.blur) {
+      this.blurs = new Float32Array(capacity * 2);
+      const a = new THREE.InstancedBufferAttribute(this.blurs, 2);
+      a.setUsage(THREE.DynamicDrawUsage);
+      this.attrs.push(a);
+      this.geo.setAttribute('iBlur', a);
+    }
     if (this.world) {
       this.mats = new Float32Array(capacity * 16);
       this.matBuf = new THREE.InstancedInterleavedBuffer(this.mats, 16, 1);
       this.matBuf.setUsage(THREE.DynamicDrawUsage);
       for (let k = 0; k < 4; k++) this.geo.setAttribute(`iM${k}`, new THREE.InterleavedBufferAttribute(this.matBuf, 4, k * 4));
     }
-    const head = `precision highp float;\nprecision highp int;\n#define HB_GPU_ATLAS_2D\n${this.world ? '#define HB_WORLD\n' : ''}`;
+    const head = `precision highp float;\nprecision highp int;\n#define HB_GPU_ATLAS_2D\n${this.world ? '#define HB_WORLD\n' : ''}${opts.blur ? '#define HB_BLUR\n#define HB_BLUR_LINES 24\n' : ''}`;
     this.mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: `${head}${hb.glsl.vertex}\n${VERT_MAIN}`,
@@ -533,6 +593,11 @@ export class GlyphBatch {
     this.ext[i * 4] = ref.x0; this.ext[i * 4 + 1] = ref.y0; this.ext[i * 4 + 2] = ref.x1; this.ext[i * 4 + 3] = ref.y1;
     this.col[i * 4] = o.color[0]; this.col[i * 4 + 1] = o.color[1]; this.col[i * 4 + 2] = o.color[2]; this.col[i * 4 + 3] = o.alpha ?? 1;
     this.loc[i] = ref.loc;
+    if (this.blurs) {
+      const b = ((o.blur ?? 0) * ref.upem) / o.size;
+      this.blurs[i * 2] = b / (o.scaleX ?? 1);
+      this.blurs[i * 2 + 1] = b;
+    } else if (o.blur) throw new Error('GlyphBatch: make the batch with { blur: true } to blur a glyph');
     if (this.mats) {
       if (!o.m) throw new Error('GlyphBatch: a world batch needs the plane matrix `m` in every add');
       this.mats.set(o.m.elements, i * 16);

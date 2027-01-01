@@ -1,6 +1,6 @@
 // Benchmarks of GPU text (hbtext.ts): 1500 glyphs of an engine font, each with its own turn and size that change on every
 // frame, drawn with a GlyphBatch (`hbtext.glyphs`) and with Canvas2D into a Layer2D (`hbtext.canvas`), and the shaping of
-// 30 lines of 50 characters (`hbtext.shape`).
+// 30 lines of 50 characters (`hbtext.shape`). `hbtext.blur` draws one line of large glyphs out of focus.
 // Engine modules load with import() in setup (bun test imports this file).
 import { defineBench } from './bench/kit';
 import type { EffectBench } from './bench/types';
@@ -75,4 +75,23 @@ const shape = defineBench({
   },
 });
 
-export const bench: EffectBench[] = [glyphs, canvas, shape];
+const blur = defineBench({
+  id: 'hbtext.blur',
+  kind: 'pass',
+  async setup() {
+    const [{ makeRT }, hbt, { F }] = await Promise.all([import('./gl'), import('./hbtext'), import('./type')]);
+    return { rt: makeRT(), batch: new hbt.GlyphBatch(new hbt.GlyphAtlas(), 100, { blur: true }), font: (await hbt.loadHb()).family(F.serif(600)), hbt };
+  },
+  run({ renderer }, s) {
+    s.batch.clear();
+    s.hbt.addText(s.batch, s.font, 'Every copy of a', { x: 60, y: 600, size: 280, color: [1, 1, 1], each: (o) => void (o.blur = 20) });
+    s.batch.render(renderer, s.rt);
+  },
+  dispose(_, s) {
+    s.batch.dispose();
+    s.batch.atlas.texture.dispose();
+    s.rt.dispose();
+  },
+});
+
+export const bench: EffectBench[] = [glyphs, canvas, shape, blur];
