@@ -53,8 +53,8 @@ Shared helpers for the `*.bench.ts` files. Imported by `bun test` through the re
 
 All effect benchmarks: the `bench` arrays of the `<module>.bench.ts` files next to the engine modules. Importable by `bun test`: the bench files load engine runtime code only inside setup.
 
-- const `BENCH: readonly EffectBench[]` bench/registry.ts:89
-- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:100 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
+- const `BENCH: readonly EffectBench[]` bench/registry.ts:90
+- const `NON_EFFECT_MODULES = ['assets', 'audio', 'bake', 'cpu/noise', 'cpu/thread.worker', 'domcs…` bench/registry.ts:101 — Engine modules that do no GPU or draw work in a frame of a video: they need no bench file.
 
 ## @pve/engine/bench/runner
 
@@ -975,6 +975,16 @@ The print look in GLSL: the parts that a picture needs to read as ink on paper. 
   - GLSL: `vec4 _printField(sampler2D f, vec2 px)` :16, `float screenAt(vec2 p, float cell, float ang)` :19, `vec2 printWander(vec2 px, float s, float bleed)` :25, `float printMottle(vec2 px)` :37
 - const `PRINT_GLSL = '…'` glsl/print.ts:51 — One black plate and spot inks on bone paper.
   - GLSL: `float printL(float lum)` :54, `float printTone(float lum, vec2 px, float cell)` :55, `float printInk(vec4 v)` :59, `float printThin(vec2 uv, float k, float r)` :63, `float printToneAt(vec2 uv, vec4 v, vec2 px, float cell)` :74, `float _printTooth(vec2 px)` :79, `float _printSpotMottle(vec2 px)` :85, `vec3 printPaper(vec2 px)` :92, `vec4 printSpot(vec3 raw, vec2 px)` :98, `float printSpotCov(vec3 raw, float a, vec2 px, float cell)` :106, `vec3 printText(vec3 lin, vec2 px, vec3 paperCol, float canvas)` :117, `float printSpeck(vec2 px, float grainF, float noise, float amount)` :127
+
+## @pve/engine/glyphstrokes
+
+Kanji whose strokes move on their own: a glyph taken apart along its font outlines. The variable Noto fonts of Japanese (and others that are drawn stroke by stroke) keep each stroke as a closed contour that overlaps its neighbours, so a ka…
+
+- fn `partsOf(contours: readonly PathCmd[][]): PathCmd[][]` glyphstrokes.ts:74 — Contours as parts: each solid contour with the holes in it.
+- fn `glyphStrokes(font: HbFont, gid: number, vars?: Record<string, number>): Stroke[]` glyphstrokes.ts:127 — The strokes of a glyph, in an order close to the order of writing.
+- const `strokeMoves: Record<'gather' | 'stamp' | 'scatter', StrokeMove>` glyphstrokes.ts:169
+- fn `addStrokes(batch: GlyphBatch, set: SetText, o: AddStrokesOpts)` glyphstrokes.ts:204 — Adds a text of `setType` with its glyphs taken apart into strokes.
+- types: `Stroke` :19, `StrokeAt` :154, `StrokePose` :166, `StrokeMove` :167, `AddStrokesOpts` :187
 
 ## @pve/engine/hbtext
 
