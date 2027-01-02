@@ -105,12 +105,12 @@ const SYNONYMS = [
   'number digits pad format',
   'fract fraction fractional remainder',
   'glsl shader',
-].map((g) => g.split(' '));
+];
 
 const stem = (w: string) => (w.length > 4 ? w.replace(/(?:ing|ed|es|s)$/, '') : w).replace(/(.{3,})e$/, '$1');
 
 /** `outCubic of toLinear3` → out, cubic, linear, linear3, ... as stems. */
-function words(text: string): string[] {
+export function words(text: string): string[] {
   const parts = text.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/);
   return parts.flatMap((p) => {
     const m = p.match(/^([a-z]{2,})(\d+)$/);
@@ -118,15 +118,20 @@ function words(text: string): string[] {
   }).filter((p) => p && !STOP.has(p)).map(stem);
 }
 
-const RELATED = new Map<string, Set<string>>();
-for (const group of SYNONYMS) {
-  const stems = group.map(stem);
-  for (const a of stems) {
-    const set = RELATED.get(a) ?? new Set<string>();
-    for (const b of stems) if (b !== a) set.add(b);
-    RELATED.set(a, set);
+/** The stem of each word of the groups (words for the same thing, separated by spaces) → the stems of the other words of its groups. */
+export function related(groups: string[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const group of groups) {
+    const stems = group.split(' ').map(stem);
+    for (const a of stems) {
+      const set = out.get(a) ?? new Set<string>();
+      for (const b of stems) if (b !== a) set.add(b);
+      out.set(a, set);
+    }
   }
+  return out;
 }
+const RELATED = related(SYNONYMS);
 
 /** Everything that a scene can import from the engine modules (or call in GLSL). */
 export function apiEntries(mods: EngineModule[] = engineModules()): ApiEntry[] {

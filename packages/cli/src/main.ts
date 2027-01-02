@@ -60,6 +60,7 @@ import { probeVideo, replaceFirstFrame } from './first-frame';
 import { framesSheet } from './frames';
 import { CLEAN_KINDS, cleanItems, DEFAULT_KINDS, recycle } from './clean';
 import { publish } from './publish';
+import { formatCommandHit, searchCommands } from './commandsearch';
 import { budgetFindings, changedDocs, lintDocs, writeDossier } from './docs';
 import { KIT_FILE, kitIndex } from './kit';
 import { engineIndex, INDEX_FILE, readIndex } from './engine-index';
@@ -1207,6 +1208,9 @@ const COMMANDS: Record<string, Command> = {
       const query = a.positionals.join(' ').trim();
       if (!query) throw new UsageError('api needs a job or a name, for example: pve api "ease out"');
       const hits = searchApi(query, { max: num(a, 'n', 5) });
+      // no export has every word (`crop an image`): it can be a job of the CLI, not of scene code. Name the commands that have them all
+      const tools = a.values.json || hits.some((h) => !h.missing.length) ? [] : searchCommands(query, commandTexts(), 2).filter((h) => !h.missing.length);
+      if (tools.length) console.log(`${tools.map(formatCommandHit).join('\n')}\n(commands of pve, for work on frames and files. Engine exports for scene code:)\n`);
       if (a.values.json) print(hits);
       else if (hits.length) console.log(hits.map(formatHit).join('\n\n'));
       else console.log(`no engine export fits "${query}". Try other words for the job. When the engine does not have it, write it in the project`);
@@ -1288,7 +1292,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   still: {
-    brief: 'PNG stills, contact sheets, before and after',
+    brief: 'PNG stills (screenshots of frames), contact sheets, crops, before and after',
     args: '<time|from..to...> | --transition <id> | --note <id...>',
     summary: 'PNG stills at times (seconds or expressions: @marker, lyric:text, clip:id.start, bar:12+2b, f433) or over ranges from..to (at most 240 stills), across an Over transition, or at review notes',
     review: true, pages: 'any',
@@ -2751,7 +2755,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   diff: {
-    brief: 'compare two PNGs or two folders of PNGs',
+    brief: 'compare two images (PNG) or two folders of them',
     args: '<imageA.png> <imageB.png> | <folderA> <folderB>',
     summary: 'compare two PNG files: prints mean channel diff, max diff, differing pixels and their box (x0,y0-x1,y1). Exit 0 when the mean diff is at most --tol, else exit 1. Two folders: compare the PNG files of the same name, one line per pair and a total; a file in one folder only fails',
     options: {
@@ -3243,7 +3247,11 @@ const COMMANDS: Record<string, Command> = {
 function usage(): string {
   const w = Math.max(...Object.keys(COMMANDS).map((n) => n.length));
   const lines = Object.entries(COMMANDS).map(([n, c]) => `  ${n.padEnd(w)}  ${c.brief}`);
-  return `usage: pve <command> [args] [options]\nMost commands take --project <id|path> (-p).\npve help <command> (or --help): arguments, options and details. pve help <words>: the commands and options with these words.\n\ncommands:\n${lines.join('\n')}`;
+  return `usage: pve <command> [args] [options]\nMost commands take --project <id|path> (-p).\npve help <command> (or --help): arguments, options and details. pve help <words>: the commands and options that fit a job, such as pve help crop an image.\n\ncommands:\n${lines.join('\n')}`;
+}
+/** The commands with their texts, for the search of `pve help <words>` and `pve api`. */
+function commandTexts() {
+  return Object.entries(COMMANDS).map(([name, c]) => ({ name, brief: c.brief, args: c.args, summary: c.summary, options: Object.entries(c.options ?? {}).map(([k, o]) => ({ name: k, desc: o.desc })) }));
 }
 function commandHelp(name: string, cmd: Command): string {
   const lines = [
@@ -3272,19 +3280,19 @@ async function main(argv: string[]): Promise<number> {
   }
   if (name === 'help') {
     const target = rest[0];
-    if (target && COMMANDS[target]) {
+    // `help still`, `help scene new`. Other words after a command name are a search (`help run tests`)
+    if (target && COMMANDS[target] && rest.slice(1).every((w) => COMMANDS[target]!.args.split(/[^a-z-]+/).includes(w))) {
       console.log(commandHelp(target, COMMANDS[target]));
       return EXIT.ok;
     }
-    // words that name no command: the commands and options whose text has them all (`pve help contact sheet`)
+    // words that name no command: the commands and options that fit the job best (`pve help crop an image`)
     if (target) {
-      const words = rest.map((w) => w.toLowerCase()), has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
-      const hits = Object.entries(COMMANDS).flatMap(([n, c]) => {
-        const options = Object.entries(c.options ?? {}).filter(([k, o]) => has(`${k} ${o.desc}`)).map(([k, o]) => `  pve ${n} --${k}: ${o.desc}`);
-        return has(`${n} ${c.summary}`) ? [`pve ${n}: ${c.summary}`, ...options] : options;
-      });
-      if (!hits.length) throw new UsageError(`no command has the words '${rest.join(' ')}'`);
-      console.log(hits.map((h) => (h.length > 260 ? `${h.slice(0, 257)}...` : h)).join('\n'));
+      const hits = searchCommands(rest.join(' '), commandTexts());
+      if (!hits.length) {
+        console.error(`no command fits '${rest.join(' ')}'. pve help lists the commands`);
+        return EXIT.usage;
+      }
+      console.log(hits.map(formatCommandHit).join('\n'));
       return EXIT.ok;
     }
     console.log(usage());

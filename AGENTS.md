@@ -84,7 +84,7 @@ pve is one package with the name `pve`. Its parts are `pve/engine/*`, `pve/core`
 
 ## Commands
 
-`bun run pve help` lists every command, one line each. `bun run pve help <command>` has its arguments, options and details. `bun run pve help <words>` finds a command or an option (`pve help contact sheet`). The help is the only reference of the commands: do not copy it into this file.
+`bun run pve help` lists every command, one line each. `bun run pve help <command>` has its arguments, options and details. `bun run pve help <words>` finds a command or an option by its job (`pve help crop an image`). Run it before you write a script for frames, images, timing or checks. The help is the only reference of the commands: do not copy it into this file.
 
 |Job|Commands|
 |---|---|
