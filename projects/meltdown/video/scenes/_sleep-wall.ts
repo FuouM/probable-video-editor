@@ -100,7 +100,7 @@ vec3 wall(vec2 d, vec3 page) {
   int g = int(floor(float(c.x) / 3.0)), k = ${LOWEST} - c.y; vec2 dots = vec2(104.0, 60.0) / uCell / 6.0, q = vec2((float(c.x - g * 3) + f.x) * 104.0, f.y * 60.0);
   q = floor(q) + 0.5 + (fract(q) - 0.5) * smoothstep(0.6, 1.2, dots); vec2 uv = q / vec2(${STRIP_W}.0, ${STRIP_H}.0), dx = vec2(dots.x * 0.5 / ${STRIP_W}.0, 0.0), dy = vec2(0.0, dots.y * 0.5 / ${STRIP_H}.0);
   vec3 a; if (g == 0 && k >= 0 && k < ${FLOORS_OF_HOUSE}) a = textureGrad(uOwn, vec3(uv, float(k)), dx, dy).rgb;
-  else { int strip = ${STRIP_DOWN} * c.y + ${STRIP_ACROSS} * g; strip = ((strip % ${STRIPS}) + ${STRIPS}) % ${STRIPS}; a = textureGrad(uCity, vec3(uv, float(strip * 2 + (int(floor(uT * 1.6 + s.a * 8.0)) & 1))), dx, dy).rgb; }
+  else { int strip = (${STRIP_DOWN} * c.y + ${STRIP_ACROSS} * g + ${STRIPS * 4096}) % ${STRIPS}; /* (% of a negative int is undefined in GLSL ES: OpenGL drew other rooms than D3D11) */ a = textureGrad(uCity, vec3(uv, float(strip * 2 + (int(floor(uT * 1.6 + s.a * 8.0)) & 1))), dx, dy).rgb; }
   // the lamp: a drum switches it, and a lamp that comes on is brighter for a moment
   float on = mix(s.g, step(0.5, s.r), smoothstep(0.0, 0.05, uAge)), hit = step(0.9, s.r) * exp(-uAge * 7.0), mine = n < 0 ? 0.0 : smoothstep(0.0, 0.06, uSince[n] - s.a * 0.05);
   if (n >= 0) on = mix(on, stroke ? 1.0 : 0.0, mine);
