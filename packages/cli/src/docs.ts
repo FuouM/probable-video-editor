@@ -42,6 +42,30 @@ export function lintDocs(files: string[]): DocFinding[] {
   return out;
 }
 
+/** The word budgets: { "<file from the repository root>": <most words> }, for the files that agents load into their context. */
+export const BUDGETS = 'docs/budgets.json';
+
+/**
+ * The files of BUDGETS under `root` that are gone or have more words than their budget. `only` (absolute paths) leaves the other
+ * files out. A repository without BUDGETS (pve new) has no findings.
+ */
+export function budgetFindings(root: string, only?: string[]): DocFinding[] {
+  const list = path.join(root, BUDGETS);
+  if (!existsSync(list)) return [];
+  const out: DocFinding[] = [];
+  for (const [file, max] of Object.entries(JSON.parse(readFileSync(list, 'utf8')) as Record<string, number>)) {
+    const full = path.join(root, file);
+    if (only && !only.includes(full)) continue;
+    if (!existsSync(full)) {
+      out.push({ file, line: 1, rule: 'budget', text: `the file is gone: change ${BUDGETS} too` });
+      continue;
+    }
+    const words = readFileSync(full, 'utf8').split(/\s+/).filter(Boolean).length;
+    if (words > max) out.push({ file, line: 1, rule: 'budget', text: `${words} words, the budget is ${max}: move details to the command help or to docs/, or shorten. Raise the budget in ${BUDGETS} only when the human agrees` });
+  }
+  return out;
+}
+
 /** The markdown files that the work tree changes (git status, without .pveignore). */
 export function changedDocs(): string[] {
   return changedPaths(ROOT, ['.']).filter((f) => f.endsWith('.md') && existsSync(path.join(ROOT, f))).map((f) => path.join(ROOT, f));

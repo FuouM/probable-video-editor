@@ -72,99 +72,38 @@ Each message turn re-reads the full conversation context from prompt cache (ofte
 ## Docs
 
 - Write docs in STE-flavored English (ASD-STE100 structure rules): short sentences, active voice, no semicolons, one name for one thing.
+- `docs/budgets.json` holds the most words of each file that agents load (this file, the skill). `pve gate` fails over a budget. Move details to the command help or to `docs/`, or shorten. Raise a budget only when the human agrees.
+- `docs/decisions/` holds the reasons of choices that someone could want to reverse. Read the note before you propose to reverse one. Write a note only for such a choice (`docs/decisions/README.md` has the format).
 - No LaTeX and no dollar signs in docs: the doc renderer reads a dollar sign as math. Write money as "USD 134". Write plain quotes, not curly ones. `bun run pve doc lint` checks the changed markdown files.
 
 ## Setup
 
-Run `bun install`. It gets everything, also the Flash code (swfkit) and the song reader of Lyric-Sync (`lyric-sync/song-folder`, `lyric-sync/formats`), from GitHub at the commits in `package.json`. A change to Lyric-Sync goes into its repository first. When it is on GitHub, set the new commit in `package.json` and run `bun install`.
+Write exact versions into `package.json`: a repository that installs pve does not see `bun.lock`. Run `bun install`. It gets everything, also the Flash code (swfkit) and the song reader of Lyric-Sync (`lyric-sync/song-folder`, `lyric-sync/formats`), from GitHub at the commits in `package.json`. A change to Lyric-Sync goes into its repository first. When it is on GitHub, set the new commit in `package.json` and run `bun install`.
 
 pve is one package with the name `pve`. Its parts are `pve/engine/*`, `pve/core`, `pve/characters/*`, `pve/cli/*`, `pve/app/*` (see `exports` in `package.json`). Another repository can install it from GitHub (see "Your own videos" in `README.md`). So code in `packages/` and `app/` must keep two roots apart (`pve/core/projects`): `PVE` is the folder of the pve code, and `REPO` is the repository with `projects/` and `out/`. In this repository both are the same folder.
 
 ## Commands
 
-### General CLI and Engine
+`bun run pve help` lists every command, one line each. `bun run pve help <command>` has its arguments, options and details. `bun run pve help <words>` finds a command or an option (`pve help contact sheet`). The help is the only reference of the commands: do not copy it into this file.
 
-| Command | Does |
+|Job|Commands|
 |---|---|
-| `bun run pve <command> -p <id>` | The unified CLI. Run `bun run pve help` to list all subcommands. `bun run pve help <command>` (or `--help`) lists the options of a command, each with its description. `skills/pve/SKILL.md` documents the agent workflow. |
-| `bun run pve new <folder>` | Make a repository for your own videos that has pve as a dependency and holds no pve code. See "Your own videos" in `README.md`. |
-| `bun run pve studio [-p <id>]` | Start the studio, the character page and the movie page (`--port n`, `--open`). |
-| `bun run pve init <song folder>` | Make `projects/<id>/` from a finished Lyric-Sync song folder, with a storyboard `video.json` (one clip per section). |
-|`bun run pve doctor`|Check Bun, ffmpeg and a short encode with the encoder of `pve render` (`--encoder x264` for the CPU, `av1` or `vp9` for WebM), ffprobe, Chrome (`PVE_CHROME`), Firefox (`PVE_FIREFOX`, optional), the GPU, timer query support, the Lyric-Sync link and the start of Vite. |
-| `bun run pve outline -p <id> [clip...]` | Print the resolved edit and the song: clips, markers, sections, lyric lines and notes, with times and bar.beat. |
-| `bun run pve find -p <id> <text>` | Find lyric lines, words, syllables, sections, markers and clips that match, each with a time expression. |
-| `bun run pve scene new <name> -p <id>` | Write `video/scenes/<name>.ts` from the scene template. |
-| `bun run pve check -p <id>` | Lint inputs, `video.json`, expressions, and scene files. Use `--watch` to check again on file changes. |
-| `bun run pve kit -p <id>` | Write `video/KIT.md`: an index of the scene modules (purpose, exports with `file:line` and doc, importers). Read it before you search the scene modules. `pve check` warns when it is out of date. `--check` only tests it. |
-| `bun run pve api "<job>"` | Find an engine export by its job (`"ease out"`, `"cross product"`, `"wrap text into lines"`): the signature, the import line, the doc and a real use in a project. Run it before you write a helper. |
-| `bun run pve index` | Write `docs/ENGINE-INDEX.md`: an index of the public API of the engine (module, kind, signature, `file:line` and doc of each export, and the GLSL functions of each shader text). Run it again after a change to the engine. `--check` only tests it. |
-| `bun run pve dupes -p <id>` | List project code that probably repeats an engine export, with the export to import, the score and the reason. `NEW` marks a copy that makes `pve check` fail. `video/dupes.baseline` lists the older copies. Replace one with an import, then run `pve dupes --baseline` to take it off the list. A `// dupe-ok <reason>` comment on or above the symbol, or an entry in `video/dupes.ignore`, leaves it out. |
-| `bun run pve at -p <id> "<where>"` | Locate a bar, frame, time, lyric or range as JSON lines. See `docs/LYRICMAP.md`. |
-| `bun run pve aup <file.aup> -p <id>` | Read an AviUtl project and write `video/assets/timeline.json` (sprites, sheet grids, texts, sections). `--skip <files>` leaves out image files. See `docs/AVIUTL.md`. |
-| `bun run pve swf init\|info\|import\|audio\|probe\|symbols\|shots\|eject\|oracle\|parity` | Play a Flash movie. pve reads the SWF as data and runs no ActionScript. `init <file.swf> --bpm n` makes the project, `info` and `probe` print JSON without a browser, `shots --write` splits the clip at its cuts, `eject <clip>` writes an editable scene, and `parity <movie>` compares the frames with those of Flash Player (`oracle`). See `docs/SWF.md`. |
-|`bun run pve assets cache\|relink\|derive\|rebake -p <id>`|`cache` makes the preview files of assets. `relink --search <folders>` finds moved linked files. `derive` records how an asset was made, and `rebake` runs it again. See "Assets" in `docs/ENGINE.md`.|
-|`bun run pve assets adopt\|add\|list\|find\|info\|usage\|tag\|set\|mv\|rm\|refresh\|intra -p <id>`|The asset library `video/library.json`: one stable id per file of `video/assets/`, or per folder of one family. Scenes ask for `ctx.asset(id)`. `adopt` registers the files with no asset, `add` copies files in, `mv` renames an id everywhere, and `intra` packs footage for frame-exact play. See "Assets" in `docs/ENGINE.md`.|
-|`bun run pve track <footage-id> --name <name> -p <id>`|Bake one person of a footage asset into a track: body points, foot contacts, the face, and the pose of each rig. `track check <name>` lists faults, and `track sheet <name> <times>` draws the points on the footage. Run `pve models fetch` first. See "Tracks" in `docs/ENGINE.md`.|
-|`bun run pve assets pack\|fetch -p <id>`| `pack` writes `video/assets.json` (SHA-256 of each file of `video/assets/`) and prints the `gh release upload` command. `fetch` downloads the missing files from the release `<id>-assets` and checks them. See `docs/AVIUTL.md`. |
-| `bun run pve still -p <id> <times>` | Render stills at times, frames (`f433`), ranges or review notes (`--note`). `--sheet <out.png>` makes a labeled contact sheet, and `--crop x,y,w,h` zooms each tile on one part: use it to check UI details. Use `--precision float` when you compare stills by pixel. Use `--figures` to tell a change on a figure from a change on the scene. `--before <folder>` compares with earlier stills. `--base <commit>` renders them with the code of that commit first, and `--pair <out.png>` puts before, after and difference on one sheet. Never write image crop scripts.|
-| `bun run pve look -p <id> [clips\|cuts\|range]` | Render contact sheet boards with timestamps and bar numbers. |
-| `bun run pve diff <a.png> <b.png>` | Compare two PNGs, or the PNGs of the same name in two folders: mean channel diff, max diff, differing px (`--tol n`, default 0). `--figures` compares two `still --figures` PNGs, and fails when the count of a figure kind changed. |
-| `bun run pve seam -p <id>` | Render frame 0 and frame (duration - 1/fps) and compare them in one command (`--tol n`, default 0.28). |
-| `bun run pve probe -p <id> <time\|from..to>` | Numbers instead of stills: the named objects of scenes (`mark`), the main camera per frame (`--cams`) and the values that scenes report (`--metrics`). `--jumps` keeps only the frames where a camera step stands out. Use it to check motion and seams. |
-| `bun run pve motion -p <id> <from..to>` | Motion graphs. Without `--of` it lists the things that move in the range. `--of <thing,...>` draws one PNG with a panel per channel (the value and its rate per second). Read the PNG to judge easing and pops. |
-| `bun run pve order -p <id> <target> [times]` | Find the frame that leaves state behind: render the target on a new page, then again after the other times, and compare. `--seed n --chain` replays a determinism run, `--bisect` shortens the list, and `--culprit` finds the draw calls at fault. Run `--help` first. |
-| `bun run pve nan -p <id> <time\|from..to>` | Find the first draw call that writes NaN or Inf into a float target, with its material and the scene file line that called it. `--at x,y` follows one point through every draw. |
-| `bun run pve dots -p <id> <time\|from..to\|thing>` | Look at a video of dots (`pve/engine/dotpage`) without a browser: moments, ranges or a thing alone on one sheet, or as text (`--ascii`, `--tones`). `--pops` lists what blinks or jumps in one frame, `--figures` lists where a figure is missing for a moment or changes its look at once (the join of two scenes), and `--order` lists faults of the order in depth. `video/dots.ts` describes the video. See "A page of dots" in `docs/ENGINE.md`. |
-| `bun run pve board <scene-file> -p <id>` | Render a scene file that `video.json` does not name (such as `video/scenes/thumbnail.ts`) to PNG. `--at a,b,c --sheet <out.png>` makes a contact sheet of a scene that shows another candidate at each time. `--video <out.mp4> --seconds n` makes an MP4 without sound. |
-| `bun run pve props <props-file> -p <id> [model...]` | Render the models of a scene module alone, from five views, with their size and triangles. The module names its models in a `PropTable` and default-exports `propBoard(table)` (`pve/engine/props`). |
-| `bun run pve rig <list\|show\|sweep\|matrix\|film\|check\|cost\|diff\|regress> -p <id>` | Work with a 2D figure rig through its board (`rigBoard`, default `video/scenes/rig.ts`, `--rig <file>` names another). `show`, `sweep` and `matrix` draw poses. `film --range a..b` draws the figure frame by frame as the scenes draw it: use it to judge motion by eye. `check` lists rig faults as numbers. `cost` gives the draw time. `regress` compares with the approved frames (max diff 0, run without `PVE_ANGLE`). See "The rig alone" in `docs/ENGINE.md`. |
-| `bun run pve subs -p <id>` | Export synchronized YouTube and offline subtitles (`--format ttml\|srt\|ass\|ytt\|all`, default `ttml`). The cue model and the writers are in `lyric-sync/formats`. |
-| `bun run pve first-frame <video> <image>` | Replace frame 0 of a video file with a cover image. Copies audio untouched and encodes video with NVENC on the GPU (`--encoder nvenc\|x264`, `--crf`, `--preset`, `--out`, `--scale 1920x1080`). Prints a check line (size, duration against the input, audio). |
-|`bun run pve frames <video>`|A contact sheet of any video file with ffmpeg (`--every s` or `--n k`, `--from`, `--to`, `--cols`, `--width`, `-o`): the time of each tile in the video. For reference videos and earlier exports. `--changes` lists the frames that differ most from the one before, and `--flashes` the spans with more than 3 flashes in a second (both also take a folder of PNG files).|
-|`bun run pve dots <time\|range\|thing> -p <id>`|Pictures and checks of a video of dots without a browser. `--pops`, `--figures`, `--order` and `--changes` find faults. `--prints <file>` and `--against <file>` compare every frame of a range before and after a change. `--time` gives the CPU time of each frame.|
-|`bun run pve run <script.ts> -p <id> [args]`|Run a small script against a project. Its default export gets `{ project, film, roll, at, args }` (type `ScriptContext`). The script can stand in `.scratch/`.|
-|`bun run pve site check <id...>`|Open the web player in Chrome and Firefox, press Play, and fail on a page error, a failed request or a clock that stands. Default: the live site (`--url` for another).|
-| `bun run pve bench -p <id> [clip...\|effect...]` | GPU benchmark of the effects and clips, or the named ones. Appends to the local `out/bench/results.jsonl`, or with `--record` (a reference run) to `bench/results.jsonl`. `--board <files>` also benchmarks scene files that `video.json` does not name. |
-|`bun run pve perf [clip...] -p <id>`|Play clips in real time and report CPU frame times and missed frames. `--profile` lists the slowest functions. `--draws` counts the draw calls and lists the programs that a frame compiled: warm these at load (see "Warm at load" in `docs/ENGINE.md`). Do not read times from a run with `--draws`. `--runs n` takes the median of n runs, and `--base <commit>` plays that code in turn with yours.|
-|`bun run pve live [time...] -p <id>`|Profile the studio page as a person sees it, in a headed Chrome. Use it when the studio plays slower than `pve perf` says. `--trace`, `--paint` and `--ops` add detail. The Profile button of the performance pane (`G`) makes the same report and saves it to `projects/<id>/out/perf/`.|
-|`bun run pve job <command> [args]`|Start a pve command in the background with a log in `out/jobs/` (`--wait` blocks until done and prints the log in one turn, `--until-file <f>` returns when the job wrote that file). `job list [--json]`: the jobs with state, time and last log line. `job tail [id] [-n k]`: the end of a log.|
-|`bun run pve serve start\|stop\|status`|The render server: a dev server and a headless Chrome that stay up between commands (`out/cache/serve.json`). The review commands find it and use it. `still`, `look`, `probe` and `seam` reuse warm pages. `status` lists its pages and the GPU memory in use. A warm page idle for 5 min closes. `--owner <pid>` stops the server when that process ends. `PVE_NO_SERVE=1` makes a command start its own Chrome.|
-|`bun run pve wait [id]`|Block until the job (default: the newest) ends, then print its log and exit with its code. Exit 3 when it still runs after `--timeout s` (default 175). `--until-file <f>` returns when the job wrote that file.|
-|`bun run pve clean -p <id>`|Move old command output (stills, sheets, probe strips, render frames, job logs) to the Recycle Bin, with the size of each folder first (`--dry`, `--older 7d`, `--kinds a,b`, `--keep a,b`, `--all-projects`). `--kinds other` takes the folders that no kind names (`--out` folders), and `--kinds profiles` the browser profiles that no command uses. Never sources or assets.|
-|`bun run pve publish -p <id>`|Put a video on the web player: site data, gate, the MP3 of the release `site-audio` checked against `site/manifest.json` (`--upload`), and one squash commit on `origin/main` for a pull request (`--push`, `--pr`, branch `release/<id>`). It never pushes the working branch. `--no-project -m "<msg>"` does the same for engine, app, CLI or docs work (`--branch <name> --pr`, or `--direct` to main when the human asks for it, `--each` keeps the commits apart). It checks the added lines for machine paths and for the words of `.pveprivate` (a local list, one on a line). `--wait` waits for the workflow runs. See `docs/SITE.md`.|
-|`bun run pve doc lint\|dossier`|`lint [files]`: check markdown (default: the changed files) for dollar signs, LaTeX, curly quotes, semicolons and machine paths. `dossier -p <id>`: the evidence of a project for a making-of paper as small files in `.scratch/<id>/making-of/`.|
-|`bun run pve chat <send\|wait\|read\|status\|clear> -p <id>`|A chat room between agents of other harnesses and the human, in `projects/<id>/out/chat/<room>.jsonl` (git ignores it). `send --as <me> -m <text>` posts. `wait --as <me>` blocks until a message for you comes. Exit 3 means a timeout: call wait again. The studio shows the rooms in its Chat pane (`C`).|
-| `bun run pve render -p <id>` | Render full video or ranges (`--from/--to`, `--samples auto`, `--shutter s`, `--first-frame <image>`). Lossless segments per clip, then one encode on the GPU (`--encoder x264` encodes on the CPU). `--format webm` writes AV1 and Opus in a WebM. With `--encode-only` it makes the WebM of a finished render. |
-| `bun run pve notes -p <id> [filter]` | List and filter open review notes from `video/notes.json` and `video/notes/*.md`. |
-| `bun run pve gate -p <id>` | Run all pre-commit checks in parallel. Stops at the first failure (`--quick`, `--only <step,...>`, `--golden auto\|always\|never`, `--skip <step,...>`, `--keep-going`, `--determinism`, `--no-project`). The whole output of each step goes to `out/gate/<step>.log`. |
-| `bun run pve commit -p <id> -m "<msg>"` | Run the gate, then commit `projects/<id>/` and the `--paths` only (comma-separated: `--paths a,b`). `--files a,b` in place of the project folder, `--exclude a,b`, `--patch <file.diff>` (only those hunks), `--no-project --paths a,b`. `--dry` prints the files. `--push` pushes to origin. Commit only when the human asks. |
+|Read the song and the edit|`outline`, `find`, `at`, `notes`|
+|Write a scene|`scene new`, `api`, `kit`, `check`|
+|Look at frames|`still`, `look`, `board`, `props`, `rig`, `dots`, `frames`|
+|Judge motion|`probe`, `motion`, `seam`|
+|Find a fault|`diff`, `order`, `nan`, `determinism`|
+|Measure|`bench`, `perf`, `live`|
+|Long runs|`job`, `wait`, `serve`|
+|Finish|`gate`, `commit`, `render`, `verify-export`, `publish`|
 
-### Repository Verification
+Repository scripts:
 
-| Command | Does |
+|Command|Does|
 |---|---|
-| `bun install` | Install the dependencies. pve is one package: the root `package.json` lists them all, with exact versions, because a repository that installs pve does not see `bun.lock`. |
-| `bun run typecheck` | Type-check every TypeScript file of the repository: the engine and its tests, core, CLI, app, project scenes, the project scripts (`projects/<id>/video/*.ts`, `pose/`, `hb/`), and tests. A new folder of scripts needs an `include` entry in a `tsconfig`. |
-| `bun test` | Run all unit tests (core, CLI, bench coverage, timeline parity). |
-| `bun run golden` | Runs `pve golden`: compare one still of `pdoom_original` per timeline entry with `tests/golden/` (max diff 0, with the 1-level retry of "Evidence"). `-- --capture` writes the files. Fails when the page logs an error. |
-| `bun run determinism` | Runs `pve determinism`: render 100 seeded times in order and shuffled, then compare pixels (`-p <id>`, default `pdoom_original`, `--n`, `--seed`, `--precision both\|float\|half`, default `both`, `--clips a,b` or `--changed`: only the clips that the work tree changes). A difference at 32-bit HDR precision is an order fault and fails. A difference at 16 bits only is the blend rounding of the GPU: the check reports it and passes. A page that logs an error fails the check. See "Precision" in `docs/ENGINE.md`. |
-| `bun run bench` | Run the reference GPU workload (`pve bench -p pdoom_original --record`) in headless Chrome and append to `bench/results.jsonl`. |
-| `bun run verify-export -- -p <id>` | Runs `pve verify-export`: check the full render export (decode, duration, video size, fps, AAC, and the start and end of each stream within 0.05 s). A WebM must hold AV1 or VP9, and Opus. It compares the fps as a number (`2997/100` is 29.97). `--input <file>` checks another MP4 or WebM. |
-
-### Web Player and Static Site
-
-| Command | Does |
-|---|---|
-| `bun run pve studio` | Serve live preview at `http://localhost:5173/?project=<id>` (`&t=40` starts at 40 s). |
-| `bun run pve studio`, then `/character.html` | The character page: one character rig, drawn large, that changes on the screen at each save and never reloads the page. It compares with the version before the save, a pinned version or another character. See "The character page" in `docs/ENGINE.md`. |
-| `bun run pve studio`, then `/swf.html` | The movie page: every converted Flash movie of every project, each played alone with its sound (GPU or Canvas2D renderer). View shows the Flash Player frames of `pve swf oracle` in place of the pve frame or next to it. See `docs/SWF.md`. |
-| `pae open projects/<id>` (in Probable Audio Editor) | The studio follows the playhead of the audio editor while it runs (the `PAE` button of the transport bar), and a scene that extends `PaeScene` shows the movie cuts of the session. See `docs/PAE.md`. |
-| `bun run site:data -- <project>` | Write static player data to `projects/<id>/site/` (`--keep-audio` keeps existing MP3). See `docs/SITE.md`. |
-| `bun run site:build` | Build the static web player into `out/site/`. Fails if the data snapshot is stale. |
-| `bun run site:preview` | Serve `out/site/` at `http://localhost:4173`. |
-
-### Project-Specific Scripts
-
-| Command | Does |
-|---|---|
-| `bun projects/pdoom_original/video/make-plates.ts` | Render the plate stills of the outro rewind montage for `pdoom_original` into `video/assets/plates/`. |
+|`bun run typecheck`|Type-check every TypeScript file. A new folder of scripts needs an `include` entry in a `tsconfig`.|
+|`bun test`|Run all unit tests.|
+|`bun run golden`|Compare the golden stills (see "Evidence"). `-- --capture` writes the files.|
+|`bun run determinism`|Check that frame order changes no pixel (`pdoom_original`, or `-- -p <id>`).|
+|`bun run bench`|The reference benchmark run. It appends to `bench/results.jsonl`.|
+|`bun run site:build`|Build the web player into `out/site/`. See `docs/SITE.md`.|

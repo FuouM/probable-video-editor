@@ -61,7 +61,7 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 - `packages/mocap/` — `pve/mocap`: Pose tracking of footage for `pve track`.
 - `packages/aviutl/` — `pve/aviutl`: Reader of AviUtl projects for `pve aup`.
 - `packages/core/` — `pve/core`: Schema validation for `video.json`, time expression resolver, lyric queries, and project loader.
-- `packages/cli/` — `pve/cli`: Command-line tools for agents and human directors. `bun run pve help` lists the commands, and `AGENTS.md` describes each one.
+- `packages/cli/` — `pve/cli`: Command-line tools for agents and human directors. `bun run pve help` lists the commands, and `bun run pve help <command>` describes one.
 - `app/` — Web application: Bun and Vite NLE studio, program monitor, transport with audio metronome, canvas timeline, inspector, notes pins, and WebCodecs export.
 - `tests/` — Golden image regression tests and timeline parity test suites.
 

@@ -60,7 +60,7 @@ import { probeVideo, replaceFirstFrame } from './first-frame';
 import { framesSheet } from './frames';
 import { CLEAN_KINDS, cleanItems, DEFAULT_KINDS, recycle } from './clean';
 import { publish } from './publish';
-import { changedDocs, lintDocs, writeDossier } from './docs';
+import { budgetFindings, changedDocs, lintDocs, writeDossier } from './docs';
 import { KIT_FILE, kitIndex } from './kit';
 import { engineIndex, INDEX_FILE, readIndex } from './engine-index';
 import { newRepo } from './newrepo';
@@ -97,9 +97,11 @@ interface Opt {
 type Opts = Record<string, Opt>;
 
 interface Command {
+  /** One short line for the list of `pve help`. Agents read the whole list: the details go into `summary`. */
+  brief: string;
   /** Arguments after the command name, for the usage text. */
   args: string;
-  /** What the command does, in short. The options carry their own text. */
+  /** What the command does, for `pve help <command>`. The options carry their own text. */
   summary: string;
   options?: Opts;
   /** Take the arguments as they are, with no option parsing (`job` passes them on to another command). The options are for the help text only. */
@@ -450,7 +452,7 @@ function gateOptions(a: Args): GateOptions {
   }
   const onlyRaw = commaList(str(a, 'only', ''));
   const only = onlyRaw.length ? onlyRaw : undefined;
-  const known = ['typecheck', 'check', 'test', 'golden', 'determinism'];
+  const known = ['typecheck', 'docs', 'check', 'test', 'golden', 'determinism'];
   const badSkip = skip.filter((s) => !known.includes(s) && !s.startsWith('typecheck:'));
   if (badSkip.length) throw new UsageError(`--skip takes ${known.join(', ')} (got ${badSkip.join(', ')})`);
   if (only) {
@@ -496,7 +498,7 @@ function optionsOf(cmd: Command): Opts {
 /** The options of `gate` that `commit` passes on to its gate. */
 const GATE_OPT: Opts = {
   golden: sOpt('auto (default: when the work tree changes the engine, pdoom_original or tests/golden), always or never'),
-  skip: sOpt('leave these steps out: typecheck (or one typecheck:<project>), check, test, golden'),
+  skip: sOpt('leave these steps out: typecheck (or one typecheck:<project>), docs, check, test, golden'),
   only: sOpt('run only these steps (names as --skip)'),
   quick: bOpt('skip test and golden'),
   determinism: bOpt('add the step determinism: pve determinism --changed (the clips that the changes of the work tree can touch)'),
@@ -506,6 +508,7 @@ const NO_PROJECT_OPT: Opts = { 'no-project': bOpt('work outside a project (the e
 
 const COMMANDS: Record<string, Command> = {
   new: {
+    brief: 'make a repository for your own videos, with pve as a dependency',
     args: '<folder>',
     summary: 'make a repository for your own videos: it has pve as a dependency and holds only projects/, a tsconfig and an AGENTS.md. Then run bun install in it and pve init <song folder>',
     options: { pve: sOpt('the pve that it installs, as package.json writes it (default: the commit of this pve on GitHub)') },
@@ -517,8 +520,9 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   studio: {
+    brief: 'start the studio, the character page and the movie page',
     args: '[vite options...]',
-    summary: 'start the studio at http://localhost:5173/?project=<id> (the dev server of app/). Ctrl+C stops it',
+    summary: 'start the studio at http://localhost:5173/?project=<id> (the dev server of app/, &t=40 starts at 40 s). Ctrl+C stops it. /character.html: one character rig, drawn large, that changes at each save (docs/ENGINE.md "The character page"). /swf.html: every converted Flash movie, played alone with its sound (docs/SWF.md). The studio follows Probable Audio Editor while it runs (docs/PAE.md)',
     options: { ...PROJECT_OPT, port: sOpt('the port (default 5173, or the next free one)'), open: bOpt('open it in the browser') },
     async run(a) {
       const id = typeof a.values.project === 'string' || process.env.PVE_PROJECT ? findProject(projectOf(a)).id : listProjects()[0];
@@ -529,6 +533,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   init: {
+    brief: 'make a project from a finished Lyric-Sync song folder',
     args: '<song folder>',
     summary: 'make projects/<id>/ from a finished Lyric-Sync song folder (copied without lyricsync/), with a storyboard video.json (one clip per section)',
     async run({ positionals }) {
@@ -542,6 +547,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   aup: {
+    brief: 'read an AviUtl project into timeline.json',
     args: '<file.aup>',
     summary: 'read an AviUtl project (ExEdit) and write video/assets/timeline.json: fps, size, sections, sprite placements with their sheet grids, lyric texts. The sprite PNG files must be in video/assets/. Stops with a list when an object has a script or effect that the reader does not know. See docs/AVIUTL.md',
     options: { ...PROJECT_OPT, skip: sOpt('leave out the objects of these image files (a.bmp,b.png)') },
@@ -559,6 +565,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   swf: {
+    brief: 'play, convert and compare Flash movies',
     pages: 'chrome',
     args: 'init <file.swf> | info <file.swf> | import <file.swf> | audio <file.swf> <out.wav> | probe <time|a..b>... | symbols | shots | eject <clip> | oracle <file.swf> | parity <movie>',
     summary: 'read a Flash movie as data: no ActionScript runs and the engine never sees the SWF. init: make projects/<id>/ from the movie: a song folder (the sound stream as the mix, a fixed beat grid at --bpm, no lyrics), the movie folder and one clip that plays it (scene swf, at the movie frame rate). Run Lyric-Sync beatsync on the mix after it for tracked beats and audio features. info: print a JSON summary (stage, fps, frames, characters, sound, the frames to play, the frame scripts read statically). import: write the movie folder video/assets/swf/<name>/ (movie.json, PNG bitmaps, stream.mp3) for the engine player (pve/engine/swf). audio: write the streamed sound so that it starts at frame --from (default: the first frame to play). probe: the display list of the swf clip at song times as JSON lines, without a browser: depth path (root/12/3), character, kind, name, symbol name, box on the 1920x1080 frame, mask, alpha, filters, fill colours, the text of static text (--depth n opens sprites n levels deep, --step s for ranges). symbols: a contact sheet of the symbols (40 a page, --kinds, --page, --tick) to name them in video/swf/<movie>.names.json. shots: the shots of the one swf clip (cuts where most objects change); --write makes one clip per shot. eject <clip>: write video/scenes/<clip>.ts, a scene that rebuilds the clip from the symbol library with keyframe tracks (plain code to edit), and point the clip at it. oracle <file.swf>: play the movie with the NPAPI Flash plugin in Pale Moon (--browser/PVE_FLASH_BROWSER, --plugins/PVE_FLASH_PLUGINS, outside pve) and write the stage of each tick --from..--to (every --step ticks; every frame still plays) as out/swf-oracle/<name>/<tick>.png with oracle.json; the movie page (swf.html) shows them next to the pve frame. parity <movie>: compare the pve frames with the oracle frames tick by tick (out/swf-parity/: JSON lines and a sheet of the worst ticks; use the --step of the capture). See docs/SWF.md',
@@ -722,6 +729,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   assets: {
+    brief: 'the asset library, its preview files and its release packs',
     args: 'adopt | add <path...> | list [query] | find <query> | info <id> | usage [id] | tag <id> <+tag|-tag...> | set <id> | mv <id> <new-id> | rm <id> | refresh [id...] | cache [id...] | intra <id...> | relink | derive <id> -- <command...> | rebake <id> | pack | fetch',
     summary: 'the asset library video/library.json: each file of video/assets/ that a scene reads has a stable id (ctx.asset(id)), a kind, its SHA-256, marks and rights. adopt: register the files that have no asset (--set folders become one set asset each). add: copy files or folders in as <id>.<ext> and register them (a file with the SHA-256 of an asset gets that asset\'s tags). list/find: search (words; kind: tag: bin: flag: use:ok|nc private:yes used:yes|no dur:>10 w:>=1920 fps:60 size: rating:; - excludes). info: one asset and its use. usage: where each asset is used (code strings, scenes, clips). tag, set: marks and rights. mv: a new id, in the library, the file name, the code and the clip params. rm: take an asset out (a used one needs --force). refresh: hash and probe again after a meant change. intra: encode footage to an H.264 pack in out/cache/assets/ (frame-exact footage in scenes, engine footageLayer). pack/fetch: the flat files of video/assets/ are assets of the GitHub release <id>-assets (video/assets.json): pack writes the manifest and prints the gh release upload command (not run) and refuses private assets, fetch downloads missing or changed files and checks each SHA-256 (both skip linked assets). cache: make the missing or outdated preview files in out/cache/assets/<sha>/ (probe.json, poster.webp, strip.webp, proxy.mp4 for footage above 1080p, with variable frame rate or a codec Chrome cannot play), one at a time; --prune removes the folders of content no asset has. add and adopt make the probe and poster at once. add --link registers a file where it is (the path goes into out/cache/links.json, never git). relink --search <folders>: find the moved files of linked assets by size, then SHA-256. derive <id> --from <ids> --tool <t> --version <v> -- <command...>: record how an asset was made. rebake <id>: run that command again (in the repository root) and take the new SHA-256s',
     options: {
@@ -978,9 +986,10 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   track: {
+    brief: 'motion capture from footage',
     pages: 'chrome',
     args: '<footage-id> --name <name> | people <footage-id> [--at s] | sheet <name> <times...> | check <name>',
-    summary: 'motion capture from footage (docs/ENGINE.md "Tracks"). <footage-id>: bake the footage asset into the track <name>: decode (ffmpeg), find and follow one person (YOLOX), 133 whole-body points (RTMW) on the GPU (DirectML), fill gaps, smooth, foot contacts, the face, and the pose of each rig (teto, mannequin). Writes video/assets/track/<name>.json and the channels video/assets/<name>.*.f32/f64/u8, registered as derived assets of the footage. Stop the render server first (the models need the GPU memory); run long clips as a job. people: the people of a frame, numbered as --person counts them. sheet: the footage frame with its points next to the video frame at each song time. check: gaps, low-score ranges, front-back flips, contacts',
+    summary: 'motion capture from footage (docs/ENGINE.md "Tracks"). Run pve models fetch first. <footage-id>: bake the footage asset into the track <name>: decode (ffmpeg), find and follow one person (YOLOX), 133 whole-body points (RTMW) on the GPU (DirectML), fill gaps, smooth, foot contacts, the face, and the pose of each rig (teto, mannequin). Writes video/assets/track/<name>.json and the channels video/assets/<name>.*.f32/f64/u8, registered as derived assets of the footage. Stop the render server first (the models need the GPU memory); run long clips as a job. people: the people of a frame, numbered as --person counts them. sheet: the footage frame with its points next to the video frame at each song time. check: gaps, low-score ranges, front-back flips, contacts',
     options: {
       ...PROJECT_OPT, ...JSON_OPT, ...SAMPLE_OPT,
       name: sOpt('the name of the track (its header asset id)'),
@@ -1086,6 +1095,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   models: {
+    brief: 'the ONNX models of pve track',
     args: 'list | fetch [id...]',
     summary: `the ONNX models of pve track (packages/mocap/models.json: source, SHA-256, size, licence, the date the licence was checked). fetch: download the models (all, or the ids) from their source into ${fromRoot(MODELS_DIR)}/ and check them`,
     options: { ...JSON_OPT },
@@ -1105,6 +1115,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   check: {
+    brief: 'lint video.json, expressions and scene files (under a second)',
     args: '',
     summary: 'validate and lint: inputs, video.json, expressions, overlaps, cuts off the beat, scene files, banned calls, missing features',
     options: { ...PROJECT_OPT, ...JSON_OPT, watch: bOpt('check again 150 ms after each change in video/ or user_input/ until Ctrl-C (one JSON line per run with --json)') },
@@ -1121,6 +1132,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   outline: {
+    brief: 'the resolved edit and the song, with times and bar.beat',
     args: '[clip...]',
     summary: 'the resolved edit and the song: clips, markers, sections, lyric lines, notes, with times and bar.beat; clip ids show only those clips and what is inside them',
     options: { ...PROJECT_OPT, ...JSON_OPT },
@@ -1137,6 +1149,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   find: {
+    brief: 'search lyrics, sections, markers and clips',
     args: '<text>',
     summary: 'lyric lines, words, syllables, sections, markers and clips that match, each with a time expression',
     options: { ...PROJECT_OPT, ...JSON_OPT },
@@ -1149,8 +1162,9 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   kit: {
+    brief: 'write video/KIT.md, the index of the scene modules',
     args: '',
-    summary: `write ${KIT_FILE}: an index of the scene modules (purpose, exports with file:line and doc, importers). Agents read it instead of searching the modules`,
+    summary: `write ${KIT_FILE}: an index of the scene modules (purpose, exports with file:line and doc, importers). Read it before you search the modules. pve check warns when it is out of date`,
     options: { ...PROJECT_OPT, check: bOpt(`exit 1 when ${KIT_FILE} is out of date; write nothing`) },
     async run(a) {
       const ref = findProject(projectOf(a));
@@ -1167,6 +1181,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   index: {
+    brief: 'write docs/ENGINE-INDEX.md, the index of the engine API',
     args: '',
     summary: `write ${INDEX_FILE}: an index of the public API of the engine (module, kind, signature, file:line and doc of each export). Agents read it before they write a helper in a scene`,
     options: { check: bOpt(`exit 1 when ${INDEX_FILE} is out of date; write nothing`) },
@@ -1184,6 +1199,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   api: {
+    brief: 'find an engine export by its job, before you write a helper',
     args: '<job or name...>',
     summary: 'find an engine export by its job, before you write a helper: "ease out", "cross product", "random with a seed", "wrap text into lines". Searches the names, signatures and docs of the engine exports and their GLSL functions, with synonyms. Each hit has its signature, file:line, the import line, the doc and a real use in a project. Reads the sources, so it is never out of date. Exit 1 when nothing fits',
     options: { ...JSON_OPT, n: sOpt('at most this many hits (default 5)') },
@@ -1198,6 +1214,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   dupes: {
+    brief: 'project code that repeats an engine export',
     args: '',
     summary: `project code that probably repeats an engine export: top-level functions, classes, values and GLSL functions of video/**/*.ts with the same or a close body or name as an export. One line per finding: project file:line, symbol, engine module, export and file:line, score, reason. Best score first. A "${IGNORE_MARK}" comment on the line of the symbol or on the line before, or an entry in ${IGNORE_FILE} (symbol, file.ts or file.ts:symbol, relative to video/), leaves a symbol out. NEW marks a strong finding that ${BASELINE_FILE} does not list: pve check fails on it. Exit 0 also with findings`,
     options: {
@@ -1229,6 +1246,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   at: {
+    brief: 'locate a bar, frame, time, lyric or range',
     args: '<where> [; <where>...]',
     summary: 'locate anything, one JSON object per line: bar 111, bar 111.3, beat 250, f5665, 1:34.4, line 38, syl 38.5, @marker, any time expression, a range a..b, or lyric text in romaji, Japanese or English. Gives time, frame, bar.beat, beat offset, section, clip, line and syllable with its glyph and phrase. Works on a song folder without video.json',
     options: {
@@ -1255,6 +1273,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   scene: {
+    brief: 'write a new scene from the template',
     args: 'new <name>',
     summary: 'write video/scenes/<name>.ts from the scene template (it renders as it is)',
     options: PROJECT_OPT,
@@ -1269,6 +1288,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   still: {
+    brief: 'PNG stills, contact sheets, before and after',
     args: '<time|from..to...> | --transition <id> | --note <id...>',
     summary: 'PNG stills at times (seconds or expressions: @marker, lyric:text, clip:id.start, bar:12+2b, f433) or over ranges from..to (at most 240 stills), across an Over transition, or at review notes',
     review: true, pages: 'any',
@@ -1382,6 +1402,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   board: {
+    brief: 'render a scene file that video.json does not name',
     review: true, pages: 'any',
     args: '<scene-file>',
     summary: 'one PNG of a scene file under the project folder that video.json does not name (e.g. video/scenes/script-board.ts), an exploratory board: type specimen, layout sketch, contact board of candidates. The scene is added to the page as a one-second clip long after the song. --video makes an MP4 of a board that moves (a lab that compares settings in motion)',
@@ -1441,6 +1462,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   props: {
+    brief: 'the models of a scene module alone, from five views',
     review: true, pages: 'any',
     args: '<props-file> [model...]',
     summary: 'a contact sheet of the models of a scene module: one row per model, one tile per view (front, back, side, top, wire) under a neutral studio light on a grid, each labelled with its size in metres and its triangles. The file exports a PropTable through propBoard() of pve/engine/props as its default scene (see docs/ENGINE.md)',
@@ -1482,6 +1504,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   rig: {
+    brief: 'poses, motion, faults and cost of a 2D figure',
     // regress compares with approved PNGs made on the default backend
     review: (a) => a.positionals[0] !== 'regress',
     pages: (a) => (a.positionals[0] === 'regress' ? 'chrome' : 'any'),
@@ -1646,6 +1669,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   subs: {
+    brief: 'export subtitles',
     args: '',
     summary: 'the subtitles of the project for YouTube, with the highlight of the player (sung now: yellow, sung before: white, to come: grey; every change is its own cue): <project>/out/subs/<id>.<lang>.<format>, one file per language, upload each as its own track. en: the English words or phrases. ja (a song with a lyric map): two rows, romaji above Japanese. Reads <project>/site/subtitles.json (generates it if missing)',
     options: {
@@ -1690,6 +1714,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   look: {
+    brief: 'contact sheets of clips, cuts or ranges',
     review: true, pages: 'any',
     args: '[clip...|clips|cuts|from..to...] | --transition <id>',
     summary: 'contact sheet of real frames with time, clip and bar.beat on each tile: the whole song, the named clips, `clips` (one tile per clip), `cuts` (both sides of every cut), times and ranges from..to (a time gives one tile, a range gives tiles spread over it), or an Over transition',
@@ -1743,6 +1768,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   probe: {
+    brief: 'numbers of a frame: objects, cameras, metrics, lyrics on screen',
     review: true, pages: 'any',
     args: '<time|from..to...> | --lyrics <clip...>',
     summary: 'named objects (scenes call mark from pve/engine/marks): list them at times, track one, or crop a fixed box; check that sung syllables are on screen; report cameras and metrics per frame',
@@ -1894,6 +1920,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   motion: {
+    brief: 'motion graphs of a range',
     review: true, pages: 'any',
     args: '<from..to...>',
     summary: 'motion graphs: render each frame of a range and draw how one thing moves, under the music. Without --of: list the things that move in the range (the camera of the picture, each camera, each marked object, each metric) and what each stem of the song does there. With --of: one PNG with a panel per channel: the value (left axis), its rate of change per second (right axis), the clips, the bars, camera switches and jumps (a step that stands out of its neighbours); audio lanes (env:, onset:, stems) on the same time axis. Read the PNG to judge easing, overshoot, stops and pops, and whether the picture moves with the music',
@@ -1989,6 +2016,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   bench: {
+    brief: 'GPU cost of effects and clips',
     pages: 'any',
     args: '[clip...|effect...]',
     summary: `GPU benchmarks: every effect and clip, or the named clips and effects; prints scene cost against the ${(1000 / 60).toFixed(1)} ms preview budget; appends to out/bench/results.jsonl (local), or with --record to the tracked bench/results.jsonl`,
@@ -2037,6 +2065,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   perf: {
+    brief: 'real-time playback: CPU frame times and missed frames',
     pages: 'any',
     args: '[clip...]',
     summary: 'real-time playback: plays the clips (all without names) one frame per animation frame, as the live preview does, with the software 2D canvas of every headless render; prints the CPU time of each render, the interval between frames, frames that missed a display refresh and the fps reached',
@@ -2122,6 +2151,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   live: {
+    brief: 'profile the studio page as a person sees it',
     pages: 'any',
     args: '[time...]',
     summary: 'the cost of the studio as a person sees it: loads the studio page (every clip, timeline, transport, panes) in a headed Chrome with the GPU 2D canvas, plays from each time (default: the start of each clip) and prints the profile of its performance pane (fps, frame time, JS of the render, WebGL GPU time, JS self and total time; saved to <project>/out/perf/). Use it when the studio plays slower than pve perf says',
@@ -2154,6 +2184,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   render: {
+    brief: 'render the video or a range to MP4 or WebM',
     pages: 'any',
     args: '',
     summary: 'MP4 or WebM of a range or the whole video: lossless segments per clip first, then one encode (H.264 with NVENC on the GPU by default); writes frames.jsonl and a render record (out/bench/results.jsonl)',
@@ -2287,6 +2318,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   'first-frame': {
+    brief: 'replace frame 0 of a video with an image',
     args: '<video> <image>',
     summary: 'replace the first frame of a video with an image (thumbnail for video platforms): the audio is copied, the video encoded again',
     options: {
@@ -2324,6 +2356,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   publish: {
+    brief: 'put a video or engine work on GitHub as one squash commit',
     args: '',
     summary: 'put a video on the web player (docs/SITE.md): the site data, the gate, the MP3 of the release site-audio (--upload, then a download that must match the SHA-256 of site/manifest.json), and one squash commit (the tree of HEAD on origin/<base>) for a pull request. Without --push it pushes nothing. It never pushes the working branch: a pull request shows every commit of its branch for good',
     options: {
@@ -2385,6 +2418,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   site: {
+    brief: 'data, build, preview and check of the web player',
     args: 'check [id...] | data <id> | build | preview',
     summary: 'the web player. check: a video plays (opens it in headless Chrome and in Firefox when there is one, presses Play, and fails on a page error, a failed request or a clock that stands. Writes a screenshot to out/site-check/. Default: the live site). data: write the static data of a project to projects/<id>/site/. build: build the player into out/site/. preview: serve that at http://localhost:4173/. A repository that has pve as a dependency can hold its own pages in site/ and its own files in public/',
     options: {
@@ -2421,6 +2455,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   run: {
+    brief: 'run a small script against a project',
     args: '<script.ts> [args...]',
     summary: 'run a small script against a project: its default export gets { project, film, roll, at, args } (types: ScriptContext of pve/cli/run). film(times) and roll(times, got) are the pictures of a video of dots without a browser, at(expression) is a time in seconds. The script can be anywhere (.scratch/ too): imports of pve/engine, pve/core and three resolve, so it does not have to stand in video/',
     options: { ...PROJECT_OPT },
@@ -2433,8 +2468,9 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   doc: {
+    brief: 'lint the docs and their word budgets, or write a dossier',
     args: 'lint [file.md...] | dossier',
-    summary: 'lint: check markdown docs for the rules they break most: dollar signs and LaTeX (the doc renderer reads them as math: write money as USD 134), curly quotes, semicolons in prose, machine paths. Code spans and fences are left out. Default: the .md files that the work tree changes. Exit 1 on a finding. dossier: the evidence of a project for a making-of paper as small markdown files (commits by week, review notes, benchmark and render records, modules, the edit), in .scratch/<id>/making-of/ (--out)',
+    summary: 'lint: check markdown docs for the rules they break most: dollar signs and LaTeX (the doc renderer reads them as math: write money as USD 134), curly quotes, semicolons in prose, machine paths. Code spans and fences are left out. Default: the .md files that the work tree changes. Also a finding: a file with more words than its budget in docs/budgets.json. Exit 1 on a finding. dossier: the evidence of a project for a making-of paper as small markdown files (commits by week, review notes, benchmark and render records, modules, the edit), in .scratch/<id>/making-of/ (--out)',
     options: { ...PROJECT_OPT, ...JSON_OPT, out: sOpt('dossier: the folder (default .scratch/<id>/making-of)') },
     async run(a) {
       const [sub, ...files] = a.positionals;
@@ -2442,7 +2478,7 @@ const COMMANDS: Record<string, Command> = {
         const list = files.length ? files.map((f) => path.resolve(f)) : changedDocs();
         const missing = list.filter((f) => !existsSync(f));
         if (missing.length) throw new UsageError(`file not found: ${missing.join(', ')}`);
-        const found = lintDocs(list);
+        const found = [...lintDocs(list), ...budgetFindings(ROOT, files.length ? list : undefined)];
         for (const f of found) console.log(a.values.json ? JSON.stringify(f) : `${f.file}:${f.line}  ${f.rule}  ${f.text}`);
         if (!a.values.json) console.log(`${found.length ? 'FAIL' : 'ok'}  ${list.length} file(s), ${found.length} finding(s)`);
         return found.length ? EXIT.error : EXIT.ok;
@@ -2457,6 +2493,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   clean: {
+    brief: 'move old command output to the Recycle Bin',
     args: '',
     summary: `move old command output to the Recycle Bin of Windows (nothing is deleted for good): prints the size of each folder first. Kinds: ${Object.entries(CLEAN_KINDS).map(([k, v]) => `${k} (${v.doc})`).join(', ')}. Never out/cache, sources or assets`,
     options: {
@@ -2497,6 +2534,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   frames: {
+    brief: 'contact sheet, changes and flashes of any video file',
     args: '<video|folder of PNG files>',
     summary: 'a contact sheet of any video file (a reference video, an earlier export) with ffmpeg alone: one tile every --every seconds or --n tiles over the range, each with its time in the video. No project, no browser',
     options: {
@@ -2546,6 +2584,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   notes: {
+    brief: 'list and resolve the review notes',
     args: '[<filter> | resolve <id>]',
     summary: 'the open director notes (from video/notes.json and video/notes/*.md) with time, bar.beat, clip and position; <filter> filters by note id or text; resolve marks a JSON note done',
     options: { ...PROJECT_OPT, ...JSON_OPT, all: bOpt('also the resolved notes') },
@@ -2570,8 +2609,9 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   gate: {
+    brief: 'every pre-commit check at once',
     args: '',
-    summary: 'every pre-commit check at once: tsc of each project of `bun run typecheck`, pve check, bun test, and the golden stills when the work tree changes the engine or pdoom_original. Stops at the first failure and prints its first lines. The whole output of each step goes to out/gate/<step>.log',
+    summary: 'every pre-commit check at once: tsc of each project of `bun run typecheck`, the word budgets of the docs, pve check, bun test, and the golden stills when the work tree changes the engine or pdoom_original. Stops at the first failure and prints its first lines. The whole output of each step goes to out/gate/<step>.log',
     options: { ...PROJECT_OPT, ...JSON_OPT, ...GATE_OPT, ...NO_PROJECT_OPT, 'keep-going': bOpt('run every step to its end after a failure') },
     async run(a) {
       const ref = gateProject(a);
@@ -2582,6 +2622,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   commit: {
+    brief: 'run the gate, then commit the named paths only (when the human asks)',
     args: '-m "<summary>"',
     summary: 'run the gate, then commit projects/<id>/ and the --paths and nothing else, with a Ran: list of the steps that passed. --files narrows the project to some of its paths, --exclude leaves files out, --patch commits hunks only, --no-project commits --paths without a project. The rest of the work tree and of the index stays as it is (other agents can work in it). Run it only when the human asks for a commit',
     options: {
@@ -2640,6 +2681,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   doctor: {
+    brief: 'check the tools, browsers and GPU of this computer',
     args: '',
     summary: 'Bun, ffmpeg and a short encode with the encoder of pve render, ffprobe, Chrome (PVE_CHROME) and Firefox (PVE_FIREFOX), GPU, timer query support, Lyric-Sync link, Vite and the command that starts it',
     options: { ...JSON_OPT, encoder: sOpt('the encoder to check: nvenc (default, as pve render), x264, av1 or vp9') },
@@ -2657,6 +2699,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   job: {
+    brief: 'run a command in the background',
     args: '<command> [args] [--wait] [--until-file <file>] | list [--json] [--all] | tail [id] [-n <lines>]',
     summary: `start a pve command in the background and return at once: prints the job id, the pid and the log (out/jobs/<id>.log). Use it for each command that can take longer than about a minute (look, render, bench, perf, gate). list: the jobs of the last day (state, exit code, seconds, the last log line; --all: every job). tail: the last lines of the log of a job (default: the newest)`,
     options: {
@@ -2708,6 +2751,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   diff: {
+    brief: 'compare two PNGs or two folders of PNGs',
     args: '<imageA.png> <imageB.png> | <folderA> <folderB>',
     summary: 'compare two PNG files: prints mean channel diff, max diff, differing pixels and their box (x0,y0-x1,y1). Exit 0 when the mean diff is at most --tol, else exit 1. Two folders: compare the PNG files of the same name, one line per pair and a total; a file in one folder only fails',
     options: {
@@ -2739,6 +2783,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   seam: {
+    brief: 'compare the first and the last frame (loop)',
     review: true, pages: 'any',
     args: '',
     summary: 'render the first frame (t = 0) and the last frame (t = duration - 1/fps) and compare them (loop seam check). Exit 0 when the mean diff is at most --tol, else exit 1',
@@ -2760,6 +2805,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   dots: {
+    brief: 'pictures and checks of a video of dots, without a browser',
     args: '<time|from..to|thing[@time|@from..to]|list>...',
     summary: 'look at a video of dots (pve/engine/dotpage) without a browser and without a GPU: moments of the song, each frame of a range, or a figure or a thing alone, on one sheet or as text. A thing is a name of `list`, or <file>#<export> of a file in video/scenes/. The project describes itself in video/dots.ts (DotVideo of pve/engine/dotvideo). The final check of a scene is still pve still, because the GPU draws a part of some shots',
     options: {
@@ -2900,6 +2946,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   order: {
+    brief: 'find the frame that leaves state behind',
     pages: 'any',
     args: '<target> [time|from..to...]',
     summary: 'find the frame that leaves state behind: render the target on a new page (the reference), then again after other frames, and compare (a frame must be a pure function of its time). The page loads only the clips of these frames. Default: one page, each time then the target. Exit 1 when a trial differs',
@@ -2961,6 +3008,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   nan: {
+    brief: 'find the draw call that writes NaN or Inf',
     pages: 'any',
     args: '<time|from..to...>',
     summary: 'find the draw call that writes NaN or Inf into a float target (it shows as a black dot or block after the next 8-bit pass). Renders each time with a readback after each draw: a draw that adds texels that are not finite is a source; prints its target, material, the box in frame px and where the page called it (file:line). Exit 1 when a frame has such texels',
@@ -2987,6 +3035,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   serve: {
+    brief: 'the render server that keeps Chrome warm',
     // the server serves the review commands, so it runs their backend. The commands reach its Chrome through the DevTools protocol
     review: true, pages: 'chrome',
     args: 'start | stop | status | run',
@@ -3030,6 +3079,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   wait: {
+    brief: 'wait for a background job',
     args: '[id]',
     summary: 'block until a job ends (default: the newest job), then print its log and exit with its exit code. It returns on the poll tick after the command ends. When the job still runs at the timeout: print the last lines of the log and exit 3. Wait again, or stop it with taskkill /PID <pid> /T /F',
     options: {
@@ -3046,6 +3096,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   chat: {
+    brief: 'a chat room for agents and the human',
     args: '<send|wait|read|status|clear>',
     summary: `a chat room for the agents of other harnesses and the human, in <project>/${CHAT_DIR}/<room>.jsonl (git ignores it). send appends a message. wait blocks until a message for --as comes (from another participant, to --as or to all), prints it and exits 0, or exits 3 at the timeout: wait again. read prints messages, status the counts, clear empties the room`,
     options: {
@@ -3142,6 +3193,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   golden: {
+    brief: 'compare the pdoom_original stills with the goldens',
     pages: 'chrome',
     args: '',
     summary: `compare one still of ${GOLDEN_PROJECT} per timeline entry (at its middle, scale 1, 1 sample) with tests/golden/<id>.png. Pass: max diff 0. A still that differs by 1 level in at most 2 pixels renders once more, and that render must have max diff 0. Exit 1 on a failure`,
@@ -3152,6 +3204,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   determinism: {
+    brief: 'the same pixels in any frame order',
     pages: 'any',
     args: '',
     summary: 'seek determinism: render seeded random times in time order, then shuffled, and compare the pixels of each time. A difference at 32-bit HDR precision is an order fault and fails. A difference at 16 bits only is the blend rounding of the GPU: reported, and the check passes (docs/ENGINE.md). Find the cause with pve order --seed',
@@ -3175,6 +3228,7 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   'verify-export': {
+    brief: 'check a finished full render',
     args: '',
     summary: 'check a full render: it decodes with no stream errors, its duration is the song duration (within 0.05 s), the video is H.264 (WebM: AV1 or VP9) at the size and fps of video.json (fps compared as a number), the audio is AAC with 2 channels at the sample rate of the mix (WebM: Opus, always 48000 Hz), the video and the audio each start at 0 s and end at the song duration (within 0.05 s)',
     options: { ...PROJECT_OPT, input: sOpt('MP4 or WebM file (default <project>/out/render/full/<id>-full.mp4, the render with no range)') },
@@ -3185,10 +3239,11 @@ const COMMANDS: Record<string, Command> = {
   },
 };
 
+/** The list of commands, one short line each. `pve help <command>` has the arguments and the details. */
 function usage(): string {
-  const w = Math.max(...Object.entries(COMMANDS).map(([n, c]) => `${n} ${c.args}`.length));
-  const lines = Object.entries(COMMANDS).map(([n, c]) => `  ${`${n} ${c.args}`.padEnd(w)}  ${c.summary}`);
-  return `usage: pve <command> [args] [options]\nMost commands take --project <id|path> (-p). pve help <command> (or --help) lists the options of a command.\n\ncommands:\n${lines.join('\n')}`;
+  const w = Math.max(...Object.keys(COMMANDS).map((n) => n.length));
+  const lines = Object.entries(COMMANDS).map(([n, c]) => `  ${n.padEnd(w)}  ${c.brief}`);
+  return `usage: pve <command> [args] [options]\nMost commands take --project <id|path> (-p).\npve help <command> (or --help): arguments, options and details. pve help <words>: the commands and options with these words.\n\ncommands:\n${lines.join('\n')}`;
 }
 function commandHelp(name: string, cmd: Command): string {
   const lines = [
@@ -3237,7 +3292,7 @@ async function main(argv: string[]): Promise<number> {
   }
   const cmd = COMMANDS[name];
   if (!cmd) {
-    console.error(`pve: unknown command '${name}'\n\n${usage()}`);
+    console.error(`pve: unknown command '${name}'. pve help lists the commands, pve help <words> finds one`);
     return EXIT.usage;
   }
   if (rest.includes('--help') || rest.includes('-h')) {

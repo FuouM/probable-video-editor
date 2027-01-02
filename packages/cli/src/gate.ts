@@ -1,10 +1,11 @@
 // pve gate: every check that must pass before a commit, in parallel, with one short report.
-// Steps: one `tsc -p` per project of the root `typecheck` script, `pve check`, `bun test` and `golden`.
+// Steps: one `tsc -p` per project of the root `typecheck` script, the word budgets of the docs, `pve check`, `bun test` and `golden`.
 // The first failure stops the other steps (a failed typecheck makes the long steps worthless).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { killTree, PVE_CMD, ROOT } from './browser';
 import { checkProject } from './check';
+import { budgetFindings } from './docs';
 import { loadIgnore } from './ignore';
 import { fmtCounts, fmtProblem } from './out';
 import type { ProjectRef } from './project';
@@ -113,9 +114,9 @@ export function porcelain(): string {
 export interface GateOptions {
   golden: GoldenMode;
   failFast: boolean;
-  /** Step names to leave out: `typecheck` (all `typecheck:*`), `check`, `test`, `golden`. */
+  /** Step names to leave out: `typecheck` (all `typecheck:*`), `docs`, `check`, `test`, `golden`. */
   skip: string[];
-  /** Optional step names to run exclusively: `typecheck`, `check`, `test`, `golden`, `determinism`. */
+  /** Optional step names to run exclusively: `typecheck`, `docs`, `check`, `test`, `golden`, `determinism`. */
   only?: string[];
   /** Add the step `determinism`: pve determinism --changed on the project (the clips that the work tree changes). */
   determinism?: boolean;
@@ -137,6 +138,13 @@ export function gateSteps(ref: ProjectRef | null, o: GateOptions, porcelain: str
   const tsc = path.join(ROOT, 'node_modules/.bin', process.platform === 'win32' ? 'tsc.exe' : 'tsc');
   const steps: GateStep[] = [
     ...typecheckProjects(pkg.scripts.typecheck ?? '').map((p): GateStep => ({ name: `typecheck:${p}`, cmd: [tsc, '-p', p], show: 'head' })),
+    {
+      name: 'docs',
+      async fn() {
+        const found = budgetFindings(ROOT);
+        return { ok: !found.length, output: found.map((f) => `${f.file}: ${f.text}`).join('\n') };
+      },
+    },
     ...(ref ? [{
       name: 'check',
       show: 'head' as const,
