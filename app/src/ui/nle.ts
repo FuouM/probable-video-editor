@@ -253,6 +253,13 @@ export class NleStudio {
     this.transport.update({ follow: this.follow });
     document.getElementById('menu-follow')?.setAttribute('aria-pressed', String(this.follow));
   }
+  /** One step slower (-1) or faster (1). */
+  private stepSpeed(dir: -1 | 1) {
+    const SPEEDS = [0.25, 0.5, 1.0, 2.0];
+    const idx = SPEEDS.findIndex((s) => Math.abs(s - this.speed) < 0.01);
+    const next = SPEEDS[idx + dir];
+    if (idx >= 0 && next) this.setSpeed(next);
+  }
   private setSpeed(speed: number) {
     this.speed = speed;
     try {
@@ -412,9 +419,13 @@ export class NleStudio {
       } else if (ev.key === ',') {
         ev.preventDefault();
         this.seek(stepFrames(this.t, this.videoFps, -1));
+      } else if (ev.shiftKey && ev.key.toLowerCase() === 'j') {
+        ev.preventDefault();
+        this.stepSpeed(-1);
       } else if (ev.key === 'l' || ev.key === 'L') {
         ev.preventDefault();
-        if (!ev.repeat) this.toggleLoop();
+        if (ev.shiftKey) this.stepSpeed(1);
+        else if (!ev.repeat) this.toggleLoop();
       } else if (ev.key === 'Home') {
         ev.preventDefault();
         this.seek(0);
@@ -428,21 +439,13 @@ export class NleStudio {
         if (prev) this.seek(prev.start);
       } else if (ev.key === 'f' || ev.key === 'F') {
         ev.preventDefault();
-        if (!ev.repeat) this.toggleFollow();
-      } else if (ev.key === 'J' || (ev.key === '[' && ev.shiftKey)) {
-        ev.preventDefault();
-        const SPEEDS = [0.25, 0.5, 1.0, 2.0];
-        const idx = SPEEDS.findIndex((s) => Math.abs(s - this.speed) < 0.01);
-        if (idx > 0) this.setSpeed(SPEEDS[idx - 1]!);
-      } else if ((ev.key === 'L' && ev.shiftKey) || (ev.key === ']' && ev.shiftKey)) {
-        ev.preventDefault();
-        const SPEEDS = [0.25, 0.5, 1.0, 2.0];
-        const idx = SPEEDS.findIndex((s) => Math.abs(s - this.speed) < 0.01);
-        if (idx >= 0 && idx < SPEEDS.length - 1) this.setSpeed(SPEEDS[idx + 1]!);
+        if (ev.repeat) return;
+        if (ev.shiftKey) this.toggleFullscreen();
+        else this.toggleFollow();
       } else if (ev.key === 'n' || ev.key === 'N') {
         ev.preventDefault();
         if (!ev.repeat) this.notesEditor.toggle();
-      } else if (ev.key === 'F11' || (ev.key === 'F' && ev.shiftKey)) {
+      } else if (ev.key === 'F11') {
         ev.preventDefault();
         if (!ev.repeat) this.toggleFullscreen();
       } else if (ev.key === 'm' || ev.key === 'M') {

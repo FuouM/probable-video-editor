@@ -85,7 +85,7 @@ export class NleFullscreenControls {
           <button class="daw-tbtn" id="fs-btn-mute" title="Mute (M)" aria-label="Mute"></button>
           <input class="daw-range daw-player-vol" id="fs-vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" title="Volume (Up / Down)" />
         </div>
-        <label class="daw-player-field" title="Playback speed ( < and > )">
+        <label class="daw-player-field" title="Playback speed (Shift+J and Shift+L)">
           <span class="sw-muted">SPEED:</span>
           <select class="input-field ds-select" id="fs-speed" aria-label="Playback speed">
             <option value="0.25">0.25×</option>

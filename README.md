@@ -119,10 +119,11 @@ Open http://localhost:5173/?project=igaku, or name another project. Add `&t=40` 
 | `,` / `.` | Step one frame backward or forward |
 | `[` / `]` | Jump to previous or next timeline clip |
 | `l` | Loop current clip |
+| Shift+J / Shift+L | Play slower or faster |
 | Home | Go to the start |
 | Page Up / Page Down | Go to the previous or next section |
 | `f` | Follow the playhead in the timeline |
-| F11 | Fullscreen |
+| F11 / Shift+F | Fullscreen |
 | `n` | Notes pane |
 | `a` | Asset library |
 | `c` | Chat pane |
