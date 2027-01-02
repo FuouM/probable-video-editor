@@ -1,6 +1,6 @@
 # pve: Probable Video Editor
 
-pve is an engine and studio for code-rendered music videos. Every frame is a deterministic function of song time. The live browser preview and the offline 1080p60 (or 4K60) export generate identical pixels.
+pve is an engine and studio for code-rendered music videos. Every frame is a deterministic function of song time. The live browser preview and the offline export (1080p or 4K) generate identical pixels.
 
 The agent workflow is in [`skills/pve/SKILL.md`](skills/pve/SKILL.md).
 
@@ -50,7 +50,7 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 
 ### 6. `pdoom_original` - mexicat
 - **Track**: "I'm Upping My P(doom)" (156.650 s duration).
-- **Architecture**: 22 clips and 42 scene modules with word-synced karaoke typography, GPU line batches, raymarched rooms, and procedural Shoggoth iris shaders.
+- **Architecture**: 22 clips and 43 scene modules with word-synced karaoke typography, GPU line batches, raymarched rooms, and procedural Shoggoth iris shaders.
 - **Treatment**: The creative concept and plate-by-plate treatment are in [`projects/pdoom_original/video/treatment.md`](projects/pdoom_original/video/treatment.md).
 
 ## Repository Layout
@@ -71,7 +71,7 @@ This repository contains six code-rendered music videos. A seventh project, `chi
 - Google Chrome. To use another Chrome or Chromium build, set `PVE_CHROME` to the path of its executable.
 - Firefox (optional), the second browser: `--browser firefox` renders and measures in it. The commands find an installed Firefox, or a portable one in `out/cache/firefox/`. `PVE_FIREFOX` sets another path.
 - FFmpeg and ffprobe (with libx264 and AAC support). `pve render` encodes with NVENC by default. Without an NVIDIA GPU, use `--encoder x264`. For WebM output, FFmpeg also needs libopus and libsvtav1 (or libvpx).
-- A song folder from [Lyric-Sync](https://github.com/FuouM/Lyric-Sync) for a new video. `bun install` gets the part of Lyric-Sync that reads it
+- A song folder from [Lyric-Sync](https://github.com/FuouM/Lyric-Sync) for a new video. `bun install` gets the part of Lyric-Sync that reads it.
 
 Run `bun run pve doctor` to check these tools.
 
@@ -136,7 +136,7 @@ Run commands from the repository root. `bun run pve help` lists them all.
 ```sh
 bun run pve check -p igaku                  # lint the edit, the expressions and the scenes
 bun run pve outline -p igaku                # print clips, markers, sections and notes
-bun run pve still 38.68 @drop lyric:fall -p breaked_neuro   # full-size frames
+bun run pve still 38.68 @mirror lyric:fall -p breaked_neuro   # full-size frames
 bun run pve look cuts -p breaked_neuro      # contact sheet of every cut
 bun run pve bench -p breaked_neuro          # GPU benchmark
 bun run pve render -p god_ish --samples auto   # the full video
@@ -197,7 +197,7 @@ bun run determinism
 - **`sardine`**: "イワシがつちからはえてくるんだ" by Koronba. Original MV by Koronba. Timing from the UTAU projects and a fan MIDI. English is a fan translation.
 - **`igaku`**: "イガク" by Haraguchi Sasuke (原口沙輔), sung by Kasane Teto (重音テト). English translation by Incredibleflesh (`projects/igaku/user_input/lyrics.map.json`).
 - **`meltdown`**: "炉心融解" by iroha(sasaki), words by kuma(alfred), sung by Kagamine Rin (© Crypton Future Media, INC.). The first video is by nagimiso. The mix and the notes come from the stems and the project that the composer published. English translation: Project DIVA F 2nd, edited by bluepenguin and Mafuyu (`projects/meltdown/user_input/lyrics.map.json`). A fan work without profit.
-- **Fonts**: Archivo, IBM Plex Mono, Cormorant Garamond, UnifrakturMaguntia, Pirata One, IM Fell English, Noto Sans, Noto Sans JP, Noto Serif JP, DotGothic16, Fusion Pixel (SIL Open Font License). Single-stroke EMS and Hershey fonts (OFL and Public Domain).
+- **Fonts**: Archivo, IBM Plex Mono, Cormorant Garamond, UnifrakturMaguntia, Pirata One, IM Fell English, Noto Sans, Noto Sans JP, Noto Serif JP, DotGothic16, Fusion Pixel, Silkscreen (SIL Open Font License). Single-stroke EMS and Hershey fonts (OFL and Public Domain).
 - **Browser export**: [Mediabunny](https://github.com/Vanilagy/mediabunny) and `@mediabunny/aac-encoder` (MPL-2.0). The AAC encoder holds a build of FFmpeg (LGPL-2.1 or later).
 
 ## License

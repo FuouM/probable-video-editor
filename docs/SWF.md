@@ -9,7 +9,7 @@ A SWF file is untrusted input.
 - No ActionScript runs. pve does not run AS1, AS2 or AS3 code, in Node or in the browser.
 - The parser (`swfkit/format`, in the package swfkit) checks every read against the end of its data. A bad file gives a `SwfError`. The uncompressed size has a limit (256 MB), and so has the tag count.
 - A broken definition (one shape, one bitmap) becomes a warning. The other definitions still load.
-- pve decodes the JPEG bitmaps itself (`decodeJpeg` of `swfkit/format`), as Flash Player decodes them (see "JPEG" below). A JPEG that is not baseline or extended sequential (a progressive JPEG) gives a `SwfError`. ffmpeg decodes the PNG and GIF bitmaps and the sound, and encodes the embedded video, from pipes. Only the `pipe` protocol is open (`file` too for the audio and video outputs), so a file cannot make ffmpeg open other files or the network.
+- pve decodes the JPEG bitmaps itself (`decodeJpeg` of `swfkit/format`), as Flash Player decodes them (see "JPEG" in `docs/RENDERING.md` of swfkit). A JPEG that is not baseline or extended sequential (a progressive JPEG) gives a `SwfError`. ffmpeg decodes the PNG and GIF bitmaps and the sound, and encodes the embedded video, from pipes. Only the `pipe` protocol is open (`file` too for the audio and video outputs), so a file cannot make ffmpeg open other files or the network.
 - LZMA files (`ZWS`) are not read yet.
 
 ## Steps
@@ -115,7 +115,7 @@ A converted movie is source material, as the scenes of other projects are. The s
 
 `SwfLibrary` (`swfkit/library`) gives the symbols to any scene:
 
-- `SwfLibrary.load(renderer, w, h, url, names)` loads a movie folder (`${this.ctx.assets}swf/<movie>/`) for the engine renderer and a frame of `w` x `h` device px.
+- `SwfLibrary.load(renderer, w, h, url, names)` loads a movie folder (`movieUrl(this.ctx, '<movie>')` of `pve/engine/swf/movie`) for the engine renderer and a frame of `w` x `h` device px.
 - `draw(layers, view, px)` draws a list of layers: `{ sym, depth, at, alpha, cx, ratio, filters, blend, mask, tick }`. `tick` is the tick of a sprite's own timeline. The sprite plays as in Flash (its `stop()` and its loops). Call it between `lib.renderer.begin(bg)` and `lib.renderer.end(out)`. `lib.renderer.clip(rect)` clips what follows to a rectangle of device px, and `lib.renderer.fillRect(rect, colour)` fills one.
 - `clip(sym, tick)` gives a sprite on a tick of its own timeline.
 - The art is data. `shape(sym)` gives the fills, lines and paths of a shape or morph to change. Call `changed(sym)` after the change. `warp(sym, fn)` moves every point of a shape. `recolor(from, to, syms?)` replaces a colour. `copy(sym, name)` makes a copy under a new id, so a change does not change the other uses. `define(char, name)` adds a new character (a shape or a sprite that code builds).

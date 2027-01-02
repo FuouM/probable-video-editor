@@ -3071,7 +3071,7 @@ const COMMANDS: Record<string, Command> = {
     // the server serves the review commands, so it runs their backend. The commands reach its Chrome through the DevTools protocol
     review: true, pages: 'chrome',
     args: 'start | stop | status | run',
-    summary: 'the render server: keeps a dev server and a headless Chrome running between commands. While it runs, every command opens its pages in that Chrome (no start of Vite and Chrome), and still, look, probe, seam and nan reuse a warm page of the same clips (no page boot). A warm page with older sources than the files closes and boots again. start: in the background, prints the state (and returns at once when one runs); stop; status: the state and the pages; run: in this process. It serves the commands of its ANGLE backend (PVE_ANGLE) and Chrome binary (PVE_CHROME) only. PVE_NO_SERVE=1 makes a command start its own',
+    summary: 'the render server: keeps a dev server and a headless Chrome running between commands. While it runs, every command opens its pages in that Chrome (no start of Vite and Chrome), and still, look, probe, motion, seam and track sheet reuse a warm page of the same clips (no page boot). A warm page with older sources than the files closes and boots again. start: in the background, prints the state (and returns at once when one runs); stop; status: the state and the pages; run: in this process. It serves the commands of its ANGLE backend (PVE_ANGLE) and Chrome binary (PVE_CHROME) only. PVE_NO_SERVE=1 makes a command start its own',
     options: {
       ...JSON_OPT,
       idle: sOpt('minutes without a command, then the server stops (default 30). A warm page that no command used for 5 min closes earlier (it holds GPU memory)'),

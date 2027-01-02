@@ -1,6 +1,6 @@
 // `pve serve`: the render server. It keeps a dev server and a headless Chrome running between commands, so a command
-// skips the start of Vite and Chrome (about 2 s), and the commands that only render frames (still, look, probe, seam,
-// nan) reuse a warm page of the same project and clips (it skips the page boot and the scene init too). The server
+// skips the start of Vite and Chrome (about 2 s), and the commands that only render frames (still, look, probe, motion,
+// seam, track sheet) reuse a warm page of the same project and clips (it skips the page boot and the scene init too). The server
 // writes out/cache/serve.json; every command reads it and opens its pages in that Chrome (browser.ts withPages).
 // A warm page loaded the sources of one moment: a command that finds a newer source file (app, engine, core, project)
 // closes it and boots a new one. The server stops after it is idle for --idle minutes.

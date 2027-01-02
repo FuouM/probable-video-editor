@@ -8,11 +8,11 @@ This paper records the production history, creative evolution, engineering hards
 
 - **Track**: `god_ish` (PinocchioP cover and procedural music video).
 - **Tempo**: Dual-tempo architecture:
-  - 142 BPM primary drive ($0.00\text{ s} - 92.12\text{ s}$ and $129.40\text{ s} - 202.10\text{ s}$).
-  - 103 BPM downshifted sermon and interlude ($92.12\text{ s} - 129.40\text{ s}$).
+  - 142 BPM primary drive (0.00 s to 92.12 s and 129.40 s to 202.10 s).
+  - 103 BPM downshifted sermon and interlude (92.12 s to 129.40 s).
   - First downbeat: 7.607 s.
 - **Duration**: 202.100 seconds (engine film length 03:22.100, with 6,063 frames at 30 fps).
-- **Aspect Ratio**: Flat 16:9 widescreen canvas ($1920\times 1080$).
+- **Aspect Ratio**: Flat 16:9 widescreen canvas (1920x1080).
 - **Camera Policy**: Strictly locked orthographic camera. No screen zooms, dollies, punch-ins, or camera shakes.
 - **Technology Stack**: WebGL fragment shaders, HTML5 Canvas 2D, WebCodecs GPU master encoding, ANGLE Direct3D 11 backend, SolidJS NLE studio, and TypeScript scene graphs.
 - **Objective**: Construct a generative visual universe that manifests the creative thesis: *"Every copy is a little less god, and the last copy becomes an original."*
@@ -141,7 +141,7 @@ The camera must remain a motionless observer. Energy must emerge from internal t
    > *"The copy seams work well. Staged, music-locked motion gives each era weight."*
 
 2. **The 24×12 Peel Tile Fall**:
-   In the `peel` transition between `epigone` and `last`, the surface shatters into a $24\times 12$ grid of stamp cards that tumble downward under gravity on kick transients. Crucially, the sung lyrics remain anchored in place until their vocal duration concludes. The director praised the physical balance between destruction and readability.
+   In the `peel` transition between `epigone` and `last`, the surface shatters into a 24 x 12 grid of stamp cards that tumble downward under gravity on kick transients. Crucially, the sung lyrics remain anchored in place until their vocal duration concludes. The director praised the physical balance between destruction and readability.
 
 3. **The Simulated Annealing Breakthrough (Script E2)**:
    After multiple failed iterations on generative glyphs, the assistant formulated a simulated annealing algorithm to optimize vector stroke routes. The director selected the E2 candidate set:
@@ -269,7 +269,7 @@ flowchart TD
 
 ### 15. Transition 6: `peel` (02:53.72 – 02:55.02 s)
 - **Concept**: Physical structural failure and tile shedding under gravity.
-- **Architecture**: The surface shatters into a $24\times 12$ grid of stamp cards. On the final three kick transients, cards tilt upward and tumble off the screen under gravitational acceleration. Crucially, tiles holding active lyrics remain anchored to the screen until sung syllables complete.
+- **Architecture**: The surface shatters into a 24 x 12 grid of stamp cards. On the final three kick transients, cards tilt upward and tumble off the screen under gravitational acceleration. Crucially, tiles holding active lyrics remain anchored to the screen until sung syllables complete.
 
 ### 16. Plate 9: `last` (Cascading Stamps Climax, 02:55.02 – 03:08.56 s)
 - **Concept**: Maximum visual density and entropy.
@@ -292,12 +292,14 @@ The project manages four distinct typographic traditions:
 
 ### 2. The Statistical Markov N-Gram Engine (`parrot`)
 In Plate 5, the assistant implemented a real predictive language engine. A corpus of Japanese lyrics was parsed into an n-gram transition matrix:
-$$P(w_t \mid w_{t-1}, w_{t-2}) = \frac{C(w_{t-2}, w_{t-1}, w_t)}{C(w_{t-2}, w_{t-1})}$$
+```text
+P(w[t] | w[t-1], w[t-2]) = C(w[t-2], w[t-1], w[t]) / C(w[t-2], w[t-1])
+```
 
 Before each syllable onset:
 - The system queries the transition matrix for candidate continuations.
 - It displays the top candidate glyphs in a fan-shaped UI with exact probability bars.
-- When the sung lyric matches a low-probability candidate ($P < 0.05$), the system computes high information surprisal ($I = -\log_2 P$), causing the glyph to illuminate in bright red.
+- When the sung lyric matches a low-probability candidate (`P < 0.05`), the system computes high information surprisal (`I = -log2(P)`), causing the glyph to illuminate in bright red.
 
 ### 3. KanjiVG Vector Synthesis and Simulated Annealing (Script E2)
 Creating the New Script for Plate 10 represented the most difficult algorithmic challenge of the project. The script needed to look genuinely novel while remaining legible as Japanese kanji and kana.
@@ -315,11 +317,15 @@ Creating the New Script for Plate 10 represented the most difficult algorithmic 
 To satisfy these strict geometric constraints across all 31 required glyphs, the assistant built an offline simulated annealing optimizer (`scripts/anneal-script.ts`).
 
 The cost function penalized:
-$$E = w_1 \cdot N_{\text{intersections}} + w_2 \cdot N_{\text{segments}} + w_3 \cdot D_{\text{angle}} + w_4 \cdot D_{\text{KanjiVG}}$$
-where $D_{\text{angle}}$ penalizes deviations from 45-degree increments, and $D_{\text{KanjiVG}}$ penalizes divergence from the original character's topological skeleton.
+```text
+E = w1 * N_intersections + w2 * N_segments + w3 * D_angle + w4 * D_KanjiVG
+```
+where `D_angle` penalizes deviations from 45-degree increments, and `D_KanjiVG` penalizes divergence from the original character's topological skeleton.
 
 The temperature schedule cooled over 50,000 iterations:
-$$T_{k+1} = 0.995 \cdot T_k$$
+```text
+T[k+1] = 0.995 * T[k]
+```
 
 Candidate set **E2** achieved optimal convergence: zero self-intersections, sharp 45-degree mitered joints, and clear legibility. The resulting vector paths were baked directly into `projects/god_ish/video/scenes/new-script.ts` to ensure zero runtime overhead during browser playback.
 
@@ -340,7 +346,7 @@ Actual rasterization occurs synchronously on the CPU only when:
 1. `gl.texSubImage2D` is called to upload the canvas into a WebGL texture.
 2. A subsequent `ctx.drawImage` reads from that canvas.
 
-Because the engine uploaded full $1920\times 1080$ canvases on every frame, CPU rasterization stalled the main thread for 35 to 45 ms per frame, creating massive playback hitches.
+Because the engine uploaded full 1920x1080 canvases on every frame, CPU rasterization stalled the main thread for 35 to 45 ms per frame, creating massive playback hitches.
 
 #### The Architectural Solutions:
 1. **`willReadFrequently` Flagging**: Added `{ willReadFrequently: true }` to all auxiliary canvases, forcing software memory backing and eliminating expensive GPU-to-CPU readback syncs.
@@ -368,9 +374,8 @@ When exporting YouTube subtitles via the new `pve subs` CLI, the team encountere
 
 #### The Discovery & Fix:
 - **Root Cause**: The YouTube web player requires consecutive subtitle cues to share identical boundary timestamps (`cue[i].end === cue[i+1].start`). Any gap larger than 0 ms causes the player to unmount and remount the DOM subtitle container, creating visible screen flicker.
-- **Centisecond Quantization**: YouTube Studio quantizes all cues to whole centiseconds ($0.01\text{ s}$). Subtitles must round to two decimal places:
-  $$\text{time}_{\text{cue}} = \frac{\lfloor 100 \cdot t + 0.5\rfloor}{100}$$
-- **Closing Micro-Gaps**: Dropping short phonetic syllables ($< 20\text{ ms}$) created micro-gaps under 50 ms. The quantizer was updated to automatically extend `cue[i].end` to match `cue[i+1].start` whenever a gap is smaller than 50 ms.
+- **Centisecond Quantization**: YouTube Studio quantizes all cues to whole centiseconds (0.01 s). Subtitles must round to two decimal places: `cue = floor(100 * t + 0.5) / 100`.
+- **Closing Micro-Gaps**: Dropping short phonetic syllables (under 20 ms) created micro-gaps under 50 ms. The quantizer was updated to automatically extend `cue[i].end` to match `cue[i+1].start` whenever a gap is smaller than 50 ms.
 - **Whitespace Separation**: Subtitle styling spans (`<span tts:color="...">`) must be strictly trimmed. Whitespace between words must be emitted as plain text outside styled spans so that spaces do not inherit highlight colors.
 - **Two-Row Japanese Subtitles**: For Japanese tracks with romaji companions, the engine generates synchronized two-row cues: romaji on line 1, kanji/kana on line 2, separated by `<br/>` in TTML and newline in SRT.
 
@@ -451,13 +456,13 @@ Innovations authored during `god_ish` were abstracted into core packages:
 
 1. **`pve subs` (`packages/cli/src/subs.ts`)**:
    Native CLI command generating YouTube-compatible TTML and SRT subtitle tracks with gapless centisecond quantization, active token yellow highlighting (`#FFD84A`), completed white text, and bilingual 2-row formatting.
-2. **`pve at` (`packages/cli/src/at.ts`)**:
+2. **`pve at` (`packages/cli/src/locate.ts`)**:
    Query CLI locating bars, beats, seconds, frames, and lyric syllables across multi-BPM songs using unified expressions (`pve at "bar 111"`).
-3. **`first-frame` (`scripts/first-frame.ts`)**:
+3. **`first-frame` (`packages/cli/src/first-frame.ts`)**:
    Automated utility replacing frame 0 of a master video with an image cover using FFmpeg overlay filtering and x264 re-encoding.
-4. **`pve board` / `pve look` (`packages/cli/src/look.ts`)**:
+4. **`pve board` / `pve look` (`packages/cli/src/main.ts`)**:
    Visual contact sheet generator rendering tiled preview boards across all timeline clips with embedded timestamp overlays.
-5. **`ctx.renderClip` (`packages/engine/src/timeline.ts`)**:
+5. **`ctx.renderClip` (`packages/engine/src/engine.ts`)**:
    Multi-scene rendering interface enabling live cross-clip compositing during complex transition windows.
 6. **Vertical Typesetting (`packages/engine/src/type.ts`)**:
    `vcells` and `drawV` helpers providing robust CJK vertical typographic layout, glyph rotation, and punctuation centering.
@@ -477,7 +482,7 @@ Innovations authored during `god_ish` were abstracted into core packages:
 - **Runtime**: Chromium 138.0.7204.101 headless / Bun 1.4.4.
 
 ### 2. Scene-by-Scene GPU Execution Benchmarks
-Measured via GPU timer queries across 30 samples at $1920\times 1080$ resolution:
+Measured via GPU timer queries across 30 samples at 1920x1080 resolution:
 
 | Scene / Pass ID | Median GPU Time | P90 GPU Time | Compile Time | Description |
 |---|---|---|---|---|
@@ -496,7 +501,7 @@ Measured via GPU timer queries across 30 samples at $1920\times 1080$ resolution
 | `scene.new` | 1.00 ms | 1.96 ms | 25.1 ms | New Script 31-glyph vector folio and snake assembly |
 | `scene.feed` | 2.17 ms | 2.65 ms | 32.6 ms | Transition 1: Lead slug inversion and tray drop |
 | `scene.forme` | 2.53 ms | 3.24 ms | 50.0 ms | Transition 2: Letterpress bed lockup and ink roller |
-| `scene.peel` | 3.00 ms | 4.15 ms | 21.7 ms | Transition 6: $24\times 12$ card gravitational collapse |
+| `scene.peel` | 3.00 ms | 4.15 ms | 21.7 ms | Transition 6: 24 x 12 card gravitational collapse |
 | **Full Master Render** | **2.86 ms** | **4.65 ms** | — | **Full 6,063 frame master export (30 fps locked)** |
 
 ---
@@ -507,7 +512,7 @@ Measured via GPU timer queries across 30 samples at $1920\times 1080$ resolution
 2. **Beware the Deferred Canvas2D Raster Trap**: In software-composited 2D canvases, drawing commands are recorded, not rasterized. Synchronous rasterization occurs on `texSubImage2D` texture upload. Cache settled layers, flag auxiliary canvases with `willReadFrequently`, and track dirty regions with `live()` hooks.
 3. **Substrates Over Surface Color**: Do not merely draw colored shapes on white canvases. Establish a metaphysical base substrate (such as red or blue) that permanently underlies the visual universe, exposing it through physical incisions, worn ink, cracks, and paper cuts.
 4. **Physical Continuity Across Cuts**: Do not rely on generic fades, wipes, or glitch effects. Build physical copy transitions where the preceding era's own geometry continues into the next scene (lead slugs falling into trays, sorts locking into presses, surfaces peeling under gravity).
-5. **Gapless Centisecond Subtitles**: Consecutive subtitle cues must touch without gaps (`cue[i].end === cue[i+1].start`) rounded to whole centiseconds ($0.01\text{ s}$). Gaps larger than 0 ms cause the YouTube web player to unmount and remount subtitle DOM nodes, triggering screen flicker.
+5. **Gapless Centisecond Subtitles**: Consecutive subtitle cues must touch without gaps (`cue[i].end === cue[i+1].start`) rounded to whole centiseconds (0.01 s). Gaps larger than 0 ms cause the YouTube web player to unmount and remount subtitle DOM nodes, triggering screen flicker.
 6. **Trim Highlighted Subtitle Spans**: Whitespace between subtitle words must reside outside colored styling tags (`<span>` or `<font>`). Trailing spaces baked into highlight tags cause visual spacing artifacts in online players.
 7. **Replace Frame 0 for Video Covers**: Platforms frequently use frame 0 as the preview thumbnail. Use an FFmpeg overlay filter enabled exclusively on frame 0 (`overlay=enable='eq(n\,0)'`) and re-encode video with x264 to guarantee thumbnail alignment.
 8. **Never Execute Unprompted Destructive Git Commands**: Autonomous agents must never run destructive git operations to undo edits unless explicitly commanded by the user. Always fix problems forward or edit code surgically.

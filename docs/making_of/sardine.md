@@ -21,7 +21,7 @@ The paper is a reference for people who direct code-rendered videos with agents.
 | Code at the end | 103 scene files, about 25,300 lines in `projects/sardine/video/scenes/`. 13 engine modules promoted out of the project, about 2,700 lines. A 729-line treatment. A 1,147-line generated API index (`KIT.md`) |
 | History | 86 commits touch `projects/sardine`. The squash merge to `main` is `9d64fc1`: 232 files, +64,296 and -494 lines |
 | Authors | A human director (credited as "idea guy: FM") and Claude agents. The on-screen credit reads `VISUALS: CLAUDE FABLE 5.2 & OPUS 5.5, GEMINI 4 ARGON` |
-| Cost | About \$979 at list API prices for the sardine work alone (section 8.6). An estimate from the logs, not a bill |
+| Cost | About USD 979 at list API prices for the sardine work alone (section 8.6). An estimate from the logs, not a bill |
 
 ### Core findings
 
@@ -217,7 +217,7 @@ The director then said: *"ok i think you can basically try to do the entire musi
 - A deterministic physics bake (Rapier): bake at `init()`, sample at render time, so scrubbing and stills stay bit-identical (`c10f9a4`).
 - Prop and set kits: a KiHa 40 diesel car, a station, a home, a sardine, tuna.
 
-The build ran into quota on both days (*"start wrapping up, we are near the 5h quota"*; *"yeah sadly you ran out of quota before everyone finished"*). Subagents died or looped. The director asked for the unfinished agents' state to be written down in full (*"thats still just a summary dude, i need FULL DETAILS"*), told the agent to kill and revive them, and at the end found a blank interlude:
+The build ran into quota on both days (*"start wrapping up, we are near the 5h quota"*, *"yeah sadly you ran out of quota before everyone finished"*). Subagents died or looped. The director asked for the unfinished agents' state to be written down in full (*"thats still just a summary dude, i need FULL DETAILS"*), told the agent to kill and revive them, and at the end found a blank interlude:
 
 > *"you sure you and your subagents really did the work? im skeptical now. im sure you and them missed 99% of stuff, so do them thoroughly"*
 
@@ -415,15 +415,15 @@ The director said that the arrival of Fable and the purchase of the Max 100 plan
 
 Three things changed:
 
-1. **The director handed over whole passes.** Before: *"we dont have enough for another pass, so wrap up"*. After: *"full steam ahead, ill review when everything is done"*. On Fable, v8 and the whole v9 plan came out of 34 director messages in a day and a half (806 agent turns, about \$188 at list price).
+1. **The director handed over whole passes.** Before: *"we dont have enough for another pass, so wrap up"*. After: *"full steam ahead, ill review when everything is done"*. On Fable, v8 and the whole v9 plan came out of 34 director messages in a day and a half (806 agent turns, about USD 188 at list price).
 2. **One agent became affordable.** A single sequential agent reads its context again on every turn: about 280 M cache tokens in that stretch. [INFERENCE] On the old quota the "one agent" rule would have been hard to keep.
-3. **Two models, two jobs.** Fable took the open-ended passes (a new world, a new plan, the order-fault hunt, the perf pass, the thumbnail) with few prompts. Opus 5.5 took the note-by-note work (about 290 director messages over 11-12 to 11-14). Fable cost about two to three times more per turn (\$0.16 to \$0.23 against \$0.08). [INFERENCE] Cost and quota set the split. No message says so.
+3. **Two models, two jobs.** Fable took the open-ended passes (a new world, a new plan, the order-fault hunt, the perf pass, the thumbnail) with few prompts. Opus 5.5 took the note-by-note work (about 290 director messages over 11-12 to 11-14). Fable cost about two to three times more per turn (USD 0.16 to 0.23 against USD 0.08). [INFERENCE] Cost and quota set the split. No message says so.
 
 A bigger plan removed a limit. It did not supply the idea: the spine, the review protocol and the notes `df9e` and `3534` came first. The Fable stretch also drew a hard rejection, the first chorus 3 (section 12.7).
 
 ### 8.4 What the A/B test measured, and what it did not
 
-On 11-09 the director asked whether Opus 5.5 is more efficient than Sonnet 5.5 (*"it seems to do more while using less quota"*). The usage database gave a mixed answer. Opus (main agent, 431 turns, \$37.46) cost more in absolute terms than the Sonnet pass 1 subagent (189 turns, \$9.80). But Opus finished three and a half passes while the Sonnet pass stalled on one bug. The comparison is confounded, because `pve kit` and `pve probe` landed between the two runs.
+On 11-09 the director asked whether Opus 5.5 is more efficient than Sonnet 5.5 (*"it seems to do more while using less quota"*). The usage database gave a mixed answer. Opus (main agent, 431 turns, USD 37.46) cost more in absolute terms than the Sonnet pass 1 subagent (189 turns, USD 9.80). But Opus finished three and a half passes while the Sonnet pass stalled on one bug. The comparison is confounded, because `pve kit` and `pve probe` landed between the two runs.
 
 Two facts matter more than the model comparison:
 
@@ -444,29 +444,29 @@ Every assistant turn in the session logs carries a cost estimate at list API pri
 
 | | Cost | Share |
 |---|---|---|
-| **Total** | **\$979** | 100 % |
-| Opus 5.5 | \$481 | 49 % |
-| Fable 5.2 | \$234 | 24 % |
-| Sonnet 5.5 | \$196 | 20 % |
-| Gemini 3.8 Flash | \$55 | 6 % |
-| Gemini 4 Argon | \$13 | 1 % |
-| Main agents | \$671 | 69 % |
-| Subagents | \$308 | 31 % |
-| 11-02 to 11-09 (planning, v1 to v7, subagent eras) | \$451 | 46 % |
-| 11-10 to 11-14 (v8, v9, hands-on notes, merge) | \$528 | 54 % |
+| **Total** | **USD 979** | 100 % |
+| Opus 5.5 | USD 481 | 49 % |
+| Fable 5.2 | USD 234 | 24 % |
+| Sonnet 5.5 | USD 196 | 20 % |
+| Gemini 3.8 Flash | USD 55 | 6 % |
+| Gemini 4 Argon | USD 13 | 1 % |
+| Main agents | USD 671 | 69 % |
+| Subagents | USD 308 | 31 % |
+| 11-02 to 11-09 (planning, v1 to v7, subagent eras) | USD 451 | 46 % |
+| 11-10 to 11-14 (v8, v9, hands-on notes, merge) | USD 528 | 54 % |
 
 The totals behind it: 14,179 agent turns, 12.8 M output tokens and 3.07 billion cache-read tokens. The unit costs:
 
 | Per | Cost |
 |---|---|
-| Second of finished video (170.667 s) | about \$5.74 |
-| Director prompt (about 640) | about \$1.5 |
-| Commit that touches the project (86) | about \$11 |
+| Second of finished video (170.667 s) | about USD 5.74 |
+| Director prompt (about 640) | about USD 1.5 |
+| Commit that touches the project (86) | about USD 11 |
 
 Three readings:
 
-1. **The subagent eras were not cheap.** Session `01a1ad7d` (v4 to v7, the advisor plus subagent era) cost \$271. \$153 of it came from subagents. That is 56 % of the session. The director's verdict on that workflow (section 8.1) fits the bill too.
-2. **The most expensive day was the last.** 11-14 cost \$227 for the notes pass, the order-fault hunt, the perf pass, the thumbnail and the merge. That is the day with about 200 director prompts (section 2).
+1. **The subagent eras were not cheap.** Session `01a1ad7d` (v4 to v7, the advisor plus subagent era) cost USD 271. USD 153 of it came from subagents. That is 56 % of the session. The director's verdict on that workflow (section 8.1) fits the bill too.
+2. **The most expensive day was the last.** 11-14 cost USD 227 for the notes pass, the order-fault hunt, the perf pass, the thumbnail and the merge. That is the day with about 200 director prompts (section 2).
 3. **Re-reading dominated the token count.** The project read 3.07 billion cache tokens and wrote 12.8 million output tokens. For the two cases measured in section 8.4, cache reads were about 58 % of the cost. [INFERENCE] The same holds in general, so the cost came from how often the context was read, not from how much code was written.
 
 Limits. The numbers are estimates from the logs, not a bill. The director paid for subscriptions and not per token, and the logs do not say what plan covered which day (section 8.3). The image model of the reimagine board (section 4.5) is not counted. No sardine work sits in the Lyric-Sync logs. Gemini turns ran through a different provider. [INFERENCE] Their list-price estimate is the same kind of number and not a payment.
@@ -511,9 +511,11 @@ In v8 the tooltip took its place from the cursor at time t, with an offset of 12
 
 On 11-12 the agent added a hard limit to `PlayerTrack`:
 
-$$t_{\min}(d) = 0.05\ \text{s} + \frac{d}{1600\ \text{px/s}}$$
+```text
+tmin(d) = 0.05 s + d / (1600 px/s)
+```
 
-where $d$ is the distance in pixels of the 640 px wide logical frame. 100 px needs 0.11 s. The full width needs 0.45 s. A `move` that is too fast starts earlier and still arrives on its beat. A drag, a pan or a carry that is too fast cannot start earlier, so the scene throws when it builds, with the time and the distance in the message. The same happens when a move has no time left after the previous move. The rule found four timings that no hand could do: a 520 px dash to the fish cam `[x]` before the moon ram, a first refused click 0.09 s before a flower stamp 300 px away, a duckboard delete 0.23 s after a camera click 370 px away, and a second delete 0.08 s after its syllable. The agent fixed each by moving a click, never by loosening the limit. Each click is a 2-frame press, so rapid clicks on 16th notes stay in place and the cursor dashes only between bursts.
+where `d` is the distance in pixels of the 640 px wide logical frame. 100 px needs 0.11 s. The full width needs 0.45 s. A `move` that is too fast starts earlier and still arrives on its beat. A drag, a pan or a carry that is too fast cannot start earlier, so the scene throws when it builds, with the time and the distance in the message. The same happens when a move has no time left after the previous move. The rule found four timings that no hand could do: a 520 px dash to the fish cam `[x]` before the moon ram, a first refused click 0.09 s before a flower stamp 300 px away, a duckboard delete 0.23 s after a camera click 370 px away, and a second delete 0.08 s after its syllable. The agent fixed each by moving a click, never by loosening the limit. Each click is a 2-frame press, so rapid clicks on 16th notes stay in place and the cursor dashes only between bursts.
 
 ### 9.4 The cursor is never idle
 
@@ -620,7 +622,7 @@ After the v7 review the director wrote one note that set the course of v8:
 
 > *"it seems like each scene use a different version of the GAME world / i want a single game world that is coherent across the entire music video / treating this as really a game"*
 
-The agent audited the code and gave a one-line verdict: *"There is no game world. There are seven sets."* Each scene had its own track, town and train: a cut map, a street, a night town, a bridge world, a Möbius world, a wreck and a chorus 3 world. They could never match. The agent also found a geometry fact that explained the director's old complaint about the bend in verse 1. A rigid 20 m car on a loop of radius $R$ sits $L^2/8R$ off the rail. At $R = 100$ m that is 0.5 m. On the 10 m "P" ring of v7 the car hung far over the bend.
+The agent audited the code and gave a one-line verdict: *"There is no game world. There are seven sets."* Each scene had its own track, town and train: a cut map, a street, a night town, a bridge world, a Möbius world, a wreck and a chorus 3 world. They could never match. The agent also found a geometry fact that explained the director's old complaint about the bend in verse 1. A rigid 20 m car on a loop of radius `R` sits `L^2 / (8 * R)` off the rail. At `R` = 100 m that is 0.5 m. On the 10 m "P" ring of v7 the car hung far over the bend.
 
 The v8 rebuild made one module that every scene asks for a state and a time:
 

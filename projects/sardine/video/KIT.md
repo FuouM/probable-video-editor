@@ -282,7 +282,7 @@ Imported by: _c2shared, chorus2.
 
 ### _c3copy.ts (106 lines)
 
-The copy of the world of chorus 2 that unloads in chorus 3 (`chorus3.ts`). Every plain mesh of the world, as it stands at the first frame, gets a copy that is cut into chunks (`pve/engine/chunks`) in the stage frame. The scene hides the mesh and draws the copy. The other objects (instanced ones, those with a material…
+The copy of the world of chorus 2 that unloads in chorus 3 (`chorus3.ts`). Every plain mesh of the world, as it stands at the first frame, gets a copy that is cut into chunks (`pve/engine/chunks`) in the stage frame. The scene hides the mesh and draws the copy. The other objects (instanced ones, those with a material …
 
 Imported by: chorus3.
 
@@ -350,7 +350,7 @@ Imported by: chorus3.
 
 ### _c3mosh.ts (85 lines)
 
-The datamosh of あ (chorus 2 end, line 30), from a beat before chorus 3 to its first frame (`chorus3.ts`; chorus 2 shows these frames through `renderClip`). The key frame is the last blue screen of chorus 2 (`_bsod.ts`); each frame since moves it along the motion of the camera (`pve/engine/mosh`), and the clean pictur…
+The datamosh of あ (chorus 2 end, line 30), from a beat before chorus 3 to its first frame (`chorus3.ts`; chorus 2 shows these frames through `renderClip`). The key frame is the last blue screen of chorus 2 (`_bsod.ts`); each frame since moves it along the motion of the camera (`pve/engine/mosh`), and the clean picture…
 
 Imported by: chorus3.
 
@@ -398,7 +398,7 @@ Imported by: _c3copy, _c3games, _c3mosh, _c3ride, _c3unload, chorus3.
 
 ### _c3unload.ts (67 lines)
 
-The unloading of the world in chorus 3 (treatment v9 plate 9, "The world gets unloaded"), on the engine's chunks (`pve/engine/chunks`). The world loses its materials from the left, behind the train: first the far hills, then the town and the loop of chorus 2, then the street of the straight. The edge closes in on the…
+The unloading of the world in chorus 3 (treatment v9 plate 9, "The world gets unloaded"), on the engine's chunks (`pve/engine/chunks`). The world loses its materials from the left, behind the train: first the far hills, then the town and the loop of chorus 2, then the street of the straight. The edge closes in on the …
 
 Imported by: _c3copy, _c3games, chorus3.
 
@@ -457,7 +457,7 @@ Imported by: _pit.
 
 ### _crt.ts (84 lines)
 
-The CRT of the room (treatment "Crossing between the worlds"), round the engine's tube (`pve/engine/crt`). Shared by every scene that shows the tube: - `TitleLogo`: the title screen of the game on the glass. - `crtFill`: the eye and the lens at which the glass fills the frame exactly. The push into the CRT travels to…
+The CRT of the room (treatment "Crossing between the worlds"), round the engine's tube (`pve/engine/crt`). Shared by every scene that shows the tube: - `TitleLogo`: the title screen of the game on the glass. - `crtFill`: the eye and the lens at which the glass fills the frame exactly. The push into the CRT travels to …
 
 Imported by: _interludeRoom, _outro, opening.
 

@@ -85,7 +85,7 @@ The full fonts are not committed. They stay in `.scratch/igaku-hb/fonts/`. `subs
 
 The header comment of `hbtext.ts` is the reference. In short:
 
-- `loadHb(assets)` gives `Hb`, one instance per page. Await it before you make a `GlyphAtlas` or a `GlyphBatch`.
+- `loadHb()` gives `Hb`, one instance per page. Its argument is the URL of another build of the wasm. Await it before you make a `GlyphAtlas` or a `GlyphBatch`.
 - `hb.font(url)` gives `HbFont`, one per URL.
 - `font.shape(text, { vars, features, dir })` gives `{ glyphs: [{ gid, cluster, x, y, ax, ay }], advance }` in font units, y up. `cluster` is a UTF-16 index. `features` is a comma-separated list of HarfBuzz feature strings. `dir: 'ttb'` sets vertical text. The language is always `ja`.
 - `font.outline(gid, vars)`, `font.contours(gid, vars)` and `font.extents(gid, vars)` give path commands (`M`, `L`, `Q`, `C`, `Z`) and ink boxes in font units.

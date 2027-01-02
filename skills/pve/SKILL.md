@@ -31,7 +31,7 @@ Do the steps in this order. The cheapest evidence comes first.
 4. Check: `pve check`. It takes under a second. Fix every error before you render. It does not compile GLSL and does not type-check. `pve check --watch` runs it again after each change in `video/` or `user_input/` until you stop it.
 5. Look and probe: `pve look <clip>` for a contact sheet. `pve still <time...>` for full-size frames. `pve look cuts` for both sides of every cut. When scenes mark what they draw (`mark(name, x, y, w, h, c?)` from `pve/engine/marks`, e.g. `syl:<text>`, `word:<text>`, `first-i`), use `pve probe <from..to> -t <name>` to track an object box and save a zoomed crop strip, and `pve probe --lyrics <clip...>` to verify every sung syllable is on screen. For motion, read numbers, not stills: `pve probe <from..to> --cams --jumps` lists the frames where the camera of the picture jumps (place, turn, roll, lens, a switch of camera), and `--metrics` lists the values that scenes report with `metric(name, ...v)`. To see the shape of a move (easing, overshoot, a stop, a pop), run `pve motion <from..to>`: it lists the things that move (cameras, marks, metrics). Then run `pve motion <from..to> --of <thing>` and read the PNG: one panel per channel with the value, its rate per second, the bars and the jumps. A shader that does not compile or a scene that throws makes `look`, `still` and `probe` fail with the browser error.
 6. Measure: `pve bench <clip>` (GPU timer). For Canvas2D or real-time playback: `pve perf <clip>` (`--from/--to <expr>`, `--frames`, `--slow <ms>`, `--profile`). Keep the median scene cost under 16.7 ms. When the studio plays slower than `pve perf` says, run `pve live <time...>` (`--trace --paint --ops`): it profiles the studio page itself, where Chrome's GPU process (Canvas2D and DOM raster) and page repaints can be the limit.
-7. Gate before you report a scene done: `pve gate`. It runs the type-check of each project, `pve check`, `bun test` and (when the work tree changes the engine or `pdoom_original`) the golden stills, at the same time. It stops at the first failure and prints its first lines (about 20 s in all). `--keep-going` runs every step. `--skip typecheck:app` leaves one step out. `bun run typecheck` alone is still there.
+7. Gate before you report a scene done: `pve gate`. It runs the type-check of each project, the word budgets of the docs, `pve check`, `bun test` and (when the work tree changes the engine or `pdoom_original`) the golden stills, at the same time. It stops at the first failure and prints its first lines (about 20 s in all). `--keep-going` runs every step. `--skip typecheck:app` leaves one step out.
 8. Read notes: `pve notes`. Fix each note, then run `pve notes resolve <id>`.
 9. Render a range only when motion must be judged: `pve render --from @a --to @b`. The human starts the final render.
 
@@ -151,7 +151,7 @@ The engine has many helpers: easing, springs, seeded random, render targets, pas
 ## Rules for scenes
 
 1. A frame is a pure function of `f.t`. Do not use `Math.random`, `Date.now` or `performance.now`. Use `hash()`, `noise1()` or `mulberry32(seed)` from `pve/engine/util`. `pve check` finds these calls.
-2. The export renders each frame as the average of many sub-frames, in any order. A scene that keeps state from frame to frame must set `stateful = true`, reset in `reset()` and step with `f.dt`.
+2. With `--samples`, the export renders each frame as the average of many sub-frames, in any order. A scene that keeps state from frame to frame must set `stateful = true`, reset in `reset()` and step with `f.dt`.
 3. Lay out in logical 1920×1080 px (`W`, `H`). The engine scales to 4K.
 4. Colours are linear. Use the palette: `rgba('signal')` in Canvas2D, `LIN.signal` for GL, `C_SIGNAL` in GLSL.
 5. Write only your files (see Files).
@@ -164,5 +164,5 @@ The median scene cost at preview scale must stay under 16.7 ms (60 fps live prev
 
 - Say that a scene works only after you looked at a `pve look` or `pve still` PNG of it.
 - Give the bench median of each scene that you changed.
-- A command that fails prints the file, the JSON path or line, and the fix. Do the fix. Exit codes: 0 success, 1 error, 2 wrong arguments.
+- A command that fails prints the file, the JSON path or line, and the fix. Do the fix. Exit codes: 0 success, 1 error, 2 wrong arguments, 3 a wait that timed out.
 - Each command that renders takes a free Chrome profile from a pool of 8. It fails at once when all are busy. Do not measure (`bench`, `perf`) while another command renders.

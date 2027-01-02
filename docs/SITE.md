@@ -47,7 +47,7 @@ The page is one column that scrolls: the picture at the width of the screen, the
 
 One box (`app/src/ui/loader.ts`, `.ld-*` in `app/src/ui/styles/loader.css`) in the start dialog of the player and in the monitor of the studio. It shows four steps: project data, fonts, scenes and audio. Each scene has a chip that turns green when the scene is ready. One bar covers all steps and never moves back. The studio waits for the decoded audio too. A failed step turns red and shows its message.
 
-The load compiles the shaders and does not draw full frames. A clip that keeps a picture of another clip (`keepOnce` in `projects/god_ish/video/scenes/_page.ts`) draws it before its own first frame. Firefox has no `KHR_parallel_shader_compile`: there the programs compile one after the other and hold up the page, so each program that a clip adds makes the load longer. A long shader costs most. Direct3D compiles a function again for each place in the code that calls it. Read the page or a texture in one place, in a loop, and not in five lines.
+The load compiles the shaders and does not draw full frames. A clip that keeps a picture of another clip (`clipStill` of `Scene`) draws it before its own first frame. Firefox has no `KHR_parallel_shader_compile`: there the programs compile one after the other and hold up the page, so each program that a clip adds makes the load longer. A long shader costs most. Direct3D compiles a function again for each place in the code that calls it. Read the page or a texture in one place, in a loop, and not in five lines.
 
 While the player has nothing to draw (before Play, and in a pause), it draws the first frame of the other clips off screen, one at a time (`Engine.warmNext`). Playback then does not stall at their first frames.
 
@@ -81,7 +81,7 @@ The PVE PLAYER mark at the top left is a link to that page, so a visitor can cho
 
 The offline render blurs by drawing sub-frames and averaging them. The player draws one sample by default. The BLUR list asks for 4 or 12 sub-frames (`Engine.render` in adaptive mode, shutter 0.5 of a frame of the film, so the blur is as wide as in the render). The caps in `video.json` still apply: a clip with `samples.max` 1 stays sharp and costs one sample. In god_ish that is every clip, so only the transitions blur (`feed`, `forme`). The choice stays in the browser. A project whose `video/player.ts` exports `motionBlur = false` has no blur in the player and no BLUR list: `sardine` and `meltdown` (pixel art, which a sub-frame average smears).
 
-Cost: each blurred frame draws once per sub-frame. In a transition of god_ish on headless software GL the CPU time of one frame went from 3.5 ms (no blur) to 7 to 9 ms (4 or 12 samples). A clip that is capped at 1 sample costs the same as without blur. Adaptive sampling needs scenes without state between frames (`Scene.stateful`). No scene of the two videos has state.
+Cost: each blurred frame draws once per sub-frame. In a transition of god_ish on headless software GL the CPU time of one frame went from 3.5 ms (no blur) to 7 to 9 ms (4 or 12 samples). A clip that is capped at 1 sample costs the same as without blur. Adaptive sampling needs scenes without state between frames (`Scene.stateful`). No scene of this repository has state.
 
 ## Subtitles
 
@@ -90,7 +90,7 @@ Cost: each blurred frame draws once per sub-frame. In a transition of god_ish on
 | Song | Tracks |
 |---|---|
 | No lyric map (`breaked_neuro`) | English: the words. |
-| Lyric map (`god_ish`, `sardine`, `user_input/lyrics.map.json`) | English: the phrases of the map. Romaji: the words. Japanese: the glyph units of the map. |
+| Lyric map (`user_input/lyrics.map.json` of `god_ish`, `sardine`, `igaku` and `meltdown`) | English: the phrases of the map. Romaji: the words. Japanese: the glyph units of the map. |
 
 The line shows 0.25 s before its first token and 0.7 s after its last. The 0.7 s stop 0.25 s before the next line starts. A line that is sung stays on the screen until its last token ends, so the next line can show late. The player and `pve subs` use the same display times (`showGroups` in `app/src/subtitles.ts`). A token that is sung now is yellow, a token that was sung is white, and a token to come is dim. English phrases are in reading order, so their highlight can jump in a line. The choice (on or off, and the language of each video) stays in the browser.
 
@@ -119,8 +119,8 @@ A project can offer choices to the viewer. It exports `options` from `projects/<
 
 EFFECTS is on Full: each frame is the same as in the rendered video. Light is for slow GPUs. The two heaviest effects of the sample projects take a faster form, and the rest of the picture stays as it is at full size:
 
-- **Print look** (`packages/engine/src/print-fields.ts`; `igaku` and `breaked_neuro`): the soft noise of the print is drawn at half size, and again only when it changes (12 times a second). Drawing, type and screens stay at full size.
-- **JPEG effect** (`packages/engine/src/jpeg-light.ts`; `god_ish`, and a few beats of `igaku`): one re-save of the frame in place of up to three, with the colour in planes of a quarter of the pixels. The blocks keep their size and place.
+- **Print look** (`packages/engine/src/print-fields.ts`, for `igaku` and `breaked_neuro`): the soft noise of the print is drawn at half size, and again only when it changes (12 times a second). Drawing, type and screens stay at full size.
+- **JPEG effect** (`packages/engine/src/jpeg-light.ts`, for `god_ish` and a few beats of `igaku`): one re-save of the frame in place of up to three, with the colour in planes of a quarter of the pixels. The blocks keep their size and place.
 
 **Auto** starts on the full effects and changes to the light form while the song plays, when the computer is too slow. It never changes the resolution. The rules are in `app/src/ui/auto-effects.ts`, and `tests/auto-effects.test.ts` plays them on simulated computers:
 
@@ -178,7 +178,7 @@ gh release upload site-audio projects/<id>/site/<id>.mp3 --clobber
 
 `bun run pve publish -p <id> --upload` does these steps in one command: it runs `site:data`, the gate and the upload, then downloads the release asset again and checks its SHA-256 against `manifest.json`. `--pr` then opens a pull request from one squash commit: the tree of HEAD on `origin/main`, pushed to `release/<id>`. It never pushes the working branch, because a pull request shows every commit of its branch and GitHub keeps the pull request.
 
-A new video needs its MP3 in the release before the CI can build the site. A project whose `video/assets/` is not in git (it has `video/assets.json`, see `docs/AVIUTL.md`) needs those files in its release too: the CI downloads them with `pve assets fetch` before the build.
+A new video needs its MP3 in the release before the CI can build the site. A project whose `video/assets/` is not in git (it has `video/assets.json`, see `docs/AVIUTL.md`) needs those files in its release too: the CI downloads them with `app/scripts/site-assets.ts` before the build.
 
 ## Footage
 

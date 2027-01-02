@@ -7,7 +7,7 @@ This paper records the production history, creative evolution, engineering hards
 ## 1. Executive Summary & Song Specifications
 
 - **Track**: `breaked_neuro` (200 BPM Neurofunk Drum & Bass).
-- **Tempo**: 200 BPM ($1\text{ bar} = 1.200\text{ s}$, $1\text{ beat} = 0.300\text{ s}$).
+- **Tempo**: 200 BPM (1 bar = 1.200 s, 1 beat = 0.300 s).
 - **First Downbeat**: 0.296 s.
 - **Duration**: 194.261 seconds (162 bars, 5,828 frames at 30 fps).
 - **Aspect Ratio**: 2.39:1 cinematic letterbox (rendered inside a 1920x1080 canvas with active viewport `1920x803`, letterbox bars of 138.5 px top and bottom).
@@ -119,7 +119,7 @@ The transcripts demonstrate the fundamental contrast between autonomous agent ge
 
 | Creative Dimension | Autonomous Agent Default | Human Director Intervention | Resulting Production Synthesis |
 |---|---|---|---|
-| **Metaphor & Concept** | Literal depictions (3D tunnels, weapon targeting HUDs, textured monsters) | Structural metaphors (*"The walls are made of what he says"*, *"Game tree decision paths for lost destinations"*) | Concrete bijections: 256-cell square packing ($16^2$), Game Tree search space with unreached vocabulary nodes |
+| **Metaphor & Concept** | Literal depictions (3D tunnels, weapon targeting HUDs, textured monsters) | Structural metaphors (*"The walls are made of what he says"*, *"Game tree decision paths for lost destinations"*) | Concrete bijections: 256-cell square packing (16 x 16), Game Tree search space with unreached vocabulary nodes |
 | **Color & Substrate** | Drawing colored objects on transparent/black layers | *"The blue is a background that is always there. The items on top are what is being thresholded and binarized."* | Inverted print pipeline: offscreen canvas in paper white and ink black, voids and cracks expose the blue substrate |
 | **Motion & Framerate** | Uniform 60 fps continuous smoothing | *"60 fps does not fit this genre at all. Layers can have lower framerates like 12, 15, 24 fps."* | Mixed-rate typography: 12 fps debris, 15 fps Conway, 24 fps text, 30 fps camera, 6 fps DOOM |
 | **Spatial Staging** | Symmetrical balance (two identical square particle chambers on left and right) | *"Instead of 2 chambers on the 2 sides, just have particles of white and blue free roam and swirl."* | Unconstrained turbulent particle collisions without artificial boundary boxes |
@@ -136,7 +136,7 @@ Across hundreds of turns, several breakthroughs earned immediate director endors
    This established confidence in the underlying architecture and shifted focus to scene polish.
 
 2. **The 256-Cell Square Bijection**:
-   When the director noted that the title `BREAKED` repacking into a square body left ragged edges, the assistant analyzed glyph sub-cells. Chamfering outer convex corners reduced the 292-cell font to exactly $256 = 16^2$ cells.
+   When the director noted that the title `BREAKED` repacking into a square body left ragged edges, the assistant analyzed glyph sub-cells. Chamfering outer convex corners reduced the 292-cell font to exactly 256 cells (16 x 16).
    > *"Interesting idea. It would be good to have the pixelated brick texts have enough pixels to make a whole square."*
    Every letter brick mapped one-to-one into the exact square body of the protagonist.
 
@@ -218,7 +218,7 @@ flowchart TD
 ### 1. Scene 06 (Droste Infinite Zoom)
 - **Concept**: Recursive nested camera zoom. Each level reveals upcoming lyrics embedded within the preceding room.
 - **Challenge**: Seamless continuity across nested coordinate spaces. A 0.5% scale error caused visible pop-ins.
-- **Solution**: Exponential camera scaling anchored strictly to the viewport center ($y = 540$).
+- **Solution**: Exponential camera scaling anchored strictly to the viewport center (`y = 540`).
 
 ### 2. Scene 07 (Inner Demon)
 - **Concept**: Bipolar particle fields representing psychological conflict.
@@ -297,14 +297,15 @@ Transitioning from preview playback to master exports exposed multiple performan
 In 200 BPM Neurofunk, visual reactivity must couple directly to audio transients:
 - **The Empty Drum Envelope Defect**: In Scene 05 (`without.ts`), colored "despair" text switches failed to react to drum hits. Investigation revealed that `generated/features.json` was missing `envelopes.drums` entirely. `prompt.yaml` had only registered the vocal stem, so beatsync only generated general mix bands. `audio.hitCount('drums', ...)` returned zeros.
 - **Multi-Stem CLI Extraction**: The team wrote a CLI script to sum six discrete drum stems (`Kick`, `Snare`, `Hh`, `Toms`, `Ride`, `Crash`) into a normalized 100 fps `envelopes.drums` curve.
-- **Discrete Transient Derivative Switching**: To lock color switches to 16th and 32nd note drum transients ($\approx 30\text{–}75\text{ ms}$), the engine sampled drum envelopes at 30 ms intervals. It triggered visual switches when first-order difference $\Delta = \text{drums}(t) - \text{drums}(t - \Delta t) > 0.025$.
+- **Discrete Transient Derivative Switching**: To lock color switches to 16th and 32nd note drum transients (about 30 to 75 ms), the engine sampled drum envelopes at 30 ms intervals. It triggered visual switches when first-order difference `drums(t) - drums(t - dt)` was more than 0.025.
 - **Audio Scrubbing Hitches**: Jumping across timeline clips caused audio buffer stuttering. Resolved by pre-loading decoded audio buffers into memory rather than streaming from disk.
 
 ### 6. Temporal Quantization and Sub-Scene Boundary Traps
 Quantizing animation to lower framerates (12, 15, 24 fps) introduced edge-case timing bugs:
 - **The Negative Timestamp Flash**: `stepT(t, fps)` quantizes continuous time:
-  $$t_q = \frac{\lfloor t \cdot \text{fps}\rfloor}{\text{fps}}$$
-  At sub-scene start $t_0$, the first continuous frame $t \ge t_0$ frequently quantized to $t_q < t_0$. Functions searching `lastBefore` received negative relative timestamps ($t_q - t_0 < 0$), pulling data from the previous scene for a single frame.
+  `tq = floor(t * fps) / fps`
+
+  At sub-scene start `t0`, the first continuous frame `t >= t0` frequently quantized to `tq < t0`. Functions searching `lastBefore` received negative relative timestamps (`tq - t0 < 0`), pulling data from the previous scene for a single frame.
   - *Fix*: Clamped quantized time to sub-scene boundaries: `const tq = Math.max(t0, stepT(t, fps))`. Filtered active lyric lists strictly to the active sub-scene range.
 - **Premature Transition Expansion**: In `build_up.ts`, lyric syllables for "run from it" were truncated because the scene cut to the grid one bar early. Downbeat calculations used floor division `Math.floor((first - BEAT0) / (4 * BEAT)) * 4 * BEAT`. Because "i can't even lie" started at 116.62 s, floor division snapped the transition to 115.496 s, a full bar before the phrase finished.
   - *Rule*: Never floor divide across boundary downbeats without accounting for syllable hold. Always compute `tLastWordEnd` and ensure transitions occur only after phonemes complete.
@@ -325,8 +326,9 @@ The director noticed that letterbox bars and black backgrounds appeared washed o
 > *"What is up with the texture that persists throughout the video? Black pixels are not black, such as on the first frame. Going for OLED black would be cooler."*
 - **Root Cause**: Global post-processing shaders (`HalftonePass` and `FilmGrainPass`) applied additive noise uniformly across the canvas, lifting `#000000` to `#080808`. On OLED screens, pixels failed to shut off completely.
 - **Solution**: Masked noise passes by input luminance:
-  $$\text{mask} = \text{smoothstep}(0.01, 0.08, \text{luminance}(C_{\text{base}}))$$
-  Pure black pixels ($\text{RGB} = 0$) completely bypass noise and halftone evaluation.
+  `mask = smoothstep(0.01, 0.08, luminance(base))`
+
+  Pure black pixels (RGB 0) completely bypass noise and halftone evaluation.
 
 ### 10. Context Bloat and Token Quota Exhaustion
 As the project progressed, file sizes and agent orchestration caused major operational friction:
@@ -579,9 +581,9 @@ Session 4 produced an in-depth audit of the simulation architecture:
 ```
 
 1. **Ambient Infinite Plane (`GPULife`)**:
-   Runs as a WebGL fragment shader across two ping-pong framebuffers. Evaluates Moore neighborhoods with modular wrapping (torus topology). At $640 \times 360$, stepping takes $0.023\text{ ms}$ on modern GPUs ($>40,000\text{ fps}$ theoretical ceiling). Seeking backward replays generations forward from generation 0.
+   Runs as a WebGL fragment shader across two ping-pong framebuffers. Evaluates Moore neighborhoods with modular wrapping (torus topology). At 640x360, stepping takes 0.023 ms on modern GPUs (a theoretical ceiling of more than 40,000 fps). Seeking backward replays generations forward from generation 0.
 2. **Thematic Scene Boards (`Life`)**:
-   Pure TypeScript class managing dense bit arrays on CPU. Used where typography must physically collide with or emerge from living cells. CPU execution is roughly $50\times$ slower per cell than GPU, but allows synchronous Canvas 2D composition.
+   Pure TypeScript class managing dense bit arrays on CPU. Used where typography must physically collide with or emerge from living cells. CPU execution is roughly 50 times slower per cell than GPU, but allows synchronous Canvas 2D composition.
 3. **Analytic Spaceships (`ShipLayer`)**:
    Complex gliders and spaceships are not simulated organically. Because live Conway fields frequently spawn debris that destroys gliders, spaceships are rendered using mathematical phase tables. They travel across the screen at predictable velocities regardless of simulation state.
 
@@ -601,7 +603,7 @@ The hardships and breakthroughs of `breaked_neuro` provide fourteen universal ru
 5. **Decouple Camera Math from Content Layout**: Camera position and zoom scale must be pure functions of timeline time. Never derive global camera coordinates from dynamic text bounding boxes.
 6. **Bridge Scene Transitions with Shared Handles**: When a background effect (like cellular automata or particle fields) spans across two scenes, pass the active texture or state object across the cut. Do not re-seed or re-initialize.
 7. **Hot-Reload Everything**: Ensure scene classes support in-place module replacement without full-page reloads. Fast feedback loops are necessary for creative code iteration.
-8. **Clamp Quantized Time to Sub-Scene Boundaries**: Always clamp quantized time $t_q = \max(t_0, \text{stepT}(t, \text{fps}))$ to prevent negative relative timestamps from pulling previous scene data.
+8. **Clamp Quantized Time to Sub-Scene Boundaries**: Always clamp quantized time (`tq = max(t0, stepT(t, fps))`) to prevent negative relative timestamps from pulling previous scene data.
 9. **Account for Phoneme Hold in Downbeat Divisions**: Never floor-divide boundary downbeats without accounting for vocal hold. Ensure cuts occur only after the final syllable has completed.
 
 ### Autonomous Agent Governance & Tooling Rules

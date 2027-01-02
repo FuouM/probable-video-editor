@@ -102,17 +102,17 @@ Two facts limit any move:
 
 - Rig board: `pve rig` with renderers `gpu` and `2d` and nine regression frames (`rig.ts:153-182`). The approved PNGs are in `projects/igaku/video/rig/approved/<board>/`, named after the board file (`packages/cli/src/main.ts:609`).
 - Pose-Bridge: `pose/export.ts` writes Teto's skeleton frames for SMPL-X fitting (`pose/export.ts:1-19`, `pose/README.md:1-13`). It runs in Bun without a browser (`pose/README.md:23`). So the solve modules load and run in Bun.
-- Figure pass: `pve still --figures` renders the figures alone on a transparent ground (`AGENTS.md:88`). `pve diff --figures` fails when a figure kind's count changes (`AGENTS.md:90`).
+- Figure pass: `pve still --figures` renders the figures alone on a transparent ground. `pve diff --figures` fails when a figure kind's count changes.
 
 ## 2. Options
 
-"Exportable" can mean four things. Each option below names what it gives, its cost, its risk and its fit with the rule "The engine has no project names" (`AGENTS.md:16`).
+"Exportable" can mean four things. Each option below names what it gives, its cost, its risk and its fit with the rule "The engine has no project names" (`AGENTS.md`).
 
 ### 2a. A character package in the repo
 
 A workspace package, such as `packages/characters` with the import path `pve/characters/teto/*`. The root workspaces already include `packages/*` (`package.json:5`). The engine exports its files as `./*` (`packages/engine/package.json:5-7`), and a new package can do the same.
 
-A top-level `characters/teto/` folder that is not a workspace needs relative imports, its own `include` in a tsconfig (`AGENTS.md:118`) and a Vite path. A folder `projects/_teto/` does not work: the root and app tsconfigs exclude `projects/_*` (`tsconfig.json:5`, `app/tsconfig.json:5`).
+A top-level `characters/teto/` folder that is not a workspace needs relative imports, its own `include` in a tsconfig and a Vite path. A folder `projects/_teto/` does not work: the root and app tsconfigs exclude `projects/_*` (`tsconfig.json:5`, `app/tsconfig.json:5`).
 
 API shape (a sketch, not code to merge):
 
@@ -188,7 +188,7 @@ So JSON can hold about the numeric half. The other half stays code. A JSON loade
 
 ### 2d. Outside formats
 
-- **PNG sprite sheets per pose.** This fits the design best. The rig board already draws any pose at any turn on both renderers (`rig.ts:153-169`), and the figure pass gives clean figures on a transparent ground (`AGENTS.md:88`). A command can render poses x turns x frames into a sheet. Limits: the line widths follow the ink factor of the draw scale (`ink.ts:2-3`, `ink.ts:14`) and the halftone has a level of detail (`style.ts:21-24`), so a sheet is right for one size. Render one sheet per target size.
+- **PNG sprite sheets per pose.** This fits the design best. The rig board already draws any pose at any turn on both renderers (`rig.ts:153-169`), and the figure pass gives clean figures on a transparent ground. A command can render poses x turns x frames into a sheet. Limits: the line widths follow the ink factor of the draw scale (`ink.ts:2-3`, `ink.ts:14`) and the halftone has a level of detail (`style.ts:21-24`), so a sheet is right for one size. Render one sheet per target size.
 - **SVG.** Only the Canvas2D painter could record paths (`character.ts:96`). The video does not use that painter (`_tetogl.ts:94-99`), so an SVG would not match the video. The halftone is a pattern on a device px grid (`style.ts:5-6`), which gives very large SVG files. The GPU path has no vector form. Cost high, fit poor.
 - **A Live2D-like layered rig.** Not possible from this design. A Live2D rig is fixed art layers with deformers. Teto is solved again for each pose: the cloth solves per pose (`garment.ts:9-11`), pieces sort per frame (`character.ts:5-7`), arm layers change with the pose (`body.ts:12-14`). A per-pose layer dump (one PNG per piece with its tag, `part.ts:32-39`) is possible, but it is not a rig.
 - **glTF mesh.** The GPU path builds three.js meshes per instance (`character.ts:236-248`). A snapshot of one solved frame could go through a glTF exporter. `[INFERENCE]` Limits found in the code:
@@ -235,7 +235,7 @@ Each step keeps the igaku video pixel-identical and ends with the checks of sect
 
 **Step 2. Story parts into slots.** Make `TETO` a factory with the slots `afterHair`, `afterHands`, `legCaps` and `grip`. Igaku passes `variantPart`, `phonePart`, the gene leg caps and `phoneGrip`. The part list must stay in the same order (`_teto2d.ts:505-525`), because the order is a draw-order input (`character.ts:36`). Split `TetoPose` into the base pose and igaku's extension (phone, genes, the Canvas2D callbacks). This step changes no file location.
 
-**Step 3. Move the pure data.** Move `_tetohair`, `_handgl`, `_handrig`, `_bootgl`, `_headmat`, `_tetoface`, `_torsogl`, `_armgl` and `_headgl` into the package. After step 1 none of them imports `_print2d`. Change every import to the package path. Run `pve kit` again (`KIT.md` indexes only the scene modules, `AGENTS.md:84`). Park the old files under `.scratch/` (project rule: no hard delete).
+**Step 3. Move the pure data.** Move `_tetohair`, `_handgl`, `_handrig`, `_bootgl`, `_headmat`, `_tetoface`, `_torsogl`, `_armgl` and `_headgl` into the package. After step 1 none of them imports `_print2d`. Change every import to the package path. Run `pve kit` again (`KIT.md` indexes only the scene modules). Park the old files under `.scratch/` (project rule: no hard delete).
 
 **Step 4. Move the character core.** Move the body, the cloth, the factory, `tetoBody`, `tetoProbe`, the drill helpers and `act` (`_gait.ts`) into the package. Move `mixPoses` with its rest pose (`_kit.ts:258-275`). Keep `pose`, `teto`, `tetoAt`, `bonnou` and `onTwos` in `_kit.ts`. They hold the music direction.
 
@@ -253,7 +253,7 @@ Shims to avoid:
 - No second copy of the palette: after step 1 the style is the only source of the inks.
 - No third GPU figures interface. `SheetFigures` (`_print2d.ts:179-183`) and `GpuFigures` (`layer.ts:15-18`) exist already. `TetoHost.cut` takes `GpuFigures`.
 - No `as never` or `any` casts to make the generic pose compile. The current part list has one cast (`_teto2d.ts:525`). Do not add more.
-- No engine edit for the move. If a later step moves `holdFigures` or `prebuildFigures` into `CharacterGL`, that is an engine change and needs `bun run golden` (`AGENTS.md:9`).
+- No engine edit for the move. If a later step moves `holdFigures` or `prebuildFigures` into `CharacterGL`, that is an engine change and needs `bun run golden` (`AGENTS.md`).
 
 Tests to add:
 - **Import boundary.** A unit test that the package imports nothing from `projects/`. It can scan the import lines of the package files.
@@ -278,7 +278,7 @@ Run these after each step. A step passes only when all of them pass.
 | Engine | `bun run golden` (no `PVE_ANGLE`) | only when a step touches `packages/engine` |
 | Unit tests | `bun test` | the new tests pass |
 
-Golden and determinism use the default backend: the approved and golden pictures were made on it (`packages/cli/src/main.ts:541` for regress, `AGENTS.md:9` for golden).
+Golden and determinism use the default backend: the approved and golden pictures were made on it (`packages/cli/src/main.ts:541` for regress, `AGENTS.md` for golden).
 
 ## 6. Risks
 

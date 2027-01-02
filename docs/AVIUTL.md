@@ -35,7 +35,7 @@ All frame numbers count from 0 on the frame grid of the aup (`fps`). A range has
 
 | Field | Meaning |
 |---|---|
-| `v` | Schema version. Now `1`. |
+| `v` | Schema version: `1`. |
 | `source` | File name of the aup. |
 | `fps` | Frames per second of the aup (18 for sardine). |
 | `size` | `[width, height]` of the aup frame in pixels. |
@@ -118,6 +118,6 @@ The command writes `video/assets.json` from the files directly in `video/assets/
 bun run pve assets fetch -p <id>
 ```
 
-The command compares the local files with `video/assets.json`. It downloads the missing and the changed files with `gh release download`, and checks each file against its SHA-256 before it stores the file. A release that does not match the manifest is an error and nothing is stored. The command needs the GitHub CLI (`gh`) and a sign-in.
+The command compares the local files with `video/assets.json`. It downloads the missing and the changed files with `gh release download`, and checks each file against its SHA-256 before it stores the file. A downloaded file that does not match the manifest is not stored, and the command fails. The files that match are stored. The command needs the GitHub CLI (`gh`) and a sign-in.
 
 `bun run pve check -p <id>` reports every missing or changed file as an error. The error text names `pve assets fetch -p <id>`.
