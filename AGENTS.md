@@ -44,7 +44,7 @@ Each message turn re-reads the full conversation context from prompt cache (ofte
 - **Loop seam:** run `bun run pve seam -p <id>`. Never write throwaway Python image diff scripts.
 - **Order faults:** when `bun run determinism` fails or a still changes between renders, run `bun run pve order -p <id> <time> ...`. Never write throwaway probe scripts for the page.
 - **Black dots and blocks:** when a still shows a black dot or a black block (or only one browser setup shows it), run `bun run pve nan -p <id> <time>` (add `PVE_ANGLE=gl` for ANGLE over OpenGL). It names the draw call and the scene file line that write NaN or Inf. Never bisect a shader with throwaway colour probes before it.
-- **Review stills:** run `bun run pve still -p <id> <times...> --sheet <out.png>`. It renders the stills and compiles an annotated contact sheet in one browser run. Read that one image. Never write Python PIL grid scripts. A time can be a frame (`f2675`). Review notes: `pve still --note <id>` (one tile per note, cropped to its area). Before and after: `pve still ... --before <folder>` or `pve diff <folderA> <folderB>`. An edit loop: `pve job still ... --sheet <out.png> --watch`. Page `console.log` lines: `--console`. Another video file: `pve frames <video>`.
+- **Review stills:** run `bun run pve still -p <id> <times...> --sheet <out.png>`. It renders the stills and compiles an annotated contact sheet in one browser run. Read that one image. For images that exist, run `bun run pve sheet a.png@x,y,w,h b.png ... -o <out.png>`. Never write grid scripts with PIL or ffmpeg. A time can be a frame (`f2675`). Review notes: `pve still --note <id>` (one tile per note, cropped to its area). Before and after: `pve still ... --before <folder>` or `pve diff <folderA> <folderB>`. An edit loop: `pve job still ... --sheet <out.png> --watch`. Page `console.log` lines: `--console`. Another video file: `pve frames <video>`.
 - **Old code against new code:** run `bun run pve still <times> --base HEAD --pair <out.png>` (pictures), `bun run pve perf <clip> --base HEAD` (speed) or, for a video of dots, `bun run pve dots <range> --prints <file>` and `--against <file>` (every frame). Never copy scene files aside or make a git worktree for this.
 - **Short output:** `--quiet` or `PVE_QUIET=1` prints the findings and the last line only. Do not pipe commands into `tail`.
 - **Pre-commit checks:** run `bun run pve gate -p <id>`. It runs all workspace typechecks, the project linter and unit tests in parallel in ~7 s. Never run them as separate tool calls. For a quick type check alone: `bun run pve gate --only typecheck`.
@@ -90,7 +90,8 @@ pve is one package with the name `pve`. Its parts are `pve/engine/*`, `pve/core`
 |---|---|
 |Read the song and the edit|`outline`, `find`, `at`, `notes`|
 |Write a scene|`scene new`, `api`, `kit`, `check`|
-|Look at frames|`still`, `look`, `board`, `props`, `rig`, `dots`, `frames`|
+|Look at frames|`still`, `look`, `board`, `props`, `rig`, `dots`|
+|Images and videos that exist|`sheet` (a grid with a crop for each), `frames`, `diff`|
 |Judge motion|`probe`, `motion`, `seam`|
 |Find a fault|`diff`, `order`, `nan`, `determinism`|
 |Measure|`bench`, `perf`, `live`|

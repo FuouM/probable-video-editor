@@ -60,6 +60,7 @@ import { probeVideo, replaceFirstFrame } from './first-frame';
 import { framesSheet } from './frames';
 import { CLEAN_KINDS, cleanItems, DEFAULT_KINDS, recycle } from './clean';
 import { publish } from './publish';
+import { imageSheet, parseCrop, sheetItems } from './imagesheet';
 import { formatCommandHit, searchCommands } from './commandsearch';
 import { budgetFindings, changedDocs, lintDocs, writeDossier } from './docs';
 import { KIT_FILE, kitIndex } from './kit';
@@ -2535,6 +2536,33 @@ const COMMANDS: Record<string, Command> = {
       for (const f of failed) console.log(`FAILED  ${f}`);
       console.log(`moved ${items.length - failed.length} items (${mb(total)}) to the Recycle Bin${failed.length ? `, ${failed.length} failed` : ''}`);
       return failed.length ? EXIT.error : EXIT.ok;
+    },
+  },
+  sheet: {
+    brief: 'a grid (montage) of image files that exist, side by side, each with its own crop',
+    args: '<image|folder|glob>[@x,y,w,h]...',
+    summary: 'image files (PNG, JPG, WebP) on one contact sheet, without a browser and without ffmpeg: stills of earlier runs, references, before and after. Each argument is a file, a folder (its images by name) or a glob. @x,y,w,h after it shows only that part, in px of the image. Name a file twice for two parts of it. A small crop grows by a whole factor, so its pixels stay square. To render new frames use pve still --sheet, for a video file pve frames, for the difference of two images pve diff',
+    options: {
+      out: { type: 'string', short: 'o', desc: 'PNG file (default out/frames/sheet.png)' },
+      crop: sOpt('x,y,w,h in px of the image: the part of each image that has no @x,y,w,h of its own'),
+      cols: sOpt('columns (default 4, or the number of images when it is smaller)'),
+      width: sOpt('width of a tile in px (default 480)'),
+      labels: sOpt('comma-separated labels, one for each tile (default the file names), or none'),
+    },
+    async run(a) {
+      if (!a.positionals.length) throw new UsageError('sheet takes images, folders or globs');
+      const cols = num(a, 'cols', 4), width = num(a, 'width', 480);
+      if (!Number.isInteger(cols) || cols < 1 || !Number.isInteger(width) || width < 1) throw new UsageError('--cols and --width take a whole number of at least 1');
+      const items = sheetItems(a.positionals, a.values.crop !== undefined ? parseCrop(str(a, 'crop', '')) : undefined);
+      const text = str(a, 'labels', ''), labels = text && text !== 'none' ? text.split(',') : [];
+      if (labels.length && labels.length !== items.length) throw new UsageError(`--labels has ${labels.length} labels for ${items.length} images`);
+      labels.forEach((l, i) => { items[i]!.label = l.trim(); });
+      const img = await imageSheet(items, { cols, width, labels: text !== 'none' });
+      const out = path.resolve(str(a, 'out', path.join(ROOT, 'out/frames/sheet.png')));
+      mkdirSync(path.dirname(out), { recursive: true });
+      await Bun.write(out, encodePng(img));
+      console.log(`${fromHere(out)}  ${img.width} x ${img.height}, ${items.length} tiles`);
+      return EXIT.ok;
     },
   },
   frames: {

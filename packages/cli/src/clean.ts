@@ -21,7 +21,7 @@ export const CLEAN_KINDS: Record<string, { dir: string; root?: boolean; doc: str
   renders: { dir: 'render', doc: 'whole render folders, the MP4 too' },
   jobs: { dir: 'jobs', root: true, doc: 'logs of finished jobs (out/jobs)' },
   gate: { dir: 'gate', root: true, doc: 'the step logs of the last gate (out/gate)' },
-  sheets: { dir: 'frames', root: true, doc: 'pve frames sheets (out/frames)' },
+  sheets: { dir: 'frames', root: true, doc: 'pve frames and pve sheet sheets (out/frames)' },
   profiles: { dir: 'cache', root: true, doc: 'browser profiles and Vite caches of out/cache that no command uses: the next run compiles its shaders again' },
   other: { dir: '', doc: 'every entry of out/ that no other kind names (the folders of --out options); it keeps render, chat, cache, perf, swf-oracle, thumbnail.png and the names of --keep' },
 };

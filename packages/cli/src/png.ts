@@ -4,7 +4,8 @@ import { deflate, deflateSync, inflateSync } from 'node:zlib';
 
 export interface Image { width: number; height: number; data: Uint8Array }
 
-const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+/** The first 8 bytes of a PNG file. */
+export const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 function chunk(type: string, body: Uint8Array) {
   const out = Buffer.alloc(12 + body.length);
